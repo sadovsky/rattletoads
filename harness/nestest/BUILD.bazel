@@ -1,0 +1,14 @@
+# The nestest differential harness: runs nestest.nes in automation mode (PC = $C000) with the proved
+# nes::step and prints one line per instruction, for tools/nestest.py to compare with nestest.log.
+# The harness itself is I/O glue and is not proved; the CPU it calls is //core:nes.
+
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "nestest_trace",
+    proved = False,
+    deps = [
+        "//core:nes",
+        "@rattle//library/std",
+    ],
+)

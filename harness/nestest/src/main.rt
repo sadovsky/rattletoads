@@ -1,0 +1,128 @@
+//! `nestest_trace ROM [LIMIT]` runs nestest.nes from $C000 with the proved `nes::step` and prints, before
+//! each instruction, `PC A X Y P SP CYC` (hex, cycles in decimal), as nestest.log lists them. It stops at
+//! the first opcode that `step` does not know, or after LIMIT instructions (default 10000), and says
+//! which on a last line starting with `STOP`.
+
+#![targets("x86_64-linux")]
+
+use nes::{step, Cpu};
+use std::fs;
+use std::io::{self, Write};
+use std::process::ExitCode;
+
+#[unconfined]
+fn main() -> ExitCode {
+    let Ok(mut arguments) = std::env::try_args() else {
+        fail("error: can't read the arguments as UTF-8");
+        return ExitCode::FAILURE;
+    };
+    arguments.next();
+    let words: Vec<String> = arguments.collect();
+    if words.len() < 1 {
+        fail("usage: nestest_trace ROM [LIMIT]");
+        return ExitCode::FAILURE;
+    }
+    let mut limit: u64 = 10000;
+    if words.len() > 1 {
+        match words[1].parse::<u64>() {
+            Ok(n) => limit = n,
+            Err(_) => {
+                fail("error: LIMIT is not a number");
+                return ExitCode::FAILURE;
+            }
+        }
+    }
+    let Ok(rom) = fs::read(&words[0]) else {
+        fail("error: can't read the ROM");
+        return ExitCode::FAILURE;
+    };
+    // iNES: a 16-byte header, then 16 KiB of PRG, mirrored at $8000 and $C000.
+    if rom.len() < 16 + 16384 {
+        fail("error: the ROM is too short");
+        return ExitCode::FAILURE;
+    }
+    let mut memory = [0u8; 65536];
+    let mut k: usize = 0;
+    while k < 16384 {
+        memory[0x8000 + k] = rom[16 + k];
+        memory[0xC000 + k] = rom[16 + k];
+        k += 1;
+    }
+    // Automation mode: the state nestest.log starts from.
+    let mut cpu = Cpu {
+        a: 0, x: 0, y: 0, s: 0xFD, pc: 0xC000,
+        c: false, z: false, i: true, d: false, v: false, n: false,
+        cycles: 7,
+    };
+    let mut out = String::new();
+    let mut count: u64 = 0;
+    let mut reason = String::from("limit");
+    while count < limit {
+        line(&mut out, &cpu);
+        if !step(&mut cpu, &mut memory) {
+            reason = String::from("unknown opcode ");
+            hex(&mut reason, memory[cpu.pc as usize] as u64, 2);
+            break;
+        }
+        count += 1;
+    }
+    out.push_str("STOP ");
+    out.push_str(&reason);
+    // nestest writes the number of the first failed official test to $02 (0 when all pass), and of
+    // the unofficial ones to $03.
+    out.push_str(" $02=");
+    hex(&mut out, memory[2] as u64, 2);
+    out.push_str(" $03=");
+    hex(&mut out, memory[3] as u64, 2);
+    out.push('\n');
+    if io::stdout().write_all(out.as_bytes()).is_err() {
+        return ExitCode::FAILURE;
+    }
+    ExitCode::SUCCESS
+}
+
+#[unconfined]
+fn fail(text: &str) {
+    let _ = io::stderr().write_all(format!("{text}\n").as_bytes());
+}
+
+#[unconfined]
+fn hex(out: &mut String, value: u64, digits: u32) {
+    let symbols = b"0123456789ABCDEF";
+    let mut k = digits;
+    while k > 0 {
+        k -= 1;
+        let digit = (value >> (4 * k)) & 15;
+        out.push(symbols[digit as usize] as char);
+    }
+}
+
+#[unconfined]
+fn status(cpu: &Cpu) -> u64 {
+    let mut p: u64 = 0x20;
+    if cpu.c { p += 1; }
+    if cpu.z { p += 2; }
+    if cpu.i { p += 4; }
+    if cpu.d { p += 8; }
+    if cpu.v { p += 64; }
+    if cpu.n { p += 128; }
+    p
+}
+
+#[unconfined]
+fn line(out: &mut String, cpu: &Cpu) {
+    hex(out, cpu.pc as u64, 4);
+    out.push(' ');
+    hex(out, cpu.a as u64, 2);
+    out.push(' ');
+    hex(out, cpu.x as u64, 2);
+    out.push(' ');
+    hex(out, cpu.y as u64, 2);
+    out.push(' ');
+    hex(out, status(cpu), 2);
+    out.push(' ');
+    hex(out, cpu.s as u64, 2);
+    out.push(' ');
+    out.push_str(&format!("{}", cpu.cycles));
+    out.push('\n');
+}

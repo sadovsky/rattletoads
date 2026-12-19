@@ -114,6 +114,19 @@ A verified program may still abort from stack or heap exhaustion.
 To these Rattletoads adds its own: the specification in `spec/` (which is what "correct" means and
 must be reviewed by a person), and everything in `host/`.
 
+## Test fixtures (downloaded, not committed)
+
+`fixtures/` is gitignored. Downloads are untrusted data: the harness only reads the ROM's bytes, and
+`tools/nestest.py` only parses the log (`python3 -I`).
+
+| File | Source | sha256 |
+|---|---|---|
+| `fixtures/nestest/nestest.nes` | https://www.qmtpro.com/~nes/misc/nestest.nes (Kevin Horton's nestest) | `f67d55fd6b3cf0bad1cc85f1df0d739c65b53e79cecb7fea8f77ec0eadab0004` |
+| `fixtures/nestest/nestest.log` | https://www.qmtpro.com/~nes/misc/nestest.log | `627c8e180b1a924dfa705c5dc6958fad7ab75a62de556173caf880ccc1337540` |
+| `fixtures/nestest/nestest.txt` | https://www.qmtpro.com/~nes/misc/nestest.txt (the ROM's documentation) | `8291241ba9a0885b9a604a4685101a1473e22b3aa070bc828e3b8c342d7f71fb` |
+
+Downloaded 2026-12-19. `tools/nestest.sh` fetches the first two if missing and checks the sums.
+
 ## Open items
 
 - [x] Bootstrap the compiler (2026-12-19, 4 h 43 min, largest process 7.3 GiB).

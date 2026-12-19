@@ -69,3 +69,34 @@
   state, cycles per instruction only, and a `cycles < 2^63` requirement on the implementation.
 - Next: the store family (STA/STX/STY), which needs memory writes in the spec's step, then ADC/SBC
   and compares.
+
+## 2026-12-19 (later still) — All 151 documented opcodes proved; nestest agrees
+
+- **Families, each its own commit:** stores (13 opcodes), ADC/SBC (16), compares and logic (40),
+  shifts/rotates/INC/DEC/register steps (32), flag ops/NOP/branches/JMP (18), stack/JSR/RTS/BRK/RTI
+  (8). `core::step` is now proved against `spec`'s `step` for all 151 documented opcodes. Each family
+  took about 4 to 10 minutes of wall clock and 6 to 7 s per build.
+- **First handwritten proofs.** The default tactic does not see through bit tricks. ADC's overflow
+  `((A^R)&(M^R)&0x80) != 0`, BIT's `& 0x40`/`& 0x80`, the shift carries and ROL/ROR's OR with the old
+  carry needed short proofs in `core/proofs/Lib.antt`, about 60 lines in all. They are built from
+  upstream's `test_bit` lemmas: bit 7 of a byte is `leb 128`, and an OR with a bit that is clear is
+  addition. The status byte and PLP/RTI avoid bit operations (sums, and `p / 2^k % 2`) and needed
+  nothing by hand. Branch offsets, page-cross cycles and JMP (ind)'s page wrap closed by the tactic.
+- **Mutants:** 104 in all, every one refused; those that hit a handwritten proof fail in that proof,
+  which `tools/mutants.sh` now counts as a refusal.
+- **Run-time tests** found two mistakes, both in the tests: the unknown-opcode test used $00, which is
+  now BRK, and a PHP test forgot that `reset()` sets I. No spec change.
+- **Independent check: nestest.** `harness/nestest/` is an unproved `rattle_binary` that loads
+  nestest.nes, starts at $C000 with S=$FD, P=$24, 7 cycles (as nestest.log does), and prints the
+  state before every instruction from the proved `step`. `tools/nestest.py` compares it with
+  nestest.log. **Result on the first run:** all 5,004 states agree, which covers the log's 5,003
+  official instructions, and nestest's own error bytes $02 and $03 are 0. The trace stops at line
+  5,004's unofficial NOP $04, which `step` refuses as designed. The log's opcodes agree with
+  `spec/opcodes.csv` on mnemonic, size and cycle range for the 149 official opcodes it executes; BRK
+  and CLI never run there. No spec defect found. Fixture sources and sha256 are in
+  `docs/toolchain.md`; the files are gitignored.
+- **What nestest does not check:** BRK, CLI, interrupts, read side effects, and any instruction
+  whose results agree on nestest's inputs but not on others. The proof covers the last for every
+  input, but only against our spec, which still awaits human review.
+- Next: the NMI, IRQ and reset entries (`Stack.entered` already gives the push sequence), then
+  decide with the lead whether unofficial opcodes belong in Phase 1.

@@ -2,3 +2,4 @@
 /MODULE.bazel.lock
 /third_party/rattle
 __pycache__/
+fixtures/
