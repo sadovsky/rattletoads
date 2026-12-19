@@ -165,7 +165,11 @@ A correct emulator can faithfully execute incorrect software. Indeed, its correc
 
 ### Research scope
 
-These capabilities represent research objectives rather than currently established features of Rattletoads.
+Most of these capabilities are research objectives rather than established features of Rattletoads. Where each stands:
+
+- **Correctness:** the CPU, bus, PPU and timing code is proved against the project's specification. No person has reviewed that specification yet; see [the review queue](docs/review-queue.md).
+- **Completion:** a first certificate exists. A proved verifier accepts a 1,216-frame winning run of a small homebrew maze game written for this project ([results](results/phase4/replay.md)). No third-party game or published TAS has a certificate yet.
+- **Exploitability and non-exploitability:** not started.
 
 Verified emulation provides a foundation for these investigations, but does not automatically solve reachability, optimality, or non-exploitability. Additional proof infrastructure, formal specifications, and verification techniques will be required.
 
