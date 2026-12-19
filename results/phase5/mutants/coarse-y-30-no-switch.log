@@ -1,0 +1,64 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-increment_y` has goals that its tactic doesn't prove
+   --> core/src/render.rt:278:1
+    |
+278 | fn increment_y(v: u16) -> u16
+    | ^
+      this-call : ThisCall
+      args : { v : ℕ; }
+      requires : ⟦v < 32768⟧ where v = args.v
+      ranges : { v : args.v < (2 ^ 16); }
+      if-v-lt7 : { is : ((args.v / 4096) % 8) < 7; }
+      -- no longer known: if-v-lt7
+      if-v-lt7 : { is : 7 ≤ ((args.v / 4096) % 8); }
+      if-v-eq29 : { is : (args.v / 32) % 32 ≡ 29; }
+      -- no longer known: if-v-eq29
+      if-v-eq29 : { is : ¬ ((args.v / 32) % 32 ≡ 29); }
+      if-v-eq31 : { is : (args.v / 32) % 32 ≡ 31; }
+      -- no longer known: if-v-eq31
+      if-v-eq31 : { is : ¬ ((args.v / 32) % 32 ≡ 31); }
+      -- no longer known: if-v-lt7, if-v-eq29, if-v-eq31
+      if-v-lt7 : { value : ℕ; branch :
+      | inl way
+        if-v-lt7 : { is : ((args.v / 4096) % 8) < 7; }
+        value-is : if-v-lt7.value ≡ args.v + 4096
+      | inr way
+        if-v-lt7 : { is : 7 ≤ ((args.v / 4096) % 8); }
+        if-v-eq29 : { value : ℕ; branch :
+        | inl way
+          if-v-eq29 : { is : (args.v / 32) % 32 ≡ 29; }
+          value-is : if-v-eq29.value ≡ (((args.v / 1024) % 4) * 1024) + (args.v % 32)
+        | inr way
+          if-v-eq29 : { is : ¬ ((args.v / 32) % 32 ≡ 29); }
+          if-v-eq31 : { value : ℕ; branch :
+          | inl way
+            if-v-eq31 : { is : (args.v / 32) % 32 ≡ 31; }
+            value-is : if-v-eq31.value ≡ (((args.v / 1024) % 4) * 1024) + (args.v % 32)
+          | inr way
+            if-v-eq31 : { is : ¬ ((args.v / 32) % 32 ≡ 31); }
+            value-is : if-v-eq31.value ≡ ((((args.v / 1024) % 4) * 1024) + ((((args.v / 32) % 32) + 1) * 32)) + (args.v % 32)
+          }
+          ranges-if-v-eq31 : { value : if-v-eq31.value < (2 ^ 16); }
+          value-is : if-v-eq29.value ≡ if-v-eq31.value
+        }
+        ranges-if-v-eq29 : { value : if-v-eq29.value < (2 ^ 16); }
+        value-is : if-v-lt7.value ≡ if-v-eq29.value
+      }
+      ranges-if-v-lt7 : { value : if-v-lt7.value < (2 ^ 16); }
+    goal returns, line 290 : ⟦result ≡ render.increment_y v × result < 32768⟧ where v = args.v, result = if-v-lt7.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-increment_y-returns-goal
+      pub render-increment_y-returns {𝓁} : render-increment_y-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-increment_y-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.945s, Critical Path: 11.63s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

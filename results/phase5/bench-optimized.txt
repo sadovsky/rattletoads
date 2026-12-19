@@ -1,0 +1,12 @@
+# optimized tree (O3 off), 17:49:08
+W1          3.42s      656 KiB  VALID 
+W2          8.85s   187028 KiB  frames 3000 cycles 89339130 
+W2 output sha256 e57c53d8bc06c6a5
+W3          0.22s      520 KiB  reached pc=336D a=2A x=0E y=FF s=FF instructions=26764007 cycles=84024390 watch=2A 
+W4         12.79s  (bazel client; the checker runs in the server)
+# optimized tree, SUFFIX=_o3
+W1          1.97s      516 KiB  VALID 
+W2          5.05s   186752 KiB  frames 3000 cycles 89339130 
+W2 output sha256 e57c53d8bc06c6a5
+W3          0.22s      520 KiB  reached pc=336D a=2A x=0E y=FF s=FF instructions=26764007 cycles=84024390 watch=2A 
+W4         12.65s  (bazel client; the checker runs in the server)

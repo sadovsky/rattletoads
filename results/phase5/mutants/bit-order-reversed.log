@@ -1,0 +1,32 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-pattern_bit` has goals that its tactic doesn't prove
+  --> core/src/render.rt:10:1
+   |
+10 | fn pattern_bit(byte: u8, k: u16) -> u16
+   | ^
+      this-call : ThisCall
+      args : { byte : ℕ; k : ℕ; }
+      requires : ⟦k < 8⟧ where k = args.k
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { byte : args.byte < (2 ^ 8); k : args.k < (2 ^ 16); }
+      element-masks : { value : ℕ; is : get_elem? (1 ∷ (2 ∷ (4 ∷ (8 ∷ (16 ∷ (32 ∷ (64 ∷ (128 ∷ [])))))))) args.k ≡ Some element-masks.value; }
+      ranges-masks : { value : element-masks.value < (2 ^ 8); }
+    goal returns, line 15 : ⟦result ≡ render.pattern_bit byte k × result < 2⟧ where byte = args.byte, k = args.k, result = (args.byte / element-masks.value) % 2
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-pattern_bit-returns-goal
+      pub render-pattern_bit-returns {𝓁} : render-pattern_bit-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-pattern_bit-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 16.876s, Critical Path: 16.62s
+INFO: 8 processes: 37 action cache hit, 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -10,3 +10,15 @@ rattle_binary(
         "@rattle//library/std",
     ],
 )
+
+# The same program built with every optimization pass (Phase 5; "an optimized build under the same
+# theorem", docs/toolchain.md).
+rattle_binary(
+    name = "nes_replay_o3",
+    o3 = True,
+    proved = False,
+    deps = [
+        "//core:nes",
+        "@rattle//library/std",
+    ],
+)

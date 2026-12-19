@@ -322,3 +322,22 @@
     on `//core:nes`, which AGENTS.md forbids. The mutant verdicts come from separate builds, but I
     reran the whole list afterwards with nothing else running: 12 of 12 refused. The first run is kept
     as `mutants-replay-first.txt`.
+
+## 2026-12-19 — Phase 5: two optimizations under the same spec
+
+- Profiled without a profiler (none installed) by varying the workload:
+  - the CPU alone: 8 ns an instruction;
+  - rendering off: 20 ns a PPU dot;
+  - background only: almost free;
+  - sprites: about half of all time, from scanning 64 OAM entries for every pixel.
+- **Step 1, O3:** `o3 = True` builds ("under the same theorem"), 1.7× faster, no proof work.
+- **Step 2, sprite scan:** each pixel's scan starts at the line's first sprite in range.
+  - The fact "for every x, the scan from 0 equals the scan from `first`" is proved once per line and
+    passed down as a `requires`.
+  - This needed the project's first induction lemmas: drawing a pixel, or a line so far, leaves every
+    scan unchanged. The default tactic proved even the quantified `ensures` and init goals; two answers
+    were needed.
+  - Another 2×, so the certificate replay is 3.5× faster overall. Output byte-identical.
+- The render mutant rerun found one **equivalent mutant**: stopping the search at entry 63 is still
+  correct. It was replaced, and recorded as such rather than as a weak contract.
+- Proof checking time unchanged at about 12.7 s.

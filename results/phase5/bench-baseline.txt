@@ -1,0 +1,9 @@
+W1          6.89s      656 KiB  VALID 
+W2         16.97s   187028 KiB  frames 3000 cycles 89339130 
+W2 output sha256 e57c53d8bc06c6a5
+W3          0.22s      520 KiB  reached pc=336D a=2A x=0E y=FF s=FF instructions=26764007 cycles=84024390 watch=2A 
+W4         12.84s  (bazel client; the checker runs in the server)
+
+real	2m5.853s
+user	1m12.994s
+sys	0m0.508s

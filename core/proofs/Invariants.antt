@@ -4,7 +4,7 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌^◌, ◌<◌, ◌≤◌
 from std.Path use ◌≡◌
 from Rattle.nes.crate.given use system-run-given, timing-dots-given, timing-dma_copy-given, render-sprite_scan-given,
-  render-draw-given, render-ninth-given, replay-frame-given, replay-replay-given
+  render-draw-given, render-ninth-given, render-first_in_range-given, replay-frame-given, replay-replay-given
 from Rattle.hardware.specs.Cpu use machine
 from Rattle.hardware.specs.System use run, shifted
 from Rattle.hardware.specs.Timing use dots, dma_copy
@@ -82,4 +82,13 @@ replay-replay = record {
        ≡ replay (now.args.n - now.k) now.args.trace.now now.k (Some (machine now.cpu.old now.memory.old)))
     × (now.k ≤ now.args.n);
   loop-k-measure = λ now. now.args.n - now.k;
+}
+
+-- `first_in_range`'s loop: no sprite before i is in range, so every pixel's scan may start at i.
+abbrev pub render-first_in_range {𝓁} : render-first_in_range-given {𝓁, _}
+render-first_in_range = record {
+  loop-i = λ now. (now.i ≤ 64) ×
+    ((x : ℕ) → sprite_scan 64 0 0 now.args.ppu.now now.args.image.now now.args.s x
+       ≡ sprite_scan (64 - now.i) now.i 0 now.args.ppu.now now.args.image.now now.args.s x);
+  loop-i-measure = λ now. 64 - now.i;
 }

@@ -17,8 +17,9 @@ from Rattle.nes.crate.needs use
     render-ninth-loop-i-preserved-goal, render-ninth-returns-goal, render-sprite_scan-returns-then-not-seen-lt8-goal,
     render-sprite_scan-returns-then-sprite_pixel-ne0-goal, render-sprite_scan-loop-i-preserved-goal,
     render-sprite_scan-returns-goal, replay-frame-returns-then-s-ge241-goal, replay-frame-loop-fuel-preserved-goal,
-    replay-replay-loop-k-preserved-goal, replay-replay-returns-goal
-from Prim.Native.Nat use suc
+    replay-replay-loop-k-preserved-goal, replay-replay-returns-goal, render-first_in_range-loop-i-preserved-goal,
+    render-draw-put-requires-goal
+from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Ppu use Ppu
 from Rattle.hardware.specs.Bus use Bus
 from Rattle.hardware.specs.Cartridge use Cartridge
@@ -238,3 +239,29 @@ replay-replay-loop-k-preserved known =
 pub replay-replay-returns {𝓁} : replay-replay-returns-goal {𝓁}
 replay-replay-returns known =
   grind_qf (replay-zero known.args.trace.now known.loop-k.k (Some (machine known.loop-k.cpu known.loop-k.memory)))
+
+-- Phase 5: drawing a pixel changes only the frame buffer and hit_dot, so the OAM scan is unchanged.
+pub scan-put : (f i seen : ℕ) → (p : Ppu) → (c : Cartridge) → (s x : ℕ) → (t y : ℕ) →
+  sprite_scan f i seen (put p c t y) c s x ≡ sprite_scan f i seen p c s x
+scan-put zero i seen p c s x t y =
+  grind_qf (sprite_scan-zero i seen (put p c t y) c s x, sprite_scan-zero i seen p c s x)
+scan-put (suc f) i seen p c s x t y =
+  grind_qf (sprite_scan-suc f i seen (put p c t y) c s x, sprite_scan-suc f i seen p c s x,
+    scan-put f (i + 1) seen p c s x t y, scan-put f (i + 1) (seen + 1) p c s x t y)
+
+pub scan-draw : (n : ℕ) → (f i seen : ℕ) → (p : Ppu) → (c : Cartridge) → (s x t : ℕ) →
+  sprite_scan f i seen (draw n p c t) c s x ≡ sprite_scan f i seen p c s x
+scan-draw zero f i seen p c s x t = grind_qf (draw-zero p c t)
+scan-draw (suc n) f i seen p c s x t =
+  grind_qf (draw-suc n p c t, scan-put f i seen (draw n p c t) c s x t n, scan-draw n f i seen p c s x t)
+
+pub render-first_in_range-loop-i-preserved {𝓁} : render-first_in_range-loop-i-preserved-goal {𝓁}
+render-first_in_range-loop-i-preserved known =
+  (grind_qf (known.loop-i.invariant.0), λ x. grind_qf (known.loop-i.invariant.1 x,
+    sprite_scan-suc (63 - known.loop-i.i) known.loop-i.i 0 known.args.ppu.now known.args.image.now known.args.s x))
+
+pub render-draw-put-requires {𝓁} : render-draw-put-requires-goal {𝓁}
+render-draw-put-requires known = grind_qf (known.requires.3 known.loop-x.x,
+  scan-draw known.loop-x.x 64 0 0 known.args.ppu.old known.args.image.now known.args.s known.loop-x.x known.args.s,
+  scan-draw known.loop-x.x (64 - known.args.first) known.args.first 0 known.args.ppu.old known.args.image.now
+    known.args.s known.loop-x.x known.args.s)

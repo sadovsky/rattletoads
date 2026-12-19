@@ -35,3 +35,11 @@ copy-y-on-visible-lines|/pub fn scrolled/,/^}/ s/} else if ppu.scanline == 261 \
 overflow-dot-off-by-one|/pub fn render_line/,/^}/ s/{ 129 + 2 \* (n - 8) }/{ 128 + 2 * (n - 8) }/
 overflow-drawn-range|/fn evaluated/,/^}/ s/!(s < y) \&\& s < y + height(ppu)/!(s < y + 1) \&\& s < y + 1 + height(ppu)/
 overflow-ignores-enable|/pub fn render_line/,/^}/ s/(ppu.mask \/ 8 % 2 == 1 || ppu.mask \/ 16 % 2 == 1) \&\& n < 64/n < 64/
+
+# Phase 5: the scan starts at the line's first sprite in range.
+# (first-stops-at-63, `while i < 63`, was accepted: it is equivalent, since stopping at 63 when 0-62 are out
+#  of range is still a correct start. Replaced by first-starts-at-1; results/phase5/mutants-render.txt.)
+first-starts-at-1|/fn first_in_range/,/^}/ s/let mut i: u16 = 0;/let mut i: u16 = 1;/
+first-skips-in-range|/fn first_in_range/,/^}/ s/\&\& !in_range(ppu, i, s)/\&\& in_range(ppu, i, s)/
+first-always-64|/fn first_in_range/,/^}/ s/^    i$/    64/
+scan-starts-after-first|s/let mut i: u16 = first;/let mut i: u16 = first + 1;/

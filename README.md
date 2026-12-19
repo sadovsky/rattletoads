@@ -225,7 +225,7 @@ flowchart LR
     P1 --> P2["Phase 2<br/>Headless NES, NROM<br/><b>done</b> (bus trace deferred)"]
     P2 --> P3["Phase 3<br/>PPU and timing<br/><b>at exit</b> (bus trace open)"]
     P3 --> P4["Phase 4<br/>Proof of Speedrun<br/><b>first certificate</b>"]
-    P4 --> P5["Phase 5<br/>Optimization"]
+    P4 --> P5["Phase 5<br/>Optimization<br/><b>2 steps, 3.5×</b>"]
 ```
 
 | Phase | State |
@@ -235,7 +235,7 @@ flowchart LR
 | 2. Headless NES, NROM | iNES parsing with explicit rejection, the memory model change (flat or NES bus, read side effects by `touch`), the NROM bus with RAM mirroring and controllers, PPU/APU marked abstractions, PRG RAM at $6000, power-on and bounded `run`: **proved**, 30 new mutants refused (111 in all). nestest agrees on the NES bus (ROM via the proved parser); traces are reproducible. blargg's CPU test ROMs: 12 pass, and instr_test's official-opcode checks all pass; the rest need the PPU, APU, interrupts or other mappers (`results/phase2/blargg.md`). A full ordered bus-access trace is deferred to Phase 3's cycle-level bus. Costs per phase: `docs/phase-summary.md`. |
 | 3. PPU and timing | PPU registers, VRAM/palette/OAM, CHR RAM; dots, vblank, NMI (edge and the 2-dot lag), odd-frame skip, OAM DMA, the system step `tick` (each instruction's data access on its cycle); rendering to a 256x240 frame buffer; the dummy reads of indexed accesses and the read-modify-write double write: **proved**, 201 mutants refused in all (rerun on the final code). blargg: 22 ROMs that report at $6000 pass (with instr_misc 03-dummy_reads), and 25 of 27 that report on screen (results read from the proved frames). Open: ppu_vbl_nmi 10 #3 (odd-frame skip, T-G), sprite_overflow 3 #12 and 4 #2 (unmodeled hardware search bug). Two defects in my own spec found by these ROMs and fixed. Not done: an exported cycle-level bus trace (accesses are ordered inside the proved step, but nothing records them). `results/phase3/`. |
 | 4. Proof of Speedrun | `spec/specs/Replay.antt` says what a certificate means (`valid rom pads n address value`: the image parses, `boot` runs n frames of controller input on `tick`, a RAM byte holds a value; RP1-RP5 await review). `verify` (`core/src/replay.rt`) is **proved** sound against it: it accepts only when `valid` holds. 12 mutants refused. First certificate: `homebrew/maze/maze.cert`, a 1,216-frame win of Maze (MIT, written here, because no prebuilt permissive NROM game could be confirmed), VALID in 7.2 s. Damaged traces, the wrong value, a changed ROM and a short trace are all INVALID. Mesen and Nestopia reach the win on the same frame. The start state has zero RAM and the PPU at line 0 (both reference cores start the PPU near vblank; logged). `results/phase4/`. |
-| 5. Optimization | Not started. |
+| 5. Optimization | Same spec, same contracts, proved after each step. Profiled by varying the workload: the CPU is negligible (about 8 ns an instruction). Per-pixel sprite scans and dot-by-dot PPU stepping take the time. Step 1: `o3 = True` builds, 1.7× faster, 0 proof lines. Step 2: each pixel's sprite scan starts at the line's first sprite in range. That took 2 induction lemmas, a `∀ x` invariant and about 30 proof lines, and gave a further 2×. The certificate replays in 1.97 s instead of 6.89 s (3.5×, about 10× NES speed). Frames, RAM and the 27 screen PNGs are byte-identical; proof checking still takes about 12.7 s; render mutants rerun (one equivalent mutant found and replaced). Not done: skipping quiet PPU dots, which is now most of the run time. `results/phase5/`. |
 
 ## What is here
 
@@ -260,7 +260,7 @@ flowchart LR
 | `harness/frames/` | Unproved dump of the proved frame buffer and RAM at each vblank start | `tools/refcompare.sh` (with the user's libretro cores, read-only) |
 | `harness/replay/` | Unproved CLI around the proved replay verifier `verify` | `tools/verify-cert.sh CERT` |
 | `homebrew/maze/` | Maze, a tiny MIT NROM game written for Phase 4, its winning trace and certificate | `python3 homebrew/maze/build.py` rebuilds it; `tools/verify-cert.sh homebrew/maze/maze.cert` |
-| `results/phase3/`, `results/phase4/` | Attempts, costs, mutant refusals, blargg and reference-core comparisons, replay checks | — |
+| `results/phase3/`, `results/phase4/`, `results/phase5/` | Attempts, costs, mutant refusals, blargg and reference-core comparisons, replay checks | — |
 | `results/phase0/` | Logs of the bootstrap, the probe's build, the refused mutants and the recheck | — |
 | `tools/` | Fetch, bootstrap and recheck scripts for the pinned Rattle, mutant checks, the decode generator and the opcode checker | — |
 
@@ -288,6 +288,7 @@ tools/blargg-screen.sh                              # blargg ROMs that report on
 CORES=DIR tools/refcompare.sh                       # compare with libretro cores (Mesen, Nestopia) in DIR
 python3 homebrew/maze/build.py                      # rebuild Maze and its trace (needs only Python)
 tools/verify-cert.sh homebrew/maze/maze.cert        # check the replay certificate with the proved verifier
+tools/bench.sh; SUFFIX=_o3 tools/bench.sh           # Phase 5 benchmark (default and O3 builds)
 ```
 
 ## What This Project Is Not

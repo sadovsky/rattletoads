@@ -115,12 +115,26 @@ fn sprite_found(ppu: &Ppu, image: &Cartridge, i: u16, s: u16, x: u16) -> u16
     16 + attribute % 4 * 4 + sprite_pixel(ppu, image, i, s, x) + attribute / 32 % 2 * 64 + zero
 }
 
-/// The OAM scan for one pixel.
+/// The first sprite in range on line s (64 if none). Sprites before it play no part in any pixel's
+/// scan, so each pixel's scan can start there (Phase 5).
 #[total]
-fn sprite_scan(ppu: &Ppu, image: &Cartridge, s: u16, x: u16) -> u16
-    ensures { result ≡ render.sprite_scan 64 0 0 ppu.now image.now s x }
+fn first_in_range(ppu: &Ppu, image: &Cartridge, s: u16) -> u16
+    ensures { result ≤ 64 × ((x : ℕ) → render.sprite_scan 64 0 0 ppu.now image.now s x ≡ render.sprite_scan (64 - result) result 0 ppu.now image.now s x) }
 {
     let mut i: u16 = 0;
+    while i < 64 && !in_range(ppu, i, s) {
+        i += 1;
+    }
+    i
+}
+
+/// The OAM scan for one pixel, from the line's first sprite in range.
+#[total]
+fn sprite_scan(ppu: &Ppu, image: &Cartridge, s: u16, x: u16, first: u16) -> u16
+    requires { first ≤ 64 × render.sprite_scan 64 0 0 ppu.now image.now s x ≡ render.sprite_scan (64 - first) first 0 ppu.now image.now s x }
+    ensures { result ≡ render.sprite_scan 64 0 0 ppu.now image.now s x }
+{
+    let mut i: u16 = first;
     let mut seen: u16 = 0;
     while i < 64 {
         if in_range(ppu, i, s) {
@@ -138,13 +152,14 @@ fn sprite_scan(ppu: &Ppu, image: &Cartridge, s: u16, x: u16) -> u16
 }
 
 #[total]
-fn sprite_at(ppu: &Ppu, image: &Cartridge, s: u16, x: u16) -> u16
+fn sprite_at(ppu: &Ppu, image: &Cartridge, s: u16, x: u16, first: u16) -> u16
+    requires { first ≤ 64 × render.sprite_scan 64 0 0 ppu.now image.now s x ≡ render.sprite_scan (64 - first) first 0 ppu.now image.now s x }
     ensures { result ≡ render.sprite_at ppu.now image.now s x }
 {
     if ppu.mask / 16 % 2 != 1 || (x < 8 && ppu.mask / 4 % 2 != 1) {
         0
     } else {
-        sprite_scan(ppu, image, s, x)
+        sprite_scan(ppu, image, s, x, first)
     }
 }
 
@@ -176,12 +191,12 @@ fn hit_of(ppu: &Ppu, image: &Cartridge, s: u16, x: u16, background: u16, sprite:
 
 /// Pixel x of line s, drawn: the frame buffer entry, and the line's first sprite 0 hit.
 #[total]
-fn put(ppu: &mut Ppu, image: &Cartridge, s: u16, x: u16)
-    requires { s < 240 × x < 256 }
+fn put(ppu: &mut Ppu, image: &Cartridge, s: u16, x: u16, first: u16)
+    requires { s < 240 × x < 256 × first ≤ 64 × render.sprite_scan 64 0 0 ppu.old image.now s x ≡ render.sprite_scan (64 - first) first 0 ppu.old image.now s x }
     ensures { ppu.new ≡ render.put ppu.old image.now s x }
 {
     let background = bg_index(ppu, image, x);
-    let sprite = sprite_at(ppu, image, s, x);
+    let sprite = sprite_at(ppu, image, s, x, first);
     let index = pixel_of(ppu, image, s, x, background, sprite);
     let colour = ppu.palette[palette_index(16128 + index)] % 64;
     let hit = hit_of(ppu, image, s, x, background, sprite);
@@ -193,13 +208,13 @@ fn put(ppu: &mut Ppu, image: &Cartridge, s: u16, x: u16)
 
 /// The first `n` pixels of line s.
 #[total]
-fn draw(ppu: &mut Ppu, image: &Cartridge, s: u16, n: u16)
-    requires { s < 240 × n ≤ 256 }
+fn draw(ppu: &mut Ppu, image: &Cartridge, s: u16, n: u16, first: u16)
+    requires { s < 240 × n ≤ 256 × first ≤ 64 × ((x : ℕ) → render.sprite_scan 64 0 0 ppu.old image.now s x ≡ render.sprite_scan (64 - first) first 0 ppu.old image.now s x) }
     ensures { ppu.new ≡ render.draw n ppu.old image.now s }
 {
     let mut x: u16 = 0;
     while x < n {
-        put(ppu, image, s, x);
+        put(ppu, image, s, x, first);
         x += 1;
     }
 }
@@ -242,7 +257,8 @@ pub fn render_line(ppu: &mut Ppu, image: &Cartridge)
     let n = ninth(ppu, s);
     let over = if (ppu.mask / 8 % 2 == 1 || ppu.mask / 16 % 2 == 1) && n < 64 { 129 + 2 * (n - 8) } else { 0 };
     ppu.hit_dot = 0;
-    draw(ppu, image, s, 256);
+    let first = first_in_range(ppu, image, s);
+    draw(ppu, image, s, 256, first);
     ppu.overflow_dot = over;
 }
 
