@@ -4,7 +4,7 @@
 
 #![targets("x86_64-linux")]
 
-use nes::{step, Cpu};
+use nes::{step, Cpu, Memory};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -43,6 +43,7 @@ fn main() -> ExitCode {
         memory[k] = image[k];
         k += 1;
     }
+    let mut memory = Memory::Flat(memory);
     let mut cpu = Cpu {
         a: 0, x: 0, y: 0, s: 0xFD, pc: start as u16,
         c: false, z: false, i: true, d: false, v: false, n: false,
@@ -78,7 +79,7 @@ fn main() -> ExitCode {
     out.push_str(" s=");
     hex(&mut out, cpu.s as u64, 2);
     out.push_str(&format!(" instructions={} cycles={} watch=", count, cpu.cycles));
-    hex(&mut out, memory[watch as usize] as u64, 2);
+    hex(&mut out, nes::read(&memory, watch as u16) as u64, 2);
     out.push('\n');
     if io::stdout().write_all(out.as_bytes()).is_err() {
         return ExitCode::FAILURE;

@@ -3,17 +3,17 @@
 -- No other state changes. AWAITING HUMAN REVIEW (docs/review-queue.md).
 
 from RattleGenerated.Prelude use List, leb, ℕ, ◌%◌, ◌+◌, ◌-◌
-from Rattle.hardware.specs.Cpu use Cpu, finish, with_zn
+from Rattle.hardware.specs.Cpu use Cpu, Memory, finish, with_zn
 from Rattle.hardware.specs.Modes use Mode, fetch, read_taken, size
 
 abbrev pub compare : Cpu → ℕ → ℕ → Cpu
 compare cpu register value = with_zn (record cpu { c = leb value register }) ((register + 256 - value) % 256)
 
-abbrev pub cmp : Mode → Cpu → List ℕ → Cpu
+abbrev pub cmp : Mode → Cpu → Memory → Cpu
 cmp mode cpu memory = finish (compare cpu cpu.a (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)
 
-abbrev pub cpx : Mode → Cpu → List ℕ → Cpu
+abbrev pub cpx : Mode → Cpu → Memory → Cpu
 cpx mode cpu memory = finish (compare cpu cpu.x (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)
 
-abbrev pub cpy : Mode → Cpu → List ℕ → Cpu
+abbrev pub cpy : Mode → Cpu → Memory → Cpu
 cpy mode cpu memory = finish (compare cpu cpu.y (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)

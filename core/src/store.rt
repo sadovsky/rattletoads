@@ -14,7 +14,7 @@ fn put(cpu: &mut Cpu, memory: &mut Memory, address: u16, value: u8, size: u16, t
     ensures state { cpu.new ≡ hw.finish cpu.old size taken }
     ensures written { memory.new ≡ hw.write memory.old address value }
 {
-    memory[address as usize] = value;
+    write(memory, address, value);
     finish(cpu, size, taken);
 }
 

@@ -3,17 +3,17 @@
 -- AWAITING HUMAN REVIEW (docs/review-queue.md).
 
 from RattleGenerated.Prelude use List, ℕ
-from Rattle.hardware.specs.Cpu use Cpu, finish, with_zn
+from Rattle.hardware.specs.Cpu use Cpu, Memory, finish, with_zn
 from Rattle.hardware.specs.Modes use Mode, fetch, read_taken, size
 
-abbrev pub lda : Mode → Cpu → List ℕ → Cpu
+abbrev pub lda : Mode → Cpu → Memory → Cpu
 lda mode cpu memory = finish (with_zn (record cpu { a = fetch mode cpu memory }) (fetch mode cpu memory))
   (size mode) (read_taken mode cpu memory)
 
-abbrev pub ldx : Mode → Cpu → List ℕ → Cpu
+abbrev pub ldx : Mode → Cpu → Memory → Cpu
 ldx mode cpu memory = finish (with_zn (record cpu { x = fetch mode cpu memory }) (fetch mode cpu memory))
   (size mode) (read_taken mode cpu memory)
 
-abbrev pub ldy : Mode → Cpu → List ℕ → Cpu
+abbrev pub ldy : Mode → Cpu → Memory → Cpu
 ldy mode cpu memory = finish (with_zn (record cpu { y = fetch mode cpu memory }) (fetch mode cpu memory))
   (size mode) (read_taken mode cpu memory)

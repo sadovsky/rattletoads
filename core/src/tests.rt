@@ -19,19 +19,19 @@ fn fresh() -> Cpu
 
 #[test]
 fn loads_and_transfers() {
-    let mut memory = [0u8; 65536];
+    let mut memory = Memory::Flat([0u8; 65536]);
     // LDA #$80; TAX; LDA $10,X (reads $90); LDY $1234,X with a page cross; TXS
-    memory[0] = 0xA9;
-    memory[1] = 0x80;
-    memory[2] = 0xAA;
-    memory[3] = 0xB5;
-    memory[4] = 0x10;
-    memory[5] = 0xBC;
-    memory[6] = 0xC0;
-    memory[7] = 0x12;
-    memory[8] = 0x9A;
-    memory[0x90] = 0x00;
-    memory[0x1340] = 0x7F;
+    write(&mut memory, 0, 0xA9);
+    write(&mut memory, 1, 0x80);
+    write(&mut memory, 2, 0xAA);
+    write(&mut memory, 3, 0xB5);
+    write(&mut memory, 4, 0x10);
+    write(&mut memory, 5, 0xBC);
+    write(&mut memory, 6, 0xC0);
+    write(&mut memory, 7, 0x12);
+    write(&mut memory, 8, 0x9A);
+    write(&mut memory, 0x90, 0x00);
+    write(&mut memory, 0x1340, 0x7F);
     let mut cpu = fresh();
 
     check(step(&mut cpu, &mut memory));
@@ -48,8 +48,8 @@ fn loads_and_transfers() {
 
 #[test]
 fn stops_at_an_unknown_opcode() {
-    let mut memory = [0u8; 65536];
-    memory[0] = 0x02; // undocumented (KIL/JAM); $00 is BRK
+    let mut memory = Memory::Flat([0u8; 65536]);
+    write(&mut memory, 0, 0x02); // undocumented (KIL/JAM); $00 is BRK
     let mut cpu = fresh();
     check(!step(&mut cpu, &mut memory));
     check(cpu.pc == 0 && cpu.cycles == 0);
@@ -57,15 +57,15 @@ fn stops_at_an_unknown_opcode() {
 
 #[test]
 fn stores() {
-    let mut memory = [0u8; 65536];
+    let mut memory = Memory::Flat([0u8; 65536]);
     // LDA #$42; LDX #$05; STA $0200,X; STX $10; LDY #$07; STY $12; STA ($10),Y with ($10) = $0305
     let program: [u8; 15] = [0xA9, 0x42, 0xA2, 0x05, 0x9D, 0x00, 0x02, 0x86, 0x10, 0xA0, 0x07, 0x84, 0x12, 0x91, 0x10];
     let mut k = 0;
     while k < 15 {
-        memory[k] = program[k];
+        write(&mut memory, k as u16, program[k]);
         k += 1;
     }
-    memory[0x11] = 0x03;
+    write(&mut memory, 0x11, 0x03);
     let mut cpu = fresh();
     let mut n = 0;
     while n < 7 {
@@ -73,16 +73,16 @@ fn stores() {
         check(step(&mut cpu, &mut memory));
         n += 1;
     }
-    check(memory[0x0205] == 0x42 && memory[0x10] == 0x05 && memory[0x12] == 0x07);
-    check(memory[0x030C] == 0x42);
+    check(read(&memory, 0x0205) == 0x42 && read(&memory, 0x10) == 0x05 && read(&memory, 0x12) == 0x07);
+    check(read(&memory, 0x030C) == 0x42);
     check(cpu.pc == 15 && cpu.cycles == 2 + 2 + 5 + 3 + 2 + 3 + 6);
 }
 
 /// Runs ADC or SBC (opcode `op`, immediate) on A = a with carry c and operand m.
 fn arith(op: u8, a: u8, m: u8, c: bool) -> Cpu {
-    let mut memory = [0u8; 65536];
-    memory[0] = op;
-    memory[1] = m;
+    let mut memory = Memory::Flat([0u8; 65536]);
+    write(&mut memory, 0, op);
+    write(&mut memory, 1, m);
     let mut cpu = fresh();
     cpu.a = a;
     cpu.c = c;
@@ -114,10 +114,10 @@ fn adds_and_subtracts() {
 
 /// Runs an immediate or zero-page instruction `op` with operand byte m (and $10 = z) on A, X, Y.
 fn run2(op: u8, m: u8, a: u8, x: u8, y: u8, z: u8) -> Cpu {
-    let mut memory = [0u8; 65536];
-    memory[0] = op;
-    memory[1] = m;
-    memory[0x10] = z;
+    let mut memory = Memory::Flat([0u8; 65536]);
+    write(&mut memory, 0, op);
+    write(&mut memory, 1, m);
+    write(&mut memory, 0x10, z);
     let mut cpu = fresh();
     cpu.a = a;
     cpu.x = x;
@@ -158,18 +158,18 @@ fn modifies() {
     check(r.a == 0x02 && r.c && r.pc == 1 && r.cycles == 2);
     let r = run2(0x4A, 0, 0x01, 0, 0, 0); // LSR A: 0, carry out
     check(r.a == 0 && r.c && r.z);
-    let mut memory = [0u8; 65536];
+    let mut memory = Memory::Flat([0u8; 65536]);
     // SEC is not specified yet, so set C directly: ROL $10 ($80, C=1) gives $01 and C=1; ROR $11 ($01, C=1) gives $80 and C=1.
-    memory[0] = 0x26;
-    memory[1] = 0x10;
-    memory[2] = 0x66;
-    memory[3] = 0x11;
-    memory[4] = 0xE6; // INC $12 ($FF) gives 0
-    memory[5] = 0x12;
-    memory[6] = 0xCA; // DEX (0) gives $FF
-    memory[0x10] = 0x80;
-    memory[0x11] = 0x01;
-    memory[0x12] = 0xFF;
+    write(&mut memory, 0, 0x26);
+    write(&mut memory, 1, 0x10);
+    write(&mut memory, 2, 0x66);
+    write(&mut memory, 3, 0x11);
+    write(&mut memory, 4, 0xE6); // INC $12 ($FF) gives 0
+    write(&mut memory, 5, 0x12);
+    write(&mut memory, 6, 0xCA); // DEX (0) gives $FF
+    write(&mut memory, 0x10, 0x80);
+    write(&mut memory, 0x11, 0x01);
+    write(&mut memory, 0x12, 0xFF);
     let mut cpu = fresh();
     cpu.c = true;
     let mut n = 0;
@@ -178,7 +178,7 @@ fn modifies() {
         check(step(&mut cpu, &mut memory));
         n += 1;
     }
-    check(memory[0x10] == 0x01 && memory[0x11] == 0x80 && memory[0x12] == 0);
+    check(read(&memory, 0x10) == 0x01 && read(&memory, 0x11) == 0x80 && read(&memory, 0x12) == 0);
     check(cpu.x == 0xFF && cpu.n && cpu.c && cpu.cycles == 5 + 5 + 5 + 2);
 }
 
@@ -193,15 +193,15 @@ fn at(memory: &mut Memory, pc: u16, flags: Cpu) -> Cpu {
 
 #[test]
 fn branches_and_jumps() {
-    let mut memory = [0u8; 65536];
+    let mut memory = Memory::Flat([0u8; 65536]);
     // BNE -3 at $1000, Z clear: taken, to $0FFF, another page: 4 cycles.
-    memory[0x1000] = 0xD0;
-    memory[0x1001] = 0xFD;
+    write(&mut memory, 0x1000, 0xD0);
+    write(&mut memory, 0x1001, 0xFD);
     let r = at(&mut memory, 0x1000, fresh());
     check(r.pc == 0x0FFF && r.cycles == 4);
     // BEQ +$10 at $2000, Z clear: not taken.
-    memory[0x2000] = 0xF0;
-    memory[0x2001] = 0x10;
+    write(&mut memory, 0x2000, 0xF0);
+    write(&mut memory, 0x2001, 0x10);
     let r = at(&mut memory, 0x2000, fresh());
     check(r.pc == 0x2002 && r.cycles == 2);
     // BEQ +$10 at $2000, Z set: taken, same page: 3 cycles.
@@ -210,44 +210,44 @@ fn branches_and_jumps() {
     let r = at(&mut memory, 0x2000, z);
     check(r.pc == 0x2012 && r.cycles == 3);
     // JMP ($30FF): low byte from $30FF, high byte from $3000 (page wrap).
-    memory[0x4000] = 0x6C;
-    memory[0x4001] = 0xFF;
-    memory[0x4002] = 0x30;
-    memory[0x30FF] = 0x34;
-    memory[0x3000] = 0x12;
-    memory[0x3100] = 0x99;
+    write(&mut memory, 0x4000, 0x6C);
+    write(&mut memory, 0x4001, 0xFF);
+    write(&mut memory, 0x4002, 0x30);
+    write(&mut memory, 0x30FF, 0x34);
+    write(&mut memory, 0x3000, 0x12);
+    write(&mut memory, 0x3100, 0x99);
     let r = at(&mut memory, 0x4000, fresh());
     check(r.pc == 0x1234 && r.cycles == 5);
     // SEC then CLC.
-    memory[0x5000] = 0x38;
+    write(&mut memory, 0x5000, 0x38);
     let r = at(&mut memory, 0x5000, fresh());
     check(r.c && r.pc == 0x5001 && r.cycles == 2);
 }
 
 #[test]
 fn stack_and_calls() {
-    let mut memory = [0u8; 65536];
+    let mut memory = Memory::Flat([0u8; 65536]);
     // $8000: JSR $9000; $8003: BRK. $9000: PHP, PLA, RTS. BRK vector $A000: RTI target via stack.
-    memory[0x8000] = 0x20;
-    memory[0x8001] = 0x00;
-    memory[0x8002] = 0x90;
-    memory[0x9000] = 0x08; // PHP
-    memory[0x9001] = 0x68; // PLA
-    memory[0x9002] = 0x60; // RTS
-    memory[0x8003] = 0x00; // BRK
-    memory[0xFFFE] = 0x00;
-    memory[0xFFFF] = 0xA0;
-    memory[0xA000] = 0x40; // RTI
+    write(&mut memory, 0x8000, 0x20);
+    write(&mut memory, 0x8001, 0x00);
+    write(&mut memory, 0x8002, 0x90);
+    write(&mut memory, 0x9000, 0x08); // PHP
+    write(&mut memory, 0x9001, 0x68); // PLA
+    write(&mut memory, 0x9002, 0x60); // RTS
+    write(&mut memory, 0x8003, 0x00); // BRK
+    write(&mut memory, 0xFFFE, 0x00);
+    write(&mut memory, 0xFFFF, 0xA0);
+    write(&mut memory, 0xA000, 0x40); // RTI
     let mut cpu = fresh();
     cpu.pc = 0x8000;
     cpu.s = 0xFD;
     cpu.c = true;
     cpu.i = false;
     check(step(&mut cpu, &mut memory)); // JSR
-    check(cpu.pc == 0x9000 && cpu.s == 0xFB && memory[0x1FD] == 0x80 && memory[0x1FC] == 0x02);
+    check(cpu.pc == 0x9000 && cpu.s == 0xFB && read(&memory, 0x1FD) == 0x80 && read(&memory, 0x1FC) == 0x02);
     check(cpu.cycles < 100);
     check(step(&mut cpu, &mut memory)); // PHP: pushes C | B | bit 5 = $31
-    check(memory[0x1FB] == 0x31 && cpu.s == 0xFA);
+    check(read(&memory, 0x1FB) == 0x31 && cpu.s == 0xFA);
     check(cpu.cycles < 100);
     check(step(&mut cpu, &mut memory)); // PLA
     check(cpu.a == 0x31 && cpu.s == 0xFB);
@@ -256,8 +256,8 @@ fn stack_and_calls() {
     check(cpu.pc == 0x8003 && cpu.s == 0xFD);
     check(cpu.cycles < 100);
     check(step(&mut cpu, &mut memory)); // BRK
-    check(cpu.pc == 0xA000 && cpu.i && cpu.s == 0xFA && memory[0x1FD] == 0x80 && memory[0x1FC] == 0x05);
-    check(memory[0x1FB] == 0x31);
+    check(cpu.pc == 0xA000 && cpu.i && cpu.s == 0xFA && read(&memory, 0x1FD) == 0x80 && read(&memory, 0x1FC) == 0x05);
+    check(read(&memory, 0x1FB) == 0x31);
     check(cpu.cycles < 100);
     cpu.c = false;
     cpu.i = false;
@@ -268,13 +268,13 @@ fn stack_and_calls() {
 
 #[test]
 fn interrupts_and_reset() {
-    let mut memory = [0u8; 65536];
-    memory[0xFFFA] = 0x00;
-    memory[0xFFFB] = 0x90; // NMI -> $9000
-    memory[0xFFFC] = 0x00;
-    memory[0xFFFD] = 0x80; // reset -> $8000
-    memory[0xFFFE] = 0x00;
-    memory[0xFFFF] = 0xA0; // IRQ/BRK -> $A000
+    let mut memory = Memory::Flat([0u8; 65536]);
+    write(&mut memory, 0xFFFA, 0x00);
+    write(&mut memory, 0xFFFB, 0x90); // NMI -> $9000
+    write(&mut memory, 0xFFFC, 0x00);
+    write(&mut memory, 0xFFFD, 0x80); // reset -> $8000
+    write(&mut memory, 0xFFFE, 0x00);
+    write(&mut memory, 0xFFFF, 0xA0); // IRQ/BRK -> $A000
     let mut cpu = fresh();
     cpu.pc = 0x1234;
     cpu.n = true;
@@ -283,9 +283,9 @@ fn interrupts_and_reset() {
     cpu.i = false;
     irq(&mut cpu, &mut memory);
     check(cpu.pc == 0xA000 && cpu.i && cpu.s == 0xFA && cpu.cycles == 7);
-    check(memory[0x1FD] == 0x12 && memory[0x1FC] == 0x34 && memory[0x1FB] == 0xA0); // N, bit 5, B clear
+    check(read(&memory, 0x1FD) == 0x12 && read(&memory, 0x1FC) == 0x34 && read(&memory, 0x1FB) == 0xA0); // N, bit 5, B clear
     nmi(&mut cpu, &mut memory);
-    check(cpu.pc == 0x9000 && cpu.s == 0xF7 && memory[0x1F8] == 0xA4);
+    check(cpu.pc == 0x9000 && cpu.s == 0xF7 && read(&memory, 0x1F8) == 0xA4);
     check(cpu.cycles < 100);
     reset(&mut cpu, &memory);
     check(cpu.pc == 0x8000 && cpu.s == 0xF4 && cpu.i && cpu.cycles == 21);
@@ -294,11 +294,11 @@ fn interrupts_and_reset() {
 #[test]
 fn flag_instructions() {
     // CLI (not run by nestest), SEI, CLV, SED, CLD in a row.
-    let mut memory = [0u8; 65536];
+    let mut memory = Memory::Flat([0u8; 65536]);
     let program: [u8; 5] = [0x58, 0x78, 0xB8, 0xF8, 0xD8];
     let mut k = 0;
     while k < 5 {
-        memory[k] = program[k];
+        write(&mut memory, k as u16, program[k]);
         k += 1;
     }
     let mut cpu = fresh();

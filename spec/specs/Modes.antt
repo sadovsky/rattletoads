@@ -9,7 +9,7 @@
 -- Indirect JMP and relative branches are not here; they come with those instructions.
 
 from RattleGenerated.Prelude use Bool, List, cond, false, leb, ℕ, ◌%◌, ◌*◌, ◌+◌
-from Rattle.hardware.specs.Cpu use Cpu, byte_at, operand
+from Rattle.hardware.specs.Cpu use Cpu, Memory, byte_at, operand
 
 pub data Mode : Type 0 where
   immediate : Mode
@@ -27,7 +27,7 @@ abbrev pub word : ℕ → ℕ → ℕ
 word low high = low + 256 * high
 
 -- The 16-bit pointer stored at p in page 0: its high byte wraps to the start of page 0.
-abbrev pub pointer_at : List ℕ → ℕ → ℕ
+abbrev pub pointer_at : Memory → ℕ → ℕ
 pointer_at memory p = word (byte_at memory p) (byte_at memory ((p + 1) % 256))
 
 -- The bytes of an instruction in each mode, with the opcode.
@@ -43,7 +43,7 @@ size indirect_x = 2
 size indirect_y = 2
 
 -- The address that the instruction reads.
-abbrev pub address : Mode → Cpu → List ℕ → ℕ
+abbrev pub address : Mode → Cpu → Memory → ℕ
 address immediate cpu memory = (cpu.pc + 1) % 65536
 address zero_page cpu memory = operand cpu memory 1
 address zero_page_x cpu memory = (operand cpu memory 1 + cpu.x) % 256
@@ -55,7 +55,7 @@ address indirect_x cpu memory = pointer_at memory ((operand cpu memory 1 + cpu.x
 address indirect_y cpu memory = (pointer_at memory (operand cpu memory 1) + cpu.y) % 65536
 
 -- Whether indexing carried into the high byte of the address.
-abbrev pub crosses : Mode → Cpu → List ℕ → Bool
+abbrev pub crosses : Mode → Cpu → Memory → Bool
 crosses immediate cpu memory = false
 crosses zero_page cpu memory = false
 crosses zero_page_x cpu memory = false
@@ -67,7 +67,7 @@ crosses indirect_x cpu memory = false
 crosses indirect_y cpu memory = leb 256 (byte_at memory (operand cpu memory 1) + cpu.y)
 
 -- The operand that the instruction reads.
-abbrev pub fetch : Mode → Cpu → List ℕ → ℕ
+abbrev pub fetch : Mode → Cpu → Memory → ℕ
 fetch mode cpu memory = byte_at memory (address mode cpu memory)
 
 -- Cycles of an instruction that only reads its operand (LDA, ADC, CMP, ...), before a page cross.
@@ -83,7 +83,7 @@ read_cycles indirect_x = 6
 read_cycles indirect_y = 5
 
 -- With the page-cross cycle.
-abbrev pub read_taken : Mode → Cpu → List ℕ → ℕ
+abbrev pub read_taken : Mode → Cpu → Memory → ℕ
 read_taken mode cpu memory = read_cycles mode + cond (crosses mode cpu memory) 1 0
 
 -- Cycles of an instruction that only writes its operand (STA, STX, STY). Indexed modes always take

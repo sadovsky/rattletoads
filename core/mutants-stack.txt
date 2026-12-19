@@ -2,7 +2,7 @@
 file: core/src/stack.rt
 target: //core:nes
 
-push-then-write|/fn push(/,/^}/ s/memory\[0x100 + cpu.s as usize\] = value;/memory[0x100 + cpu.s.wrapping_sub(1) as usize] = value;/
+push-then-write|/fn push(/,/^}/ s/write(memory, 0x100 + cpu.s as u16, value);/write(memory, 0x100 + cpu.s.wrapping_sub(1) as u16, value);/
 pull-before-move|/fn pull(/,/^}/ s/cpu.s = cpu.s.wrapping_add(1);//
 php-without-b|/pub fn php/,/^}/ s/status(cpu, true)/status(cpu, false)/
 status-no-bit5|/fn status/,/^}/ s/let mut p: u8 = 32;/let mut p: u8 = 0;/

@@ -5,7 +5,7 @@
 
 #![targets("x86_64-linux")]
 
-use nes::{step, Cpu};
+use nes::{step, Cpu, Memory};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -49,6 +49,7 @@ fn main() -> ExitCode {
         k += 1;
     }
     // Automation mode: the state nestest.log starts from.
+    let mut memory = Memory::Flat(memory);
     let mut cpu = Cpu {
         a: 0, x: 0, y: 0, s: 0xFD, pc: 0xC000,
         c: false, z: false, i: true, d: false, v: false, n: false,
@@ -61,7 +62,7 @@ fn main() -> ExitCode {
         line(&mut out, &cpu);
         if !step(&mut cpu, &mut memory) {
             reason = String::from("unknown opcode ");
-            hex(&mut reason, memory[cpu.pc as usize] as u64, 2);
+            hex(&mut reason, nes::read(&memory, cpu.pc) as u64, 2);
             break;
         }
         count += 1;
@@ -71,9 +72,9 @@ fn main() -> ExitCode {
     // nestest writes the number of the first failed official test to $02 (0 when all pass), and of
     // the unofficial ones to $03.
     out.push_str(" $02=");
-    hex(&mut out, memory[2] as u64, 2);
+    hex(&mut out, nes::read(&memory, 2) as u64, 2);
     out.push_str(" $03=");
-    hex(&mut out, memory[3] as u64, 2);
+    hex(&mut out, nes::read(&memory, 3) as u64, 2);
     out.push('\n');
     if io::stdout().write_all(out.as_bytes()).is_err() {
         return ExitCode::FAILURE;

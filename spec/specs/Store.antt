@@ -3,18 +3,18 @@
 -- AWAITING HUMAN REVIEW (docs/review-queue.md).
 
 from RattleGenerated.Prelude use List, ℕ
-from Rattle.hardware.specs.Cpu use Cpu, Machine, finish, machine, write
+from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, finish, machine, write
 from Rattle.hardware.specs.Modes use Mode, address, size, write_cycles
 
-abbrev pub store : ℕ → Mode → Cpu → List ℕ → Machine
+abbrev pub store : ℕ → Mode → Cpu → Memory → Machine
 store value mode cpu memory =
   machine (finish cpu (size mode) (write_cycles mode)) (write memory (address mode cpu memory) value)
 
-abbrev pub sta : Mode → Cpu → List ℕ → Machine
+abbrev pub sta : Mode → Cpu → Memory → Machine
 sta mode cpu memory = store cpu.a mode cpu memory
 
-abbrev pub stx : Mode → Cpu → List ℕ → Machine
+abbrev pub stx : Mode → Cpu → Memory → Machine
 stx mode cpu memory = store cpu.x mode cpu memory
 
-abbrev pub sty : Mode → Cpu → List ℕ → Machine
+abbrev pub sty : Mode → Cpu → Memory → Machine
 sty mode cpu memory = store cpu.y mode cpu memory

@@ -1,6 +1,7 @@
 -- Increments, decrements, shifts and rotates. AWAITING HUMAN REVIEW (docs/review-queue.md).
 --
--- On memory (zp, zp,X, abs, abs,X) each reads the byte, changes it and writes it back, with Z and N
+-- On memory (zp, zp,X, abs, abs,X) each reads the byte (with the read's side effect), changes it and
+-- writes it back, with Z and N
 -- from the new byte. The hardware also writes the old byte back first; with plain memory that leaves
 -- the same final state, so it is not modeled. INX, INY, DEX, DEY and the accumulator shifts are one
 -- byte and two cycles.
@@ -9,7 +10,7 @@
 -- ROL: C = bit 7, byte = (2·v + C) mod 256. ROR: C = bit 0, byte = v / 2 + 128·C (old C).
 
 from RattleGenerated.Prelude use Bool, List, cond, eqb, leb, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
-from Rattle.hardware.specs.Cpu use Cpu, Machine, finish, machine, with_zn, write
+from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, finish, machine, touch, with_zn, write
 from Rattle.hardware.specs.Modes use Mode, address, fetch, modify_cycles, size
 
 pub data Shift : Type 0 where
@@ -36,20 +37,20 @@ shift_a kind cpu = finish (with_zn (record cpu { a = shifted kind cpu.c cpu.a; c
   (shifted kind cpu.c cpu.a)) 1 2
 
 -- A change of the byte at the operand's address, whose new value and flags `change` gives.
-abbrev pub modify : (Cpu → ℕ → Cpu) → (Cpu → ℕ → ℕ) → Mode → Cpu → List ℕ → Machine
+abbrev pub modify : (Cpu → ℕ → Cpu) → (Cpu → ℕ → ℕ) → Mode → Cpu → Memory → Machine
 modify flags change mode cpu memory = machine
   (finish (flags cpu (fetch mode cpu memory)) (size mode) (modify_cycles mode))
-  (write memory (address mode cpu memory) (change cpu (fetch mode cpu memory)))
+  (write (touch memory (address mode cpu memory)) (address mode cpu memory) (change cpu (fetch mode cpu memory)))
 
-abbrev pub shift_m : Shift → Mode → Cpu → List ℕ → Machine
+abbrev pub shift_m : Shift → Mode → Cpu → Memory → Machine
 shift_m kind = modify
   (λ cpu value. with_zn (record cpu { c = carried kind value }) (shifted kind cpu.c value))
   (λ cpu value. shifted kind cpu.c value)
 
-abbrev pub inc : Mode → Cpu → List ℕ → Machine
+abbrev pub inc : Mode → Cpu → Memory → Machine
 inc = modify (λ cpu value. with_zn cpu ((value + 1) % 256)) (λ cpu value. (value + 1) % 256)
 
-abbrev pub dec : Mode → Cpu → List ℕ → Machine
+abbrev pub dec : Mode → Cpu → Memory → Machine
 dec = modify (λ cpu value. with_zn cpu ((value + 255) % 256)) (λ cpu value. (value + 255) % 256)
 
 abbrev pub inx : Cpu → Cpu

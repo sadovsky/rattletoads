@@ -26,6 +26,12 @@ SUPPORTED = {"LDA", "LDX", "LDY", "TAX", "TAY", "TXA", "TYA", "TSX", "TXS", "STA
 # Instructions without an operand mode whose implementation still reads (or writes) memory.
 USES_MEMORY = {"BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ", "JMP", "JSR", "RTS", "PHA", "PLA",
                "PHP", "PLP", "BRK", "RTI"}
+# Read instructions: their step applies the read's side effect (`touch`) at the data address.
+READS = {"LDA", "LDX", "LDY", "ADC", "SBC", "CMP", "CPX", "CPY", "AND", "ORA", "EOR", "BIT"}
+ADDRESS = {"imm": "immediate(cpu, memory)", "zp": "zero_page(cpu, memory)", "zpx": "zero_page_x(cpu, memory)",
+           "zpy": "zero_page_y(cpu, memory)", "abs": "absolute(cpu, memory)",
+           "abx": "absolute_indexed(cpu, memory, cpu.x).0", "aby": "absolute_indexed(cpu, memory, cpu.y).0",
+           "izx": "indirect_x(cpu, memory)", "izy": "indirect_y(cpu, memory).0"}
 # Instructions that the spec names by mnemonic and mode, since their modes are not operand fetches.
 BY_MODE = {"JMP"}
 MODES = {"imm": "immediate", "zp": "zero_page", "zpx": "zero_page_x", "zpy": "zero_page_y",
@@ -80,7 +86,11 @@ def impl_block(table):
             name = mnemonic.lower() + ("" if plain else "_" + mode)
             alone = mode == "acc" or (mode == "imp" and mnemonic not in USES_MEMORY)
             arguments = "cpu" if alone else "cpu, memory"
-            lines.append(f"        0x{op:02X} => {{ {name}({arguments}); return true; }}")
+            if mnemonic in READS:
+                lines.append(f"        0x{op:02X} => {{ let address = {ADDRESS[mode]}; {name}({arguments}); "
+                             f"touch(memory, address); return true; }}")
+            else:
+                lines.append(f"        0x{op:02X} => {{ {name}({arguments}); return true; }}")
     lines.append("        " + REND)
     return "\n".join(lines)
 

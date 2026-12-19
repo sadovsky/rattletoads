@@ -131,3 +131,21 @@
 - Next: Phase 2. First write down the memory-model change (plain 64 KiB to a bus with side effects)
   in the review queue, then build on it while the Phase 1 proofs and the nestest comparison keep
   passing.
+
+## 2026-12-19 — Phase 2 begins: cartridge, then the memory model
+
+- **iNES parsing** (`spec/specs/Cartridge.antt`, `core::parse`): NROM only, with ten explicit
+  rejection reasons in a fixed order. The implementation keeps the image as a `Vec<u8>`, and its
+  `Cartridge` and `Rejection` types are modeled as the spec's, variant for variant. Proved by the
+  default tactic, 9 mutants refused, every rejection tested.
+- **Memory model change**, written into the review queue first. `Memory` is now a data type whose
+  only variant so far is `flat`, Phase 1's 64 KiB. `byte_at` reads without effects, `write` goes
+  through the bus, and `touch` applies a read's side effect at each read instruction's data address
+  (the generated `step` arms compute the address, run the instruction, then touch). On flat memory
+  touch does nothing, so Phase 1's meaning is unchanged. That was checked, not assumed: all proofs
+  pass, all 90 mutants are refused again (six edits updated to the new code shape), nestest still
+  agrees on all 5,004 states, and Dormann's binary tests still pass.
+- Lesson: `tools/mutants.sh` edits sources in place, so two runs must never overlap. One overlapping
+  rerun was discarded and redone sequentially.
+- Two mutants that drop or misdirect `touch` are equivalent on flat memory. They are held back until
+  the NES bus variant exists, where they must be refused.

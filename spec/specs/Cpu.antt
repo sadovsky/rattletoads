@@ -6,9 +6,10 @@
 -- (docs/review-queue.md).
 --
 -- Modeling choices (also in docs/review-queue.md):
--- - Memory is the 64 KiB the CPU addresses, as a list read with `byte_at`. Reads here have no side
---   effects, so this is the CPU against plain memory, as in nestest's automation mode. The NES bus,
---   whose device reads do have effects, is Phase 2.
+-- - Memory is what the CPU addresses (Phase 2 memory model, docs/review-queue.md). `byte_at` reads it
+--   with no side effect, `write` writes a byte, and `touch` applies a read's side effect, which
+--   instructions do once, at their data access. `flat` memory is Phase 1's plain 64 KiB, as in
+--   nestest's automation mode: there `touch` does nothing.
 -- - The status register is six flags. The B "flag" and bit 5 exist only in the byte that PHP and
 --   interrupts push, and are introduced with those instructions.
 -- - `cycles` counts CPU cycles, without bound.
@@ -30,12 +31,20 @@ pub record Cpu : Type 0 where
   pub n : Bool
   pub cycles : ℕ
 
--- A byte of the 64 KiB address space. Addresses wrap at 16 bits.
-abbrev pub byte_at : List ℕ → ℕ → ℕ
-byte_at memory address = get_or memory (address % 65536) 0
+-- What the CPU addresses. `flat` is a plain 64 KiB list.
+pub data Memory : Type 0 where
+  flat : List ℕ → Memory
+
+-- A byte of the 64 KiB address space, read without side effects. Addresses wrap at 16 bits.
+abbrev pub byte_at : Memory → ℕ → ℕ
+byte_at (flat bytes) address = get_or bytes (address % 65536) 0
+
+-- The side effect of reading `address`, if it has one.
+abbrev pub touch : Memory → ℕ → Memory
+touch (flat bytes) address = flat bytes
 
 -- The n-th byte after the opcode, which is at `pc`.
-abbrev pub operand : Cpu → List ℕ → ℕ → ℕ
+abbrev pub operand : Cpu → Memory → ℕ → ℕ
 operand cpu memory k = byte_at memory (cpu.pc + k)
 
 -- Z is set when the result byte is 0, and N copies its bit 7.
@@ -55,11 +64,11 @@ finish cpu size taken = record cpu { pc = (cpu.pc + size) % 65536; cycles = cpu.
 -- The CPU with the memory that it addresses: what one instruction step changes.
 pub record Machine : Type 0 where
   pub cpu : Cpu
-  pub memory : List ℕ
+  pub memory : Memory
 
-abbrev pub machine : Cpu → List ℕ → Machine
+abbrev pub machine : Cpu → Memory → Machine
 machine cpu memory = record { cpu = cpu; memory = memory }
 
 -- A write of one byte. Addresses wrap at 16 bits.
-abbrev pub write : List ℕ → ℕ → ℕ → List ℕ
-write memory address value = set memory (address % 65536) value
+abbrev pub write : Memory → ℕ → ℕ → Memory
+write (flat bytes) address value = flat (set bytes (address % 65536) value)

@@ -136,14 +136,46 @@ pub fn txs(cpu: &mut Cpu)
 
 // Memory and operands.
 
-/// The 64 KiB that the CPU addresses.
-pub type Memory = [u8; 65536];
+/// What the CPU addresses (the spec's `Memory`). `Flat` is a plain 64 KiB, as in nestest's automation
+/// mode and Dormann's functional test.
+#[derive(Drop)]
+pub enum Memory {
+    Flat([u8; 65536]),
+}
 
+impl Model for Memory {
+    ghost Value = { hw.Memory };
+    ghost Flat = { λ bytes. hw.flat bytes };
+}
+
+/// A read without side effects.
 #[total]
-fn read(memory: &Memory, address: u16) -> u8
+pub fn read(memory: &Memory, address: u16) -> u8
     ensures { result ≡ hw.byte_at memory.now address }
 {
-    memory[address as usize]
+    match memory {
+        Memory::Flat(bytes) => bytes[address as usize],
+    }
+}
+
+/// A write of one byte.
+#[total]
+pub fn write(memory: &mut Memory, address: u16, value: u8)
+    ensures { memory.new ≡ hw.write memory.old address value }
+{
+    match memory {
+        Memory::Flat(bytes) => bytes[address as usize] = value,
+    }
+}
+
+/// The side effect of a read at `address`; none on flat memory.
+#[total]
+pub fn touch(memory: &mut Memory, address: u16)
+    ensures { memory.new ≡ hw.touch memory.old address }
+{
+    match memory {
+        Memory::Flat(_) => {}
+    }
 }
 
 /// The k-th byte after the opcode.

@@ -4,19 +4,19 @@
 -- BIT changes no register: Z = (A AND M) = 0, N = bit 7 of M, V = bit 6 of M.
 
 from RattleGenerated.Prelude use Bool, List, bit_and, bit_or, bit_xor, eqb, leb, ℕ, ◌%◌
-from Rattle.hardware.specs.Cpu use Cpu, finish, negative_of, with_zn
+from Rattle.hardware.specs.Cpu use Cpu, Memory, finish, negative_of, with_zn
 from Rattle.hardware.specs.Modes use Mode, fetch, read_taken, size
 
 abbrev pub with_a : Cpu → ℕ → Cpu
 with_a cpu value = with_zn (record cpu { a = value }) value
 
-abbrev pub and : Mode → Cpu → List ℕ → Cpu
+abbrev pub and : Mode → Cpu → Memory → Cpu
 and mode cpu memory = finish (with_a cpu (bit_and cpu.a (fetch mode cpu memory))) (size mode) (read_taken mode cpu memory)
 
-abbrev pub ora : Mode → Cpu → List ℕ → Cpu
+abbrev pub ora : Mode → Cpu → Memory → Cpu
 ora mode cpu memory = finish (with_a cpu (bit_or cpu.a (fetch mode cpu memory))) (size mode) (read_taken mode cpu memory)
 
-abbrev pub eor : Mode → Cpu → List ℕ → Cpu
+abbrev pub eor : Mode → Cpu → Memory → Cpu
 eor mode cpu memory = finish (with_a cpu (bit_xor cpu.a (fetch mode cpu memory))) (size mode) (read_taken mode cpu memory)
 
 -- Bit 6 of a byte.
@@ -26,5 +26,5 @@ bit6_of value = leb 64 (value % 128)
 abbrev pub test_bits : Cpu → ℕ → Cpu
 test_bits cpu value = record cpu { z = eqb (bit_and cpu.a value) 0; n = negative_of value; v = bit6_of value }
 
-abbrev pub bit : Mode → Cpu → List ℕ → Cpu
+abbrev pub bit : Mode → Cpu → Memory → Cpu
 bit mode cpu memory = finish (test_bits cpu (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)

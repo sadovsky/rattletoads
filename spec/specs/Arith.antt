@@ -7,7 +7,7 @@
 -- documented binary SBC (A - M - (1 - C)).
 
 from RattleGenerated.Prelude use Bool, List, cond, leb, not, ℕ, ◌%◌, ◌&&◌, ◌+◌, ◌-◌
-from Rattle.hardware.specs.Cpu use Cpu, finish, negative_of, with_zn
+from Rattle.hardware.specs.Cpu use Cpu, Memory, finish, negative_of, with_zn
 from Rattle.hardware.specs.Modes use Mode, fetch, read_taken, size
 
 abbrev pub sum_of : Cpu → ℕ → ℕ
@@ -25,9 +25,9 @@ add_with_carry cpu value = with_zn (record cpu {
     v = overflow_of cpu.a value (sum_of cpu value % 256)
   }) (sum_of cpu value % 256)
 
-abbrev pub adc : Mode → Cpu → List ℕ → Cpu
+abbrev pub adc : Mode → Cpu → Memory → Cpu
 adc mode cpu memory = finish (add_with_carry cpu (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)
 
-abbrev pub sbc : Mode → Cpu → List ℕ → Cpu
+abbrev pub sbc : Mode → Cpu → Memory → Cpu
 sbc mode cpu memory =
   finish (add_with_carry cpu (255 - fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)

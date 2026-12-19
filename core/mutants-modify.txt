@@ -8,6 +8,6 @@ rol-ignores-carry|/fn rol_value/,/^}/ s/let low: u8 = if carry { 1 } else { 0 };
 ror-carry-into-bit6|/fn ror_value/,/^}/ s/if carry { 0x80 } else { 0 }/if carry { 0x40 } else { 0 }/
 asl-acc-no-carry|/pub fn asl_acc/,/^}/ s/cpu.c = out;//
 inc-abx-cycles|/pub fn inc_abx/,/^}/ s/finish(cpu, 3, 7);/finish(cpu, 3, 6);/
-dec-no-write|/pub fn dec_zp(/,/^}/ s/memory\[address as usize\] = byte;//
-ror-zpx-writes-a|/pub fn ror_zpx/,/^}/ s/memory\[address as usize\] = byte;/memory[address as usize] = cpu.a;/
+dec-no-write|/pub fn dec_zp(/,/^}/ s/write(memory, address, byte);//
+ror-zpx-writes-a|/pub fn ror_zpx/,/^}/ s/write(memory, address, byte);/write(memory, address, cpu.a);/
 dey-decrements-x|/pub fn dey/,/^}/ s/cpu.y = cpu.y.wrapping_sub(1);/cpu.x = cpu.x.wrapping_sub(1);/

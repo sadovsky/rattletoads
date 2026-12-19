@@ -2,7 +2,7 @@
 file: core/src/store.rt
 target: //core:nes
 
-put-off-by-one|/fn put/,/^}/ s/memory\[address as usize\] = value;/memory[address.wrapping_add(1) as usize] = value;/
+put-off-by-one|/fn put/,/^}/ s/write(memory, address, value);/write(memory, address.wrapping_add(1), value);/
 put-sets-flags|/fn put/,/^}/ s/finish(cpu, size, taken);/set_zn(cpu, value); finish(cpu, size, taken);/
 sta-abx-cycles|/pub fn sta_abx/,/^}/ s/put(cpu, memory, address, value, 3, 5)/put(cpu, memory, address, value, 3, 4)/
 stx-zpy-wrong-index|/pub fn stx_zpy/,/^}/ s/zero_page_y(cpu, memory)/zero_page_x(cpu, memory)/

@@ -16,7 +16,7 @@
 -- RTI pulls the status, then PC (low, high), with no +1: 6 cycles.
 
 from RattleGenerated.Prelude use Bool, List, cond, eqb, false, true, ℕ, ◌%◌, ◌+◌, ◌/◌
-from Rattle.hardware.specs.Cpu use Cpu, Machine, byte_at, finish, machine, operand, with_zn, write
+from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, finish, machine, operand, with_zn, write
 from Rattle.hardware.specs.Modes use word
 
 abbrev pub push : Machine → ℕ → Machine
@@ -26,7 +26,7 @@ abbrev pub pulled : Cpu → Cpu
 pulled cpu = record cpu { s = (cpu.s + 1) % 256 }
 
 -- The byte at the top of the stack, after the pull that moved S to it.
-abbrev pub top : Cpu → List ℕ → ℕ
+abbrev pub top : Cpu → Memory → ℕ
 top cpu memory = byte_at memory (256 + cpu.s)
 
 abbrev pub status : Cpu → Bool → ℕ
@@ -51,34 +51,34 @@ jumped m target taken = machine (record m.cpu { pc = target; cycles = m.cpu.cycl
 abbrev pub push_address : Machine → ℕ → Machine
 push_address m address = push (push m (address / 256)) (address % 256)
 
-abbrev pub pha : Cpu → List ℕ → Machine
+abbrev pub pha : Cpu → Memory → Machine
 pha cpu memory = ended (push (machine cpu memory) cpu.a) 1 3
 
-abbrev pub php : Cpu → List ℕ → Machine
+abbrev pub php : Cpu → Memory → Machine
 php cpu memory = ended (push (machine cpu memory) (status cpu true)) 1 3
 
-abbrev pub pla : Cpu → List ℕ → Cpu
+abbrev pub pla : Cpu → Memory → Cpu
 pla cpu memory =
   finish (with_zn (record (pulled cpu) { a = top (pulled cpu) memory }) (top (pulled cpu) memory)) 1 4
 
-abbrev pub plp : Cpu → List ℕ → Cpu
+abbrev pub plp : Cpu → Memory → Cpu
 plp cpu memory = finish (with_status (pulled cpu) (top (pulled cpu) memory)) 1 4
 
-abbrev pub jsr_pushed : Cpu → List ℕ → Machine
+abbrev pub jsr_pushed : Cpu → Memory → Machine
 jsr_pushed cpu memory = push_address (machine cpu memory) ((cpu.pc + 2) % 65536)
 
-abbrev pub jsr : Cpu → List ℕ → Machine
+abbrev pub jsr : Cpu → Memory → Machine
 jsr cpu memory = jumped (jsr_pushed cpu memory)
   (word (operand cpu memory 1) (operand cpu (jsr_pushed cpu memory).memory 2)) 6
 
-abbrev pub rts : Cpu → List ℕ → Cpu
+abbrev pub rts : Cpu → Memory → Cpu
 rts cpu memory = record (pulled (pulled cpu)) {
   pc = (word (top (pulled cpu) memory) (top (pulled (pulled cpu)) memory) + 1) % 65536;
   cycles = cpu.cycles + 6 }
 
 -- An interrupt-like entry: push the return address and the status (with B as given), set I, and jump
 -- through the vector at `vector`.
-abbrev pub entered : Cpu → List ℕ → ℕ → Bool → ℕ → Machine
+abbrev pub entered : Cpu → Memory → ℕ → Bool → ℕ → Machine
 entered cpu memory return b vector =
   jumped
     (machine (record (push (push_address (machine cpu memory) return) (status cpu b)).cpu { i = true })
@@ -87,10 +87,10 @@ entered cpu memory return b vector =
           (byte_at (push (push_address (machine cpu memory) return) (status cpu b)).memory (vector + 1)))
     7
 
-abbrev pub brk : Cpu → List ℕ → Machine
+abbrev pub brk : Cpu → Memory → Machine
 brk cpu memory = entered cpu memory ((cpu.pc + 2) % 65536) true 65534
 
-abbrev pub rti : Cpu → List ℕ → Cpu
+abbrev pub rti : Cpu → Memory → Cpu
 rti cpu memory = record (with_status (pulled (pulled (pulled cpu))) (top (pulled cpu) memory)) {
   pc = word (top (pulled (pulled cpu)) memory) (top (pulled (pulled (pulled cpu))) memory);
   cycles = cpu.cycles + 6 }
@@ -101,13 +101,13 @@ rti cpu memory = record (with_status (pulled (pulled (pulled cpu))) (top (pulled
 -- Reset: S decreases by 3 with no writes (the 6502 reads the stack instead), I is set, PC = word at
 -- $FFFC: 7 cycles; A, X, Y and the other flags are unchanged. Power-on values are not specified here.
 
-abbrev pub nmi : Cpu → List ℕ → Machine
+abbrev pub nmi : Cpu → Memory → Machine
 nmi cpu memory = entered cpu memory cpu.pc false 65530
 
-abbrev pub irq : Cpu → List ℕ → Machine
+abbrev pub irq : Cpu → Memory → Machine
 irq cpu memory = cond cpu.i (machine cpu memory) (entered cpu memory cpu.pc false 65534)
 
-abbrev pub reset : Cpu → List ℕ → Cpu
+abbrev pub reset : Cpu → Memory → Cpu
 reset cpu memory = record cpu {
   s = (cpu.s + 253) % 256; i = true; pc = word (byte_at memory 65532) (byte_at memory 65533);
   cycles = cpu.cycles + 7 }

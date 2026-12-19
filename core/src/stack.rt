@@ -12,7 +12,7 @@ fn push(cpu: &mut Cpu, memory: &mut Memory, value: u8)
     ensures state { cpu.new ≡ (stack.push (hw.machine cpu.old memory.old) value).cpu }
     ensures written { memory.new ≡ (stack.push (hw.machine cpu.old memory.old) value).memory }
 {
-    memory[0x100 + cpu.s as usize] = value;
+    write(memory, 0x100 + cpu.s as u16, value);
     cpu.s = cpu.s.wrapping_sub(1);
 }
 
@@ -23,7 +23,7 @@ fn pull(cpu: &mut Cpu, memory: &Memory) -> u8
     ensures value { result ≡ stack.top (stack.pulled cpu.old) memory.now }
 {
     cpu.s = cpu.s.wrapping_add(1);
-    memory[0x100 + cpu.s as usize]
+    read(memory, 0x100 + cpu.s as u16)
 }
 
 /// The status byte, with bit 5 set and B as given.
