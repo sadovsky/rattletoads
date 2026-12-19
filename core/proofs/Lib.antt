@@ -18,16 +18,18 @@ from Rattle.nes.crate.needs use
     render-sprite_scan-returns-then-sprite_pixel-ne0-goal, render-sprite_scan-loop-i-preserved-goal,
     render-sprite_scan-returns-goal, replay-frame-returns-then-s-ge240-goal, replay-frame-loop-fuel-preserved-goal,
     replay-replay-loop-k-preserved-goal, replay-replay-returns-goal, render-first_in_range-loop-i-preserved-goal,
-    render-draw-put-requires-goal
+    render-draw-put-requires-goal, timing-quiet-returns-clause-unnamed-2-goal
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Ppu use Ppu
 from Rattle.hardware.specs.Bus use Bus
 from Rattle.hardware.specs.Cartridge use Cartridge
 from Rattle.hardware.specs.Render use draw, evaluated, in_range, ninth, put, sprite_found, sprite_pixel, sprite_scan
-from Rattle.hardware.specs.Timing use dot_step, dots, dma_byte, dma_copy, tick
+from Rattle.hardware.specs.Timing use dot_core, dot_step, dots, dma_byte, dma_copy, nmi_output, rendered, rendering, status_after, tick, v_after
+from Rattle.hardware.specs.Render use scrolled
 from Rattle.hardware.specs.Cpu use Machine, machine
 from Rattle.hardware.specs.Replay use frame, frame_from, replay, scanline_of
-from RattleGenerated.Prelude use Bool, List, Option, Some, ◌&&◌
+from RattleGenerated.Prelude use Bool, List, Option, Some, true, ◌&&◌, ◌||◌
+from Prim.Native.Nat use ◌≤◌
 from native.List use get_or
 
 -- Bit 7 of a byte is set exactly when the byte is at least 128.
@@ -124,11 +126,123 @@ pub dma_copy-suc : (n : ℕ) → (b : Bus) → dma_copy (suc n) b ≡ dma_byte (
 unfolding dma_copy
 dma_copy-suc n b = refl
 
+-- The dot fast-forward (Phase 5 step 3). `quiet_ok p e`: every dot from p.dot up to e (exclusive)
+-- only moves the dot on: no drawing or flag change (dot ≥ 3), no wrap or skip (e ≤ 339), the NMI
+-- line already equals the NMI output, no sprite 0 hit or overflow dot in the stretch, and on a
+-- rendering line no scroll update (no multiple of 8 in the stretch, all below 256).
+abbrev pub quiet_ok : Ppu → ℕ → Bool
+quiet_ok p e =
+  leb 3 p.dot && leb e 339
+  && cond p.nmi_line (eqb (p.status / 128) 1 && eqb (p.ctrl / 128) 1) (not (eqb (p.status / 128) 1 && eqb (p.ctrl / 128) 1))
+  && (not (ltb p.scanline 240) || eqb p.hit_dot 0 || ltb p.hit_dot p.dot || leb e p.hit_dot)
+  && (not (ltb p.scanline 240) || eqb p.overflow_dot 0 || ltb p.overflow_dot p.dot || leb e p.overflow_dot)
+  && (not (rendering p && (ltb p.scanline 240 || eqb p.scanline 261)) || leb e p.dot
+      || (ltb p.dot 256 && leb e ((p.dot + 7) / 8 * 8)))
+
+-- What `quiet` (core/src/timing.rt) computes, step by step: the end of the quiet stretch.
+abbrev pub quiet_e1 : Ppu → ℕ
+quiet_e1 p = cond (ltb p.scanline 240 && not (eqb p.hit_dot 0) && leb p.dot p.hit_dot && ltb p.hit_dot 339) p.hit_dot 339
+
+abbrev pub quiet_e2 : Ppu → ℕ
+quiet_e2 p = cond (ltb p.scanline 240 && not (eqb p.overflow_dot 0) && leb p.dot p.overflow_dot && ltb p.overflow_dot (quiet_e1 p))
+  p.overflow_dot (quiet_e1 p)
+
+abbrev pub quiet_c : Ppu → ℕ
+quiet_c p = cond (ltb p.dot 256) ((p.dot + 7) / 8 * 8) p.dot
+
+unfoldable pub quiet_end : Ppu → ℕ
+quiet_end p = cond (rendering p && (ltb p.scanline 240 || eqb p.scanline 261))
+  (cond (ltb (quiet_c p) (quiet_e2 p)) (quiet_c p) (quiet_e2 p)) (quiet_e2 p)
+
+pub quiet_end-def : (p : Ppu) → quiet_end p ≡ cond (rendering p && (ltb p.scanline 240 || eqb p.scanline 261))
+  (cond (ltb (quiet_c p) (quiet_e2 p)) (quiet_c p) (quiet_e2 p)) (quiet_e2 p)
+unfolding quiet_end
+quiet_end-def p = refl
+
+pub qe-339 : (p : Ppu) → leb (quiet_end p) 339 ≡ true
+qe-339 p = grind (quiet_end-def p)
+
+pub qe-hit : (p : Ppu) → (not (ltb p.scanline 240) || eqb p.hit_dot 0 || ltb p.hit_dot p.dot || leb (quiet_end p) p.hit_dot) ≡ true
+qe-hit p = grind (quiet_end-def p)
+
+pub qe-overflow : (p : Ppu) →
+  (not (ltb p.scanline 240) || eqb p.overflow_dot 0 || ltb p.overflow_dot p.dot || leb (quiet_end p) p.overflow_dot) ≡ true
+qe-overflow p = grind (quiet_end-def p)
+
+pub qe-render : (p : Ppu) → (not (rendering p && (ltb p.scanline 240 || eqb p.scanline 261)) || leb (quiet_end p) p.dot
+      || (ltb p.dot 256 && leb (quiet_end p) ((p.dot + 7) / 8 * 8))) ≡ true
+qe-render p = grind (quiet_end-def p)
+
+pub quiet-end-ok : (p : Ppu) → 3 ≤ p.dot →
+  cond p.nmi_line (eqb (p.status / 128) 1 && eqb (p.ctrl / 128) 1) (not (eqb (p.status / 128) 1 && eqb (p.ctrl / 128) 1)) ≡ true →
+  quiet_ok p (quiet_end p) ≡ true
+quiet-end-ok p le nmi = grind_qf (qe-339 p, qe-hit p, qe-overflow p, qe-render p)
+
+-- One quiet dot, field by field.
+pub ceil8 : (d : ℕ) → d % 8 ≡ 0 → (d + 7) / 8 * 8 ≡ d
+ceil8 d z = grind
+
+pub quiet-rendered : (p : Ppu) → (c : Cartridge) → 3 ≤ p.dot → rendered p c ≡ p
+quiet-rendered p c le = grind
+
+pub quiet-status : (p : Ppu) → (e : ℕ) → quiet_ok p e ≡ true → p.dot < e → status_after p ≡ p.status
+quiet-status p e ok lt = grind
+
+pub quiet-scrolled : (p : Ppu) → (e : ℕ) → p.dot < 256 → p.dot < e → e ≤ (p.dot + 7) / 8 * 8 → scrolled p ≡ p.v
+quiet-scrolled p e lo lt le = grind (ceil8 p.dot)
+
+pub quiet-v : (p : Ppu) → (e : ℕ) → quiet_ok p e ≡ true → p.dot < e → v_after p ≡ p.v
+quiet-v p e ok lt = grind (quiet-scrolled p e)
+
+pub quiet-nmi : (p : Ppu) → (e : ℕ) → quiet_ok p e ≡ true → p.dot < e → nmi_output p ≡ p.nmi_line
+quiet-nmi p e ok lt = grind (quiet-status p e ok lt)
+
+pub quiet-core : (p : Ppu) → (e : ℕ) → quiet_ok p e ≡ true → p.dot < e → dot_core p ≡ record p { dot = p.dot + 1 }
+quiet-core p e ok lt = grind (quiet-status p e ok lt, quiet-v p e ok lt, quiet-nmi p e ok lt)
+
+pub quiet-step : (p : Ppu) → (c : Cartridge) → (e : ℕ) → quiet_ok p e ≡ true → p.dot < e →
+  dot_step p c ≡ record p { dot = p.dot + 1 }
+quiet-step p c e ok lt = grind (quiet-rendered p c, quiet-core p e ok lt)
+
+-- Moving the dot on inside the stretch keeps it quiet.
+pub quiet-moved : (p : Ppu) → (e : ℕ) → (x : ℕ) → quiet_ok p e ≡ true → p.dot ≤ x → x < e →
+  quiet_ok (record p { dot = x }) e ≡ true
+quiet-moved p e x ok le lt = grind
+
+-- A quiet stretch of suc j dots.
+pub quiet-dots : (j : ℕ) → (p : Ppu) → (c : Cartridge) → (e : ℕ) → quiet_ok p e ≡ true →
+  p.dot + suc j ≤ e → dots (suc j) p c ≡ record p { dot = p.dot + suc j }
+quiet-dots zero p c e ok le = grind_qf (dots-suc 0 p c, dots-zero p c, quiet-step p c e ok)
+quiet-dots (suc j) p c e ok le = grind_qf (dots-suc (suc j) p c, quiet-dots j p c e ok,
+  quiet-moved p e (p.dot + suc j) ok, quiet-step (record p { dot = p.dot + suc j }) c e)
+
+-- dots splits at any point.
+pub dots-add : (b : ℕ) → (a : ℕ) → (p : Ppu) → (c : Cartridge) → dots (a + b) p c ≡ dots b (dots a p c) c
+dots-add zero a p c = grind_qf (dots-zero (dots a p c) c)
+dots-add (suc b) a p c = grind_qf (dots-add b a p c, dots-suc (a + b) p c, dots-suc b (dots a p c) c)
+
+pub timing-quiet-returns-clause-unnamed-2 {𝓁} : timing-quiet-returns-clause-unnamed-2-goal {𝓁}
+timing-quiet-returns-clause-unnamed-2 known = λ j. λ one. λ le.
+  let e1 : known.after-if-scanline-lt240.e ≡ quiet_e1 known.args.ppu.now =
+    grind only (known.after-if-scanline-lt240, known.fields_of-ppu) in
+  let e2 : known.after-if-scanline-lt240-2.e ≡ quiet_e2 known.args.ppu.now =
+    grind only (known.after-if-scanline-lt240-2, known.fields_of-ppu, e1) in
+  let e3 : known.after-if-mask-ne0.e ≡ quiet_end known.args.ppu.now =
+    grind only (known.after-if-mask-ne0, known.fields_of-ppu, quiet_end-def known.args.ppu.now, e2) in
+  grind only (quiet-dots (j - 1) known.args.ppu.now known.args.image.now (quiet_end known.args.ppu.now),
+    quiet-end-ok known.args.ppu.now, e3,
+    known.if-e-d, known.if-out-nmi_line, known.after-if-status-eq1, known.if-d-lt3, known.fields_of-ppu,
+    known.ranges-fields_of-ppu.ppu-dot, one, le)
+
 pub timing-dots-loop-done-init {𝓁} : timing-dots-loop-done-init-goal {𝓁}
 timing-dots-loop-done-init known = grind_qf (dots-zero known.args.ppu.old known.args.image.now)
 
 pub timing-dots-loop-done-preserved {𝓁} : timing-dots-loop-done-preserved-goal {𝓁}
-timing-dots-loop-done-preserved known = grind_qf (dots-suc known.loop-done.done known.args.ppu.old known.args.image.now)
+timing-dots-loop-done-preserved known = elim known.if-k-gt0.branch [
+    inl way ↦ grind (dots-add known.if-q-n.k known.loop-done.done known.args.ppu.old known.args.image.now,
+                     known.quiet.ensures.unnamed-2 known.if-q-n.k)
+  | inr way ↦ grind_qf (dots-suc known.loop-done.done known.args.ppu.old known.args.image.now)
+  ]
 
 pub timing-dma_copy-loop-i-init {𝓁} : timing-dma_copy-loop-i-init-goal {𝓁}
 timing-dma_copy-loop-i-init known = grind_qf (dma_copy-zero known.args.nes.old)

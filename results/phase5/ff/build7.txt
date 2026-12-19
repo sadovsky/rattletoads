@@ -1,0 +1,24 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+[1 / 4] Checking the theorem of //core:nes.tests; 1s linux-sandbox ... (2 actions running)
+ERROR: /home/sadovsky/code/rattletoads/core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `grind` stopped at its own limit of case splits, so the goal may hold; prove a part of the goal as a lemma of its own, with fewer hypotheses in reach
+   --> core/proofs/Lib.antt:226:3
+    |
+226 |   grind only (quiet-dots (j - 1) known.args.ppu.now known.args.image.now (quiet_end known.args.ppu.now),
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      these don't unfold here, and an `unfolding` line may name them: `quiet_end`
+
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 12.032s, Critical Path: 11.74s
+INFO: 3 processes: 3 internal.
+ERROR: Build did NOT complete successfully

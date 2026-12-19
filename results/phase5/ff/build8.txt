@@ -1,0 +1,23 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+[1 / 4] Checking the theorem of //core:nes.tests; 1s linux-sandbox ... (2 actions running)
+ERROR: /home/sadovsky/code/rattletoads/core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: expected `)` to close the `(` at 230:11, found `:` (note: there is no type ascription: write `let x : A = e in t`)
+   --> core/proofs/Lib.antt:230:76
+    |
+230 |           (grind only (known.after-if-scanline-lt240, known.fields_of-ppu) : known.after-if-scanline-lt240.e ≡ quiet_e1 known.args.ppu.now))
+    |                                                                            ^
+
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 6.971s, Critical Path: 6.67s
+INFO: 3 processes: 3 internal.
+ERROR: Build did NOT complete successfully

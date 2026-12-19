@@ -1,0 +1,39 @@
+INFO: Invocation ID: 93a13f77-2e26-4b25-8722-e97159c3f37a
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-dma_byte` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:181:1
+    |
+181 | fn dma_byte(nes: &mut Bus, i: u16)
+    | ^
+      this-call : ThisCall
+      args : { nes : MutValue bus-Bus-Value; i : ℕ; }
+      requires : ⟦i < 256⟧ where i = args.i
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { i : args.i < (2 ^ 16); }
+      fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; is : args.nes.old ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log; }
+      ranges-nes-dma_page : { value : fields_of-nes.dma_page < (2 ^ 8); }
+      bus_read-value : { result : ℕ; ensures : { value : ⟦result ≡ bus.bus_read nes.now a⟧ where nes = { now = args.nes.old; }, a = (fields_of-nes.dma_page * 256) + args.i, result = bus_read-value.result; }; range : bus_read-value.result < (2 ^ 8); }
+      fields_of-nes-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : fields_of-nes.ppu ≡ ppu-Ppu-make-Ppu fields_of-nes-ppu.ctrl fields_of-nes-ppu.mask fields_of-nes-ppu.status fields_of-nes-ppu.oam_addr fields_of-nes-ppu.oam fields_of-nes-ppu.v fields_of-nes-ppu.t fields_of-nes-ppu.x fields_of-nes-ppu.w fields_of-nes-ppu.buffer fields_of-nes-ppu.latch fields_of-nes-ppu.vram fields_of-nes-ppu.palette fields_of-nes-ppu.chr_ram fields_of-nes-ppu.scanline fields_of-nes-ppu.dot fields_of-nes-ppu.odd fields_of-nes-ppu.nmi_line fields_of-nes-ppu.nmi_pending fields_of-nes-ppu.suppress fields_of-nes-ppu.frame fields_of-nes-ppu.hit_dot fields_of-nes-ppu.overflow_dot; }
+      ranges-fields_of-nes-ppu : { nes-ppu-ctrl : fields_of-nes-ppu.ctrl < (2 ^ 8); nes-ppu-mask : fields_of-nes-ppu.mask < (2 ^ 8); nes-ppu-status : fields_of-nes-ppu.status < (2 ^ 8); nes-ppu-oam_addr : fields_of-nes-ppu.oam_addr < (2 ^ 8); nes-ppu-oam-length : length fields_of-nes-ppu.oam ≡ 256; nes-ppu-oam-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-ppu.oam; nes-ppu-v : fields_of-nes-ppu.v < (2 ^ 16); nes-ppu-t : fields_of-nes-ppu.t < (2 ^ 16); nes-ppu-x : fields_of-nes-ppu.x < (2 ^ 8); nes-ppu-buffer : fields_of-nes-ppu.buffer < (2 ^ 8); nes-ppu-latch : fields_of-nes-ppu.latch < (2 ^ 8); nes-ppu-vram-length : length fields_of-nes-ppu.vram ≡ 2048; nes-ppu-vram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-ppu.vram; nes-ppu-palette-length : length fields_of-nes-ppu.palette ≡ 32; nes-ppu-palette-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-ppu.palette; nes-ppu-chr_ram-length : length fields_of-nes-ppu.chr_ram ≡ 8192; nes-ppu-chr_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-ppu.chr_ram; nes-ppu-scanline : fields_of-nes-ppu.scanline < (2 ^ 16); nes-ppu-dot : fields_of-nes-ppu.dot < (2 ^ 16); nes-ppu-frame-length : length fields_of-nes-ppu.frame ≡ 61440; nes-ppu-frame-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-ppu.frame; nes-ppu-hit_dot : fields_of-nes-ppu.hit_dot < (2 ^ 16); nes-ppu-overflow_dot : fields_of-nes-ppu.overflow_dot < (2 ^ 16); }
+      invariant_of-nes-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-nes-ppu.ctrl fields_of-nes-ppu.mask fields_of-nes-ppu.status fields_of-nes-ppu.oam_addr fields_of-nes-ppu.oam fields_of-nes-ppu.v fields_of-nes-ppu.t fields_of-nes-ppu.x fields_of-nes-ppu.w fields_of-nes-ppu.buffer fields_of-nes-ppu.latch fields_of-nes-ppu.vram fields_of-nes-ppu.palette fields_of-nes-ppu.chr_ram fields_of-nes-ppu.scanline fields_of-nes-ppu.dot fields_of-nes-ppu.odd fields_of-nes-ppu.nmi_line fields_of-nes-ppu.nmi_pending fields_of-nes-ppu.suppress fields_of-nes-ppu.frame fields_of-nes-ppu.hit_dot fields_of-nes-ppu.overflow_dot
+      element-nes-ppu-oam : { value : ℕ; is : get_elem? fields_of-nes-ppu.oam (args.i % 256) ≡ Some element-nes-ppu-oam.value; }
+      end-nes : args.nes.new ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart (ppu-Ppu-make-Ppu fields_of-nes-ppu.ctrl fields_of-nes-ppu.mask fields_of-nes-ppu.status fields_of-nes-ppu.oam_addr (set fields_of-nes-ppu.oam (args.i % 256) bus_read-value.result) fields_of-nes-ppu.v fields_of-nes-ppu.t fields_of-nes-ppu.x fields_of-nes-ppu.w fields_of-nes-ppu.buffer fields_of-nes-ppu.latch fields_of-nes-ppu.vram fields_of-nes-ppu.palette fields_of-nes-ppu.chr_ram fields_of-nes-ppu.scanline fields_of-nes-ppu.dot fields_of-nes-ppu.odd fields_of-nes-ppu.nmi_line fields_of-nes-ppu.nmi_pending fields_of-nes-ppu.suppress fields_of-nes-ppu.frame fields_of-nes-ppu.hit_dot fields_of-nes-ppu.overflow_dot) fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log
+    goal returns, line 186 : ⟦nes.new ≡ timing.dma_byte nes.old i⟧ where nes = args.nes, i = args.i
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-dma_byte-returns-goal
+      pub timing-dma_byte-returns {𝓁} : timing-dma_byte-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-dma_byte-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 12.627s, Critical Path: 12.33s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

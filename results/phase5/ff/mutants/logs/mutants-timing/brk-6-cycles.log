@@ -1,0 +1,57 @@
+INFO: Invocation ID: c892ae71-23b0-4ed5-814b-dd0bbb2bbf34
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-base_cycles` has goals that its tactic doesn't prove
+  --> core/src/timing.rt:10:1
+   |
+10 | pub fn base_cycles(op: u8) -> u8
+   | ^
+      this-call : ThisCall
+      args : { op : ℕ; }
+      ranges : { op : args.op < (2 ^ 8); }
+      match-op : { value : ℕ; branch :
+      | inl way
+        in_9 : { is : IsOneOf (int_sort u8) (9 ∷ (10 ∷ (16 ∷ (24 ∷ (41 ∷ (42 ∷ (48 ∷ (56 ∷ (73 ∷ (74 ∷ (80 ∷ (88 ∷ (105 ∷ (106 ∷ (112 ∷ (120 ∷ (136 ∷ (138 ∷ (144 ∷ (152 ∷ (154 ∷ (160 ∷ (162 ∷ (168 ∷ (169 ∷ (170 ∷ (176 ∷ (184 ∷ (186 ∷ (192 ∷ (200 ∷ (201 ∷ (202 ∷ (208 ∷ (216 ∷ (224 ∷ (232 ∷ (233 ∷ (234 ∷ (240 ∷ (248 ∷ []))))))))))))))))))))))))))))))))))))))))) args.op; }
+        value-is : match-op.value ≡ 2
+      | inr (inl way)
+        in_5 : { is : IsOneOf (int_sort u8) (5 ∷ (8 ∷ (36 ∷ (37 ∷ (69 ∷ (72 ∷ (76 ∷ (101 ∷ (132 ∷ (133 ∷ (134 ∷ (164 ∷ (165 ∷ (166 ∷ (196 ∷ (197 ∷ (228 ∷ (229 ∷ [])))))))))))))))))) args.op; }
+        value-is : match-op.value ≡ 3
+      | inr (inr (inl way))
+        in_13 : { is : IsOneOf (int_sort u8) (13 ∷ (21 ∷ (25 ∷ (29 ∷ (40 ∷ (44 ∷ (45 ∷ (53 ∷ (57 ∷ (61 ∷ (77 ∷ (85 ∷ (89 ∷ (93 ∷ (104 ∷ (109 ∷ (117 ∷ (121 ∷ (125 ∷ (140 ∷ (141 ∷ (142 ∷ (148 ∷ (149 ∷ (150 ∷ (172 ∷ (173 ∷ (174 ∷ (180 ∷ (181 ∷ (182 ∷ (185 ∷ (188 ∷ (189 ∷ (190 ∷ (204 ∷ (205 ∷ (213 ∷ (217 ∷ (221 ∷ (236 ∷ (237 ∷ (245 ∷ (249 ∷ (253 ∷ []))))))))))))))))))))))))))))))))))))))))))))) args.op; }
+        value-is : match-op.value ≡ 4
+      | inr (inr (inr (inl way)))
+        in_6 : { is : IsOneOf (int_sort u8) (6 ∷ (17 ∷ (38 ∷ (49 ∷ (70 ∷ (81 ∷ (102 ∷ (108 ∷ (113 ∷ (153 ∷ (157 ∷ (177 ∷ (198 ∷ (209 ∷ (230 ∷ (241 ∷ [])))))))))))))))) args.op; }
+        value-is : match-op.value ≡ 5
+      | inr (inr (inr (inr (inl way))))
+        in_1 : { is : IsOneOf (int_sort u8) (1 ∷ (14 ∷ (22 ∷ (32 ∷ (33 ∷ (46 ∷ (54 ∷ (64 ∷ (65 ∷ (78 ∷ (86 ∷ (96 ∷ (97 ∷ (110 ∷ (118 ∷ (129 ∷ (145 ∷ (161 ∷ (193 ∷ (206 ∷ (214 ∷ (225 ∷ (238 ∷ (246 ∷ [])))))))))))))))))))))))) args.op; }
+        value-is : match-op.value ≡ 6
+      | inr (inr (inr (inr (inr (inl way)))))
+        in_30 : { is : IsOneOf (int_sort u8) (30 ∷ (62 ∷ (94 ∷ (126 ∷ (222 ∷ (254 ∷ [])))))) args.op; }
+        value-is : match-op.value ≡ 7
+      | inr (inr (inr (inr (inr (inr (inl way))))))
+        in_0 : { is : args.op ≡ 0; }
+        value-is : match-op.value ≡ 6
+      | inr (inr (inr (inr (inr (inr (inr way))))))
+        in_default : { is : IsNoneOf (int_sort u8) (9 ∷ (10 ∷ (16 ∷ (24 ∷ (41 ∷ (42 ∷ (48 ∷ (56 ∷ (73 ∷ (74 ∷ (80 ∷ (88 ∷ (105 ∷ (106 ∷ (112 ∷ (120 ∷ (136 ∷ (138 ∷ (144 ∷ (152 ∷ (154 ∷ (160 ∷ (162 ∷ (168 ∷ (169 ∷ (170 ∷ (176 ∷ (184 ∷ (186 ∷ (192 ∷ (200 ∷ (201 ∷ (202 ∷ (208 ∷ (216 ∷ (224 ∷ (232 ∷ (233 ∷ (234 ∷ (240 ∷ (248 ∷ (5 ∷ (8 ∷ (36 ∷ (37 ∷ (69 ∷ (72 ∷ (76 ∷ (101 ∷ (132 ∷ (133 ∷ (134 ∷ (164 ∷ (165 ∷ (166 ∷ (196 ∷ (197 ∷ (228 ∷ (229 ∷ (13 ∷ (21 ∷ (25 ∷ (29 ∷ (40 ∷ (44 ∷ (45 ∷ (53 ∷ (57 ∷ (61 ∷ (77 ∷ (85 ∷ (89 ∷ (93 ∷ (104 ∷ (109 ∷ (117 ∷ (121 ∷ (125 ∷ (140 ∷ (141 ∷ (142 ∷ (148 ∷ (149 ∷ (150 ∷ (172 ∷ (173 ∷ (174 ∷ (180 ∷ (181 ∷ (182 ∷ (185 ∷ (188 ∷ (189 ∷ (190 ∷ (204 ∷ (205 ∷ (213 ∷ (217 ∷ (221 ∷ (236 ∷ (237 ∷ (245 ∷ (249 ∷ (253 ∷ (6 ∷ (17 ∷ (38 ∷ (49 ∷ (70 ∷ (81 ∷ (102 ∷ (108 ∷ (113 ∷ (153 ∷ (157 ∷ (177 ∷ (198 ∷ (209 ∷ (230 ∷ (241 ∷ (1 ∷ (14 ∷ (22 ∷ (32 ∷ (33 ∷ (46 ∷ (54 ∷ (64 ∷ (65 ∷ (78 ∷ (86 ∷ (96 ∷ (97 ∷ (110 ∷ (118 ∷ (129 ∷ (145 ∷ (161 ∷ (193 ∷ (206 ∷ (214 ∷ (225 ∷ (238 ∷ (246 ∷ (30 ∷ (62 ∷ (94 ∷ (126 ∷ (222 ∷ (254 ∷ (0 ∷ []))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) args.op; }
+        value-is : match-op.value ≡ 0
+      }
+      ranges-match-op : { value : match-op.value < (2 ^ 8); }
+    goal returns, line 23 : ⟦result ≡ timing.base_of op⟧ where op = args.op, result = match-op.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.timing-base_cycles-ensures-as-written {𝓁} record {} known.this-call known.args.op known.match-op.value`
+      -- at `Rattle.hardware.specs.Timing.base_of known.args.op` = `7`, `known.match-op.value` = `6`, `known.args.op` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-base_cycles-returns-goal
+      pub timing-base_cycles-returns {𝓁} : timing-base_cycles-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-base_cycles-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.308s, Critical Path: 11.02s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

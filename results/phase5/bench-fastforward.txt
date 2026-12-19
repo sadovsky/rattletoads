@@ -1,0 +1,12 @@
+# dot fast-forward (Phase 5 step 3), 22:37:47, load: 0.22, 2.61, 4.58
+W1          2.87s      656 KiB  VALID 
+W2          7.49s   187028 KiB  frames 3000 cycles 89339000 
+W2 output sha256 1927c43600ed18f7
+W3          0.21s      524 KiB  reached pc=336D a=2A x=0E y=FF s=FF instructions=26764007 cycles=84024390 watch=2A 
+W4         12.89s  (bazel client; the checker runs in the server)
+# SUFFIX=_o3
+W1          1.65s      520 KiB  VALID 
+W2          4.20s   186764 KiB  frames 3000 cycles 89339000 
+W2 output sha256 1927c43600ed18f7
+W3          0.21s      524 KiB  reached pc=336D a=2A x=0E y=FF s=FF instructions=26764007 cycles=84024390 watch=2A 
+W4         12.99s  (bazel client; the checker runs in the server)

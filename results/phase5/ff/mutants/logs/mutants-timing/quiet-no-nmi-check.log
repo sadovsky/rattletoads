@@ -1,0 +1,16 @@
+INFO: Invocation ID: 1d1f5b3b-2212-4799-820d-b0c74ba6610f
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: record `Rattle.nes.crate.needs.timing-quiet-known-37` has no field `if-out-nmi_line` (an operator that touches a label is read as a part of it)
+   --> core/proofs/Lib.antt:234:24
+    |
+234 |     known.if-e-d, known.if-out-nmi_line, known.after-if-status-eq1, known.if-d-lt3, known.fields_of-ppu,
+    |                        ^^^^^^^^^^^^^^^^
+      the fields that can be named here are `before`, `ranges-if-e-d`, `if-e-d`, `ranges-after-if-mask-ne0`, `after-if-mask-ne0`, `ranges-after-if-scanline-lt240-2`, `after-if-scanline-lt240-2`, `ranges-after-if-scanline-lt240`, `after-if-scanline-lt240`, `if`, `after-if-status-eq1`, `if-d-lt3`, `this-call`, `args`, `ranges`, `fields_of-ppu`, `ranges-fields_of-ppu`, `invariant_of-ppu`
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.950s, Critical Path: 11.66s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

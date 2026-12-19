@@ -26,3 +26,14 @@ line-not-drawn|/fn rendered/,/^}/ s/render_line(ppu, image);//
 hit-dot-zero-counts|/fn status_after/,/^}/ s/ppu.scanline < 240 \&\& ppu.hit_dot != 0 \&\& ppu.dot/ppu.scanline < 240 \&\& ppu.dot/
 overflow-not-set|/fn status_after/,/^}/ s/if ppu.scanline < 240 \&\& ppu.overflow_dot != 0 \&\& ppu.dot == ppu.overflow_dot {/if false {/
 overflow-wrong-bit|/fn status_after/,/^}/ s/status \/ 64 \* 64 + 32 + status % 32/status \/ 128 * 128 + 64 + status % 64/
+quiet-no-nmi-check|/fn quiet/,/^}/ s/    if out != ppu.nmi_line {/    if false {/
+quiet-from-dot-2|/fn quiet/,/^}/ s/    if d < 3 {/    if d < 2 {/
+quiet-cap-340|/fn quiet/,/^}/ s/let mut e: u16 = 339;/let mut e: u16 = 340;/
+quiet-ignores-hit|/fn quiet/,/^}/ s/ppu.hit_dot >= d \&\& ppu.hit_dot < e/false/
+quiet-overflow-strict|/fn quiet/,/^}/ s/ppu.overflow_dot >= d/ppu.overflow_dot > d/
+quiet-ceil-past-8|/fn quiet/,/^}/ s/(d + 7) \/ 8 \* 8/(d + 8) \/ 8 * 8/
+quiet-render-to-264|/fn quiet/,/^}/ s/if d < 256 { (d + 7)/if d < 264 { (d + 7)/
+quiet-not-prerender|/fn quiet/,/^}/ s/ || ppu.scanline == 261//
+quiet-nmi-ignores-ctrl|/fn quiet/,/^}/ s/let out = ppu.status \/ 128 == 1 \&\& ppu.ctrl \/ 128 == 1;/let out = ppu.status \/ 128 == 1;/
+jump-one-more|/fn jump/,/^}/ s/ppu.dot = ppu.dot + k;/ppu.dot = ppu.dot + k + 1;/
+dots-counts-jump-short|/pub fn dots/,/^}/ s/            done += k;/            done += k - 1;/

@@ -92,15 +92,66 @@ fn dot_core(ppu: &mut Ppu)
     }
 }
 
-/// `n` PPU dots.
+/// How many of the next dots do nothing but move the dot on (Phase 5 step 3, the dot fast-forward):
+/// 0 when the next dot can do anything else. A dot is quiet when it is 3 or later and before 339 (no
+/// drawing at dot 1, no vblank or flag change at dot 1, no wrap or odd-frame skip), is not the line's
+/// sprite 0 hit or overflow dot, is not a scroll update dot on a rendering line (multiples of 8 below
+/// 256; from 256 on, no dot of a rendering line is skipped), and the NMI line already equals the NMI
+/// output, which stays constant over such dots. `quiet_end` in core/proofs/Lib.antt mirrors this.
+#[total]
+fn quiet(ppu: &Ppu, image: &Cartridge) -> u16
+    ensures bound { result ≤ 339 - ppu.now.dot }
+    ensures { (j : ℕ) → 1 ≤ j → j ≤ result → timing.dots j ppu.now image.now ≡ record ppu.now { dot = ppu.now.dot + j } }
+{
+    let d = ppu.dot;
+    if d < 3 {
+        return 0;
+    }
+    let out = ppu.status / 128 == 1 && ppu.ctrl / 128 == 1;
+    if out != ppu.nmi_line {
+        return 0;
+    }
+    let mut e: u16 = 339;
+    if ppu.scanline < 240 && ppu.hit_dot != 0 && ppu.hit_dot >= d && ppu.hit_dot < e {
+        e = ppu.hit_dot;
+    }
+    if ppu.scanline < 240 && ppu.overflow_dot != 0 && ppu.overflow_dot >= d && ppu.overflow_dot < e {
+        e = ppu.overflow_dot;
+    }
+    if ppu.mask / 8 % 4 != 0 && (ppu.scanline < 240 || ppu.scanline == 261) {
+        let c = if d < 256 { (d + 7) / 8 * 8 } else { d };
+        if c < e {
+            e = c;
+        }
+    }
+    if e > d { e - d } else { 0 }
+}
+
+/// Moves the dot on by `k` (the fast-forward's jump).
+#[total]
+fn jump(ppu: &mut Ppu, k: u16)
+    requires { ppu.old.dot + k ≤ 339 }
+    ensures { ppu.new ≡ record ppu.old { dot = ppu.old.dot + k } }
+{
+    ppu.dot = ppu.dot + k;
+}
+
+/// `n` PPU dots. Quiet stretches (`quiet`) are jumped over; every other dot runs `dot_step`.
 #[total]
 pub fn dots(ppu: &mut Ppu, image: &Cartridge, n: u64)
     ensures { ppu.new ≡ timing.dots n ppu.old image.now }
 {
     let mut done: u64 = 0;
     while done < n {
-        dot_step(ppu, image);
-        done += 1;
+        let q = quiet(ppu, image) as u64;
+        let k = if q < n - done { q } else { n - done };
+        if k > 0 {
+            jump(ppu, k as u16);
+            done += k;
+        } else {
+            dot_step(ppu, image);
+            done += 1;
+        }
     }
 }
 

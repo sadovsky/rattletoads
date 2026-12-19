@@ -32,7 +32,7 @@ during Phases 0-5. Every number links to the file it comes from.
 ## Proof coverage
 
 **What is proved.** `bazel build //core:nes` exits 0 only if every function in `core/src/` meets its
-contract against `spec/specs/`: 270 `#[total]` functions. The proved contracts:
+contract against `spec/specs/`: 272 `#[total]` functions. The proved contracts:
 
 | Area | Spec | Implementation | Status |
 |---|---|---|---|
@@ -108,23 +108,24 @@ Builds the compiler refused, or runs that failed, each recorded with its fix:
 
 ## Size: handwritten proof lines against spec and implementation
 
-Counted 2026-12-19 without blank and comment lines.
+Counted 2026-12-19 without blank and comment lines, after the dot fast-forward.
 
 | What | Lines |
 |---|---|
 | Specification (`spec/specs/*.antt`) | 1,100 (1,740 with comments); 38 of them generated from `spec/opcodes.csv` |
-| Implementation (`core/src/*.rt`) | 4,028, of which 682 are run-time tests and 263 generated (opcode dispatch, cycle table) |
-| Contract and ghost lines inside the implementation (`requires`, `ensures`, `invariant`, `decreases`, `ghost`) | 619 |
-| Handwritten proofs (`core/proofs/*.antt`) | 274: `Lib.antt` 200 (lemmas and answers), `Invariants.antt` 74 (loop invariants) |
+| Implementation (`core/src/*.rt`) | 4,070, of which 682 are run-time tests and 263 generated (opcode dispatch, cycle table) |
+| Contract and ghost lines inside the implementation (`requires`, `ensures`, `invariant`, `decreases`, `ghost`) | 623 |
+| Handwritten proofs (`core/proofs/*.antt`) | 356: `Lib.antt` 282 (lemmas and answers), `Invariants.antt` 74 (loop invariants) |
 | Harness glue (`harness/*/src/*.rt`) | 797 |
 | Tooling (`tools/*.py`, `tools/*.sh`) | 1,122 |
 
-So the handwritten proof is about 7% of the implementation, or about 22% counting the contracts written
+So the handwritten proof is about 9% of the implementation, or about 24% counting the contracts written
 inline. Most of it is:
 
 - bit-level carry and overflow lemmas (Phase 1: 62 lines);
 - defining-equation lemmas and loop invariants for the PPU's recursions (Phase 3: about 130);
-- the replay loop (57).
+- the replay loop (57);
+- the dot fast-forward (86).
 
 ## Mutation testing
 
@@ -132,6 +133,9 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 `bazel build //core:nes` refuses it.
 
 - **Full rerun for this page** (all 17 lists, 3 parallel worker trees, 2,471 s, 19:55 to 20:36 UTC): **220 of 220 refused**, 0 accepted (`results/results-md/mutants-parallel.txt`, per-list results and logs in `results/results-md/mutants/`).
+- **Added since:** the dot fast-forward added 11 timing mutants. The timing list was rerun after it
+  (partial rerun, changed file only): 35 of 35 refused. So there are 231 mutants in all; the next full
+  rerun will count them together.
 - **Equivalent mutants:** one, `first-stops-at-63` (Phase 5), was documented and replaced by one that
   changes behaviour.
 - **Probe crate:** Phase 0 adds 4 mutants on it (`results/phase0/`).
@@ -212,14 +216,16 @@ review" in the queue):
 
 | Workload | Before Phase 5 | Optimised build (O3), with the bus log in the spec |
 |---|---|---|
-| W1: Maze certificate check (1,216 frames) | 6.89 s | 1.95 s |
+| W1: Maze certificate check (1,216 frames) | 6.89 s | 1.95 s; 1.70 s with the dot fast-forward |
 | W2: 3,000 frames of a blargg ROM, frames written | 16.97 s (177 frames/s) | 4.91 s (611 frames/s) |
 | W4: proof check of `//core:nes` | 12.8 s | 12.9-14.0 s (depends on machine load) |
 
 - **Real time** is 60 frames a second, so the proved emulator runs about 10× faster than real time.
 - **Speed-ups:**
   - O3 code generation under the same theorem;
-  - a proved change to the sprite scan, which starts from the line's first sprite in range.
+  - a proved change to the sprite scan, which starts from the line's first sprite in range;
+  - the dot fast-forward (step 3): about 15% more, 86 proof lines, no spec change
+    (`results/phase5/optimizations.md`).
 - **Logging off costs nothing measurable.**
 
 ## Proof maintenance
@@ -235,6 +241,7 @@ What carrying changes through the proofs cost:
 | Bus access log (BL1) | 0 proof lines, first build |
 | RP8 start state and frame boundary | 1 literal and 1 goal name; one hand-computed unit test adjusted |
 | Phase 5 sprite scan optimisation | about 30 proof lines (2 induction lemmas) |
+| Phase 5 dot fast-forward | 86 proof lines, 29 min, 9 builds (3 hit grind's case-split limit) |
 
 Mutant reruns after each change cost more than the proofs. A full rerun takes about 41 minutes; partial
 reruns of the changed files' lists take 7-9 minutes.
@@ -294,6 +301,6 @@ Not run as a controlled experiment. Two indications:
 - **Parallel mutant workers** gave no speed-up on the shared machine.
 - **The Thwaite predicate** (level 1 survived) holds even without firing; a score predicate is stronger.
 - **Power-on state** is fitted to one emulator (RP8). Hardware varies: palette and alignment.
-- **Not attempted yet:** the dot fast-forward (Phase 5 step 3), other mappers, audio, undocumented
-  opcodes.
+- **The dot fast-forward gave only about 15%**, because jumps stay short while rendering.
+- **Not attempted yet:** other mappers, audio, undocumented opcodes.
 - **The spec review has not started.** Every "proved" above means "proved against an unreviewed spec".

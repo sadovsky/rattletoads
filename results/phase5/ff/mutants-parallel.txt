@@ -1,0 +1,2 @@
+worker 0: mutants-timing done (35 refused) at 22:29:58
+all lists: 35 refused, 0 accepted, 471 s with 1 workers
