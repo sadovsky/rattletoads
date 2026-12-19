@@ -152,6 +152,20 @@ Choices in it that need review:
 | R-E | No sprites on line 0 follows from the Y + 1 rule; the pre-render line does no sprite work. | As hardware. |
 | R-F | CHR RAM power-on contents are zero (hardware: unspecified). | Deterministic runs; test ROMs load CHR before use. |
 
+### Replay certificates (`Replay.antt`, Phase 4, proposed 2026-12-19, before it was built on)
+
+What it adds: what a replay certificate means. `valid rom trace n address value` is true when `parse`
+accepts the image, the machine from `boot` runs n frames of the trace on `tick`, and CPU RAM at
+`address` holds `value` afterwards. No earlier spec is changed.
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| RP1 | `Replay.antt` | `boot`, `bus_start`, `ppu_start` | Agent decision, awaiting review. The start state is power-on (System.antt) with CPU RAM, PRG RAM, APU registers and the whole PPU zero (P-D), pads released. Real RAM is not zero at power-on, so a certificate holds for this start state only; a game that reads uninitialised RAM may behave differently on hardware. | Harness convention since Phase 2; NESdev "CPU power up state" (RAM contents unreliable) | the harnesses `nes_frames`, `blargg` start the same way |
+| RP2 | `Replay.antt` | `frame`, `frame_from` | Agent decision, awaiting review. A frame boundary is the first instruction boundary with PPU scanline ≥ 241 after one with scanline < 241 (vblank start, rounded to an instruction). Frame 0 runs from power-on. This is how `nes_frames` cuts frames; reference emulators cut at a different point in the frame (libretro cores at the end of their `retro_run`), so frame numbers can differ by about one from theirs. | NESdev "PPU frame timing" | refcompare: our frames line up with Mesen/Nestopia at offset -2..-1 (`results/phase3/refcompare.md`) |
+| RP3 | `Replay.antt` | `with_pad`, `replay` | Agent decision, awaiting review. Trace byte k is `pad1` (bit 0 A … 7 Right, the order the shift register reports) for the whole of frame k, set at the frame boundary; bytes past the end are 0; controller 2 stays released. Real input changes whenever the player presses; a movie format (e.g. BizHawk's) also changes input once per frame, at a point set by the emulator. | NESdev "Standard controller" | homebrew/maze trace wins on Mesen and Nestopia (frame 1215) |
+| RP4 | `Replay.antt` | `frame_fuel` | A frame that does not reach a boundary within 30,000 instructions makes the certificate invalid. Never reached on a running NES: a frame is 29,781 CPU cycles and an instruction at least 2; NMI and DMA only add cycles. Makes the definition total; it can only reject, never accept, a trace. | NESdev "Cycle reference chart" | — |
+| RP5 | `Replay.antt` | `holds`, `valid` | The completion predicate is one CPU RAM byte (address mod 2048) equal to a value, read without side effects. The ROM's identity is its bytes; the SHA-256 written in a certificate file is checked by the unproved CLI glue, outside the proof. | — | — |
+
 ### Cartridge (iNES)
 
 | # | File | Item | Claim | Source | Evidence |

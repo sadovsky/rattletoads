@@ -1,0 +1,96 @@
+-- Replay certificates (Phase 4). AWAITING HUMAN REVIEW (docs/review-queue.md, RP-lines).
+--
+-- A certificate names an iNES image (by its bytes; the SHA-256 in the certificate file is checked
+-- outside the proof), a controller trace, a frame count n and a completion predicate. It is valid when
+-- the image is accepted by `parse`, the machine started from `boot` runs n frames of the trace on the
+-- system step `tick`, and the predicate holds on the state reached.
+--
+-- * Start (`boot`): power-on (System.antt) with CPU RAM, PRG RAM and the APU registers zero, both pads
+--   released, the strobe low, no DMA pending, and the PPU at power-up as P-D (every field zero: frame
+--   buffer, OAM, VRAM, palette, CHR RAM, scanline 0, dot 0). Real RAM at power-on is not zero; a
+--   certificate is valid for this start state only.
+-- * Frames: a frame boundary is the first instruction boundary at which the PPU's scanline is 241 or
+--   more (vblank has begun) when at the previous boundary it was below 241. Frame k runs from the
+--   boundary that ends frame k-1 (power-on for frame 0) to the next boundary.
+-- * Input: the trace byte k is the controller 1 state (`Bus.pad1`: bit 0 A, 1 B, 2 Select, 3 Start,
+--   4 Up, 5 Down, 6 Left, 7 Right) set at the start of frame k and held for the whole frame; bytes
+--   past the end of the trace read as 0 (no buttons). Controller 2 stays released.
+-- * A frame that does not reach a boundary within `frame_fuel` instructions, or meets an opcode that
+--   `step` does not define, ends the replay without a state (the certificate is then invalid). A frame
+--   is at most 29,781 CPU cycles (89,342 dots) and an instruction at least 2 cycles, so a frame that
+--   reaches vblank needs well under 30,000 instructions; the fuel only makes the definition total.
+-- * Predicate: the CPU RAM byte at an address (taken mod 2048) equals a value.
+
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌&&◌
+from native.List use get_or, replicate
+from Prim.Native.Nat use suc, zero
+from Rattle.hardware.specs.Cpu use Machine, Memory, flat, machine, nes
+from Rattle.hardware.specs.Ppu use Ppu
+from Rattle.hardware.specs.Bus use Bus
+from Rattle.hardware.specs.Cartridge use Cartridge, Parsed, accepted, parse, rejected
+from Rattle.hardware.specs.System use power_on
+from Rattle.hardware.specs.Timing use tick
+
+abbrev pub ppu_start : Ppu
+ppu_start = record {
+  ctrl = 0; mask = 0; status = 0; oam_addr = 0; oam = replicate 256 0; v = 0; t = 0; x = 0; w = false;
+  buffer = 0; latch = 0; vram = replicate 2048 0; palette = replicate 32 0; chr_ram = replicate 8192 0;
+  scanline = 0; dot = 0; odd = false; nmi_line = false; nmi_pending = false; suppress = false;
+  frame = replicate 61440 0; hit_dot = 0; overflow_dot = 0 }
+
+abbrev pub bus_start : Cartridge → Bus
+bus_start cart = record {
+  ram = replicate 2048 0; prg_ram = replicate 8192 0; cart = cart; ppu = ppu_start; apu = replicate 24 0;
+  pad1 = 0; pad2 = 0; shift1 = 0; shift2 = 0; strobe = false; dma_pending = false; dma_page = 0 }
+
+abbrev pub boot : Cartridge → Machine
+boot cart = power_on (nes (bus_start cart))
+
+abbrev pub scanline_of : Memory → ℕ
+scanline_of (flat bytes) = 0
+scanline_of (nes bus) = bus.ppu.scanline
+
+abbrev pub padded : ℕ → Memory → Memory
+padded p (flat bytes) = flat bytes
+padded p (nes bus) = nes (record bus { pad1 = p })
+
+abbrev pub with_pad : ℕ → Machine → Machine
+with_pad p m = machine m.cpu (padded p m.memory)
+
+abbrev pub frame_fuel : ℕ
+frame_fuel = 30000
+
+-- The rest of a frame: `o` is the state after an instruction, `visible` whether the scanline was below
+-- 241 at the boundary before it, `fuel` the instructions still allowed.
+unfoldable pub frame_from : ℕ → Bool → Option Machine → Option Machine
+frame_from zero visible o = None
+frame_from (suc fuel) visible None = None
+frame_from (suc fuel) visible (Some m) =
+  cond (visible && not (ltb (scanline_of m.memory) 241)) (Some m)
+    (frame_from fuel (ltb (scanline_of m.memory) 241) (tick m))
+
+-- One frame from a boundary (or power-on) with pad p held.
+abbrev pub frame : ℕ → Machine → Option Machine
+frame p m = frame_from frame_fuel (ltb (scanline_of m.memory) 241) (tick (with_pad p m))
+
+-- n frames of the trace, starting with frame k.
+unfoldable pub replay : ℕ → List ℕ → ℕ → Option Machine → Option Machine
+replay zero trace k o = o
+replay (suc n) trace k None = None
+replay (suc n) trace k (Some m) = replay n trace (suc k) (frame (get_or trace k 0) m)
+
+abbrev pub ram_byte : Memory → ℕ → ℕ
+ram_byte (flat bytes) a = 0
+ram_byte (nes bus) a = get_or bus.ram (a % 2048) 0
+
+abbrev pub holds : Option Machine → ℕ → ℕ → Bool
+holds None address value = false
+holds (Some m) address value = eqb (ram_byte m.memory address) value
+
+abbrev pub checked : Parsed → List ℕ → ℕ → ℕ → ℕ → Bool
+checked (accepted cart) trace n address value = holds (replay n trace 0 (Some (boot cart))) address value
+checked (rejected why) trace n address value = false
+
+-- The certificate's verdict.
+abbrev pub valid : List ℕ → List ℕ → ℕ → ℕ → ℕ → Bool
+valid rom trace n address value = checked (parse rom) trace n address value

@@ -5,6 +5,7 @@
 pub mod Cartridge
 pub mod Ppu
 pub mod Render
+pub mod Replay
 pub mod Bus
 pub mod Cpu
 pub mod Transfer
