@@ -1,0 +1,148 @@
+== arith
+overflow-wrong-bit: refused by a handwritten proof
+overflow-a-xor-m: refused by a handwritten proof
+carry-threshold: refused with open goals
+carry-ignored: refused with open goals
+sbc-without-complement: refused by a handwritten proof
+adc-izy-wrong-fetch: refused by a handwritten proof
+adc-abx-size: refused by a handwritten proof
+== bus
+ram-mirror-4k: refused by a handwritten proof
+ppu-register-unmirrored: refused by a handwritten proof
+pad-no-open-bus: refused by a handwritten proof
+port2-reads-pad1: refused by a handwritten proof
+touch-shifts-with-strobe: refused by a handwritten proof
+touch-fills-zeros: refused by a handwritten proof
+rom-writable: refused by a handwritten proof
+strobe-no-reload: refused by a handwritten proof
+ram-write-unmirrored: refused by a handwritten proof
+prg-ram-read-offset: refused by a handwritten proof
+prg-ram-read-only: refused by a handwritten proof
+prg-ram-from-5000: refused by a handwritten proof
+ppu-read-no-side-effect: refused by a handwritten proof
+dma-not-requested: refused by a handwritten proof
+dma-wrong-page: refused by a handwritten proof
+== cartridge
+accepts-short: refused by a handwritten proof
+magic-unchecked-byte3: refused by a handwritten proof
+nes2-wrong-bits: refused by a handwritten proof
+accepts-trainer: refused by a handwritten proof
+mapper-low-only: refused by a handwritten proof
+accepts-prg-3: refused by a handwritten proof
+length-without-chr: refused by a handwritten proof
+mirroring-flipped: refused by a handwritten proof
+wrong-reason: refused by a handwritten proof
+chr-at-prg: refused by a handwritten proof
+== compare
+compare-carry-strict: refused by a handwritten proof
+compare-adds: refused by a handwritten proof
+cpx-compares-a: refused by a handwritten proof
+cmp-izy-wrong-fetch: refused by a handwritten proof
+== flow
+sei-clears: refused by a handwritten proof
+branch-unsigned: refused by a handwritten proof
+branch-no-page-cycle: refused by a handwritten proof
+branch-from-opcode: refused by a handwritten proof
+bne-on-z: refused by a handwritten proof
+jmp-ind-no-page-wrap: refused by a handwritten proof
+jmp-abs-cycles: refused by a handwritten proof
+== interrupts
+nmi-pushes-b: refused by a handwritten proof
+nmi-irq-vector: refused by a handwritten proof
+irq-ignores-i: refused by a handwritten proof
+reset-writes-nothing-but-s-by-2: refused by a handwritten proof
+reset-keeps-i: refused by a handwritten proof
+== logic
+and-is-or: refused by a handwritten proof
+eor-is-and: refused by a handwritten proof
+bit-v-mask: refused by a handwritten proof
+bit-z-inverted: refused by a handwritten proof
+bit-changes-a: refused by a handwritten proof
+ora-no-flags: refused by a handwritten proof
+== modify
+asl-carry-bit0: refused by a handwritten proof
+lsr-is-asl: refused by a handwritten proof
+rol-ignores-carry: refused by a handwritten proof
+ror-carry-into-bit6: refused by a handwritten proof
+asl-acc-no-carry: refused by a handwritten proof
+inc-abx-cycles: refused by a handwritten proof
+dec-no-write: refused by a handwritten proof
+ror-zpx-writes-a: refused by a handwritten proof
+dey-decrements-x: refused by a handwritten proof
+rmw-skips-touch: refused by a handwritten proof
+== ppu
+vertical-as-horizontal: refused by a handwritten proof
+palette-no-backdrop-mirror: refused by a handwritten proof
+step-down-16: refused by a handwritten proof
+status-without-latch: refused by a handwritten proof
+status-read-keeps-toggle: refused by a handwritten proof
+status-read-clears-sprite0: refused by a handwritten proof
+palette-read-buffers-palette: refused by a handwritten proof
+buffer-not-updated: refused by a handwritten proof
+fine-x-wrong: refused by a handwritten proof
+second-2006-no-copy: refused by a handwritten proof
+first-2006-keeps-bit14: refused by a handwritten proof
+oam-write-no-increment: refused by a handwritten proof
+oam-attribute-unmasked: refused by a handwritten proof
+write-keeps-latch: refused by a handwritten proof
+palette-write-8-bit: refused by a handwritten proof
+ctrl-one-nametable-bit: refused by a handwritten proof
+suppress-on-any-read: refused by a handwritten proof
+== stack
+push-then-write: refused by a handwritten proof
+pull-before-move: refused by a handwritten proof
+php-without-b: refused by a handwritten proof
+status-no-bit5: refused by a handwritten proof
+plp-takes-b: refused by a handwritten proof
+jsr-pushes-pc-plus-3: refused by a handwritten proof
+jsr-low-first: refused by a handwritten proof
+rts-no-plus-one: refused by a handwritten proof
+brk-no-i: refused by a handwritten proof
+brk-wrong-vector: refused by a handwritten proof
+rti-plus-one: refused by a handwritten proof
+pla-no-flags: refused by a handwritten proof
+== step
+a9-wrong-mode: refused by a handwritten proof
+aa-is-tay: refused by a handwritten proof
+undefined-claims-known: refused by a handwritten proof
+defined-claims-unknown: refused by a handwritten proof
+unknown-changes-cpu: refused by a handwritten proof
+unknown-writes-memory: refused by a handwritten proof
+read-skips-touch: refused by a handwritten proof
+touch-wrong-address: refused by a handwritten proof
+== store
+put-off-by-one: refused by a handwritten proof
+put-sets-flags: refused by a handwritten proof
+sta-abx-cycles: refused by a handwritten proof
+stx-zpy-wrong-index: refused by a handwritten proof
+sty-writes-a: refused by a handwritten proof
+sta-izy-as-izx: refused by a handwritten proof
+== system
+power-on-s: refused by a handwritten proof
+power-on-nmi-vector: refused by a handwritten proof
+power-on-cycles: refused by a handwritten proof
+run-one-extra: refused by a handwritten proof
+run-stop-not-reported: refused by a handwritten proof
+run-counts-failed-step: refused by a handwritten proof
+DONE
+== mutants
+tax-wrong-source: refused by a handwritten proof
+tay-wrong-target: refused by a handwritten proof
+txa-no-flags: refused by a handwritten proof
+tya-pc: refused by a handwritten proof
+tsx-cycles: refused by a handwritten proof
+txs-sets-flags: refused by a handwritten proof
+zn-negative-bound: refused by a handwritten proof
+finish-pc-unwrapped: refused by a handwritten proof
+pointer-high-no-wrap: refused by a handwritten proof
+zpx-no-wrap: refused by a handwritten proof
+word-swapped: refused by a handwritten proof
+cross-threshold: refused by a handwritten proof
+izy-cross-from-high: refused by a handwritten proof
+lda-izy-cycles: refused by a handwritten proof
+ldx-aby-wrong-index: refused by a handwritten proof
+ldy-zpx-size: refused by a handwritten proof
+lda-abs-wrong-register: refused by a handwritten proof
+ldx-imm-cycles: refused by a handwritten proof
+lda-abx-ignores-cross: refused by a handwritten proof
+DONE

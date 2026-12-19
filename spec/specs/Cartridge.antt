@@ -6,7 +6,8 @@
 -- 7 flags: bits 0-1 VS System / PlayChoice-10, bits 2-3 = 2 for NES 2.0, bits 4-7 mapper high nibble.
 -- Bytes 8-15 are not read.
 --
--- Accepted: mapper 0, 1 or 2 PRG units, 1 CHR unit, no trainer, not NES 2.0, not VS/PlayChoice, not
+-- Accepted: mapper 0, 1 or 2 PRG units, 0 or 1 CHR units (0: the board has 8 KiB of CHR RAM, which
+-- the PPU holds; see Ppu.antt), no trainer, not NES 2.0, not VS/PlayChoice, not
 -- four-screen, and a file exactly as long as the header says. Everything else is rejected with the
 -- first reason in this order: too short, bad magic, NES 2.0, console type, trainer, four-screen, mapper,
 -- PRG size, CHR size, length.
@@ -19,6 +20,7 @@ pub record Cartridge : Type 0 where
   pub prg_units : ℕ
   pub vertical : Bool
   pub battery : Bool
+  pub chr_ram : Bool
 
 pub data Rejection : Type 0 where
   too_short : Rejection
@@ -61,16 +63,17 @@ parse rom =
   (cond (bit_set (header rom 6) 8) (rejected four_screen)
   (cond (not (eqb (mapper_of rom) 0)) (rejected (mapper (mapper_of rom)))
   (cond (not (eqb (header rom 4) 1 || eqb (header rom 4) 2)) (rejected (prg_size (header rom 4)))
-  (cond (not (eqb (header rom 5) 1)) (rejected (chr_size (header rom 5)))
+  (cond (not (eqb (header rom 5) 0 || eqb (header rom 5) 1)) (rejected (chr_size (header rom 5)))
   (cond (not (eqb (length rom) (expected_length rom))) (rejected (wrong_length (length rom)))
   (accepted record {
     rom = rom; prg_units = header rom 4;
-    vertical = bit_set (header rom 6) 1; battery = bit_set (header rom 6) 2 }))))))))))
+    vertical = bit_set (header rom 6) 1; battery = bit_set (header rom 6) 2;
+    chr_ram = eqb (header rom 5) 0 }))))))))))
 
 -- The PRG byte for CPU address $8000 + offset (offset < 32768): 16 KiB images are mirrored.
 abbrev pub prg_byte : Cartridge → ℕ → ℕ
 prg_byte cart offset = get_or cart.rom (16 + offset % (16384 * cart.prg_units)) 0
 
--- The CHR byte at PPU address offset (< 8192).
+-- The CHR ROM byte at PPU address offset (< 8192); with CHR RAM the PPU's copy is used instead.
 abbrev pub chr_byte : Cartridge → ℕ → ℕ
 chr_byte cart offset = get_or cart.rom (16 + 16384 * cart.prg_units + offset) 0

@@ -148,6 +148,7 @@ Choices in it that need review:
 | R-C | Sprite overflow has no hardware bug (set exactly when more than 8 sprites are in range, at dot 1 of the line). | The lead's instruction: model the bug only if it is modeled; it is not. |
 | R-D | Sprite evaluation reads OAM as it is at the line's dot 1 (no OAM corruption, no OAMADDR effects during rendering). | Rendering-time OAM quirks are not modeled. |
 | R-E | No sprites on line 0 follows from the Y + 1 rule; the pre-render line does no sprite work. | As hardware. |
+| R-F | CHR RAM power-on contents are zero (hardware: unspecified). | Deterministic runs; test ROMs load CHR before use. |
 
 ### Cartridge (iNES)
 
@@ -157,6 +158,7 @@ Choices in it that need review:
 | R2 | `Cartridge.antt` | `parse` | Header bytes 8-15 are ignored; mirroring from byte 6 bit 0, battery from bit 1. | [NESdev] iNES | T |
 | R3 | `Cartridge.antt` | `prg_byte` | CPU $8000 + o reads ROM byte 16 + (o mod PRG size), so 16 KiB images mirror at $C000. | [NESdev] NROM | N (bus, 16 KiB image), B (32 KiB images), T, M cartridge |
 | R4 | `Cartridge.antt` | `chr_byte` | CHR offset o reads ROM byte 16 + PRG size + o. | [NESdev] iNES | T |
+| R5 | `Cartridge.antt`, `Ppu.antt` | `parse`, `pattern_byte`, `vram_read`, `vram_write` | **Changed 2026-12-19 (Phase 3 increment 4), awaiting human review.** CHR units = 0 is accepted (the file then has no CHR data; length 16 + 16384·PRG) and means 8 KiB of CHR RAM at PPU $0000-$1FFF, held in the PPU, zero at power-on, read and written through $2007 and read by rendering. Replaces R1's "CHR units ≠ 1" rejection by "CHR units not 0 or 1", and P5's "writes do nothing" for CHR RAM carts. | [NESdev] iNES ("Size of CHR ROM in 8 KB units (value 0 means the board uses CHR RAM)"); NROM ("Most emulators support CHR RAM" on NROM though no licensed board had it); PPU memory map | — |
 
 ### Addressing modes
 
