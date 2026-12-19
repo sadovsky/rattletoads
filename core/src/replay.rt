@@ -57,7 +57,7 @@ pub fn frame(cpu: &mut Cpu, memory: &mut Memory, pad: u8) -> bool
     requires { cpu.old.cycles < 2 ^ 61 }
     ensures { result ≡ true → replay.frame pad (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new) }
 {
-    let start = scanline_of(memory) < 241;
+    let start = scanline_of(memory) < 240;
     set_pad(memory, pad);
     if !tick(cpu, memory) {
         return false;
@@ -69,10 +69,10 @@ pub fn frame(cpu: &mut Cpu, memory: &mut Memory, pad: u8) -> bool
             return false;
         }
         let s = scanline_of(memory);
-        if visible && s >= 241 {
+        if visible && s >= 240 {
             return true;
         }
-        visible = s < 241;
+        visible = s < 240;
         fuel -= 1;
         if !tick(cpu, memory) {
             return false;

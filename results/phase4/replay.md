@@ -67,3 +67,11 @@ They cover:
 - the pad (not set, set on pad 2, 1 past the end, pad 2 pressed at boot);
 - the predicate (RAM mask, value ignored);
 - the replay (a skipped frame, fuel 30,001, the scanline of flat memory).
+
+## Start state changed by RP8 (2026-12-19)
+
+Certificates checked before the RP8 commit used the old start state (PPU at scanline 0, dot 0) and
+frame boundary (scanline 241). Since RP8 the PPU starts at dot 28 and frames end at scanline 240, to
+match Mesen frame by frame (user decision; `power-on-fit.md`). Maze's certificate was rechecked under
+the new definitions: VALID, still first true at frame 1,216, and all tamper tests unchanged
+(`rp8/replay-checks.txt`).

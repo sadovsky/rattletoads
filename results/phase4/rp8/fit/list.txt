@@ -1,0 +1,7 @@
+01-basics fixtures/blargg/instr_test-v5/rom_singles/01-basics.nes 150
+01-vbl_basics fixtures/blargg/ppu_vbl_nmi/rom_singles/01-vbl_basics.nes 350
+02-vbl_set_time fixtures/blargg/ppu_vbl_nmi/rom_singles/02-vbl_set_time.nes 360
+01.basics fixtures/blargg/sprite_hit_tests_2005.10.05/01.basics.nes 300
+01-abs_x_wrap fixtures/blargg/instr_misc/rom_singles/01-abs_x_wrap.nes 140
+cpu_timing_test fixtures/blargg/cpu_timing_test6/cpu_timing_test.nes 600
+maze homebrew/maze/maze.nes 300

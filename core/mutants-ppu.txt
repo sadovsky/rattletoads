@@ -21,3 +21,5 @@ ctrl-one-nametable-bit|/pub fn register_write/,/^}/ s/(value % 4) as u16/(value 
 suppress-on-any-read|/pub fn register_touch/,/^}/ s/ppu.suppress = ppu.scanline == 241 \&\& ppu.dot == 1;/ppu.suppress = true;/
 chr-ram-write-ignored|/pub fn vram_write/,/^}/ s/ppu.chr_ram\[a as usize\] = value;//
 chr-ram-not-read|/pub fn pattern_byte/,/^}/ s/if image.chr_ram { ppu.chr_ram\[a as usize\] }/if false { ppu.chr_ram[a as usize] }/
+power-on-dot-27|/pub fn ppu_power_on/,/^}/ s/scanline: 0, dot: 28,/scanline: 0, dot: 27,/
+power-on-dot-0-before-rp8|/pub fn ppu_power_on/,/^}/ s/scanline: 0, dot: 28,/scanline: 0, dot: 0,/

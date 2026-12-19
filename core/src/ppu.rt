@@ -39,7 +39,7 @@ impl Model for Ppu {
     ghost Ppu = { λ ctrl mask status oam_addr oam v t x w buffer latch vram palette chr_ram scanline dot odd nmi_line nmi_pending suppress frame hit_dot overflow_dot. record { ctrl = ctrl; mask = mask; status = status; oam_addr = oam_addr; oam = oam; v = v; t = t; x = x; w = w; buffer = buffer; latch = latch; vram = vram; palette = palette; chr_ram = chr_ram; scanline = scanline; dot = dot; odd = odd; nmi_line = nmi_line; nmi_pending = nmi_pending; suppress = suppress; frame = frame; hit_dot = hit_dot; overflow_dot = overflow_dot } };
 }
 
-/// The PPU at power-up, as the spec's choice P-D: everything zero.
+/// The PPU at power-up, as the spec's choice P-D: everything zero except the dot, 28 (RP8).
 #[total]
 pub fn ppu_power_on() -> Ppu
     ensures { result ≡ replay.ppu_start }
@@ -47,7 +47,7 @@ pub fn ppu_power_on() -> Ppu
     Ppu {
         ctrl: 0, mask: 0, status: 0, oam_addr: 0, oam: [0u8; 256], v: 0, t: 0, x: 0, w: false,
         buffer: 0, latch: 0, vram: [0u8; 2048], palette: [0u8; 32], chr_ram: [0u8; 8192],
-        scanline: 0, dot: 0, odd: false, nmi_line: false, nmi_pending: false, suppress: false,
+        scanline: 0, dot: 28, odd: false, nmi_line: false, nmi_pending: false, suppress: false,
         frame: [0u8; 61440], hit_dot: 0, overflow_dot: 0,
     }
 }

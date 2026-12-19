@@ -1,0 +1,72 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Invocation ID: 5033de0a-ccac-4fbe-b67e-45b79de12f41
+INFO: Analyzed target //core:nes (175 packages loaded, 8338 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: module `Rattle.nes.crate.needs` has no `replay-frame-returns-then-s-ge240-goal` that can be named from here (did you mean `replay-frame-returns-then-s-ge241-goal`?)
+  --> core/proofs/Lib.antt:19:38
+   |
+19 |     render-sprite_scan-returns-goal, replay-frame-returns-then-s-ge240-goal, replay-frame-loop-fuel-preserved-goal,
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+error: prove a part of the goal as a lemma of its own, with fewer hypotheses in reach; name the hypotheses that the call needs after `only`, `grind_qf only (…)`: it then reads no others
+   --> core/proofs/Lib.antt:231:3
+    |
+231 |   grind_qf (frame_from-suc-some (known.loop-fuel.fuel - 1) known.loop-fuel.visible
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind_qf` stopped at its own limit of 4000000 steps (`steps n` at the end of a call of `grind_qf` sets it, up to 12800000), so the goal may hold
+      these don't unfold here, and an `unfolding` line may name them: `frame_from`
+error: `replay-frame` has goals that its tactic doesn't prove
+  --> core/src/replay.rt:56:1
+   |
+56 | pub fn frame(cpu: &mut Cpu, memory: &mut Memory, pad: u8) -> bool
+   | ^
+    given loop-fuel : replay-frame-loop-fuel → Type κ
+    given loop-fuel-measure : replay-frame-loop-fuel-measure → ℕ
+      -- replay-frame-loop-fuel is { this-call : ThisCall; args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; pad : ℕ; }; cpu : MutValue Cpu-Value; cpu-initial : MutValue Cpu-Value; memory : MutValue Memory-Value; memory-initial : MutValue Memory-Value; pad : ℕ; start : Bool; visible : Bool; visible-initial : Bool; fuel : ℕ; fuel-initial : ℕ; }
+      -- replay-frame-loop-fuel-measure is { args : { cpu : Cpu-Value; memory : Memory-Value; pad : ℕ; }; cpu : Cpu-Value; memory : Memory-Value; visible : Bool; fuel : ℕ; }
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; pad : ℕ; }
+      requires : ⟦cpu.old.cycles < 2 ^ 61⟧ where cpu = args.cpu
+      ranges : { pad : args.pad < (2 ^ 8); }
+      scanline_of : { result : ℕ; ensures : { value : ⟦result ≡ replay.scanline_of memory.now⟧ where memory = { now = args.memory.old; }, result = scanline_of.result; }; range : scanline_of.result < (2 ^ 16); }
+      start : { result : Bool; is : start.result ≡ ltb scanline_of.result 240; }
+      borrow-set_pad : { new : Memory-Value; }
+      set_pad : { result : ⊤; ensures : { value : ⟦memory.new ≡ replay.padded pad memory.old⟧ where memory = { old = args.memory.old; new = borrow-set_pad.new; }, pad = args.pad; }; }
+      borrow-tick : { new : Memory-Value; }
+      borrow-tick-2 : { new : Cpu-Value; }
+      tick : { result : Bool; ensures : ⟦known : result ≡ true → timing.tick (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new); unknown : result ≡ false → timing.tick (hw.machine cpu.old memory.old) ≡ None; bounded : cpu.new.cycles ≤ cpu.old.cycles + 528⟧ where cpu = { old = args.cpu.old; new = borrow-tick-2.new; }, memory = { old = borrow-set_pad.new; new = borrow-tick.new; }, result = tick.result; }
+      if-not-tick : { is : tick.result ≡ false; }
+      end-memory : args.memory.new ≡ borrow-tick.new
+      end-cpu : args.cpu.new ≡ borrow-tick-2.new
+      -- no longer known: if-not-tick, end-memory, end-cpu
+      if-not-tick : { is : tick.result ≡ true; }
+      loop-fuel : { cpu : Cpu-Value; memory : Memory-Value; visible : Bool; fuel : ℕ; invariant : replay-frame.loop-fuel { this-call = this-call; args = args; cpu = { old = loop-fuel.cpu; new = args.cpu.new; }; memory = { old = loop-fuel.memory; new = args.memory.new; }; pad = args.pad; start = start.result; visible = loop-fuel.visible; fuel = loop-fuel.fuel; cpu-initial = { old = borrow-tick-2.new; new = args.cpu.new; }; memory-initial = { old = borrow-tick.new; new = args.memory.new; }; visible-initial = start.result; fuel-initial = 30000; }; }
+      ranges-loop-fuel : { fuel : loop-fuel.fuel < (2 ^ 64); }
+      loop-fuel-test : { is : 0 < loop-fuel.fuel; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : loop-fuel.cpu ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-cycles : { is : ((1 * (2 ^ 61)) % (2 ^ 64)) ≤ fields_of-cpu.cycles; }
+      end-memory : args.memory.new ≡ loop-fuel.memory
+      end-cpu : args.cpu.new ≡ loop-fuel.cpu
+      -- no longer known: if-cycles, end-memory, end-cpu
+      if-cycles : { is : fields_of-cpu.cycles < ((1 * (2 ^ 61)) % (2 ^ 64)); }
+      scanline_of-s : { result : ℕ; ensures : { value : ⟦result ≡ replay.scanline_of memory.now⟧ where memory = { now = loop-fuel.memory; }, result = scanline_of-s.result; }; range : scanline_of-s.result < (2 ^ 16); }
+      if-visible : { is : loop-fuel.visible ≡ true; }
+      if-s-ge241 : { is : 241 ≤ scanline_of-s.result; }
+      end-memory : args.memory.new ≡ loop-fuel.memory
+      end-cpu : args.cpu.new ≡ loop-fuel.cpu
+    goal returns-then-s-ge241, line 73 : ⟦result ≡ true → replay.frame pad (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new)⟧ where cpu = args.cpu, memory = args.memory, pad = args.pad, result = true
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use replay-frame-returns-then-s-ge241-goal
+      pub replay-frame-returns-then-s-ge241 {𝓁} : replay-frame-returns-then-s-ge241-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      replay-frame-returns-then-s-ge241 known = grind_qf
+found 3 errors
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 52.244s, Critical Path: 39.72s
+INFO: 12 processes: 65 action cache hit, 3 internal, 9 linux-sandbox.
+ERROR: Build did NOT complete successfully

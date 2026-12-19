@@ -16,7 +16,7 @@ from Rattle.nes.crate.needs use
     render-draw-loop-x-init-goal, render-draw-loop-x-preserved-goal, render-ninth-returns-then-seen-eq8-goal,
     render-ninth-loop-i-preserved-goal, render-ninth-returns-goal, render-sprite_scan-returns-then-not-seen-lt8-goal,
     render-sprite_scan-returns-then-sprite_pixel-ne0-goal, render-sprite_scan-loop-i-preserved-goal,
-    render-sprite_scan-returns-goal, replay-frame-returns-then-s-ge241-goal, replay-frame-loop-fuel-preserved-goal,
+    render-sprite_scan-returns-goal, replay-frame-returns-then-s-ge240-goal, replay-frame-loop-fuel-preserved-goal,
     replay-replay-loop-k-preserved-goal, replay-replay-returns-goal, render-first_in_range-loop-i-preserved-goal,
     render-draw-put-requires-goal
 from Prim.Native.Nat use suc, zero
@@ -208,7 +208,7 @@ render-ninth-returns known = grind_qf (ninth-zero known.loop-i.i known.loop-i.se
 -- The replay recursions (Replay.antt), unfoldable.
 pub frame_from-suc-some : (f : ℕ) → (v : Bool) → (m : Machine) →
   frame_from (suc f) v (Some m) ≡
-    cond (v && not (ltb (scanline_of m.memory) 241)) (Some m) (frame_from f (ltb (scanline_of m.memory) 241) (tick m))
+    cond (v && not (ltb (scanline_of m.memory) 240)) (Some m) (frame_from f (ltb (scanline_of m.memory) 240) (tick m))
 unfolding frame_from
 frame_from-suc-some f v m = refl
 
@@ -221,8 +221,8 @@ pub replay-suc-some : (n : ℕ) → (t : List ℕ) → (k : ℕ) → (m : Machin
 unfolding replay
 replay-suc-some n t k m = refl
 
-pub replay-frame-returns-then-s-ge241 {𝓁} : replay-frame-returns-then-s-ge241-goal {𝓁}
-replay-frame-returns-then-s-ge241 known =
+pub replay-frame-returns-then-s-ge240 {𝓁} : replay-frame-returns-then-s-ge240-goal {𝓁}
+replay-frame-returns-then-s-ge240 known =
   grind_qf (frame_from-suc-some (known.loop-fuel.fuel - 1) known.loop-fuel.visible
     (machine known.loop-fuel.cpu known.loop-fuel.memory))
 

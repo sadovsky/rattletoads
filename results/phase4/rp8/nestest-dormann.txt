@@ -1,0 +1,6 @@
+trace: 5004 instructions, STOP unknown opcode 04 $02=00 $03=00
+state compared before each of 5004 instructions: all agree
+opcodes.csv: 149 official opcodes in the log checked (mnemonic, size, cycles in range): all agree
+decimal tests: trap pc=3477 a=33 x=0E y=FF s=FB instructions=26764029 cycles=84024454 watch=2A
+PASS: all binary tests (test_case $2A at the decimal tests)
+PASS: decimal ADC traps at $3477, as expected without BCD

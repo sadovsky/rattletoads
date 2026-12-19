@@ -1,0 +1,7 @@
+01-basics | mesen 1/150 exact, 1/150 outside $100-$1FF | nestopia 1/150 exact, 1/150 outside $100-$1FF
+01-vbl_basics | mesen 264/350 exact, 346/350 outside $100-$1FF | nestopia 175/350 exact, 340/350 outside $100-$1FF
+02-vbl_set_time | mesen 175/360 exact, 302/360 outside $100-$1FF | nestopia 151/360 exact, 263/360 outside $100-$1FF
+01.basics | mesen 260/300 exact, 275/300 outside $100-$1FF | nestopia 260/300 exact, 275/300 outside $100-$1FF
+01-abs_x_wrap | mesen 1/140 exact, 1/140 outside $100-$1FF | nestopia 1/140 exact, 1/140 outside $100-$1FF
+cpu_timing_test | mesen 34/600 exact, 36/600 outside $100-$1FF | nestopia 36/600 exact, 36/600 outside $100-$1FF
+maze | mesen 157/300 exact, 300/300 outside $100-$1FF | nestopia 157/300 exact, 300/300 outside $100-$1FF

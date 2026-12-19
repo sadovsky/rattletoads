@@ -1,0 +1,47 @@
+INFO: Invocation ID: 50a860aa-6bc5-4ae0-a962-053b2ebb4e3d
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `replay-ram_byte` has goals that its tactic doesn't prove
+  --> core/src/replay.rt:45:1
+   |
+45 | pub fn ram_byte(memory: &Memory, address: u16) -> u8
+   | ^
+      this-call : ThisCall
+      args : { memory : RefValue Memory-Value; address : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { address : args.address < (2 ^ 16); }
+      in-Nes : { field-0 : bus-Bus-Value; is : args.memory.now ≡ Memory-make-Nes in-Nes.field-0; }
+      fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; is : in-Nes.field-0 ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log; }
+      ranges-fields_of-nes : { nes-ram-length : length fields_of-nes.ram ≡ 2048; nes-ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.ram; nes-prg_ram-length : length fields_of-nes.prg_ram ≡ 8192; nes-prg_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.prg_ram; nes-apu-length : length fields_of-nes.apu ≡ 24; nes-apu-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.apu; nes-pad1 : fields_of-nes.pad1 < (2 ^ 8); nes-pad2 : fields_of-nes.pad2 < (2 ^ 8); nes-shift1 : fields_of-nes.shift1 < (2 ^ 8); nes-shift2 : fields_of-nes.shift2 < (2 ^ 8); nes-dma_page : fields_of-nes.dma_page < (2 ^ 8); nes-log-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 64)) (λ item. NoFact) fields_of-nes.log; }
+      -- no longer known: in-Nes, fields_of-nes, ranges-fields_of-nes
+      match-memory : { value : ℕ; branch :
+      | inl way
+        in-Flat : { field-0 : List ℕ; is : args.memory.now ≡ Memory-make-Flat in-Flat.field-0; }
+        value-is : match-memory.value ≡ 0
+      | inr way
+        in-Nes : { field-0 : bus-Bus-Value; is : args.memory.now ≡ Memory-make-Nes in-Nes.field-0; }
+        fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; is : in-Nes.field-0 ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log; }
+        ranges-fields_of-nes : { nes-ram-length; nes-ram-items; nes-prg_ram-length; nes-prg_ram-items; nes-apu-length; nes-apu-items; nes-pad1; nes-pad2; nes-shift1; nes-shift2; nes-dma_page; nes-log-facts; }
+        element-nes-ram : { value : ℕ; is : get_elem? fields_of-nes.ram (args.address % 1024) ≡ Some element-nes-ram.value; }
+        ranges-nes-ram : { value : element-nes-ram.value < (2 ^ 8); }
+        value-is : match-memory.value ≡ element-nes-ram.value
+      }
+      ranges-match-memory : { value : match-memory.value < (2 ^ 8); }
+    goal returns, line 51 : ⟦result ≡ replay.ram_byte memory.now address⟧ where memory = args.memory, address = args.address, result = match-memory.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use replay-ram_byte-returns-goal
+      pub replay-ram_byte-returns {𝓁} : replay-ram_byte-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      replay-ram_byte-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 21.031s, Critical Path: 19.36s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

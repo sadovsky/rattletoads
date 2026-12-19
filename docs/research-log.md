@@ -364,3 +364,22 @@
     the disk cache.
   - From now on: during an increment, only the changed files' lists are rerun; the full rerun happens
     at each phase exit and before any report with a total.
+
+## 2026-12-19 — RP8: power-on PPU position fitted to Mesen (user decision)
+
+- **Method.** Each core's CPU RAM was dumped after every frame on seven ROMs. Our start line, dot and
+  frame cut were then searched so that RAM is equal at the **same frame number from frame 0**.
+- **Mesen** fits exactly at scanline 0, dot 28 (or 61, 94, 127: an 11-cycle period), with frames
+  ending at scanline 240. It matches every frame of six ROMs, including Maze. Its source agrees (reset
+  to line −1 dot 340, then 8 reset cycles with the PPU clocked).
+- **Nestopia** fits no single position, even with frame shifts; its differences are mostly in the
+  stack page. It is still closer to the new state than to the old one at equal frame numbers.
+- **RP7's inference was wrong.** It read the shell byte's offset as a start near vblank; the offset
+  came from the dot and the frame cut.
+- **NESdev** ("top of the picture") supports Mesen's line 0.
+- **Carry-through cost was small.**
+  - The proof changed only a literal and a goal name.
+  - One unit test (a hand-computed vblank race) counted from dot 0 and was made independent of the
+    power-on dot.
+  - No blargg ROM changed result; all 27 screen PNGs are identical.
+  - Maze's certificate holds unchanged (same trace, same 1,216 frames).

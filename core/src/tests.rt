@@ -593,6 +593,12 @@ fn vblank_loop(nop: bool) -> u64 {
     code[k] = 0x2C; code[k + 1] = 0x02; code[k + 2] = 0x20; code[k + 3] = 0x10; code[k + 4] = 0xFB;
     code[k + 5] = 0x02;
     let (mut cpu, mut memory) = power_on(nes_program(code));
+    // The race arithmetic below counts from a PPU at dot 0; power-on starts at dot 28 since RP8, so
+    // this test puts the PPU back at dot 0 (it tests the read race, not the power-on position).
+    match &mut memory {
+        Memory::Nes(bus) => bus.ppu.dot = 0,
+        Memory::Flat(_) => check(false),
+    }
     check(ticks(&mut cpu, &mut memory, 100_000));
     match &memory {
         Memory::Nes(bus) => check(bus.ppu.scanline == 241 && bus.ppu.status / 128 == 0),

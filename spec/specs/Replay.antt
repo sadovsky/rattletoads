@@ -7,10 +7,12 @@
 --
 -- * Start (`boot`): power-on (System.antt) with CPU RAM, PRG RAM and the APU registers zero, both pads
 --   released, the strobe low, no DMA pending, and the PPU at power-up as P-D (every field zero: frame
---   buffer, OAM, VRAM, palette, CHR RAM, scanline 0, dot 0). Real RAM at power-on is not zero; a
---   certificate is valid for this start state only.
--- * Frames: a frame boundary is the first instruction boundary at which the PPU's scanline is 241 or
---   more (vblank has begun) when at the previous boundary it was below 241. Frame k runs from the
+--   buffer, OAM, VRAM, palette, CHR RAM, scanline 0) except the dot, 28 (RP8: fitted so that CPU RAM
+--   equals Mesen's frame by frame from frame 0; user decision 2026-12-19). Real RAM at power-on is not
+--   zero; a certificate is valid for this start state only.
+-- * Frames: a frame boundary is the first instruction boundary at which the PPU's scanline is 240 or
+--   more (the picture is finished) when at the previous boundary it was below 240 (RP8: where Mesen
+--   ends a frame; before RP8 it was 241). Frame k runs from the
 --   boundary that ends frame k-1 (power-on for frame 0) to the next boundary.
 -- * Input: the trace byte k is the controller 1 state (`Bus.pad1`: bit 0 A, 1 B, 2 Select, 3 Start,
 --   4 Up, 5 Down, 6 Left, 7 Right) set at the start of frame k and held for the whole frame; bytes
@@ -35,7 +37,7 @@ abbrev pub ppu_start : Ppu
 ppu_start = record {
   ctrl = 0; mask = 0; status = 0; oam_addr = 0; oam = replicate 256 0; v = 0; t = 0; x = 0; w = false;
   buffer = 0; latch = 0; vram = replicate 2048 0; palette = replicate 32 0; chr_ram = replicate 8192 0;
-  scanline = 0; dot = 0; odd = false; nmi_line = false; nmi_pending = false; suppress = false;
+  scanline = 0; dot = 28; odd = false; nmi_line = false; nmi_pending = false; suppress = false;
   frame = replicate 61440 0; hit_dot = 0; overflow_dot = 0 }
 
 abbrev pub bus_start : Cartridge → Bus
@@ -62,17 +64,17 @@ abbrev pub frame_fuel : ℕ
 frame_fuel = 30000
 
 -- The rest of a frame: `o` is the state after an instruction, `visible` whether the scanline was below
--- 241 at the boundary before it, `fuel` the instructions still allowed.
+-- 240 at the boundary before it, `fuel` the instructions still allowed.
 unfoldable pub frame_from : ℕ → Bool → Option Machine → Option Machine
 frame_from zero visible o = None
 frame_from (suc fuel) visible None = None
 frame_from (suc fuel) visible (Some m) =
-  cond (visible && not (ltb (scanline_of m.memory) 241)) (Some m)
-    (frame_from fuel (ltb (scanline_of m.memory) 241) (tick m))
+  cond (visible && not (ltb (scanline_of m.memory) 240)) (Some m)
+    (frame_from fuel (ltb (scanline_of m.memory) 240) (tick m))
 
 -- One frame from a boundary (or power-on) with pad p held.
 abbrev pub frame : ℕ → Machine → Option Machine
-frame p m = frame_from frame_fuel (ltb (scanline_of m.memory) 241) (tick (with_pad p m))
+frame p m = frame_from frame_fuel (ltb (scanline_of m.memory) 240) (tick (with_pad p m))
 
 -- n frames of the trace, starting with frame k.
 unfoldable pub replay : ℕ → List ℕ → ℕ → Option Machine → Option Machine

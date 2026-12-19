@@ -1,8 +1,11 @@
 //! `nes_frames ROM FRAMES OUT` runs an NROM image from power-on with no input on the proved system step
 //! `tick` and, at each of the first FRAMES frame boundaries, appends to OUT the frame buffer (61,440
 //! NES colour bytes, row by row) and the 2,048 bytes of CPU RAM. A frame boundary is the first
-//! instruction boundary at which the PPU has reached scanline 241 (the start of vblank) since the last
+//! instruction boundary at which the PPU has reached scanline 240 (the picture is finished; Replay.antt RP8) since the last
 //! one. Prints one line with the frame count and CPU cycles. I/O glue only.
+//! Experiment options (RP7 fitting): `nes_frames ROM FRAMES OUT LINE DOT ODD CUT` starts the PPU at
+//! scanline LINE, dot DOT, odd frame if ODD is 1, and cuts frames when the scanline reaches CUT
+//! (default 240, as Replay.antt since RP8) instead.
 
 #![targets("x86_64-linux")]
 
@@ -41,8 +44,21 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    let mut ppu = ppu_power_on();
+    let mut cut: u16 = 240;
+    if words.len() > 6 {
+        let line = words[3].parse::<u16>().unwrap_or(0);
+        let dot = words[4].parse::<u16>().unwrap_or(0);
+        if line < 262 && dot < 341 {
+            ppu.scanline = line;
+            ppu.dot = dot;
+        }
+        ppu.odd = words[5] == "1";
+        let c = words[6].parse::<u16>().unwrap_or(240);
+        if c < 262 { cut = c; }
+    }
     let bus = Bus {
-        ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
+        ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu, apu: [0u8; 24],
         pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(),
     };
     let (mut cpu, mut memory) = power_on(Memory::Nes(bus));
@@ -56,7 +72,7 @@ fn main() -> ExitCode {
             break;
         }
         if let Memory::Nes(bus) = &memory {
-            let visible = bus.ppu.scanline < 241;
+            let visible = bus.ppu.scanline < cut;
             if was_visible && !visible {
                 out.extend_from_slice(&bus.ppu.frame);
                 let mut a: u16 = 0;

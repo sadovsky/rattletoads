@@ -1,0 +1,17 @@
+INFO: Invocation ID: f8af2ad9-d77f-4418-95e3-d90f06018b9d
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: prove a part of the goal as a lemma of its own, with fewer hypotheses in reach; name the hypotheses that the call needs after `only`, `grind_qf only (…)`: it then reads no others
+   --> core/proofs/Lib.antt:226:3
+    |
+226 |   grind_qf (frame_from-suc-some (known.loop-fuel.fuel - 1) known.loop-fuel.visible
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind_qf` stopped at its own limit of 4000000 steps (`steps n` at the end of a call of `grind_qf` sets it, up to 12800000), so the goal may hold
+      these don't unfold here, and an `unfolding` line may name them: `frame_from`
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 32.872s, Critical Path: 30.58s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully
