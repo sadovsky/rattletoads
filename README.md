@@ -164,7 +164,7 @@ flowchart LR
 | Phase | State |
 |---|---|
 | 0. Toolchain feasibility | Compiler bootstrapped (4 h 43 min, largest process 7.3 GiB, on 16 shared cores). Probe crate **proved** by `bazel build //phase0`; broken variants are refused. Upstream's `cat` rechecked with AnTT alone. |
-| 1. Verified 2A03 CPU | All 151 documented opcodes, with decode and step: **proved** (a few short handwritten proofs for bit tricks), 104 mutants refused, run-time tests pass. Differential check against nestest.log: all 5,004 states agree. NMI, IRQ and reset entries proved too. Spec awaiting human review. |
+| 1. Verified 2A03 CPU | All 151 documented opcodes, with decode and step: **proved** (a few short handwritten proofs for bit tricks), 81 mutants refused (all rerun on the final code), run-time tests pass. Differential check against nestest.log: all 5,004 states agree. NMI, IRQ and reset entries proved too. Spec awaiting human review. |
 | 2–5 | Not started. |
 
 ## What is here

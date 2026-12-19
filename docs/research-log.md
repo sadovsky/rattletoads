@@ -82,7 +82,7 @@
   upstream's `test_bit` lemmas: bit 7 of a byte is `leb 128`, and an OR with a bit that is clear is
   addition. The status byte and PLP/RTI avoid bit operations (sums, and `p / 2^k % 2`) and needed
   nothing by hand. Branch offsets, page-cross cycles and JMP (ind)'s page wrap closed by the tactic.
-- **Mutants:** 104 in all, every one refused; those that hit a handwritten proof fail in that proof,
+- **Mutants:** 81 in all (76 before the interrupt entries), every one refused, and all rerun on the final code; those that hit a handwritten proof fail in that proof,
   which `tools/mutants.sh` now counts as a refusal.
 - **Run-time tests** found two mistakes, both in the tests: the unknown-opcode test used $00, which is
   now BRK, and a PHP test forgot that `reset()` sets I. No spec change.
@@ -103,3 +103,7 @@
 - **Later:** the NMI, IRQ and reset entries are proved (`core::nmi`, `irq`, `reset`, reusing BRK's
   push sequence), with 5 mutants refused and a run-time test. When the CPU takes them is left to the
   bus work in Phase 2.
+- **Correction:** an earlier note and the first report to the lead gave 104 mutants; the count is 81
+  (the per-family numbers were added up wrongly). Rerunning every list on the final code found one
+  stale mutant: `undefined-claims-known` edited the $00 arm, which is now BRK. It now edits $02 and is
+  refused.
