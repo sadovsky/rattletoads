@@ -64,6 +64,35 @@ with the reviewer's name and date.
 | `spec/specs/Arith.antt` | The D flag is stored but has no effect: the 2A03 has no decimal mode. |
 | `spec/specs/Stack.antt` | The entries are separate functions; when the CPU takes them (interrupt lines, sampling on the last cycle, NMI edge detection, BRK/NMI hijacking) is not modeled yet. |
 
+### Phase 2 memory model (proposed 2026-12-19, before it is built on)
+
+**What it replaces.** In Phase 1 the CPU spec's memory is a plain `List ℕ` of 65,536 bytes: `byte_at`
+reads it with no side effects and `write` sets one byte. That is exact for nestest's automation mode
+and Dormann's test, and wrong for the NES, where RAM is 2 KiB mirrored four times, ROM ignores writes,
+and some reads change state (the controller ports shift on each read).
+
+**What it becomes.** `Cpu.antt` gets `data Memory = flat (List ℕ) | nes Bus`, and every instruction
+spec takes a `Memory` where it took a `List ℕ`:
+
+- `byte_at memory a` becomes a read **without** side effects: the flat list, or the NES address map.
+- `write memory a v` becomes a bus write: the flat list, or RAM (mirrored), a register, or nothing for
+  ROM.
+- New: `touch memory a` applies a read's side effect. Instructions apply it once, at their data
+  access: the effective address of every read mode (LDA, ADC, CMP, BIT, ... and the read half of
+  read-modify-write). It is a no-op on `flat` memory and on every NES address but the controller ports.
+- The `flat` variant keeps Phase 1's meaning exactly, so its proofs, nestest and Dormann still apply to
+  it. The NES variant is a second machine, the one Phase 2 builds.
+
+**Choices in it that need review:**
+
+1. Side effects come only from the instruction's data access. Opcode, operand, pointer and stack reads
+   are taken to have none; that is wrong only for code or pointers in register space.
+2. Each instruction touches its data address once, after the address is computed, and before its
+   write. Dummy reads and the RMW dummy write are not modeled (they are Phase 3's cycle-level bus).
+3. Immediate mode "touches" PC + 1, which is ROM or RAM in practice, so it has no effect.
+4. PPU and APU registers are marked abstractions in Phase 2: writes are stored, reads return a value
+   that the host supplies or 0, with no side effects. They become real in Phase 3.
+
 ## Reviewed
 
 None yet.
