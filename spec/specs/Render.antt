@@ -1,0 +1,195 @@
+-- PPU rendering: background, sprites and the frame buffer, plus the scroll updates of v while
+-- rendering. AWAITING HUMAN REVIEW (docs/review-queue.md, R-lines).
+--
+-- Sources: NESdev wiki "PPU rendering", "PPU scrolling" (v updates at dots 8..256, 256, 257, 280-304,
+-- 328, 336), "PPU nametables", "PPU attribute tables", "PPU pattern tables", "PPU OAM" (sprite
+-- bytes, 8x16 sprites), "PPU sprite priority", "PPU sprite evaluation", "PPUSTATUS" (sprite 0 hit,
+-- overflow), "PPUMASK" (enables, left-column clipping).
+--
+-- The model (choices R-A..R-E in the review queue):
+--   * Each visible line (0-239) is drawn whole at its dot 1, from v and fine X as they are then. The
+--     PPU has fetched two tiles ahead of v at that point (the coarse X increments at dots 328 and 336
+--     of the line before), so the line starts two tiles before v's coarse X. Scroll changes between
+--     lines take effect; changes in the middle of a line do not.
+--   * A pixel's colour is the palette byte its index selects: 0 (the backdrop, $3F00) when both
+--     background and sprite are transparent. The frame buffer holds these colours (0-63), row by row.
+--     Grayscale and colour emphasis bits are not applied.
+--   * Sprites: on line s, sprite i is in range when its Y byte y has y + 1 <= s < y + 1 + height. For
+--     each pixel, OAM is scanned in order; only the first 8 sprites in range take part; the first
+--     with an opaque pixel there gives the sprite pixel, with its priority bit (so a lower-numbered
+--     sprite behind the background still hides higher-numbered ones, as on hardware).
+--   * Sprite 0 hit is set at dot x + 1 of the first x where sprite 0's opaque pixel meets an opaque
+--     background pixel (x <> 255, both enabled, neither clipped).
+--   * Sprite overflow is set at dot 1 of a line with more than 8 sprites in range. The hardware's
+--     buggy search (which misses some cases and finds false ones) is not modeled.
+
+from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
+from native.List use get_or, set
+from Prim.Native.Nat use suc, zero
+from Rattle.hardware.specs.Cartridge use Cartridge, chr_byte
+from Rattle.hardware.specs.Ppu use Ppu, coarse_x, coarse_y, fine_y, nametable, palette_index, scroll, vram_read
+
+-- Mask bits.
+abbrev pub show_bg : Ppu → Bool
+show_bg ppu = eqb (ppu.mask / 8 % 2) 1
+
+abbrev pub show_sprites : Ppu → Bool
+show_sprites ppu = eqb (ppu.mask / 16 % 2) 1
+
+abbrev pub bg_left : Ppu → Bool
+bg_left ppu = eqb (ppu.mask / 2 % 2) 1
+
+abbrev pub sprites_left : Ppu → Bool
+sprites_left ppu = eqb (ppu.mask / 4 % 2) 1
+
+-- Bit (7 - k) of a pattern byte: pixel k of its row, leftmost first.
+abbrev pub bit_masks : List ℕ
+bit_masks = [ 128, 64, 32, 16, 8, 4, 2, 1 ]
+
+abbrev pub pattern_bit : ℕ → ℕ → ℕ
+pattern_bit byte k = byte / get_or bit_masks k 1 % 2
+
+-- The 2-bit pixel at column k of the pattern row at CHR address a (low plane at a, high at a + 8).
+abbrev pub pattern_pixel : Cartridge → ℕ → ℕ → ℕ
+pattern_pixel cart a k = pattern_bit (chr_byte cart a) k + 2 * pattern_bit (chr_byte cart (a + 8)) k
+
+-- Background: the palette index (0 = transparent, else 4 · attribute + pixel) at screen x.
+abbrev pub bg_column : Ppu → ℕ → ℕ
+bg_column ppu x = coarse_x ppu.v + 62 + (x + ppu.x) / 8
+
+abbrev pub bg_table : Ppu → ℕ → ℕ
+bg_table ppu x = nametable ppu.v / 2 * 2 + (nametable ppu.v % 2 + bg_column ppu x / 32) % 2
+
+abbrev pub bg_tile : Ppu → Cartridge → ℕ → ℕ
+bg_tile ppu cart x =
+  vram_read ppu cart (8192 + bg_table ppu x * 1024 + coarse_y ppu.v * 32 + bg_column ppu x % 32)
+
+abbrev pub bg_attribute : Ppu → Cartridge → ℕ → ℕ
+bg_attribute ppu cart x =
+  vram_read ppu cart (8192 + bg_table ppu x * 1024 + 960 + coarse_y ppu.v / 4 * 8 + bg_column ppu x % 32 / 4)
+    / (cond (eqb (coarse_y ppu.v / 2 % 2) 1) 16 1 * cond (eqb (bg_column ppu x % 32 / 2 % 2) 1) 4 1) % 4
+
+abbrev pub bg_pixel : Ppu → Cartridge → ℕ → ℕ
+bg_pixel ppu cart x =
+  pattern_pixel cart (ppu.ctrl / 16 % 2 * 4096 + bg_tile ppu cart x * 16 + fine_y ppu.v) ((x + ppu.x) % 8)
+
+abbrev pub bg_index : Ppu → Cartridge → ℕ → ℕ
+bg_index ppu cart x =
+  cond (not (show_bg ppu) || (ltb x 8 && not (bg_left ppu)) || eqb (bg_pixel ppu cart x) 0) 0
+    (4 * bg_attribute ppu cart x + bg_pixel ppu cart x)
+
+-- Sprites. OAM bytes of sprite i: Y, tile, attributes, X.
+abbrev pub height : Ppu → ℕ
+height ppu = cond (eqb (ppu.ctrl / 32 % 2) 1) 16 8
+
+abbrev pub oam_byte : Ppu → ℕ → ℕ → ℕ
+oam_byte ppu i k = get_or ppu.oam (4 * i + k) 0
+
+abbrev pub in_range : Ppu → ℕ → ℕ → Bool
+in_range ppu i s = not (ltb s (oam_byte ppu i 0 + 1)) && ltb s (oam_byte ppu i 0 + 1 + height ppu)
+
+-- The row of sprite i drawn on line s, after vertical flip (attribute bit 7).
+abbrev pub sprite_row : Ppu → ℕ → ℕ → ℕ
+sprite_row ppu i s = cond (eqb (oam_byte ppu i 2 / 128) 1)
+  (height ppu - 1 - (s - (oam_byte ppu i 0 + 1))) (s - (oam_byte ppu i 0 + 1))
+
+-- The CHR address of that row: 8x8 sprites use the table in ctrl bit 3; 8x16 sprites take the table
+-- from tile bit 0 and use tiles (tile - bit 0) and that + 1 for the top and bottom halves.
+abbrev pub sprite_address : Ppu → ℕ → ℕ → ℕ
+sprite_address ppu i s = cond (eqb (height ppu) 16)
+  (oam_byte ppu i 1 % 2 * 4096 + (oam_byte ppu i 1 / 2 * 2 + sprite_row ppu i s / 8) * 16 + sprite_row ppu i s % 8)
+  (ppu.ctrl / 8 % 2 * 4096 + oam_byte ppu i 1 * 16 + sprite_row ppu i s)
+
+-- Sprite i's 2-bit pixel at screen x on line s (0 when x is outside it); attribute bit 6 flips it.
+abbrev pub sprite_pixel : Ppu → Cartridge → ℕ → ℕ → ℕ → ℕ
+sprite_pixel ppu cart i s x =
+  cond (ltb x (oam_byte ppu i 3) || not (ltb x (oam_byte ppu i 3 + 8))) 0
+    (pattern_pixel cart (sprite_address ppu i s)
+      (cond (eqb (oam_byte ppu i 2 / 64 % 2) 1) (7 - (x - oam_byte ppu i 3)) (x - oam_byte ppu i 3)))
+
+-- The sprite result for a pixel, as one number: palette index (16 + 4 · palette + pixel, or 0) +
+-- 64 if behind the background + 128 if it is sprite 0.
+abbrev pub sprite_found : Ppu → Cartridge → ℕ → ℕ → ℕ → ℕ
+sprite_found ppu cart i s x =
+  16 + oam_byte ppu i 2 % 4 * 4 + sprite_pixel ppu cart i s x + oam_byte ppu i 2 / 32 % 2 * 64
+    + cond (eqb i 0) 128 0
+
+-- The scan of OAM for a pixel, from sprite i with `seen` sprites in range before it, `fuel` sprites
+-- left to look at.
+unfoldable pub sprite_scan : ℕ → ℕ → ℕ → Ppu → Cartridge → ℕ → ℕ → ℕ
+sprite_scan zero i seen ppu cart s x = 0
+sprite_scan (suc fuel) i seen ppu cart s x =
+  cond (in_range ppu i s)
+    (cond (ltb seen 8)
+      (cond (eqb (sprite_pixel ppu cart i s x) 0) (sprite_scan fuel (i + 1) (seen + 1) ppu cart s x)
+        (sprite_found ppu cart i s x))
+      0)
+    (sprite_scan fuel (i + 1) seen ppu cart s x)
+
+abbrev pub sprite_at : Ppu → Cartridge → ℕ → ℕ → ℕ
+sprite_at ppu cart s x =
+  cond (not (show_sprites ppu) || (ltb x 8 && not (sprites_left ppu))) 0 (sprite_scan 64 0 0 ppu cart s x)
+
+-- The pixel: its colour, and whether it is a sprite 0 hit.
+abbrev pub pixel_index : Ppu → Cartridge → ℕ → ℕ → ℕ
+pixel_index ppu cart s x =
+  cond (eqb (sprite_at ppu cart s x % 64) 0) (bg_index ppu cart x)
+    (cond (eqb (bg_index ppu cart x) 0) (sprite_at ppu cart s x % 64)
+      (cond (eqb (sprite_at ppu cart s x / 64 % 2) 1) (bg_index ppu cart x) (sprite_at ppu cart s x % 64)))
+
+abbrev pub colour : Ppu → ℕ → ℕ
+colour ppu index = get_or ppu.palette (palette_index (16128 + index)) 0 % 64
+
+abbrev pub hit_at : Ppu → Cartridge → ℕ → ℕ → Bool
+hit_at ppu cart s x = eqb (sprite_at ppu cart s x / 128) 1 && not (eqb (sprite_at ppu cart s x % 64) 0)
+  && not (eqb (bg_index ppu cart x) 0) && not (eqb x 255)
+
+-- Drawing pixel x of line s: the frame buffer entry, and the dot of the line's first sprite 0 hit.
+abbrev pub put : Ppu → Cartridge → ℕ → ℕ → Ppu
+put ppu cart s x = record ppu {
+  frame = set ppu.frame (s * 256 + x) (colour ppu (pixel_index ppu cart s x));
+  hit_dot = cond (eqb ppu.hit_dot 0 && hit_at ppu cart s x) (x + 1) ppu.hit_dot }
+
+-- The first n pixels of line s.
+unfoldable pub draw : ℕ → Ppu → Cartridge → ℕ → Ppu
+draw zero ppu cart s = ppu
+draw (suc n) ppu cart s = put (draw n ppu cart s) cart s n
+
+-- How many of the first n sprites are in range of line s.
+unfoldable pub in_range_count : ℕ → Ppu → ℕ → ℕ
+in_range_count zero ppu s = 0
+in_range_count (suc n) ppu s = in_range_count n ppu s + cond (in_range ppu n s) 1 0
+
+-- Line s drawn at its dot 1: the pixels, then overflow if more than 8 sprites are in range (with
+-- rendering on).
+abbrev pub render_line : Ppu → Cartridge → Ppu
+render_line ppu cart = record (draw 256 (record ppu { hit_dot = 0 }) cart ppu.scanline) {
+  status = cond ((show_bg ppu || show_sprites ppu) && ltb 8 (in_range_count 64 ppu ppu.scanline))
+             (ppu.status / 64 * 64 + 32 + ppu.status % 32) ppu.status }
+
+-- The scroll updates of v while rendering (NESdev "PPU scrolling").
+abbrev pub increment_x : ℕ → ℕ
+increment_x v = cond (eqb (coarse_x v) 31)
+  (scroll (fine_y v) (nametable v / 2 * 2 + (1 - nametable v % 2)) (coarse_y v) 0) (v + 1)
+
+abbrev pub increment_y : ℕ → ℕ
+increment_y v = cond (ltb (fine_y v) 7) (v + 4096)
+  (cond (eqb (coarse_y v) 29) (scroll 0 ((nametable v + 2) % 4) 0 (coarse_x v))
+  (cond (eqb (coarse_y v) 31) (scroll 0 (nametable v) 0 (coarse_x v))
+  (scroll 0 (nametable v) (coarse_y v + 1) (coarse_x v))))
+
+abbrev pub copy_x : ℕ → ℕ → ℕ
+copy_x v t = scroll (fine_y v) (nametable v / 2 * 2 + nametable t % 2) (coarse_y v) (coarse_x t)
+
+abbrev pub copy_y : ℕ → ℕ → ℕ
+copy_y v t = scroll (fine_y t) (nametable t / 2 * 2 + nametable v % 2) (coarse_y t) (coarse_x v)
+
+-- v after the dot (scanline, dot) runs, with rendering on, on a visible or the pre-render line.
+abbrev pub scrolled : Ppu → ℕ
+scrolled ppu =
+  cond (eqb ppu.dot 256) (increment_y (increment_x ppu.v))
+  (cond ((eqb (ppu.dot % 8) 0 && ltb 0 ppu.dot && ltb ppu.dot 256) || eqb ppu.dot 328 || eqb ppu.dot 336)
+    (increment_x ppu.v)
+  (cond (eqb ppu.dot 257) (copy_x ppu.v ppu.t)
+  (cond (eqb ppu.scanline 261 && not (ltb ppu.dot 280) && not (ltb 304 ppu.dot)) (copy_y ppu.v ppu.t)
+  ppu.v)))

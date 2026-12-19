@@ -119,6 +119,36 @@ Choices in it that need review:
 | T-H | NMI does not hijack BRK or IRQ vectoring (an NMI during BRK's cycles waits for the next instruction boundary). | cpu_interrupts_v2 2-nmi_and_brk matches its table until the hijack rows. |
 | T-I | The Reset button resets the CPU only; the PPU's reset ($2000/$2001 cleared, writes ignored for a frame) is not modeled. | The cpu_reset ROMs pass without it. |
 
+### Rendering (`Render.antt`, Phase 3 increment 3, proposed 2026-12-19)
+
+What it adds: the frame buffer and the rendering-time behaviour of v, sprite 0 hit and overflow (no
+earlier spec had them). `dot_step` now takes the cartridge (for CHR) and draws each visible line.
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| RN1 | `Render.antt` | `bg_column`, `bg_table`, `bg_tile` | Background pixel x of a line uses tile column (v's coarse X − 2 + (x + fine X) / 8), wrapping into the horizontally adjacent nametable, coarse Y and fine Y of v, nametable byte at $2000 + table·$400 + coarse Y·32 + column. | [NESdev] PPU scrolling; PPU rendering (two tiles prefetched) | — |
+| RN2 | `Render.antt` | `bg_attribute` | Attribute byte at $23C0 + table·$400 + (coarse Y / 4)·8 + column / 4; its 2-bit field selected by bit 1 of coarse Y (shift 4) and bit 1 of the column (shift 2). | [NESdev] PPU attribute tables | — |
+| RN3 | `Render.antt` | `pattern_pixel`, `bg_pixel` | A pattern row's pixel k is bit 7 − k of the low plane byte plus 2 × that bit of the high plane (8 bytes later); background tiles come from the table in ctrl bit 4, row = fine Y. | [NESdev] PPU pattern tables | — |
+| RN4 | `Render.antt` | `bg_index`, `sprite_at` | mask bit 3 shows background, bit 4 sprites; bits 1 and 2 show them in the leftmost 8 pixels. | [NESdev] PPUMASK | — |
+| RN5 | `Render.antt` | `in_range`, `sprite_row`, `height` | Sprite i (OAM bytes 4i..4i+3: Y, tile, attributes, X) is on line s when Y + 1 ≤ s < Y + 1 + height (8, or 16 with ctrl bit 5); attribute bit 7 flips it vertically. | [NESdev] PPU OAM | — |
+| RN6 | `Render.antt` | `sprite_address` | 8x8 sprites use the pattern table in ctrl bit 3; 8x16 sprites take the table from tile bit 0 and tiles (tile & $FE), (tile & $FE) + 1 for the top and bottom halves. | [NESdev] PPU OAM ("byte 1") | — |
+| RN7 | `Render.antt` | `sprite_pixel`, `sprite_found` | Sprite pixels cover X..X+7; attribute bit 6 flips horizontally; palette = 4 + attribute bits 0-1 (index 16 + 4·palette + pixel); attribute bit 5 puts it behind the background. | [NESdev] PPU OAM | — |
+| RN8 | `Render.antt` | `sprite_scan`, `pixel_index` | Only the first 8 sprites in range (OAM order) are drawn; the lowest-numbered opaque sprite pixel wins, then a behind-background sprite shows only where the background is transparent. | [NESdev] PPU sprite priority; PPU sprite evaluation | — |
+| RN9 | `Render.antt` | `colour` | A pixel's colour is the palette byte of its index; index 0 (transparent everywhere) is the backdrop $3F00. | [NESdev] PPU palettes | — |
+| RN10 | `Render.antt`, `Timing.antt` | `hit_at`, `put`, `status_after` | Sprite 0 hit: set at dot x + 1 of the first x where sprite 0's opaque pixel meets an opaque background pixel, x ≠ 255; cleared at (261, 1). | [NESdev] PPUSTATUS ("Sprite 0 hit") | — |
+| RN11 | `Render.antt` | `render_line`, `in_range_count` | Sprite overflow is set (with rendering on) on a line with more than 8 sprites in range. | [NESdev] PPUSTATUS; PPU sprite evaluation | — |
+| RN12 | `Render.antt` | `increment_x`, `increment_y`, `copy_x`, `copy_y`, `scrolled` | With rendering on, on lines 0-239 and 261: coarse X increments at dots 8, 16, …, 256, 328, 336 (wrapping into the next nametable); Y increments at dot 256 (fine Y, then coarse Y, 29 → 0 with a vertical nametable switch, 31 → 0 without); dot 257 copies t's horizontal bits to v; dots 280-304 of line 261 copy t's vertical bits. | [NESdev] PPU scrolling | — |
+
+Choices in it that need review:
+
+| # | Choice | Reason |
+|---|---|---|
+| R-A | Each visible line is drawn whole at its dot 1, from v and fine X as they are then: scroll or register changes in the middle of a line take effect only from the next line. | Line-at-a-time keeps each loop small; mid-line effects are rare in NROM games. |
+| R-B | The frame buffer holds palette bytes (NES colours 0-63); grayscale and emphasis bits (mask 0, 5-7) are not applied; with rendering off the line is the backdrop colour (not the colour at v when v points into the palette). | Simplicity; the host can apply grayscale/emphasis later. |
+| R-C | Sprite overflow has no hardware bug (set exactly when more than 8 sprites are in range, at dot 1 of the line). | The lead's instruction: model the bug only if it is modeled; it is not. |
+| R-D | Sprite evaluation reads OAM as it is at the line's dot 1 (no OAM corruption, no OAMADDR effects during rendering). | Rendering-time OAM quirks are not modeled. |
+| R-E | No sprites on line 0 follows from the Y + 1 rule; the pre-render line does no sprite work. | As hardware. |
+
 ### Cartridge (iNES)
 
 | # | File | Item | Claim | Source | Evidence |
