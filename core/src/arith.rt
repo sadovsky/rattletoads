@@ -9,14 +9,14 @@ ghost { use Rattle.hardware.specs.Arith as arith };
 
 /// Signed overflow of a + m = r: the operands agree in sign and the result does not.
 #[total]
-fn overflow(a: u8, m: u8, r: u8) -> bool
+pub fn overflow(a: u8, m: u8, r: u8) -> bool
     ensures { result ≡ arith.overflow_of a m r }
 {
     ((a ^ r) & (m ^ r) & 0x80) != 0
 }
 
 #[total]
-fn add_with_carry(cpu: &mut Cpu, value: u8)
+pub fn add_with_carry(cpu: &mut Cpu, value: u8)
     ensures { cpu.new ≡ arith.add_with_carry cpu.old value }
 {
     let sum = (cpu.a as u16) + (value as u16) + (if cpu.c { 1 } else { 0 });

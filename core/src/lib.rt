@@ -34,6 +34,8 @@ mod system;
 pub use system::*;
 mod replay;
 pub use replay::*;
+mod unofficial;
+pub use unofficial::*;
 #[cfg(test)]
 mod tests;
 pub use step::step;
@@ -72,7 +74,7 @@ impl Model for Cpu {
 #[total]
 fn finish(cpu: &mut Cpu, size: u16, taken: u64)
     requires { cpu.old.cycles < 2 ^ 63 }
-    requires { taken < 8 }
+    requires { taken < 9 }
     ensures { cpu.new ≡ hw.finish cpu.old size taken }
 {
     cpu.pc = cpu.pc.wrapping_add(size);

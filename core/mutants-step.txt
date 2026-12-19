@@ -12,3 +12,7 @@ read-skips-touch|s/lda_zp(cpu, memory); touch(memory, address);/lda_zp(cpu, memo
 touch-wrong-address|s/let address = absolute(cpu, memory); adc_abs(cpu, memory); touch(memory, address);/let address = zero_page(cpu, memory); adc_abs(cpu, memory); touch(memory, address);/
 lda-abx-no-dummy-read|/0xBD =>/ s/if crossed { dummy_touch(memory, first, crossed); }//
 cmp-izy-dummy-always|/0xD1 =>/ s/if crossed { dummy_touch(memory, first, crossed); }/dummy_touch(memory, first, crossed);/
+unofficial-lax-no-touch|s/lax_zp(cpu, memory); touch(memory, address);/lax_zp(cpu, memory);/
+unofficial-eb-as-adc|s/0xEB => { let address = immediate(cpu, memory); sbc_imm(cpu, memory);/0xEB => { let address = immediate(cpu, memory); adc_imm(cpu, memory);/
+unofficial-ign-abx-always-dummy|s/if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.x).0; ign_abx/dummy_touch(memory, first, crossed); let address = absolute_indexed(cpu, memory, cpu.x).0; ign_abx/
+unofficial-ab-defined-as-ign|s/0xAB => return false,/0xAB => { let address = immediate(cpu, memory); ign_imm(cpu, memory); touch(memory, address); return true; }/

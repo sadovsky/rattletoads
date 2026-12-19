@@ -20,7 +20,7 @@ system-run = record {
     (run now.limit (machine now.args.cpu.old now.args.memory.old)
        ≡ shifted now.done (run (now.limit - now.done) (machine now.cpu.old now.memory.old)))
     × (now.done ≤ now.limit)
-    × (now.cpu.old.cycles + 7 * (now.limit - now.done) < 2 ^ 63);
+    × (now.cpu.old.cycles + 8 * (now.limit - now.done) < 2 ^ 63);
   loop-done-measure = λ now. now.limit - now.done;
 }
 

@@ -1,0 +1,2 @@
+frames 6000; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+RAM: 1357 of 6000 frames match the core's RAM within 3 frames; first unmatched: 0; bytes differing in the last frame at every offset: none

@@ -56,7 +56,7 @@ contract against `spec/specs/`: 272 `#[total]` functions. The proved contracts:
 - audio synthesis (APU registers are stored only);
 - the APU frame IRQ and DMC;
 - mappers other than 0;
-- undocumented opcodes;
+- the 20 unstable or jamming unofficial opcodes (12 JAMs, $8B, $AB, $93, $9B, $9C, $9E, $9F, $BB): undefined, the step stops on them;
 - open-bus behaviour;
 - sub-cycle timing (see the trusted computing base and TG1).
 
@@ -144,14 +144,15 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 
 | Check | Result | File |
 |---|---|---|
-| nestest (CPU state before each instruction) | 5,004 of 5,004 states agree; 149 official opcodes' size and cycles agree | `results/phase1/nestest`, rerun after every change (latest `results/phase4/rp8/nestest-dormann.txt`) |
+| nestest (CPU state before each instruction) | the whole log: 8,991 of 8,991 states agree, flat and NES memory (5,004 official, then the unofficial part); size and cycles agree for 149 official and 76 unofficial opcodes | `results/phase6/unofficial/nestest.txt` (official part before: `results/phase4/rp8/nestest-dormann.txt`) |
 | Klaus Dormann 6502 functional test | all binary-mode tests pass; decimal mode traps as expected (no BCD on the 2A03) | same |
-| blargg ROMs that report at $6000 | 22 pass | `results/phase4/rp8/blargg.txt` |
+| blargg ROMs that report at $6000 | 30 pass (22 before unofficial opcodes; now also instr_test 02, 04, 05, 06, 08, 09 and cpu_dummy_writes oam, ppumem). instr_test 03 and 07 stop at $AB and $9C, unstable opcodes left undefined | `results/phase6/unofficial/blargg.txt` |
 | blargg ROMs that report on screen | 25 of 27 pass | `results/phase3/blargg-screen.md` |
 | blargg: known failures | ppu_vbl_nmi 10 (T-G); instr_timing 1-2 and cpu_interrupts 1, 3-5 (APU length counter and IRQs not modelled); cpu_interrupts 2 (NMI hijacking BRK, T-H); instr_misc 04 and cpu_exec_space (APU, open bus); sprite_overflow 3 and 4 (overflow timing, the hardware bug R-C) | `results/phase3/blargg.md`, `blargg-screen.md` |
 | Mesen, frame by frame from frame 0, at equal frame numbers (after RP8) | RAM exact in every frame on 01-basics, ppu_vbl_nmi 01/02, sprite_hit 01, instr_misc 01, Maze; cpu_timing_test 566/600 | `results/phase4/power-on-fit.md` |
 | Mesen and Nestopia, every blargg ROM (refcompare) | pictures identical on every passing ROM | `results/phase4/rp8/refcompare.txt` |
 | Mesen, Thwaite with input, 5,300 frames | RAM (outside the stack page) equal in 5,299, pictures in 5,294 | `results/phase4/thwaite-compare.txt` |
+| Unofficial ANC/ALR/ARR/AXS over every operand, A and carry (our MIT ROM `homebrew/unoffcheck`) | final RAM identical on Mesen and Nestopia at every offset | `results/phase6/unofficial/unoffcheck-*.txt` |
 | Certificates | Maze VALID (1,216 frames), Thwaite VALID (3,428 frames); every tampered variant INVALID | `results/phase4/rp8/replay-checks.txt`, `results/phase4/thwaite-checks.txt` |
 
 ## Specification defects
@@ -302,5 +303,5 @@ Not run as a controlled experiment. Two indications:
 - **The Thwaite predicate** (level 1 survived) holds even without firing; a score predicate is stronger.
 - **Power-on state** is fitted to one emulator (RP8). Hardware varies: palette and alignment.
 - **The dot fast-forward gave only about 15%**, because jumps stay short while rendering.
-- **Not attempted yet:** other mappers, audio, undocumented opcodes.
+- **Not attempted yet:** audio. Unofficial opcodes: the 85 stable ones are done (2026-12-19); the 20 unstable ones stay undefined.
 - **The spec review has not started.** Every "proved" above means "proved against an unreviewed spec".

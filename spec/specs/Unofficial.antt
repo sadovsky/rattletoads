@@ -1,0 +1,109 @@
+-- The stable unofficial (undocumented) opcodes of the NMOS 6502 in the 2A03. AWAITING HUMAN REVIEW
+-- (docs/review-queue.md, U-lines).
+--
+-- Sources: [NESdev] "CPU unofficial opcodes" and "Programming with unofficial opcodes" (the wiki);
+-- 6502_cpu.txt (nesdev.org, by John West and Marko Mäkelä), whose cycle tables put LAX and NOP among
+-- the read instructions, SLO, SRE, RLA, RRA, ISB and DCP among the read-modify-write instructions of
+-- every mode they have, and SAX among the stores; undocumented_opcodes.txt (nesdev.org, Freddy Offenga).
+-- spec/opcodes-unofficial.csv lists the encodings, sizes and cycles.
+--
+-- Each one reuses an official instruction's frame:
+-- - LAX: a read (as LDA), loading A and X; N and Z from the byte.
+-- - NOP with an operand ("IGN"/"SKB"): a read whose value is dropped; the read's side effect happens
+--   (the wiki: "Reads from memory at the specified address and ignores the value"); no flags.
+-- - SAX: a store (as STA) of A AND X; no flags (the wiki: "As with STA and STX, no flags are
+--   affected"; undocumented_opcodes.txt lists N,Z, which the wiki and 6502_cpu.txt do not support).
+-- - SLO, RLA, SRE, RRA, DCP, ISB: read-modify-write (as ASL, ROL, LSR, ROR, DEC, INC: the extra read
+--   in indexed modes, the double write), whose new byte then feeds ORA, AND, EOR, ADC, CMP, SBC.
+--   RRA's ADC uses the carry that ROR shifted out.
+-- - ANC, ALR, ARR, AXS (immediate only): ANC = AND, then C = N. ALR = AND, then LSR A. ARR = AND,
+--   then ROR A, with C = bit 6 and V = bit 6 XOR bit 5 of the result. AXS: X = (A AND X) − byte, with
+--   N, Z, C as CMP of (A AND X) with the byte (C = no borrow); V unchanged.
+-- - $EB is SBC immediate: the table maps it to the official SBC.
+--
+-- Not specified here (they stay unknown opcodes, on which `step` says nothing): the jam opcodes
+-- ($02, $12, ..., $F2), and those the sources call unpredictable or describe only loosely: ANE ($8B),
+-- LXA ($AB), SHA ($93, $9F), SHX ($9E), SHY ($9C), TAS ($9B), LAS ($BB).
+
+from RattleGenerated.Prelude use Bool, List, bit_and, bit_or, bit_xor, cond, eqb, leb, not, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
+from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, finish, negative_of, with_zn
+from Rattle.hardware.specs.Modes use Mode, fetch, read_taken, size
+from Rattle.hardware.specs.Arith use add_with_carry
+from Rattle.hardware.specs.Compare use compare
+from Rattle.hardware.specs.Logic use bit6_of, with_a
+from Rattle.hardware.specs.Modify use carried, modify, rotate_left, rotate_right, shift_left, shift_right, shifted
+from Rattle.hardware.specs.Store use store
+
+abbrev pub lax : Mode → Cpu → Memory → Cpu
+lax mode cpu memory = finish
+  (with_zn (record cpu { a = fetch mode cpu memory; x = fetch mode cpu memory }) (fetch mode cpu memory))
+  (size mode) (read_taken mode cpu memory)
+
+abbrev pub ign : Mode → Cpu → Memory → Cpu
+ign mode cpu memory = finish cpu (size mode) (read_taken mode cpu memory)
+
+abbrev pub sax : Mode → Cpu → Memory → Machine
+sax mode cpu memory = store (bit_and cpu.a cpu.x) mode cpu memory
+
+abbrev pub slo : Mode → Cpu → Memory → Machine
+slo = modify
+  (λ cpu value. with_a (record cpu { c = carried shift_left value }) (bit_or cpu.a (shifted shift_left cpu.c value)))
+  (λ cpu value. shifted shift_left cpu.c value)
+
+abbrev pub rla : Mode → Cpu → Memory → Machine
+rla = modify
+  (λ cpu value. with_a (record cpu { c = carried rotate_left value }) (bit_and cpu.a (shifted rotate_left cpu.c value)))
+  (λ cpu value. shifted rotate_left cpu.c value)
+
+abbrev pub sre : Mode → Cpu → Memory → Machine
+sre = modify
+  (λ cpu value. with_a (record cpu { c = carried shift_right value }) (bit_xor cpu.a (shifted shift_right cpu.c value)))
+  (λ cpu value. shifted shift_right cpu.c value)
+
+abbrev pub rra : Mode → Cpu → Memory → Machine
+rra = modify
+  (λ cpu value. add_with_carry (record cpu { c = carried rotate_right value }) (shifted rotate_right cpu.c value))
+  (λ cpu value. shifted rotate_right cpu.c value)
+
+abbrev pub dcp : Mode → Cpu → Memory → Machine
+dcp = modify (λ cpu value. compare cpu cpu.a ((value + 255) % 256)) (λ cpu value. (value + 255) % 256)
+
+abbrev pub isb : Mode → Cpu → Memory → Machine
+isb = modify (λ cpu value. add_with_carry cpu (255 - (value + 1) % 256)) (λ cpu value. (value + 1) % 256)
+
+-- Bit 5 of a byte.
+abbrev pub bit5_of : ℕ → Bool
+bit5_of value = leb 32 (value % 64)
+
+abbrev pub anc_value : Cpu → ℕ → Cpu
+anc_value cpu value = record (with_a cpu (bit_and cpu.a value)) { c = negative_of (bit_and cpu.a value) }
+
+abbrev pub alr_value : Cpu → ℕ → Cpu
+alr_value cpu value = with_a (record cpu { c = eqb (bit_and cpu.a value % 2) 1 }) (bit_and cpu.a value / 2)
+
+abbrev pub arr_result : Cpu → ℕ → ℕ
+arr_result cpu value = bit_and cpu.a value / 2 + cond cpu.c 128 0
+
+abbrev pub arr_value : Cpu → ℕ → Cpu
+arr_value cpu value = with_a (record cpu {
+    c = bit6_of (arr_result cpu value);
+    v = cond (bit6_of (arr_result cpu value)) (not (bit5_of (arr_result cpu value))) (bit5_of (arr_result cpu value))
+  }) (arr_result cpu value)
+
+abbrev pub axs_value : Cpu → ℕ → Cpu
+axs_value cpu value = with_zn (record cpu {
+    x = (bit_and cpu.a cpu.x + 256 - value) % 256;
+    c = leb value (bit_and cpu.a cpu.x)
+  }) ((bit_and cpu.a cpu.x + 256 - value) % 256)
+
+abbrev pub anc : Mode → Cpu → Memory → Cpu
+anc mode cpu memory = finish (anc_value cpu (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)
+
+abbrev pub alr : Mode → Cpu → Memory → Cpu
+alr mode cpu memory = finish (alr_value cpu (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)
+
+abbrev pub arr : Mode → Cpu → Memory → Cpu
+arr mode cpu memory = finish (arr_value cpu (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)
+
+abbrev pub axs : Mode → Cpu → Memory → Cpu
+axs mode cpu memory = finish (axs_value cpu (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)

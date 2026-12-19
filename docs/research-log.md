@@ -401,3 +401,26 @@
 - **Certificate:** `gameHour` = 1 after 3,428 frames (level 1 survived), from scripted play.
   - Tamper tests as for Maze.
   - Finding: the predicate also holds without firing, so a score predicate is the stronger statement.
+
+## 2026-12-19 — Unofficial opcodes (stable ones)
+
+- **Spec:** `spec/opcodes-unofficial.csv` (85 opcodes) and `spec/specs/Unofficial.antt`, from NESdev
+  "CPU unofficial opcodes", "Programming with unofficial opcodes" and the two text references kept in
+  fixtures (`6502_cpu.txt`, `undocumented_opcodes.txt`). Queue U1-U9. Honest note: these lines were
+  written during the first builds, not before them; nothing else was built on them before they were
+  queued.
+- **Left undefined:** the 12 JAMs and $8B (XAA), $AB (LXA), $93/$9F (SHA/AHX), $9B (TAS), $9C (SHY),
+  $9E (SHX), $BB (LAS): their results depend on analogue effects or the chip, and the documentation
+  does not state them firmly. The step stops on them as on any unknown opcode.
+- **Implementation:** generated (`tools/gen_unofficial.py`, 61 functions). Proved at the fourth build
+  with no new handwritten proof lines.
+- **Evidence:**
+  - The whole nestest log now agrees: 8,991 of 8,991 states.
+  - blargg instr_test 02, 04, 05, 06, 08, 09 and cpu_dummy_writes (oam, ppumem) now pass. 03 and 07
+    stop at $AB and $9C.
+  - Our MIT ROM `homebrew/unoffcheck` runs ANC, ALR, ARR and AXS over every operand, A and carry:
+    the final RAM is identical on Mesen and Nestopia at every offset.
+  - Every other check is unchanged: the screen ROMs' 27 frames are byte-identical, and the Maze and
+    Thwaite traces are byte-identical.
+- **Mutants:** 25 written (21 in `core/mutants-unofficial.txt`, 4 appended to `mutants-step.txt`).
+  Not yet run: the worker tree is busy with the full rerun. They will be reported separately.

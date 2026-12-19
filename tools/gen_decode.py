@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders spec/opcodes.csv as the decode table of spec/specs/Decode.antt, and the opcode match of
+"""Renders spec/opcodes.csv (and the stable unofficial opcodes of spec/opcodes-unofficial.csv) as the decode table of spec/specs/Decode.antt, and the opcode match of
 core/src/step.rt, for the mnemonics that the spec defines so far.
 
   python3 tools/gen_decode.py          # rewrites both generated blocks
@@ -14,6 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TABLE = ROOT / "spec" / "opcodes.csv"
+UNOFFICIAL = ROOT / "spec" / "opcodes-unofficial.csv"
 SPEC = ROOT / "spec" / "specs" / "Decode.antt"
 IMPL = ROOT / "core" / "src" / "step.rt"
 
@@ -22,14 +23,17 @@ SUPPORTED = {"LDA", "LDX", "LDY", "TAX", "TAY", "TXA", "TYA", "TSX", "TXS", "STA
              "ASL", "LSR", "ROL", "ROR", "INC", "DEC", "INX", "INY", "DEX", "DEY",
              "CLC", "SEC", "CLI", "SEI", "CLV", "CLD", "SED", "NOP",
              "BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ", "JMP",
-             "JSR", "RTS", "PHA", "PLA", "PHP", "PLP", "BRK", "RTI"}
+             "JSR", "RTS", "PHA", "PLA", "PHP", "PLP", "BRK", "RTI",
+             # Unofficial (spec/specs/Unofficial.antt); a NOP with an operand is the spec's IGN.
+             "LAX", "SAX", "IGN", "SLO", "RLA", "SRE", "RRA", "DCP", "ISB", "ANC", "ALR", "ARR", "AXS"}
 # Instructions without an operand mode whose implementation still reads (or writes) memory.
 USES_MEMORY = {"BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ", "JMP", "JSR", "RTS", "PHA", "PLA",
                "PHP", "PLP", "BRK", "RTI"}
 # Read instructions: their step applies the read's side effect (`touch`) at the data address; in the
 # indexed modes first the extra read on a page cross (`dummy_touch`), then the instruction on memory as
 # that left it (review queue D1, D-B).
-READS = {"LDA", "LDX", "LDY", "ADC", "SBC", "CMP", "CPX", "CPY", "AND", "ORA", "EOR", "BIT"}
+READS = {"LDA", "LDX", "LDY", "ADC", "SBC", "CMP", "CPX", "CPY", "AND", "ORA", "EOR", "BIT",
+         "LAX", "IGN", "ANC", "ALR", "ARR", "AXS"}
 ADDRESS = {"imm": "immediate(cpu, memory)", "zp": "zero_page(cpu, memory)", "zpx": "zero_page_x(cpu, memory)",
            "zpy": "zero_page_y(cpu, memory)", "abs": "absolute(cpu, memory)",
            "abx": "absolute_indexed(cpu, memory, cpu.x).0", "aby": "absolute_indexed(cpu, memory, cpu.y).0",
@@ -43,11 +47,22 @@ BEGIN, END = "-- BEGIN GENERATED", "-- END GENERATED"
 RBEGIN, REND = "// BEGIN GENERATED", "// END GENERATED"
 
 
+def all_rows():
+    """Both tables' rows; an unofficial NOP with an operand is renamed IGN."""
+    for path in (TABLE, UNOFFICIAL):
+        for row in csv.DictReader(path.open()):
+            if row["mnemonic"] == "NOP" and row["mode"] != "imp":
+                row = dict(row, mnemonic="IGN")
+            yield row
+
+
 def rows():
     table = {}
-    for row in csv.DictReader(TABLE.open()):
+    for row in all_rows():
         if row["mnemonic"] in SUPPORTED:
-            table[int(row["opcode"], 16)] = (row["mnemonic"], row["mode"])
+            op = int(row["opcode"], 16)
+            assert op not in table, f"{op:02X} listed twice"
+            table[op] = (row["mnemonic"], row["mode"])
     return table
 
 
@@ -117,7 +132,7 @@ RCBEGIN, RCEND = "// BEGIN GENERATED CYCLES", "// END GENERATED CYCLES"
 def cycles():
     """Base cycle count of each opcode step supports (0 for the rest)."""
     base = [0] * 256
-    for row in csv.DictReader(TABLE.open()):
+    for row in all_rows():
         if row["mnemonic"] in SUPPORTED:
             base[int(row["opcode"], 16)] = int(row["cycles"])
     return base

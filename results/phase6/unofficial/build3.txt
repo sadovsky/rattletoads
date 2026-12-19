@@ -1,0 +1,130 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+[5 / 9] Checking the contracts of //core:nes; 1s linux-sandbox ... (2 actions running)
+[6 / 9] Checking the theorem of //core:nes.tests; 4s linux-sandbox ... (2 actions, 1 running)
+[6 / 9] Checking the theorem of //core:nes.tests; 5s linux-sandbox ... (2 actions running)
+[6 / 9] Checking the theorem of //core:nes.tests; 15s linux-sandbox ... (2 actions running)
+ERROR: /home/sadovsky/code/rattletoads/core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `unofficial-adc_overflow` has goals that its tactic doesn't prove
+  --> core/src/unofficial.rt:15:1
+   |
+15 | fn adc_overflow(a: u8, m: u8, r: u8) -> bool
+   | ^
+      this-call : ThisCall
+      args : { a : ℕ; m : ℕ; r : ℕ; }
+      ranges : { a : args.a < (2 ^ 8); m : args.m < (2 ^ 8); r : args.r < (2 ^ 8); }
+    goal returns, line 18 : ⟦result ≡ arith.overflow_of a m r⟧ where a = args.a, m = args.m, r = args.r, result = not (eqb (bit_and (bit_and (bit_xor args.a args.r) (bit_xor args.m args.r)) 128) 0)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-adc_overflow-returns-goal
+      pub unofficial-adc_overflow-returns {𝓁} : unofficial-adc_overflow-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-adc_overflow-returns known = grind_qf
+
+error: `unofficial-shl_value` has goals that its tactic doesn't prove
+  --> core/src/unofficial.rt:35:1
+   |
+35 | fn shl_value(carry: bool, value: u8) -> (u8, bool)
+   | ^
+      this-call : ThisCall
+      args : { carry : Bool; value : ℕ; }
+      ranges : { value : args.value < (2 ^ 8); }
+    goal returns-clause-out, line 39 : ⟦result.1 ≡ modify.carried modify.shift_left value⟧ where value = args.value, result = ((args.value * (2 ^ 1)) % (2 ^ 8), not (eqb (bit_and args.value 128) 0))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-shl_value-returns-clause-out-goal
+      pub unofficial-shl_value-returns-clause-out {𝓁} : unofficial-shl_value-returns-clause-out-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-shl_value-returns-clause-out known = grind_qf
+
+error: `unofficial-shr_value` has goals that its tactic doesn't prove
+  --> core/src/unofficial.rt:43:1
+   |
+43 | fn shr_value(carry: bool, value: u8) -> (u8, bool)
+   | ^
+      this-call : ThisCall
+      args : { carry : Bool; value : ℕ; }
+      ranges : { value : args.value < (2 ^ 8); }
+    goal returns-clause-out, line 47 : ⟦result.1 ≡ modify.carried modify.shift_right value⟧ where value = args.value, result = (args.value / (2 ^ 1), not (eqb (bit_and args.value 1) 0))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-shr_value-returns-clause-out-goal
+      pub unofficial-shr_value-returns-clause-out {𝓁} : unofficial-shr_value-returns-clause-out-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-shr_value-returns-clause-out known = grind_qf
+
+error: `unofficial-rotl_value` has goals that its tactic doesn't prove
+  --> core/src/unofficial.rt:51:1
+   |
+51 | fn rotl_value(carry: bool, value: u8) -> (u8, bool)
+   | ^
+      this-call : ThisCall
+      args : { carry : Bool; value : ℕ; }
+      ranges : { value : args.value < (2 ^ 8); }
+      if-carry : { low : ℕ; branch :
+      | inl way
+        if-carry : { is : args.carry ≡ true; }
+        low-is : if-carry.low ≡ 1
+      | inr way
+        if-carry : { is : args.carry ≡ false; }
+        low-is : if-carry.low ≡ 0
+      }
+      ranges-if-carry : { low : if-carry.low < (2 ^ 8); }
+    goal returns-clause-byte, line 56 : ⟦result.0 ≡ modify.shifted modify.rotate_left carry value⟧ where carry = args.carry, value = args.value, result = (bit_or ((args.value * (2 ^ 1)) % (2 ^ 8)) if-carry.low, not (eqb (bit_and args.value 128) 0))
+    goal returns-clause-out, line 56 : ⟦result.1 ≡ modify.carried modify.rotate_left value⟧ where value = args.value, result = (bit_or ((args.value * (2 ^ 1)) % (2 ^ 8)) if-carry.low, not (eqb (bit_and args.value 128) 0))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rotl_value-returns-clause-byte-goal
+      pub unofficial-rotl_value-returns-clause-byte {𝓁} : unofficial-rotl_value-returns-clause-byte-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rotl_value-returns-clause-byte known = grind_qf
+
+error: `unofficial-rotr_value` has goals that its tactic doesn't prove
+  --> core/src/unofficial.rt:60:1
+   |
+60 | fn rotr_value(carry: bool, value: u8) -> (u8, bool)
+   | ^
+      this-call : ThisCall
+      args : { carry : Bool; value : ℕ; }
+      ranges : { value : args.value < (2 ^ 8); }
+      if-carry : { high : ℕ; branch :
+      | inl way
+        if-carry : { is : args.carry ≡ true; }
+        high-is : if-carry.high ≡ 128
+      | inr way
+        if-carry : { is : args.carry ≡ false; }
+        high-is : if-carry.high ≡ 0
+      }
+      ranges-if-carry : { high : if-carry.high < (2 ^ 8); }
+    goal returns-clause-byte, line 65 : ⟦result.0 ≡ modify.shifted modify.rotate_right carry value⟧ where carry = args.carry, value = args.value, result = (bit_or (args.value / (2 ^ 1)) if-carry.high, not (eqb (bit_and args.value 1) 0))
+    goal returns-clause-out, line 65 : ⟦result.1 ≡ modify.carried modify.rotate_right value⟧ where value = args.value, result = (bit_or (args.value / (2 ^ 1)) if-carry.high, not (eqb (bit_and args.value 1) 0))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rotr_value-returns-clause-byte-goal
+      pub unofficial-rotr_value-returns-clause-byte {𝓁} : unofficial-rotr_value-returns-clause-byte-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rotr_value-returns-clause-byte known = grind_qf
+
+found 5 errors
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 26.747s, Critical Path: 26.40s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

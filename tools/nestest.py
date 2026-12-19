@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Compares a nestest_trace run with nestest.log, and spec/opcodes.csv with the log's opcodes.
+"""Compares a nestest_trace run with all of nestest.log, and spec/opcodes.csv and
+spec/opcodes-unofficial.csv with the log's opcodes.
 
   python3 -I tools/nestest.py TRACE LOG [--csv spec/opcodes.csv]
 
@@ -64,15 +65,17 @@ def main():
                       f"{log[i - 1]['bytes'][0] if i else '-'} {log[i - 1]['mnemonic'] if i else ''}): "
                       + ", ".join(diff))
     compared = min(len(trace), len(log))
-    if len(trace) < official:
+    if len(trace) < len(log):
         bad += 1
-        print(f"MISMATCH trace stopped after {len(trace)} instructions, before the log's {official} "
-              f"official ones ({stop})")
+        print(f"MISMATCH trace stopped after {len(trace)} instructions, before the log's {len(log)} "
+              f"({stop})")
     print(f"state compared before each of {compared} instructions: "
           f"{'all agree' if bad == 0 else f'{bad} mismatches'}")
 
     # opcodes.csv against the opcodes the log executes.
     table = {int(r["opcode"], 16): r for r in csv.DictReader(csv_path.open())}
+    unofficial_path = csv_path.parent / "opcodes-unofficial.csv"
+    unofficial = {int(r["opcode"], 16): r for r in csv.DictReader(unofficial_path.open())}
     seen = {}
     for i, r in enumerate(log):
         op = int(r["bytes"][0], 16)
@@ -86,7 +89,12 @@ def main():
             if row:
                 table_bad += 1
                 print(f"CSV {op:02X}: log marks it unofficial ({r['mnemonic']}), CSV lists {row['mnemonic']}")
-            continue
+                continue
+            row = unofficial.get(op)
+            if not row:
+                table_bad += 1
+                print(f"CSV {op:02X}: unofficial {r['mnemonic']} in the log, missing from opcodes-unofficial.csv")
+                continue
         if not row:
             table_bad += 1
             print(f"CSV {op:02X}: official {r['mnemonic']} in the log, missing from CSV")
@@ -105,7 +113,8 @@ def main():
             table_bad += 1
             print(f"CSV {op:02X} {row['mnemonic']}: " + "; ".join(problems))
     official_ops = sum(1 for r, _ in seen.values() if r["official"])
-    print(f"opcodes.csv: {official_ops} official opcodes in the log checked "
+    print(f"opcodes.csv and opcodes-unofficial.csv: {official_ops} official and {len(seen) - official_ops} "
+          f"unofficial opcodes in the log checked "
           f"(mnemonic, size, cycles in range): {'all agree' if table_bad == 0 else f'{table_bad} disagree'}")
     sys.exit(1 if bad or table_bad else 0)
 

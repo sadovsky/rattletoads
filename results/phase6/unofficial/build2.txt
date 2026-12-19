@@ -1,0 +1,1126 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+[3 / 9] [Prepa] Checking the theorem of //spec:hardware
+[3 / 9] Checking the theorem of //spec:hardware; 1s linux-sandbox ... (3 actions running)
+[5 / 9] Checking the theorem of //core:nes.tests; 3s linux-sandbox ... (3 actions, 2 running)
+[6 / 9] Checking the theorem of //core:nes.tests; 4s linux-sandbox ... (2 actions running)
+[6 / 9] Checking the theorem of //core:nes.tests; 14s linux-sandbox ... (2 actions running)
+ERROR: /home/sadovsky/code/rattletoads/core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `unofficial-adc_value` has goals that its tactic doesn't prove
+  --> core/src/unofficial.rt:13:1
+   |
+13 | fn adc_value(cpu: &mut Cpu, value: u8)
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; value : ℕ; }
+      ranges : { value : args.value < (2 ^ 8); }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 1
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 16); }
+      sum : { result : ℕ; is : sum.result ≡ (fields_of-cpu.a + args.value) + if-c.value; range : sum.result < (2 ^ 16); }
+      r : { result : ℕ; is : r.result ≡ sum.result % 256; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (leb 256 sum.result) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d (not (eqb (bit_and (bit_and (bit_xor fields_of-cpu.a r.result) (bit_xor args.value r.result)) 128) 0)) fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      end-cpu : args.cpu.new ≡ borrow-set_zn.new
+    goal returns, line 21 : ⟦cpu.new ≡ arith.add_with_carry cpu.old value⟧ where cpu = args.cpu, value = args.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-adc_value-returns-goal
+      pub unofficial-adc_value-returns {𝓁} : unofficial-adc_value-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-adc_value-returns known = grind_qf
+
+error: `unofficial-slo_izx` has goals that its tactic doesn't prove
+  --> core/src/unofficial.rt:25:1
+   |
+25 | pub fn slo_izx(cpu: &mut Cpu, memory: &mut Memory)
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      indirect_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.indirect_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_x-address.result; }; range : indirect_x-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = indirect_x-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = indirect_x-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = indirect_x-address.result, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ (read-value.result * (2 ^ 1)) % (2 ^ 8); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = indirect_x-address.result, value = byte.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      r : { result : ℕ; is : r.result ≡ bit_or fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 8; }; }
+    goal returns-clause-state, line 40 : ⟦cpu.new ≡ (unofficial.slo modes.indirect_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-slo_izx-returns-clause-state-goal
+      pub unofficial-slo_izx-returns-clause-state {𝓁} : unofficial-slo_izx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-slo_izx-returns-clause-state known = grind_qf
+
+error: `unofficial-slo_zp` has goals that its tactic doesn't prove
+  --> core/src/unofficial.rt:54:1
+   |
+54 | pub fn slo_zp(cpu: &mut Cpu, memory: &mut Memory)
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      zero_page-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page-address.result; }; range : zero_page-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = zero_page-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = zero_page-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = zero_page-address.result, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ (read-value.result * (2 ^ 1)) % (2 ^ 8); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = zero_page-address.result, value = byte.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      r : { result : ℕ; is : r.result ≡ bit_or fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 5; }; }
+    goal returns-clause-state, line 69 : ⟦cpu.new ≡ (unofficial.slo modes.zero_page cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-slo_zp-returns-clause-state-goal
+      pub unofficial-slo_zp-returns-clause-state {𝓁} : unofficial-slo_zp-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-slo_zp-returns-clause-state known = grind_qf
+
+error: `unofficial-slo_abs` has goals that its tactic doesn't prove
+  --> core/src/unofficial.rt:96:1
+   |
+96 | pub fn slo_abs(cpu: &mut Cpu, memory: &mut Memory)
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      absolute-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.absolute cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = absolute-address.result; }; range : absolute-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = absolute-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = absolute-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute-address.result, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ (read-value.result * (2 ^ 1)) % (2 ^ 8); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute-address.result, value = byte.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      r : { result : ℕ; is : r.result ≡ bit_or fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 3, taken = 6; }; }
+    goal returns-clause-state, line 111 : ⟦cpu.new ≡ (unofficial.slo modes.absolute cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-slo_abs-returns-clause-state-goal
+      pub unofficial-slo_abs-returns-clause-state {𝓁} : unofficial-slo_abs-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-slo_abs-returns-clause-state known = grind_qf
+
+error: `unofficial-slo_izy` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:115:1
+    |
+115 | pub fn slo_izy(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      indirect_y-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_y-first.result; range-field-0 : indirect_y-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = indirect_y-first.result.0, crossed = indirect_y-first.result.1; }; }
+      indirect_y-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, result = indirect_y-address.result; range-field-0 : indirect_y-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = indirect_y-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = indirect_y-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = indirect_y-address.result.0, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ (read-value.result * (2 ^ 1)) % (2 ^ 8); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = indirect_y-address.result.0, value = byte.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      r : { result : ℕ; is : r.result ≡ bit_or fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 8; }; }
+    goal returns-clause-state, line 132 : ⟦cpu.new ≡ (unofficial.slo modes.indirect_y cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-slo_izy-returns-clause-state-goal
+      pub unofficial-slo_izy-returns-clause-state {𝓁} : unofficial-slo_izy-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-slo_izy-returns-clause-state known = grind_qf
+
+error: `unofficial-slo_zpx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:146:1
+    |
+146 | pub fn slo_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      zero_page_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page_x-address.result; }; range : zero_page_x-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = zero_page_x-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = zero_page_x-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = zero_page_x-address.result, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ (read-value.result * (2 ^ 1)) % (2 ^ 8); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = zero_page_x-address.result, value = byte.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      r : { result : ℕ; is : r.result ≡ bit_or fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 6; }; }
+    goal returns-clause-state, line 161 : ⟦cpu.new ≡ (unofficial.slo modes.zero_page_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-slo_zpx-returns-clause-state-goal
+      pub unofficial-slo_zpx-returns-clause-state {𝓁} : unofficial-slo_zpx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-slo_zpx-returns-clause-state known = grind_qf
+
+error: `unofficial-slo_aby` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:165:1
+    |
+165 | pub fn slo_aby(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-cpu-y : { value : fields_of-cpu.y < (2 ^ 8); }
+      absolute_indexed-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.y, result = absolute_indexed-first.result; range-field-0 : absolute_indexed-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = absolute_indexed-first.result.0, crossed = absolute_indexed-first.result.1; }; }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, index = fields_of-cpu.y, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = absolute_indexed-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = absolute_indexed-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute_indexed-address.result.0, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ (read-value.result * (2 ^ 1)) % (2 ^ 8); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute_indexed-address.result.0, value = byte.result; }; }
+      ranges-cpu-a : { value : fields_of-cpu.a < (2 ^ 8); }
+      r : { result : ℕ; is : r.result ≡ bit_or fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 3, taken = 7; }; }
+    goal returns-clause-state, line 182 : ⟦cpu.new ≡ (unofficial.slo modes.absolute_y cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-slo_aby-returns-clause-state-goal
+      pub unofficial-slo_aby-returns-clause-state {𝓁} : unofficial-slo_aby-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-slo_aby-returns-clause-state known = grind_qf
+
+error: `unofficial-slo_abx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:196:1
+    |
+196 | pub fn slo_abx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-cpu-x : { value : fields_of-cpu.x < (2 ^ 8); }
+      absolute_indexed-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.x, result = absolute_indexed-first.result; range-field-0 : absolute_indexed-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = absolute_indexed-first.result.0, crossed = absolute_indexed-first.result.1; }; }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, index = fields_of-cpu.x, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = absolute_indexed-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = absolute_indexed-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute_indexed-address.result.0, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ (read-value.result * (2 ^ 1)) % (2 ^ 8); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute_indexed-address.result.0, value = byte.result; }; }
+      ranges-cpu-a : { value : fields_of-cpu.a < (2 ^ 8); }
+      r : { result : ℕ; is : r.result ≡ bit_or fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 3, taken = 7; }; }
+    goal returns-clause-state, line 213 : ⟦cpu.new ≡ (unofficial.slo modes.absolute_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-slo_abx-returns-clause-state-goal
+      pub unofficial-slo_abx-returns-clause-state {𝓁} : unofficial-slo_abx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-slo_abx-returns-clause-state known = grind_qf
+
+error: `unofficial-rla_izx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:217:1
+    |
+217 | pub fn rla_izx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      indirect_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.indirect_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_x-address.result; }; range : indirect_x-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = indirect_x-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = indirect_x-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = indirect_x-address.result, value = read-value.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 1
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or ((read-value.result * (2 ^ 1)) % (2 ^ 8)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = indirect_x-address.result, value = byte.result; }; }
+      r : { result : ℕ; is : r.result ≡ bit_and fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 8; }; }
+    goal returns-clause-state, line 232 : ⟦cpu.new ≡ (unofficial.rla modes.indirect_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 232 : ⟦memory.new ≡ (unofficial.rla modes.indirect_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rla_izx-returns-clause-state-goal
+      pub unofficial-rla_izx-returns-clause-state {𝓁} : unofficial-rla_izx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rla_izx-returns-clause-state known = grind_qf
+
+error: `unofficial-rla_zp` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:236:1
+    |
+236 | pub fn rla_zp(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      zero_page-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page-address.result; }; range : zero_page-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = zero_page-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = zero_page-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = zero_page-address.result, value = read-value.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 1
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or ((read-value.result * (2 ^ 1)) % (2 ^ 8)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = zero_page-address.result, value = byte.result; }; }
+      r : { result : ℕ; is : r.result ≡ bit_and fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 5; }; }
+    goal returns-clause-state, line 251 : ⟦cpu.new ≡ (unofficial.rla modes.zero_page cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 251 : ⟦memory.new ≡ (unofficial.rla modes.zero_page cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rla_zp-returns-clause-state-goal
+      pub unofficial-rla_zp-returns-clause-state {𝓁} : unofficial-rla_zp-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rla_zp-returns-clause-state known = grind_qf
+
+error: `unofficial-rla_abs` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:255:1
+    |
+255 | pub fn rla_abs(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      absolute-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.absolute cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = absolute-address.result; }; range : absolute-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = absolute-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = absolute-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute-address.result, value = read-value.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 1
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or ((read-value.result * (2 ^ 1)) % (2 ^ 8)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute-address.result, value = byte.result; }; }
+      r : { result : ℕ; is : r.result ≡ bit_and fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 3, taken = 6; }; }
+    goal returns-clause-state, line 270 : ⟦cpu.new ≡ (unofficial.rla modes.absolute cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 270 : ⟦memory.new ≡ (unofficial.rla modes.absolute cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rla_abs-returns-clause-state-goal
+      pub unofficial-rla_abs-returns-clause-state {𝓁} : unofficial-rla_abs-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rla_abs-returns-clause-state known = grind_qf
+
+error: `unofficial-rla_izy` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:274:1
+    |
+274 | pub fn rla_izy(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      indirect_y-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_y-first.result; range-field-0 : indirect_y-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = indirect_y-first.result.0, crossed = indirect_y-first.result.1; }; }
+      indirect_y-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, result = indirect_y-address.result; range-field-0 : indirect_y-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = indirect_y-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = indirect_y-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = indirect_y-address.result.0, value = read-value.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 1
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or ((read-value.result * (2 ^ 1)) % (2 ^ 8)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = indirect_y-address.result.0, value = byte.result; }; }
+      r : { result : ℕ; is : r.result ≡ bit_and fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 8; }; }
+    goal returns-clause-state, line 291 : ⟦cpu.new ≡ (unofficial.rla modes.indirect_y cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 291 : ⟦memory.new ≡ (unofficial.rla modes.indirect_y cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rla_izy-returns-clause-state-goal
+      pub unofficial-rla_izy-returns-clause-state {𝓁} : unofficial-rla_izy-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rla_izy-returns-clause-state known = grind_qf
+
+error: `unofficial-rla_zpx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:295:1
+    |
+295 | pub fn rla_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      zero_page_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page_x-address.result; }; range : zero_page_x-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = zero_page_x-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = zero_page_x-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = zero_page_x-address.result, value = read-value.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 1
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or ((read-value.result * (2 ^ 1)) % (2 ^ 8)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = zero_page_x-address.result, value = byte.result; }; }
+      r : { result : ℕ; is : r.result ≡ bit_and fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 6; }; }
+    goal returns-clause-state, line 310 : ⟦cpu.new ≡ (unofficial.rla modes.zero_page_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 310 : ⟦memory.new ≡ (unofficial.rla modes.zero_page_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rla_zpx-returns-clause-state-goal
+      pub unofficial-rla_zpx-returns-clause-state {𝓁} : unofficial-rla_zpx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rla_zpx-returns-clause-state known = grind_qf
+
+error: `unofficial-rla_aby` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:314:1
+    |
+314 | pub fn rla_aby(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-cpu-y : { value : fields_of-cpu.y < (2 ^ 8); }
+      absolute_indexed-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.y, result = absolute_indexed-first.result; range-field-0 : absolute_indexed-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = absolute_indexed-first.result.0, crossed = absolute_indexed-first.result.1; }; }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, index = fields_of-cpu.y, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = absolute_indexed-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = absolute_indexed-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute_indexed-address.result.0, value = read-value.result; }; }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 1
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or ((read-value.result * (2 ^ 1)) % (2 ^ 8)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute_indexed-address.result.0, value = byte.result; }; }
+      ranges-cpu-a : { value : fields_of-cpu.a < (2 ^ 8); }
+      r : { result : ℕ; is : r.result ≡ bit_and fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 3, taken = 7; }; }
+    goal returns-clause-state, line 331 : ⟦cpu.new ≡ (unofficial.rla modes.absolute_y cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 331 : ⟦memory.new ≡ (unofficial.rla modes.absolute_y cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rla_aby-returns-clause-state-goal
+      pub unofficial-rla_aby-returns-clause-state {𝓁} : unofficial-rla_aby-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rla_aby-returns-clause-state known = grind_qf
+
+error: `unofficial-rla_abx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:335:1
+    |
+335 | pub fn rla_abx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-cpu-x : { value : fields_of-cpu.x < (2 ^ 8); }
+      absolute_indexed-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.x, result = absolute_indexed-first.result; range-field-0 : absolute_indexed-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = absolute_indexed-first.result.0, crossed = absolute_indexed-first.result.1; }; }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, index = fields_of-cpu.x, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = absolute_indexed-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = absolute_indexed-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute_indexed-address.result.0, value = read-value.result; }; }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 1
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or ((read-value.result * (2 ^ 1)) % (2 ^ 8)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute_indexed-address.result.0, value = byte.result; }; }
+      ranges-cpu-a : { value : fields_of-cpu.a < (2 ^ 8); }
+      r : { result : ℕ; is : r.result ≡ bit_and fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 128) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 3, taken = 7; }; }
+    goal returns-clause-state, line 352 : ⟦cpu.new ≡ (unofficial.rla modes.absolute_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 352 : ⟦memory.new ≡ (unofficial.rla modes.absolute_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rla_abx-returns-clause-state-goal
+      pub unofficial-rla_abx-returns-clause-state {𝓁} : unofficial-rla_abx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rla_abx-returns-clause-state known = grind_qf
+
+error: `unofficial-sre_izx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:356:1
+    |
+356 | pub fn sre_izx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      indirect_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.indirect_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_x-address.result; }; range : indirect_x-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = indirect_x-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = indirect_x-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = indirect_x-address.result, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ read-value.result / (2 ^ 1); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = indirect_x-address.result, value = byte.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      r : { result : ℕ; is : r.result ≡ bit_xor fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 8; }; }
+    goal returns-clause-state, line 371 : ⟦cpu.new ≡ (unofficial.sre modes.indirect_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-sre_izx-returns-clause-state-goal
+      pub unofficial-sre_izx-returns-clause-state {𝓁} : unofficial-sre_izx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-sre_izx-returns-clause-state known = grind_qf
+
+error: `unofficial-sre_zp` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:375:1
+    |
+375 | pub fn sre_zp(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      zero_page-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page-address.result; }; range : zero_page-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = zero_page-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = zero_page-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = zero_page-address.result, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ read-value.result / (2 ^ 1); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = zero_page-address.result, value = byte.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      r : { result : ℕ; is : r.result ≡ bit_xor fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 5; }; }
+    goal returns-clause-state, line 390 : ⟦cpu.new ≡ (unofficial.sre modes.zero_page cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-sre_zp-returns-clause-state-goal
+      pub unofficial-sre_zp-returns-clause-state {𝓁} : unofficial-sre_zp-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-sre_zp-returns-clause-state known = grind_qf
+
+error: `unofficial-sre_abs` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:407:1
+    |
+407 | pub fn sre_abs(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      absolute-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.absolute cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = absolute-address.result; }; range : absolute-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = absolute-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = absolute-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute-address.result, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ read-value.result / (2 ^ 1); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute-address.result, value = byte.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      r : { result : ℕ; is : r.result ≡ bit_xor fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 3, taken = 6; }; }
+    goal returns-clause-state, line 422 : ⟦cpu.new ≡ (unofficial.sre modes.absolute cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-sre_abs-returns-clause-state-goal
+      pub unofficial-sre_abs-returns-clause-state {𝓁} : unofficial-sre_abs-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-sre_abs-returns-clause-state known = grind_qf
+
+error: `unofficial-sre_izy` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:426:1
+    |
+426 | pub fn sre_izy(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      indirect_y-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_y-first.result; range-field-0 : indirect_y-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = indirect_y-first.result.0, crossed = indirect_y-first.result.1; }; }
+      indirect_y-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, result = indirect_y-address.result; range-field-0 : indirect_y-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = indirect_y-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = indirect_y-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = indirect_y-address.result.0, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ read-value.result / (2 ^ 1); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = indirect_y-address.result.0, value = byte.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      r : { result : ℕ; is : r.result ≡ bit_xor fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 8; }; }
+    goal returns-clause-state, line 443 : ⟦cpu.new ≡ (unofficial.sre modes.indirect_y cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-sre_izy-returns-clause-state-goal
+      pub unofficial-sre_izy-returns-clause-state {𝓁} : unofficial-sre_izy-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-sre_izy-returns-clause-state known = grind_qf
+
+error: `unofficial-sre_zpx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:447:1
+    |
+447 | pub fn sre_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      zero_page_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page_x-address.result; }; range : zero_page_x-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = zero_page_x-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = zero_page_x-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = zero_page_x-address.result, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ read-value.result / (2 ^ 1); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = zero_page_x-address.result, value = byte.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      r : { result : ℕ; is : r.result ≡ bit_xor fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 6; }; }
+    goal returns-clause-state, line 462 : ⟦cpu.new ≡ (unofficial.sre modes.zero_page_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-sre_zpx-returns-clause-state-goal
+      pub unofficial-sre_zpx-returns-clause-state {𝓁} : unofficial-sre_zpx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-sre_zpx-returns-clause-state known = grind_qf
+
+error: `unofficial-sre_aby` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:466:1
+    |
+466 | pub fn sre_aby(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-cpu-y : { value : fields_of-cpu.y < (2 ^ 8); }
+      absolute_indexed-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.y, result = absolute_indexed-first.result; range-field-0 : absolute_indexed-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = absolute_indexed-first.result.0, crossed = absolute_indexed-first.result.1; }; }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, index = fields_of-cpu.y, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = absolute_indexed-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = absolute_indexed-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute_indexed-address.result.0, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ read-value.result / (2 ^ 1); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute_indexed-address.result.0, value = byte.result; }; }
+      ranges-cpu-a : { value : fields_of-cpu.a < (2 ^ 8); }
+      r : { result : ℕ; is : r.result ≡ bit_xor fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 3, taken = 7; }; }
+    goal returns-clause-state, line 483 : ⟦cpu.new ≡ (unofficial.sre modes.absolute_y cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-sre_aby-returns-clause-state-goal
+      pub unofficial-sre_aby-returns-clause-state {𝓁} : unofficial-sre_aby-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-sre_aby-returns-clause-state known = grind_qf
+
+error: `unofficial-sre_abx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:487:1
+    |
+487 | pub fn sre_abx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-cpu-x : { value : fields_of-cpu.x < (2 ^ 8); }
+      absolute_indexed-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.x, result = absolute_indexed-first.result; range-field-0 : absolute_indexed-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = absolute_indexed-first.result.0, crossed = absolute_indexed-first.result.1; }; }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, index = fields_of-cpu.x, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = absolute_indexed-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = absolute_indexed-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute_indexed-address.result.0, value = read-value.result; }; }
+      byte : { result : ℕ; is : byte.result ≡ read-value.result / (2 ^ 1); range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute_indexed-address.result.0, value = byte.result; }; }
+      ranges-cpu-a : { value : fields_of-cpu.a < (2 ^ 8); }
+      r : { result : ℕ; is : r.result ≡ bit_xor fields_of-cpu.a byte.result; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 3, taken = 7; }; }
+    goal returns-clause-state, line 504 : ⟦cpu.new ≡ (unofficial.sre modes.absolute_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-sre_abx-returns-clause-state-goal
+      pub unofficial-sre_abx-returns-clause-state {𝓁} : unofficial-sre_abx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-sre_abx-returns-clause-state known = grind_qf
+
+error: `unofficial-rra_izx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:508:1
+    |
+508 | pub fn rra_izx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      indirect_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.indirect_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_x-address.result; }; range : indirect_x-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = indirect_x-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = indirect_x-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = indirect_x-address.result, value = read-value.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 128
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or (read-value.result / (2 ^ 1)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = indirect_x-address.result, value = byte.result; }; }
+      borrow-adc_value : { new : Cpu-Value; }
+      adc_value : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.add_with_carry cpu.old value⟧ where cpu = { old = Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-adc_value.new; }, value = byte.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-adc_value.new; new = args.cpu.new; }, size = 2, taken = 8; }; }
+    goal returns-clause-state, line 521 : ⟦cpu.new ≡ (unofficial.rra modes.indirect_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 521 : ⟦memory.new ≡ (unofficial.rra modes.indirect_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rra_izx-returns-clause-state-goal
+      pub unofficial-rra_izx-returns-clause-state {𝓁} : unofficial-rra_izx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rra_izx-returns-clause-state known = grind_qf
+
+error: `unofficial-rra_zp` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:525:1
+    |
+525 | pub fn rra_zp(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      zero_page-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page-address.result; }; range : zero_page-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = zero_page-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = zero_page-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = zero_page-address.result, value = read-value.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 128
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or (read-value.result / (2 ^ 1)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = zero_page-address.result, value = byte.result; }; }
+      borrow-adc_value : { new : Cpu-Value; }
+      adc_value : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.add_with_carry cpu.old value⟧ where cpu = { old = Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-adc_value.new; }, value = byte.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-adc_value.new; new = args.cpu.new; }, size = 2, taken = 5; }; }
+    goal returns-clause-state, line 538 : ⟦cpu.new ≡ (unofficial.rra modes.zero_page cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 538 : ⟦memory.new ≡ (unofficial.rra modes.zero_page cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rra_zp-returns-clause-state-goal
+      pub unofficial-rra_zp-returns-clause-state {𝓁} : unofficial-rra_zp-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rra_zp-returns-clause-state known = grind_qf
+
+error: `unofficial-rra_abs` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:559:1
+    |
+559 | pub fn rra_abs(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      absolute-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.absolute cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = absolute-address.result; }; range : absolute-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = absolute-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = absolute-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute-address.result, value = read-value.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 128
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or (read-value.result / (2 ^ 1)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute-address.result, value = byte.result; }; }
+      borrow-adc_value : { new : Cpu-Value; }
+      adc_value : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.add_with_carry cpu.old value⟧ where cpu = { old = Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-adc_value.new; }, value = byte.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-adc_value.new; new = args.cpu.new; }, size = 3, taken = 6; }; }
+    goal returns-clause-state, line 572 : ⟦cpu.new ≡ (unofficial.rra modes.absolute cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 572 : ⟦memory.new ≡ (unofficial.rra modes.absolute cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rra_abs-returns-clause-state-goal
+      pub unofficial-rra_abs-returns-clause-state {𝓁} : unofficial-rra_abs-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rra_abs-returns-clause-state known = grind_qf
+
+error: `unofficial-rra_izy` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:576:1
+    |
+576 | pub fn rra_izy(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      indirect_y-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_y-first.result; range-field-0 : indirect_y-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = indirect_y-first.result.0, crossed = indirect_y-first.result.1; }; }
+      indirect_y-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, result = indirect_y-address.result; range-field-0 : indirect_y-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = indirect_y-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = indirect_y-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = indirect_y-address.result.0, value = read-value.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 128
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or (read-value.result / (2 ^ 1)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = indirect_y-address.result.0, value = byte.result; }; }
+      borrow-adc_value : { new : Cpu-Value; }
+      adc_value : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.add_with_carry cpu.old value⟧ where cpu = { old = Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-adc_value.new; }, value = byte.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-adc_value.new; new = args.cpu.new; }, size = 2, taken = 8; }; }
+    goal returns-clause-state, line 591 : ⟦cpu.new ≡ (unofficial.rra modes.indirect_y cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 591 : ⟦memory.new ≡ (unofficial.rra modes.indirect_y cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rra_izy-returns-clause-state-goal
+      pub unofficial-rra_izy-returns-clause-state {𝓁} : unofficial-rra_izy-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rra_izy-returns-clause-state known = grind_qf
+
+error: `unofficial-rra_zpx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:595:1
+    |
+595 | pub fn rra_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      zero_page_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page_x-address.result; }; range : zero_page_x-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = zero_page_x-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = zero_page_x-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = zero_page_x-address.result, value = read-value.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 128
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or (read-value.result / (2 ^ 1)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = zero_page_x-address.result, value = byte.result; }; }
+      borrow-adc_value : { new : Cpu-Value; }
+      adc_value : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.add_with_carry cpu.old value⟧ where cpu = { old = Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-adc_value.new; }, value = byte.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-adc_value.new; new = args.cpu.new; }, size = 2, taken = 6; }; }
+    goal returns-clause-state, line 608 : ⟦cpu.new ≡ (unofficial.rra modes.zero_page_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 608 : ⟦memory.new ≡ (unofficial.rra modes.zero_page_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rra_zpx-returns-clause-state-goal
+      pub unofficial-rra_zpx-returns-clause-state {𝓁} : unofficial-rra_zpx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rra_zpx-returns-clause-state known = grind_qf
+
+error: `unofficial-rra_aby` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:612:1
+    |
+612 | pub fn rra_aby(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-cpu-y : { value : fields_of-cpu.y < (2 ^ 8); }
+      absolute_indexed-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.y, result = absolute_indexed-first.result; range-field-0 : absolute_indexed-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = absolute_indexed-first.result.0, crossed = absolute_indexed-first.result.1; }; }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, index = fields_of-cpu.y, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = absolute_indexed-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = absolute_indexed-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute_indexed-address.result.0, value = read-value.result; }; }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 128
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or (read-value.result / (2 ^ 1)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute_indexed-address.result.0, value = byte.result; }; }
+      borrow-adc_value : { new : Cpu-Value; }
+      adc_value : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.add_with_carry cpu.old value⟧ where cpu = { old = Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-adc_value.new; }, value = byte.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-adc_value.new; new = args.cpu.new; }, size = 3, taken = 7; }; }
+    goal returns-clause-state, line 627 : ⟦cpu.new ≡ (unofficial.rra modes.absolute_y cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 627 : ⟦memory.new ≡ (unofficial.rra modes.absolute_y cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rra_aby-returns-clause-state-goal
+      pub unofficial-rra_aby-returns-clause-state {𝓁} : unofficial-rra_aby-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rra_aby-returns-clause-state known = grind_qf
+
+error: `unofficial-rra_abx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:631:1
+    |
+631 | pub fn rra_abx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-cpu-x : { value : fields_of-cpu.x < (2 ^ 8); }
+      absolute_indexed-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.x, result = absolute_indexed-first.result; range-field-0 : absolute_indexed-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = absolute_indexed-first.result.0, crossed = absolute_indexed-first.result.1; }; }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, index = fields_of-cpu.x, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = absolute_indexed-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = absolute_indexed-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute_indexed-address.result.0, value = read-value.result; }; }
+      if-c : { value : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        value-is : if-c.value ≡ 128
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        value-is : if-c.value ≡ 0
+      }
+      ranges-if-c : { value : if-c.value < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ bit_or (read-value.result / (2 ^ 1)) if-c.value; range : byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute_indexed-address.result.0, value = byte.result; }; }
+      borrow-adc_value : { new : Cpu-Value; }
+      adc_value : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.add_with_carry cpu.old value⟧ where cpu = { old = Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (not (eqb (bit_and read-value.result 1) 0)) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-adc_value.new; }, value = byte.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-adc_value.new; new = args.cpu.new; }, size = 3, taken = 7; }; }
+    goal returns-clause-state, line 646 : ⟦cpu.new ≡ (unofficial.rra modes.absolute_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    goal returns-clause-written, line 646 : ⟦memory.new ≡ (unofficial.rra modes.absolute_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-rra_abx-returns-clause-state-goal
+      pub unofficial-rra_abx-returns-clause-state {𝓁} : unofficial-rra_abx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-rra_abx-returns-clause-state known = grind_qf
+
+found 29 errors
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 33.742s, Critical Path: 32.66s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

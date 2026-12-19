@@ -23,7 +23,7 @@ pub fn power_on(memory: Memory) -> (Cpu, Memory)
 /// Returns how many ran and whether it stopped early.
 #[total]
 pub fn run(cpu: &mut Cpu, memory: &mut Memory, limit: u64) -> (u64, bool)
-    requires { cpu.old.cycles + 7 * limit < 2 ^ 63 }
+    requires { cpu.old.cycles + 8 * limit < 2 ^ 63 }
     ensures { system.run limit (hw.machine cpu.old memory.old) ≡ record { machine = hw.machine cpu.new memory.new; executed = result.0; stopped = result.1 } }
 {
     let mut done: u64 = 0;
