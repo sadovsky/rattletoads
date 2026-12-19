@@ -110,3 +110,43 @@ fn adds_and_subtracts() {
     let r = arith(0xE9, 0x00, 0x01, false);
     check(r.a == 0xFE && !r.c && r.n);
 }
+
+/// Runs an immediate or zero-page instruction `op` with operand byte m (and $10 = z) on A, X, Y.
+fn run2(op: u8, m: u8, a: u8, x: u8, y: u8, z: u8) -> Cpu {
+    let mut memory = [0u8; 65536];
+    memory[0] = op;
+    memory[1] = m;
+    memory[0x10] = z;
+    let mut cpu = reset();
+    cpu.a = a;
+    cpu.x = x;
+    cpu.y = y;
+    check(step(&mut cpu, &mut memory));
+    cpu
+}
+
+#[test]
+fn compares() {
+    let r = run2(0xC9, 0x40, 0x40, 0, 0, 0); // CMP #$40 with A = $40
+    check(r.z && r.c && !r.n);
+    let r = run2(0xC9, 0x41, 0x40, 0, 0, 0); // A < M: borrow, difference $FF
+    check(!r.z && !r.c && r.n);
+    let r = run2(0xE0, 0x10, 0, 0x90, 0, 0); // CPX #$10 with X = $90: difference $80
+    check(!r.z && r.c && r.n);
+    let r = run2(0xC4, 0x10, 0, 0, 0x05, 0x05); // CPY $10 with Y = $05 = [$10]
+    check(r.z && r.c && r.pc == 2 && r.cycles == 3);
+}
+
+#[test]
+fn logic() {
+    let r = run2(0x29, 0x0F, 0x3C, 0, 0, 0); // AND #$0F
+    check(r.a == 0x0C && !r.z);
+    let r = run2(0x09, 0x80, 0x01, 0, 0, 0); // ORA #$80
+    check(r.a == 0x81 && r.n);
+    let r = run2(0x49, 0xFF, 0xFF, 0, 0, 0); // EOR #$FF
+    check(r.a == 0 && r.z);
+    let r = run2(0x24, 0x10, 0x01, 0, 0, 0xC0); // BIT $10 with [$10] = $C0, A = $01
+    check(r.z && r.n && r.v && r.a == 0x01 && r.cycles == 3);
+    let r = run2(0x24, 0x10, 0x41, 0, 0, 0x41); // BIT: A AND M = $41
+    check(!r.z && !r.n && r.v);
+}

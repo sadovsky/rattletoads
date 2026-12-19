@@ -3,9 +3,9 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
 
-from RattleGenerated.Prelude use bit_and, bit_xor, leb, ℕ, ◌<◌, ◌^◌, ◌≡◌
+from RattleGenerated.Prelude use bit_and, bit_xor, eqb, leb, not, ℕ, ◌%◌, ◌<◌, ◌^◌, ◌≡◌
 from native.Bits use bit_and-two-pow, test_bit, test_bit-bit_and, test_bit-bit_xor, test_bit_def
-from Rattle.nes.crate.needs use arith-overflow-returns-goal
+from Rattle.nes.crate.needs use arith-overflow-returns-goal, logic-test_bits-returns-goal
 
 -- Bit 7 of a byte is set exactly when the byte is at least 128.
 pub bit7 : (x : ℕ) → x < 2 ^ 8 → test_bit x 7 ≡ leb 128 x
@@ -21,3 +21,18 @@ arith-overflow-returns known = grind_qf (
     bit7 known.args.a known.ranges.a,
     bit7 known.args.m known.ranges.m,
     bit7 known.args.r known.ranges.r)
+
+-- Bit 6 of a byte is set exactly when the byte mod 128 is at least 64.
+pub bit6 : (x : ℕ) → x < 2 ^ 8 → test_bit x 6 ≡ leb 64 (x % 128)
+bit6 x small = rw (test_bit_def x 6) grind
+
+-- A mask of one bit tests that bit.
+pub mask7 : (x : ℕ) → x < 2 ^ 8 → not (eqb (bit_and x 128) 0) ≡ leb 128 x
+mask7 x small = grind_qf (bit_and-two-pow 7 x, bit7 x small)
+
+pub mask6 : (x : ℕ) → x < 2 ^ 8 → not (eqb (bit_and x 64) 0) ≡ leb 64 (x % 128)
+mask6 x small = grind_qf (bit_and-two-pow 6 x, bit6 x small)
+
+-- BIT's N and V, computed by masks, are the spec's bits 7 and 6.
+pub logic-test_bits-returns {𝓁} : logic-test_bits-returns-goal {𝓁}
+logic-test_bits-returns known = grind_qf (mask7 known.args.value known.ranges.value, mask6 known.args.value known.ranges.value)

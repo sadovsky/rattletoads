@@ -1,0 +1,10 @@
+# Deliberately broken variants of core/src/logic.rt. Each must be refused by `bazel build //core:nes`.
+file: core/src/logic.rt
+target: //core:nes
+
+and-is-or|/pub fn and_zp(/,/^}/ s/with_a(cpu, a \& value)/with_a(cpu, a | value)/
+eor-is-and|/pub fn eor_abx/,/^}/ s/with_a(cpu, a ^ value)/with_a(cpu, a \& value)/
+bit-v-mask|/fn test_bits/,/^}/ s/value \& 0x40 != 0/value \& 0x20 != 0/
+bit-z-inverted|/fn test_bits/,/^}/ s/cpu.z = cpu.a \& value == 0;/cpu.z = cpu.a \& value != 0;/
+bit-changes-a|/fn test_bits/,/^}/ s/cpu.z = cpu.a \& value == 0;/cpu.z = cpu.a \& value == 0; cpu.a = value;/
+ora-no-flags|/fn with_a/,/^}/ s/set_zn(cpu, value);//

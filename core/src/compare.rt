@@ -1,0 +1,157 @@
+// CMP, CPX and CPY.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Modes as modes };
+ghost { use Rattle.hardware.specs.Compare as compare };
+
+/// Flags of register − value: C when no borrow, Z when equal, N from the difference's bit 7.
+#[total]
+fn compare(cpu: &mut Cpu, register: u8, value: u8)
+    ensures { cpu.new ≡ compare.compare cpu.old register value }
+{
+    let difference = register.wrapping_sub(value);
+    cpu.c = register >= value;
+    set_zn(cpu, difference);
+}
+
+#[total]
+pub fn cmp_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cmp modes.immediate cpu.old memory.now }
+{
+    let (value, taken) = fetch_imm(cpu, memory);
+    let a = cpu.a; compare(cpu, a, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn cmp_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cmp modes.zero_page cpu.old memory.now }
+{
+    let (value, taken) = fetch_zp(cpu, memory);
+    let a = cpu.a; compare(cpu, a, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn cmp_zpx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cmp modes.zero_page_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_zpx(cpu, memory);
+    let a = cpu.a; compare(cpu, a, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn cmp_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cmp modes.absolute cpu.old memory.now }
+{
+    let (value, taken) = fetch_abs(cpu, memory);
+    let a = cpu.a; compare(cpu, a, value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn cmp_abx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cmp modes.absolute_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_abx(cpu, memory);
+    let a = cpu.a; compare(cpu, a, value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn cmp_aby(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cmp modes.absolute_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_aby(cpu, memory);
+    let a = cpu.a; compare(cpu, a, value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn cmp_izx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cmp modes.indirect_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_izx(cpu, memory);
+    let a = cpu.a; compare(cpu, a, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn cmp_izy(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cmp modes.indirect_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_izy(cpu, memory);
+    let a = cpu.a; compare(cpu, a, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn cpx_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cpx modes.immediate cpu.old memory.now }
+{
+    let (value, taken) = fetch_imm(cpu, memory);
+    let x = cpu.x; compare(cpu, x, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn cpx_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cpx modes.zero_page cpu.old memory.now }
+{
+    let (value, taken) = fetch_zp(cpu, memory);
+    let x = cpu.x; compare(cpu, x, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn cpx_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cpx modes.absolute cpu.old memory.now }
+{
+    let (value, taken) = fetch_abs(cpu, memory);
+    let x = cpu.x; compare(cpu, x, value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn cpy_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cpy modes.immediate cpu.old memory.now }
+{
+    let (value, taken) = fetch_imm(cpu, memory);
+    let y = cpu.y; compare(cpu, y, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn cpy_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cpy modes.zero_page cpu.old memory.now }
+{
+    let (value, taken) = fetch_zp(cpu, memory);
+    let y = cpu.y; compare(cpu, y, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn cpy_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ compare.cpy modes.absolute cpu.old memory.now }
+{
+    let (value, taken) = fetch_abs(cpu, memory);
+    let y = cpu.y; compare(cpu, y, value);
+    finish(cpu, 3, taken);
+}

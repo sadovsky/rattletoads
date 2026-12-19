@@ -10,6 +10,10 @@ mod store;
 pub use store::*;
 mod arith;
 pub use arith::*;
+mod compare;
+pub use compare::*;
+mod logic;
+pub use logic::*;
 #[cfg(test)]
 mod tests;
 pub use step::step;

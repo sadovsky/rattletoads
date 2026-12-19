@@ -32,6 +32,9 @@ with the reviewer's name and date.
 | `Arith.antt` | `sum_of`, `add_with_carry`, `adc` | ADC: A = (A + M + C) mod 256; C = sum ≥ 256; Z, N from A; V = operands same sign and result sign differs. No decimal mode. |
 | `Arith.antt` | `overflow_of` | Signed overflow of a + m = r, as the sign rule above. |
 | `Arith.antt` | `sbc` | SBC is ADC of 255 − M (binary SBC: A − M − (1 − C), C = no borrow). |
+| `Compare.antt` | `compare`, `cmp`, `cpx`, `cpy` | C = register ≥ M; Z = register = M; N = bit 7 of (register − M) mod 256; nothing else changes. CPX, CPY: imm, zp, abs. |
+| `Logic.antt` | `and`, `ora`, `eor` | A = A AND/OR/XOR M bitwise; Z, N from A. |
+| `Logic.antt` | `bit6_of`, `test_bits`, `bit` | BIT (zp, abs): Z = (A AND M = 0), N = bit 7 of M, V = bit 6 of M; A unchanged. |
 
 ### Modeling choices and trusted assumptions
 

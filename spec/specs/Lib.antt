@@ -8,4 +8,6 @@ pub mod Modes
 pub mod Load
 pub mod Store
 pub mod Arith
+pub mod Compare
+pub mod Logic
 pub mod Decode

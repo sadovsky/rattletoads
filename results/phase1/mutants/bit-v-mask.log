@@ -1,0 +1,18 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> core/proofs/Lib.antt:38:33
+   |
+38 | logic-test_bits-returns known = grind_qf (mask7 known.args.value known.ranges.value, mask6 known.args.value known.ranges.value)
+   |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `logic-test_bits-ensures-as-written {𝓁} record {} known.this-call known.args.cpu known.args.value record {}`, at `known.args.cpu.old.c`
+      = `false`, `known.args.cpu.old.i` = `false`, `known.args.cpu.old.d` = `true`, `known.args.value` = `192`, `leb 128 known.args.value` = `true`, `known.args.value % 128` = `64`, `leb 64 (known.args.value % 128)` = `true`, `compare (bit_and known.args.cpu.old.a known.args.value) 0` = `eq`, `eqb (bit_and known.args.cpu.old.a known.args.value) 0` = `true`, `known.args.cpu.old.a` = `0`,
+        `known.args.cpu.old.x` = `0`, `known.args.cpu.old.y` = `0`, and 31 more terms
+      (to paste this, add: from Prim.Native.Nat use compare, eq; from Rattle.nes.crate.contracts use logic-test_bits-ensures-as-written; from RattleGenerated.Prelude use false, true)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 5.762s, Critical Path: 5.49s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

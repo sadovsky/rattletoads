@@ -1,0 +1,285 @@
+// AND, ORA, EOR and BIT.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Modes as modes };
+ghost { use Rattle.hardware.specs.Logic as logic };
+
+#[total]
+fn with_a(cpu: &mut Cpu, value: u8)
+    ensures { cpu.new ≡ logic.with_a cpu.old value }
+{
+    cpu.a = value;
+    set_zn(cpu, value);
+}
+
+/// BIT: Z from A AND M, N and V from bits 7 and 6 of M, by masks.
+#[total]
+fn test_bits(cpu: &mut Cpu, value: u8)
+    ensures { cpu.new ≡ logic.test_bits cpu.old value }
+{
+    cpu.z = cpu.a & value == 0;
+    cpu.n = value & 0x80 != 0;
+    cpu.v = value & 0x40 != 0;
+}
+
+#[total]
+pub fn and_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.and modes.immediate cpu.old memory.now }
+{
+    let (value, taken) = fetch_imm(cpu, memory);
+    let a = cpu.a; with_a(cpu, a & value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn and_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.and modes.zero_page cpu.old memory.now }
+{
+    let (value, taken) = fetch_zp(cpu, memory);
+    let a = cpu.a; with_a(cpu, a & value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn and_zpx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.and modes.zero_page_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_zpx(cpu, memory);
+    let a = cpu.a; with_a(cpu, a & value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn and_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.and modes.absolute cpu.old memory.now }
+{
+    let (value, taken) = fetch_abs(cpu, memory);
+    let a = cpu.a; with_a(cpu, a & value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn and_abx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.and modes.absolute_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_abx(cpu, memory);
+    let a = cpu.a; with_a(cpu, a & value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn and_aby(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.and modes.absolute_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_aby(cpu, memory);
+    let a = cpu.a; with_a(cpu, a & value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn and_izx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.and modes.indirect_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_izx(cpu, memory);
+    let a = cpu.a; with_a(cpu, a & value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn and_izy(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.and modes.indirect_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_izy(cpu, memory);
+    let a = cpu.a; with_a(cpu, a & value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn ora_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.ora modes.immediate cpu.old memory.now }
+{
+    let (value, taken) = fetch_imm(cpu, memory);
+    let a = cpu.a; with_a(cpu, a | value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn ora_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.ora modes.zero_page cpu.old memory.now }
+{
+    let (value, taken) = fetch_zp(cpu, memory);
+    let a = cpu.a; with_a(cpu, a | value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn ora_zpx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.ora modes.zero_page_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_zpx(cpu, memory);
+    let a = cpu.a; with_a(cpu, a | value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn ora_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.ora modes.absolute cpu.old memory.now }
+{
+    let (value, taken) = fetch_abs(cpu, memory);
+    let a = cpu.a; with_a(cpu, a | value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn ora_abx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.ora modes.absolute_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_abx(cpu, memory);
+    let a = cpu.a; with_a(cpu, a | value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn ora_aby(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.ora modes.absolute_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_aby(cpu, memory);
+    let a = cpu.a; with_a(cpu, a | value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn ora_izx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.ora modes.indirect_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_izx(cpu, memory);
+    let a = cpu.a; with_a(cpu, a | value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn ora_izy(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.ora modes.indirect_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_izy(cpu, memory);
+    let a = cpu.a; with_a(cpu, a | value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn eor_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.eor modes.immediate cpu.old memory.now }
+{
+    let (value, taken) = fetch_imm(cpu, memory);
+    let a = cpu.a; with_a(cpu, a ^ value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn eor_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.eor modes.zero_page cpu.old memory.now }
+{
+    let (value, taken) = fetch_zp(cpu, memory);
+    let a = cpu.a; with_a(cpu, a ^ value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn eor_zpx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.eor modes.zero_page_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_zpx(cpu, memory);
+    let a = cpu.a; with_a(cpu, a ^ value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn eor_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.eor modes.absolute cpu.old memory.now }
+{
+    let (value, taken) = fetch_abs(cpu, memory);
+    let a = cpu.a; with_a(cpu, a ^ value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn eor_abx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.eor modes.absolute_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_abx(cpu, memory);
+    let a = cpu.a; with_a(cpu, a ^ value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn eor_aby(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.eor modes.absolute_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_aby(cpu, memory);
+    let a = cpu.a; with_a(cpu, a ^ value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn eor_izx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.eor modes.indirect_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_izx(cpu, memory);
+    let a = cpu.a; with_a(cpu, a ^ value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn eor_izy(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.eor modes.indirect_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_izy(cpu, memory);
+    let a = cpu.a; with_a(cpu, a ^ value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn bit_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.bit modes.zero_page cpu.old memory.now }
+{
+    let (value, taken) = fetch_zp(cpu, memory);
+    test_bits(cpu, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn bit_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ logic.bit modes.absolute cpu.old memory.now }
+{
+    let (value, taken) = fetch_abs(cpu, memory);
+    test_bits(cpu, value);
+    finish(cpu, 3, taken);
+}
