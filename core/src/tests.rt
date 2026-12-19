@@ -745,3 +745,36 @@ fn renders_a_line() {
     dots(&mut ppu, &cart, 1);
     check(ppu.status / 64 % 2 == 0);
 }
+
+#[test]
+fn dummy_reads() {
+    // LDA $20F2,X with X = $10 crosses a page: the extra read at $2002 clears vblank, then the read
+    // of $2102 (a mirror of $2002) sees it cleared.
+    let mut memory = nes_bus();
+    write(&mut memory, 0, 0xBD);
+    write(&mut memory, 1, 0xF2);
+    write(&mut memory, 2, 0x20);
+    let mut cpu = fresh();
+    cpu.x = 0x10;
+    check(step(&mut cpu, &mut memory));
+    check(cpu.a / 128 == 0 && cpu.cycles == 5);
+    // Without a cross (X = 0, LDA $2002,X) there is one read, which sees vblank.
+    let mut memory = nes_bus();
+    write(&mut memory, 0, 0xBD);
+    write(&mut memory, 1, 0x02);
+    write(&mut memory, 2, 0x20);
+    let mut cpu = fresh();
+    check(step(&mut cpu, &mut memory));
+    check(cpu.a / 128 == 1 && cpu.cycles == 4);
+    // INC $2006: the double write writes the old value, then the new one: two $2006 writes set v.
+    let mut memory = nes_bus();
+    write(&mut memory, 0, 0xEE);
+    write(&mut memory, 1, 0x06);
+    write(&mut memory, 2, 0x20);
+    let mut cpu = fresh();
+    check(step(&mut cpu, &mut memory));
+    match &memory {
+        Memory::Nes(bus) => check(!bus.ppu.w),
+        Memory::Flat(_) => check(false),
+    }
+}

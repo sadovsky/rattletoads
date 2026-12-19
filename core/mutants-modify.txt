@@ -12,3 +12,5 @@ dec-no-write|/pub fn dec_zp(/,/^}/ s/write(memory, address, byte);//
 ror-zpx-writes-a|/pub fn ror_zpx/,/^}/ s/write(memory, address, byte);/write(memory, address, cpu.a);/
 dey-decrements-x|/pub fn dey/,/^}/ s/cpu.y = cpu.y.wrapping_sub(1);/cpu.x = cpu.x.wrapping_sub(1);/
 rmw-skips-touch|/pub fn inc_abs/,/^}/ s/touch(memory, address);//
+rmw-single-write|/pub fn asl_zp(/,/^}/ s/    write(memory, address, value);//
+rmw-abx-no-dummy-read|/pub fn rol_abx/,/^}/ s/    dummy_touch(memory, first, crossed);//

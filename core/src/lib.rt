@@ -193,6 +193,16 @@ pub fn touch(memory: &mut Memory, address: u16)
     }
 }
 
+/// The extra read of an indexed access: at the uncorrected address (the right one less $100) when
+/// indexing carried into the high byte, else at the right address (spec `modes.dummy_address`).
+#[total]
+pub fn dummy_touch(memory: &mut Memory, address: u16, crossed: bool)
+    ensures { memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address) }
+{
+    let wrong: u16 = if crossed { ((address as u32 + 65280) % 65536) as u16 } else { address };
+    touch(memory, wrong);
+}
+
 /// The k-th byte after the opcode.
 #[total]
 fn operand(cpu: &Cpu, memory: &Memory, k: u16) -> u8

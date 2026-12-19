@@ -277,3 +277,20 @@
 - Proof: CHR RAM made `put`'s goal too big for the default tactic. Splitting out `pixel_of` and
   `hit_of`, whose contracts name the spec's `pixel_index` and `hit_at`, closed it. The new
   evaluation loop needed an invariant, 2 lemmas and 3 answers.
+
+## 2026-12-19 — Dummy accesses
+
+- Spec first (D1-D3, D-A..D-C): an indexed read (abs,X, abs,Y, (zp),Y) that crosses a page reads the
+  uncorrected address first; indexed stores and abs,X read-modify-writes always read first; read-modify-
+  writes write the old value back before the new one. Only the memory side changes, so nestest,
+  Dormann and every CPU result are as before.
+- The first version took the instruction's value from memory before the extra read (D-B, to keep
+  proofs unchanged). instr_misc 03 showed that wrong: LDA $20F2,X must see vblank already cleared by
+  the extra read of $2002. Changed so that the instruction runs on memory as the extra read left it
+  (operand bytes are re-read too, which differs from hardware only for code in register space). With
+  it instr_misc 03 passes; the 22 other passing $6000 ROMs and the 25 screen ROMs are unchanged
+  (screen contact sheets pixel-identical).
+- Proof cost: none beyond the default tactic; 0 handwritten lines.
+- Still no ordered bus-access trace: the accesses are now in the right order inside the proved
+  `step`, but nothing records them for export. That would need a log in the spec's memory model or a
+  trusted instrumented copy; left open.

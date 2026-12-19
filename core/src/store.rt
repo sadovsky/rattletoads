@@ -57,7 +57,8 @@ pub fn sta_abx(cpu: &mut Cpu, memory: &mut Memory)
     ensures state { cpu.new ≡ (store.sta modes.absolute_x cpu.old memory.old).cpu }
     ensures written { memory.new ≡ (store.sta modes.absolute_x cpu.old memory.old).memory }
 {
-    let address = absolute_indexed(cpu, memory, cpu.x).0;
+    let (address, crossed) = absolute_indexed(cpu, memory, cpu.x);
+    dummy_touch(memory, address, crossed);
     let value = cpu.a;
     put(cpu, memory, address, value, 3, 5);
 }
@@ -68,7 +69,8 @@ pub fn sta_aby(cpu: &mut Cpu, memory: &mut Memory)
     ensures state { cpu.new ≡ (store.sta modes.absolute_y cpu.old memory.old).cpu }
     ensures written { memory.new ≡ (store.sta modes.absolute_y cpu.old memory.old).memory }
 {
-    let address = absolute_indexed(cpu, memory, cpu.y).0;
+    let (address, crossed) = absolute_indexed(cpu, memory, cpu.y);
+    dummy_touch(memory, address, crossed);
     let value = cpu.a;
     put(cpu, memory, address, value, 3, 5);
 }
@@ -90,7 +92,8 @@ pub fn sta_izy(cpu: &mut Cpu, memory: &mut Memory)
     ensures state { cpu.new ≡ (store.sta modes.indirect_y cpu.old memory.old).cpu }
     ensures written { memory.new ≡ (store.sta modes.indirect_y cpu.old memory.old).memory }
 {
-    let address = indirect_y(cpu, memory).0;
+    let (address, crossed) = indirect_y(cpu, memory);
+    dummy_touch(memory, address, crossed);
     let value = cpu.a;
     put(cpu, memory, address, value, 2, 6);
 }

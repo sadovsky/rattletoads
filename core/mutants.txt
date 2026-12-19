@@ -23,3 +23,5 @@ ldy-zpx-size|/pub fn ldy_zpx/,/^}/ s/load_y(cpu, value, 2, 4)/load_y(cpu, value,
 lda-abs-wrong-register|/pub fn lda_abs/,/^}/ s/load_a(/load_x(/
 ldx-imm-cycles|/pub fn ldx_imm/,/^}/ s/load_x(cpu, value, 2, 2)/load_x(cpu, value, 2, 3)/
 lda-abx-ignores-cross|/pub fn lda_abx/,/^}/ s/plus_cross(4, crossed)/4/
+dummy-wrong-page|/pub fn dummy_touch/,/^}/ s/(address as u32 + 65280) % 65536/(address as u32 + 256) % 65536/
+dummy-always-right-address|/pub fn dummy_touch/,/^}/ s/if crossed { ((address as u32 + 65280) % 65536) as u16 } else { address }/address/

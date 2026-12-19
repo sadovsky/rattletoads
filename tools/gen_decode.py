@@ -26,7 +26,9 @@ SUPPORTED = {"LDA", "LDX", "LDY", "TAX", "TAY", "TXA", "TYA", "TSX", "TXS", "STA
 # Instructions without an operand mode whose implementation still reads (or writes) memory.
 USES_MEMORY = {"BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ", "JMP", "JSR", "RTS", "PHA", "PLA",
                "PHP", "PLP", "BRK", "RTI"}
-# Read instructions: their step applies the read's side effect (`touch`) at the data address.
+# Read instructions: their step applies the read's side effect (`touch`) at the data address; in the
+# indexed modes first the extra read on a page cross (`dummy_touch`), then the instruction on memory as
+# that left it (review queue D1, D-B).
 READS = {"LDA", "LDX", "LDY", "ADC", "SBC", "CMP", "CPX", "CPY", "AND", "ORA", "EOR", "BIT"}
 ADDRESS = {"imm": "immediate(cpu, memory)", "zp": "zero_page(cpu, memory)", "zpx": "zero_page_x(cpu, memory)",
            "zpy": "zero_page_y(cpu, memory)", "abs": "absolute(cpu, memory)",
@@ -86,7 +88,10 @@ def impl_block(table):
             name = mnemonic.lower() + ("" if plain else "_" + mode)
             alone = mode == "acc" or (mode == "imp" and mnemonic not in USES_MEMORY)
             arguments = "cpu" if alone else "cpu, memory"
-            if mnemonic in READS:
+            if mnemonic in READS and mode in ("abx", "aby", "izy"):
+                lines.append(f"        0x{op:02X} => {{ let (first, crossed) = {ADDRESS[mode][:-2]}; if crossed {{ dummy_touch(memory, first, crossed); }} "
+                             f"let address = {ADDRESS[mode]}; {name}({arguments}); touch(memory, address); return true; }}")
+            elif mnemonic in READS:
                 lines.append(f"        0x{op:02X} => {{ let address = {ADDRESS[mode]}; {name}({arguments}); "
                              f"touch(memory, address); return true; }}")
             else:

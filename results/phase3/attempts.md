@@ -50,3 +50,10 @@ not stamped when they happened. The increment ran from 12:56:53 to about 13:07 U
 | 28 | //core:nes | open goals | (expected) The new `ninth` loop needs an invariant and 2 lemmas + 3 answers (as `sprite_scan`); `dot_core` no longer closed with three chained status updates inline; moved them into `status_after` with its own contract. |
 | 29 | //core:nes_test | test failed | My `renders_a_line` dot count was one short (the PPU stands at dot 129 after processing dot 128); the model was right. |
 | 30 | blargg sprite_overflow_tests 3 | failed #12 | After the fix, checks 2-11 pass; #12 is most likely the unmodeled search bug (R-C). Not patched. |
+
+## Dummy accesses (indexed extra reads, read-modify-write double write)
+
+| # | Target | Result | Cause and fix |
+|---|---|---|---|
+| 31 | //core:nes | open goals | (expected) after the spec change, the 3 indexed stores, the 24 read-modify-writes and `step` no longer met it. Added `dummy_touch` and the extra `write`; `gen_decode.py` emits the extra read for the 23 indexed reads. All proved by the default tactic, no handwritten lines. |
+| 32 | blargg instr_misc 03 | failed #3 (LDA abs,X) | With D-B as first written (value from memory before the extra read), the extra read of $2002 cleared vblank but the real read of its mirror still saw it. Local experiment: run the extra read first, then the instruction on the memory it left; #3-#9 passed, #10 (ROL abs,X) failed for the same reason in read-modify-write; same change there (`modify_at`). Passes. Spec and queue (D-B) committed before the implementation. |

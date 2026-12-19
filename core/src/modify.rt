@@ -61,6 +61,7 @@ pub fn asl_zp(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = asl_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -77,6 +78,7 @@ pub fn asl_zpx(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page_x(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = asl_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -93,6 +95,7 @@ pub fn asl_abs(cpu: &mut Cpu, memory: &mut Memory)
     let address = absolute(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = asl_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -106,9 +109,12 @@ pub fn asl_abx(cpu: &mut Cpu, memory: &mut Memory)
     ensures state { cpu.new ≡ (modify.shift_m modify.shift_left modes.absolute_x cpu.old memory.old).cpu }
     ensures written { memory.new ≡ (modify.shift_m modify.shift_left modes.absolute_x cpu.old memory.old).memory }
 {
+    let (first, crossed) = absolute_indexed(cpu, memory, cpu.x);
+    dummy_touch(memory, first, crossed);
     let address = absolute_indexed(cpu, memory, cpu.x).0;
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = asl_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -137,6 +143,7 @@ pub fn lsr_zp(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = lsr_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -153,6 +160,7 @@ pub fn lsr_zpx(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page_x(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = lsr_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -169,6 +177,7 @@ pub fn lsr_abs(cpu: &mut Cpu, memory: &mut Memory)
     let address = absolute(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = lsr_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -182,9 +191,12 @@ pub fn lsr_abx(cpu: &mut Cpu, memory: &mut Memory)
     ensures state { cpu.new ≡ (modify.shift_m modify.shift_right modes.absolute_x cpu.old memory.old).cpu }
     ensures written { memory.new ≡ (modify.shift_m modify.shift_right modes.absolute_x cpu.old memory.old).memory }
 {
+    let (first, crossed) = absolute_indexed(cpu, memory, cpu.x);
+    dummy_touch(memory, first, crossed);
     let address = absolute_indexed(cpu, memory, cpu.x).0;
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = lsr_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -213,6 +225,7 @@ pub fn rol_zp(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = rol_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -229,6 +242,7 @@ pub fn rol_zpx(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page_x(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = rol_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -245,6 +259,7 @@ pub fn rol_abs(cpu: &mut Cpu, memory: &mut Memory)
     let address = absolute(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = rol_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -258,9 +273,12 @@ pub fn rol_abx(cpu: &mut Cpu, memory: &mut Memory)
     ensures state { cpu.new ≡ (modify.shift_m modify.rotate_left modes.absolute_x cpu.old memory.old).cpu }
     ensures written { memory.new ≡ (modify.shift_m modify.rotate_left modes.absolute_x cpu.old memory.old).memory }
 {
+    let (first, crossed) = absolute_indexed(cpu, memory, cpu.x);
+    dummy_touch(memory, first, crossed);
     let address = absolute_indexed(cpu, memory, cpu.x).0;
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = rol_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -289,6 +307,7 @@ pub fn ror_zp(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = ror_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -305,6 +324,7 @@ pub fn ror_zpx(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page_x(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = ror_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -321,6 +341,7 @@ pub fn ror_abs(cpu: &mut Cpu, memory: &mut Memory)
     let address = absolute(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = ror_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -334,9 +355,12 @@ pub fn ror_abx(cpu: &mut Cpu, memory: &mut Memory)
     ensures state { cpu.new ≡ (modify.shift_m modify.rotate_right modes.absolute_x cpu.old memory.old).cpu }
     ensures written { memory.new ≡ (modify.shift_m modify.rotate_right modes.absolute_x cpu.old memory.old).memory }
 {
+    let (first, crossed) = absolute_indexed(cpu, memory, cpu.x);
+    dummy_touch(memory, first, crossed);
     let address = absolute_indexed(cpu, memory, cpu.x).0;
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let (byte, out) = ror_value(cpu.c, value);
     write(memory, address, byte);
     cpu.c = out;
@@ -353,6 +377,7 @@ pub fn inc_zp(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let byte = value.wrapping_add(1);
     write(memory, address, byte);
     set_zn(cpu, byte);
@@ -368,6 +393,7 @@ pub fn inc_zpx(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page_x(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let byte = value.wrapping_add(1);
     write(memory, address, byte);
     set_zn(cpu, byte);
@@ -383,6 +409,7 @@ pub fn inc_abs(cpu: &mut Cpu, memory: &mut Memory)
     let address = absolute(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let byte = value.wrapping_add(1);
     write(memory, address, byte);
     set_zn(cpu, byte);
@@ -395,9 +422,12 @@ pub fn inc_abx(cpu: &mut Cpu, memory: &mut Memory)
     ensures state { cpu.new ≡ (modify.inc modes.absolute_x cpu.old memory.old).cpu }
     ensures written { memory.new ≡ (modify.inc modes.absolute_x cpu.old memory.old).memory }
 {
+    let (first, crossed) = absolute_indexed(cpu, memory, cpu.x);
+    dummy_touch(memory, first, crossed);
     let address = absolute_indexed(cpu, memory, cpu.x).0;
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let byte = value.wrapping_add(1);
     write(memory, address, byte);
     set_zn(cpu, byte);
@@ -413,6 +443,7 @@ pub fn dec_zp(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let byte = value.wrapping_sub(1);
     write(memory, address, byte);
     set_zn(cpu, byte);
@@ -428,6 +459,7 @@ pub fn dec_zpx(cpu: &mut Cpu, memory: &mut Memory)
     let address = zero_page_x(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let byte = value.wrapping_sub(1);
     write(memory, address, byte);
     set_zn(cpu, byte);
@@ -443,6 +475,7 @@ pub fn dec_abs(cpu: &mut Cpu, memory: &mut Memory)
     let address = absolute(cpu, memory);
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let byte = value.wrapping_sub(1);
     write(memory, address, byte);
     set_zn(cpu, byte);
@@ -455,9 +488,12 @@ pub fn dec_abx(cpu: &mut Cpu, memory: &mut Memory)
     ensures state { cpu.new ≡ (modify.dec modes.absolute_x cpu.old memory.old).cpu }
     ensures written { memory.new ≡ (modify.dec modes.absolute_x cpu.old memory.old).memory }
 {
+    let (first, crossed) = absolute_indexed(cpu, memory, cpu.x);
+    dummy_touch(memory, first, crossed);
     let address = absolute_indexed(cpu, memory, cpu.x).0;
     let value = read(memory, address);
     touch(memory, address);
+    write(memory, address, value);
     let byte = value.wrapping_sub(1);
     write(memory, address, byte);
     set_zn(cpu, byte);

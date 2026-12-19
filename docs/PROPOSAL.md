@@ -118,9 +118,10 @@ Exit criterion: execute a small redistributable NROM test ROM with reproducible 
 - [x] Model CPU/PPU synchronization, NMI timing and OAM DMA. (Proved; `Timing.antt`, `timing.rt`;
       each instruction's data access placed at its last base cycle.)
 - [ ] Add cycle-level bus traces and targeted timing tests. (Partly: targeted timing tests yes, many
-      blargg PPU/timing ROMs pass. No cycle-level bus trace: the model places only the instruction's
-      data access on its cycle; dummy reads and double writes are not modeled, so there is no full
-      ordered trace to export.)
+      blargg PPU/timing ROMs pass. No exported cycle-level bus trace: each instruction's data access
+      is placed on its cycle, and the dummy reads of indexed accesses and the read-modify-write
+      double write happen in order inside the proved step, but nothing records the accesses for
+      export.)
 - [x] Expose frame buffers through a minimal host interface. (Unproved glue: `blargg_run ROM LIMIT
       FRAME.ppm` writes the proved frame buffer; no window or input loop.)
 

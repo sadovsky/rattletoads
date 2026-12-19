@@ -1,0 +1,39 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `dummy_touch` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:199:1
+    |
+199 | pub fn dummy_touch(memory: &mut Memory, address: u16, crossed: bool)
+    | ^
+      this-call : ThisCall
+      args : { memory : MutValue Memory-Value; address : ℕ; crossed : Bool; }
+      ranges : { address : args.address < (2 ^ 16); }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = args.address; }; }
+    goal returns, line 203 : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = args.memory, address = args.address, crossed = args.crossed
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.dummy_touch-ensures-as-written {𝓁} record {} known.this-call known.args.memory known.args.address known.args.crossed record {}`
+      -- at `Rattle.hardware.specs.Cpu.touch known.args.memory.old (std.Bool.cond known.args.crossed (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.address 65280) 65536) known.args.address)`
+      -- = `Rattle.hardware.specs.Cpu.nes record {ram = std.List.[]; prg_ram = std.List.◌∷◌ 1 std.List.[]; cart = record {rom = std.List.◌∷◌ 2 std.List.[]; prg_units = 5; vertical = std.Bool.false; battery = std.Bool.false; chr_ram = std.Bool.false}; ppu = record {ctrl = 0; mask = 6; status = 0; oam…`
+      -- `known.args.memory.new` = `Rattle.hardware.specs.Cpu.nes record {ram = std.List.[]; prg_ram = std.List.◌∷◌ 1 std.List.[]; cart = record {rom = std.List.◌∷◌ 2 std.List.[]; prg_units = 5; vertical = std.Bool.false; battery = std.Bool.false; chr_ram = std.Bool.false}; ppu = record {ctrl = 0; mask = 6; status = 0; oam…`
+      -- `known.args.memory.old` = `Rattle.hardware.specs.Cpu.nes record {ram = std.List.[]; prg_ram = std.List.◌∷◌ 1 std.List.[]; cart = record {rom = std.List.◌∷◌ 2 std.List.[]; prg_units = 5; vertical = std.Bool.false; battery = std.Bool.false; chr_ram = std.Bool.false}; ppu = record {ctrl = 0; mask = 6; status = 0; oam…`
+      -- `known.args.crossed` = `std.Bool.true`, `known.args.address` = `16386`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.address 65280) 65536` = `16130`
+      -- `std.Bool.cond known.args.crossed (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.address 65280) 65536) known.args.address` = `16130`
+      -- `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.address 65280) 65536` = `1`, `Rattle.hardware.specs.Cpu.touch known.args.memory.old known.args.address`
+      -- = `Rattle.hardware.specs.Cpu.nes record {ram = std.List.[]; prg_ram = std.List.◌∷◌ 1 std.List.[]; cart = record {rom = std.List.◌∷◌ 2 std.List.[]; prg_units = 5; vertical = std.Bool.false; battery = std.Bool.false; chr_ram = std.Bool.false}; ppu = record {ctrl = 0; mask = 6; status = 0; oam…`
+      -- `Prim.Native.Nat.◌%◌ known.args.address 65536` = `16386`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc (Prim.Native.Nat.◌%◌ known.args.address 65536)) 8192` = `Prim.Native.Nat.gt`
+      -- `native.Bool.ltb (Prim.Native.Nat.◌%◌ known.args.address 65536) 8192` = `std.Bool.false`, and 29 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use dummy_touch-returns-goal
+      pub dummy_touch-returns {𝓁} : dummy_touch-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      dummy_touch-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.429s, Critical Path: 11.13s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

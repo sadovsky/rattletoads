@@ -10,3 +10,5 @@ unknown-changes-cpu|s/0x02 => return false,/0x02 => { cpu.a = 0; return false; }
 unknown-writes-memory|s/0x02 => return false,/0x02 => { write(memory, 0, 1); return false; }/
 read-skips-touch|s/lda_zp(cpu, memory); touch(memory, address);/lda_zp(cpu, memory);/
 touch-wrong-address|s/let address = absolute(cpu, memory); adc_abs(cpu, memory); touch(memory, address);/let address = zero_page(cpu, memory); adc_abs(cpu, memory); touch(memory, address);/
+lda-abx-no-dummy-read|/0xBD =>/ s/if crossed { dummy_touch(memory, first, crossed); }//
+cmp-izy-dummy-always|/0xD1 =>/ s/if crossed { dummy_touch(memory, first, crossed); }/dummy_touch(memory, first, crossed);/

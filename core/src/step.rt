@@ -37,7 +37,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x0E => { asl_abs(cpu, memory); return true; }
         0x0F => return false,
         0x10 => { bpl(cpu, memory); return true; }
-        0x11 => { let address = indirect_y(cpu, memory).0; ora_izy(cpu, memory); touch(memory, address); return true; }
+        0x11 => { let (first, crossed) = indirect_y(cpu, memory); if crossed { dummy_touch(memory, first, crossed); } let address = indirect_y(cpu, memory).0; ora_izy(cpu, memory); touch(memory, address); return true; }
         0x12 => return false,
         0x13 => return false,
         0x14 => return false,
@@ -45,11 +45,11 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x16 => { asl_zpx(cpu, memory); return true; }
         0x17 => return false,
         0x18 => { clc(cpu); return true; }
-        0x19 => { let address = absolute_indexed(cpu, memory, cpu.y).0; ora_aby(cpu, memory); touch(memory, address); return true; }
+        0x19 => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.y); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.y).0; ora_aby(cpu, memory); touch(memory, address); return true; }
         0x1A => return false,
         0x1B => return false,
         0x1C => return false,
-        0x1D => { let address = absolute_indexed(cpu, memory, cpu.x).0; ora_abx(cpu, memory); touch(memory, address); return true; }
+        0x1D => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.x); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.x).0; ora_abx(cpu, memory); touch(memory, address); return true; }
         0x1E => { asl_abx(cpu, memory); return true; }
         0x1F => return false,
         0x20 => { jsr(cpu, memory); return true; }
@@ -69,7 +69,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x2E => { rol_abs(cpu, memory); return true; }
         0x2F => return false,
         0x30 => { bmi(cpu, memory); return true; }
-        0x31 => { let address = indirect_y(cpu, memory).0; and_izy(cpu, memory); touch(memory, address); return true; }
+        0x31 => { let (first, crossed) = indirect_y(cpu, memory); if crossed { dummy_touch(memory, first, crossed); } let address = indirect_y(cpu, memory).0; and_izy(cpu, memory); touch(memory, address); return true; }
         0x32 => return false,
         0x33 => return false,
         0x34 => return false,
@@ -77,11 +77,11 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x36 => { rol_zpx(cpu, memory); return true; }
         0x37 => return false,
         0x38 => { sec(cpu); return true; }
-        0x39 => { let address = absolute_indexed(cpu, memory, cpu.y).0; and_aby(cpu, memory); touch(memory, address); return true; }
+        0x39 => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.y); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.y).0; and_aby(cpu, memory); touch(memory, address); return true; }
         0x3A => return false,
         0x3B => return false,
         0x3C => return false,
-        0x3D => { let address = absolute_indexed(cpu, memory, cpu.x).0; and_abx(cpu, memory); touch(memory, address); return true; }
+        0x3D => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.x); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.x).0; and_abx(cpu, memory); touch(memory, address); return true; }
         0x3E => { rol_abx(cpu, memory); return true; }
         0x3F => return false,
         0x40 => { rti(cpu, memory); return true; }
@@ -101,7 +101,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x4E => { lsr_abs(cpu, memory); return true; }
         0x4F => return false,
         0x50 => { bvc(cpu, memory); return true; }
-        0x51 => { let address = indirect_y(cpu, memory).0; eor_izy(cpu, memory); touch(memory, address); return true; }
+        0x51 => { let (first, crossed) = indirect_y(cpu, memory); if crossed { dummy_touch(memory, first, crossed); } let address = indirect_y(cpu, memory).0; eor_izy(cpu, memory); touch(memory, address); return true; }
         0x52 => return false,
         0x53 => return false,
         0x54 => return false,
@@ -109,11 +109,11 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x56 => { lsr_zpx(cpu, memory); return true; }
         0x57 => return false,
         0x58 => { cli(cpu); return true; }
-        0x59 => { let address = absolute_indexed(cpu, memory, cpu.y).0; eor_aby(cpu, memory); touch(memory, address); return true; }
+        0x59 => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.y); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.y).0; eor_aby(cpu, memory); touch(memory, address); return true; }
         0x5A => return false,
         0x5B => return false,
         0x5C => return false,
-        0x5D => { let address = absolute_indexed(cpu, memory, cpu.x).0; eor_abx(cpu, memory); touch(memory, address); return true; }
+        0x5D => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.x); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.x).0; eor_abx(cpu, memory); touch(memory, address); return true; }
         0x5E => { lsr_abx(cpu, memory); return true; }
         0x5F => return false,
         0x60 => { rts(cpu, memory); return true; }
@@ -133,7 +133,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x6E => { ror_abs(cpu, memory); return true; }
         0x6F => return false,
         0x70 => { bvs(cpu, memory); return true; }
-        0x71 => { let address = indirect_y(cpu, memory).0; adc_izy(cpu, memory); touch(memory, address); return true; }
+        0x71 => { let (first, crossed) = indirect_y(cpu, memory); if crossed { dummy_touch(memory, first, crossed); } let address = indirect_y(cpu, memory).0; adc_izy(cpu, memory); touch(memory, address); return true; }
         0x72 => return false,
         0x73 => return false,
         0x74 => return false,
@@ -141,11 +141,11 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x76 => { ror_zpx(cpu, memory); return true; }
         0x77 => return false,
         0x78 => { sei(cpu); return true; }
-        0x79 => { let address = absolute_indexed(cpu, memory, cpu.y).0; adc_aby(cpu, memory); touch(memory, address); return true; }
+        0x79 => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.y); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.y).0; adc_aby(cpu, memory); touch(memory, address); return true; }
         0x7A => return false,
         0x7B => return false,
         0x7C => return false,
-        0x7D => { let address = absolute_indexed(cpu, memory, cpu.x).0; adc_abx(cpu, memory); touch(memory, address); return true; }
+        0x7D => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.x); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.x).0; adc_abx(cpu, memory); touch(memory, address); return true; }
         0x7E => { ror_abx(cpu, memory); return true; }
         0x7F => return false,
         0x80 => return false,
@@ -197,7 +197,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xAE => { let address = absolute(cpu, memory); ldx_abs(cpu, memory); touch(memory, address); return true; }
         0xAF => return false,
         0xB0 => { bcs(cpu, memory); return true; }
-        0xB1 => { let address = indirect_y(cpu, memory).0; lda_izy(cpu, memory); touch(memory, address); return true; }
+        0xB1 => { let (first, crossed) = indirect_y(cpu, memory); if crossed { dummy_touch(memory, first, crossed); } let address = indirect_y(cpu, memory).0; lda_izy(cpu, memory); touch(memory, address); return true; }
         0xB2 => return false,
         0xB3 => return false,
         0xB4 => { let address = zero_page_x(cpu, memory); ldy_zpx(cpu, memory); touch(memory, address); return true; }
@@ -205,12 +205,12 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xB6 => { let address = zero_page_y(cpu, memory); ldx_zpy(cpu, memory); touch(memory, address); return true; }
         0xB7 => return false,
         0xB8 => { clv(cpu); return true; }
-        0xB9 => { let address = absolute_indexed(cpu, memory, cpu.y).0; lda_aby(cpu, memory); touch(memory, address); return true; }
+        0xB9 => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.y); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.y).0; lda_aby(cpu, memory); touch(memory, address); return true; }
         0xBA => { tsx(cpu); return true; }
         0xBB => return false,
-        0xBC => { let address = absolute_indexed(cpu, memory, cpu.x).0; ldy_abx(cpu, memory); touch(memory, address); return true; }
-        0xBD => { let address = absolute_indexed(cpu, memory, cpu.x).0; lda_abx(cpu, memory); touch(memory, address); return true; }
-        0xBE => { let address = absolute_indexed(cpu, memory, cpu.y).0; ldx_aby(cpu, memory); touch(memory, address); return true; }
+        0xBC => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.x); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.x).0; ldy_abx(cpu, memory); touch(memory, address); return true; }
+        0xBD => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.x); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.x).0; lda_abx(cpu, memory); touch(memory, address); return true; }
+        0xBE => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.y); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.y).0; ldx_aby(cpu, memory); touch(memory, address); return true; }
         0xBF => return false,
         0xC0 => { let address = immediate(cpu, memory); cpy_imm(cpu, memory); touch(memory, address); return true; }
         0xC1 => { let address = indirect_x(cpu, memory); cmp_izx(cpu, memory); touch(memory, address); return true; }
@@ -229,7 +229,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xCE => { dec_abs(cpu, memory); return true; }
         0xCF => return false,
         0xD0 => { bne(cpu, memory); return true; }
-        0xD1 => { let address = indirect_y(cpu, memory).0; cmp_izy(cpu, memory); touch(memory, address); return true; }
+        0xD1 => { let (first, crossed) = indirect_y(cpu, memory); if crossed { dummy_touch(memory, first, crossed); } let address = indirect_y(cpu, memory).0; cmp_izy(cpu, memory); touch(memory, address); return true; }
         0xD2 => return false,
         0xD3 => return false,
         0xD4 => return false,
@@ -237,11 +237,11 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xD6 => { dec_zpx(cpu, memory); return true; }
         0xD7 => return false,
         0xD8 => { cld(cpu); return true; }
-        0xD9 => { let address = absolute_indexed(cpu, memory, cpu.y).0; cmp_aby(cpu, memory); touch(memory, address); return true; }
+        0xD9 => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.y); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.y).0; cmp_aby(cpu, memory); touch(memory, address); return true; }
         0xDA => return false,
         0xDB => return false,
         0xDC => return false,
-        0xDD => { let address = absolute_indexed(cpu, memory, cpu.x).0; cmp_abx(cpu, memory); touch(memory, address); return true; }
+        0xDD => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.x); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.x).0; cmp_abx(cpu, memory); touch(memory, address); return true; }
         0xDE => { dec_abx(cpu, memory); return true; }
         0xDF => return false,
         0xE0 => { let address = immediate(cpu, memory); cpx_imm(cpu, memory); touch(memory, address); return true; }
@@ -261,7 +261,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xEE => { inc_abs(cpu, memory); return true; }
         0xEF => return false,
         0xF0 => { beq(cpu, memory); return true; }
-        0xF1 => { let address = indirect_y(cpu, memory).0; sbc_izy(cpu, memory); touch(memory, address); return true; }
+        0xF1 => { let (first, crossed) = indirect_y(cpu, memory); if crossed { dummy_touch(memory, first, crossed); } let address = indirect_y(cpu, memory).0; sbc_izy(cpu, memory); touch(memory, address); return true; }
         0xF2 => return false,
         0xF3 => return false,
         0xF4 => return false,
@@ -269,11 +269,11 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xF6 => { inc_zpx(cpu, memory); return true; }
         0xF7 => return false,
         0xF8 => { sed(cpu); return true; }
-        0xF9 => { let address = absolute_indexed(cpu, memory, cpu.y).0; sbc_aby(cpu, memory); touch(memory, address); return true; }
+        0xF9 => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.y); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.y).0; sbc_aby(cpu, memory); touch(memory, address); return true; }
         0xFA => return false,
         0xFB => return false,
         0xFC => return false,
-        0xFD => { let address = absolute_indexed(cpu, memory, cpu.x).0; sbc_abx(cpu, memory); touch(memory, address); return true; }
+        0xFD => { let (first, crossed) = absolute_indexed(cpu, memory, cpu.x); if crossed { dummy_touch(memory, first, crossed); } let address = absolute_indexed(cpu, memory, cpu.x).0; sbc_abx(cpu, memory); touch(memory, address); return true; }
         0xFE => { inc_abx(cpu, memory); return true; }
         0xFF => return false,
         // END GENERATED
