@@ -108,6 +108,8 @@ Given a ROM, initial machine state and controller input sequence, a verifier cou
 
 This would not establish that a speedrun is optimal, but it could provide machine-checkable evidence that the run is valid under a particular execution model.
 
+See [Verified TAS Replay](#verified-tas-replay) below.
+
 ### 5. Investigate the boundaries of formal verification
 
 A perfectly verified NES emulator could faithfully reproduce every bug in Super Mario Bros.
@@ -117,6 +119,62 @@ This is not a contradiction. It is precisely what a correct emulator should do.
 Formal verification establishes conformance to a specification. It does not establish that the specification itself is correct, complete, secure or desirable.
 
 Running known game exploits inside a verified emulator offers a particularly tangible demonstration of this distinction.
+
+## Verified TAS Replay
+
+One potential practical application of Rattletoads is the formal verification of tool-assisted speedruns (TAS).
+
+Traditional TAS validation relies on replaying a recorded sequence of controller inputs through an emulator and observing the resulting behavior. This implicitly places trust in the emulator's implementation, timing accuracy, and handling of hardware-specific behavior.
+
+Rattletoads aims to provide a stronger foundation for TAS validation by formally establishing that emulated execution conforms to an independently defined specification of NES hardware.
+
+Given a ROM, an initial machine state, a sequence of controller inputs, and a formally defined completion condition, a verified execution engine could establish that a particular run produces the claimed result under the specified hardware semantics.
+
+### Proof-Carrying Speedruns
+
+A longer-term research objective is the development of **proof-carrying speedruns**: TAS recordings accompanied by machine-checkable evidence of their execution and validity.
+
+Such evidence could establish:
+
+- The identity of the ROM and its initial execution state.
+- Deterministic reproduction of the recorded input sequence.
+- The resulting machine state and execution duration.
+- Satisfaction of formally defined completion conditions.
+- The absence of external state manipulation within the execution model.
+- Compliance with explicitly specified speedrunning category rules.
+
+There are two distinct levels of assurance:
+
+1. **Verified replay:** A formally verified emulator independently reproduces a recorded run.
+2. **Proof-carrying replay:** A run is accompanied by an independently checkable proof or execution certificate establishing specific properties of that run.
+
+The second requires additional proof infrastructure beyond verification of the emulator itself.
+
+### Correctness Is Not Optimality
+
+Verifying a speedrun does not establish that it is the fastest possible run. Optimality requires a separate proof over the space of admissible input sequences.
+
+Similarly, formal verification does not establish that a hardware specification perfectly captures physical hardware behavior, or that a particular speedrunning category has been correctly formalized.
+
+All verification guarantees remain conditional on the underlying specification, trusted computing base, and execution assumptions.
+
+### Glitches Are Not Verification Failures
+
+A formally verified emulator should faithfully reproduce unintended behavior in the software it executes, including game glitches, memory corruption, and arbitrary code execution.
+
+The objective is not to prevent games from being exploited. It is to establish that the emulator correctly reproduces the hardware behavior that makes those exploits possible.
+
+This creates an interesting intersection between automated vulnerability discovery, formal verification, and retro computing: AI can discover unintended behavior in software while simultaneously helping establish the correctness of the environment in which that behavior occurs.
+
+**The game can be broken. The emulator must be correct.**
+
+### Project Scope
+
+Verified TAS replay is a longer-term architectural objective of Rattletoads. Achieving meaningful guarantees requires verification of all execution-relevant subsystems, including CPU semantics, PPU timing, interrupts, cartridge mappers, and controller polling.
+
+A verified CPU core is an important first step, but it is not sufficient to establish full-system TAS correctness.
+
+Ultimately, Rattletoads aims to explore whether speedruns can become more than reproducible recordings: computational artifacts accompanied by formal evidence of their validity.
 
 ## Measuring Success
 
