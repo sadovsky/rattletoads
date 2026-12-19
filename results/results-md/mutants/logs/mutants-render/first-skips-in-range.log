@@ -1,0 +1,22 @@
+INFO: Invocation ID: 9b210a33-3eaa-4ba8-88a5-c68dca9c1f99
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> core/proofs/Lib.antt:260:46
+    |
+260 |   (grind_qf (known.loop-i.invariant.0), λ x. grind_qf (known.loop-i.invariant.1 x,
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `(x' : ℕ) → sprite_scan 64 0 0 known.args.ppu.now known.args.image.now known.args.s x' ≡ sprite_scan (64 - known.loop-i.i) known.loop-i.i 0 known.args.ppu.now known.args.image.now known.args.s x'`
+      `get_or {A = ℕ} (8 ∷ 4 ∷ 2 ∷ 1 ∷ [])`. By the other facts alone, the goal fails, where it asks for `sprite_scan 64 0 0 known.args.ppu.now known.args.image.now known.args.s x ≡ sprite_scan (64 - known.i.result) known.i.result 0 known.args.ppu.now known.args.image.now known.args.s x`
+      at `sprite_scan (64 - known.i.result) known.i.result 0 known.args.ppu.now known.args.image.now known.args.s x` = `0`, `sprite_scan 64 0 0 known.args.ppu.now known.args.image.now known.args.s x`
+      = `18`, `known.args.s` = `1`, `known.i.result` = `64`, `x` = `0`, `64 - known.i.result` = `0`, `known.loop-i.i` = `63`, `64 - known.loop-i.i` = `1`, `compare (known.args.ppu.now.ctrl / 32 % 2) 1` = `lt`, `eqb (known.args.ppu.now.ctrl / 32 % 2) 1` = `false`, `height known.args.ppu.now` = `8`, `compare (suc x) (oam_byte known.args.ppu.now known.loop-i.i 3)`
+      = `gt`, and 146 more terms
+      these don't unfold here, and an `unfolding` line may name them: `sprite_scan`
+      (to paste this, add: from Prim.Native.Nat use compare, gt, lt; from Rattle.hardware.specs.Render use height, oam_byte; from RattleGenerated.Prelude use [], false, ◌∷◌; from RattleLanguage.Target use Target)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 34.229s, Critical Path: 33.80s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

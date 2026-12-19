@@ -1,0 +1,32 @@
+INFO: Invocation ID: 904a1988-8be4-4ea3-a716-40e7810b2519
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `modify-lsr_value` has goals that its tactic doesn't prove
+  --> core/src/modify.rt:18:1
+   |
+18 | fn lsr_value(carry: bool, value: u8) -> (u8, bool)
+   | ^
+      this-call : ThisCall
+      args : { carry : Bool; value : ℕ; }
+      ranges : { value : args.value < (2 ^ 8); }
+    goal returns-clause-byte, line 22 : ⟦result.0 ≡ modify.shifted modify.shift_right carry value⟧ where carry = args.carry, value = args.value, result = ((args.value * (2 ^ 1)) % (2 ^ 8), not (eqb (bit_and args.value 1) 0))
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.value 2) 256) (Prim.Native.Nat.◌/◌ known.args.value 2)`
+      -- at `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.value 2) 256` = `2`, `Prim.Native.Nat.◌/◌ known.args.value 2` = `0`, `known.args.value` = `1`
+      -- `Prim.Native.Nat.◌%◌ known.args.value 2` = `1`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.value 2) 256` = `0`
+      -- long terms are shown computed here, as a hole's goal is
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use modify-lsr_value-returns-clause-byte-goal
+      pub modify-lsr_value-returns-clause-byte {𝓁} : modify-lsr_value-returns-clause-byte-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      modify-lsr_value-returns-clause-byte known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 33.493s, Critical Path: 31.96s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

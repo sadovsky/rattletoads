@@ -1,0 +1,33 @@
+INFO: Invocation ID: 71778514-b0be-495b-8b19-c7dfd7df5760
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `indirect_y` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:288:1
+    |
+288 | fn indirect_y(cpu: &Cpu, memory: &Memory) -> (u16, bool)
+    | ^
+      this-call : ThisCall
+      args : { cpu : RefValue Cpu-Value; memory : RefValue Memory-Value; }
+      operand-p : { result : ℕ; ensures : { value : ⟦result ≡ hw.operand cpu.now memory.now k⟧ where cpu = args.cpu, memory = args.memory, k = 1, result = operand-p.result; }; range : operand-p.result < (2 ^ 8); }
+      wrapping_add : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = operand-p.result, other = 1, result = wrapping_add.result; range : wrapping_add.result < (2 ^ 8); }
+      read-low : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = args.memory, address = wrapping_add.result, result = read-low.result; }; range : read-low.result < (2 ^ 8); }
+      pointer_at-base : { result : ℕ; ensures : { value : ⟦result ≡ modes.pointer_at memory.now p⟧ where memory = args.memory, p = operand-p.result, result = pointer_at-base.result; }; range : pointer_at-base.result < (2 ^ 16); }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.now ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      wrapping_add-2 : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = pointer_at-base.result, other = fields_of-cpu.y, result = wrapping_add-2.result; range : wrapping_add-2.result < (2 ^ 16); }
+    goal returns-clause-crossed, line 295 : ⟦result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = args.cpu, memory = args.memory, result = (wrapping_add-2.result, leb 256 (read-low.result + fields_of-cpu.y))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use indirect_y-returns-clause-crossed-goal
+      pub indirect_y-returns-clause-crossed {𝓁} : indirect_y-returns-clause-crossed-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      indirect_y-returns-clause-crossed known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 33.633s, Critical Path: 32.39s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,35 @@
+INFO: Invocation ID: 873ae16a-b10d-49b1-a9ae-b9dfe3cf93b8
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `stack-push_address` has goals that its tactic doesn't prove
+  --> core/src/stack.rt:60:1
+   |
+60 | fn push_address(cpu: &mut Cpu, memory: &mut Memory, address: u16)
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; address : ℕ; }
+      ranges : { address : args.address < (2 ^ 16); }
+      borrow-push : { new : Cpu-Value; }
+      borrow-push-2 : { new : Memory-Value; }
+      push : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.push (hw.machine cpu.old memory.old) value).cpu; written : memory.new ≡ (stack.push (hw.machine cpu.old memory.old) value).memory⟧ where cpu = { old = args.cpu.old; new = borrow-push.new; }, memory = { old = args.memory.old; new = borrow-push-2.new; }, value = args.address % 256; }
+      borrow-push-3 : { new : Cpu-Value; }
+      borrow-push-4 : { new : Memory-Value; }
+      push-2 : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.push (hw.machine cpu.old memory.old) value).cpu; written : memory.new ≡ (stack.push (hw.machine cpu.old memory.old) value).memory⟧ where cpu = { old = borrow-push.new; new = borrow-push-3.new; }, memory = { old = borrow-push-2.new; new = borrow-push-4.new; }, value = args.address / 256; }
+      push-3 : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.push (hw.machine cpu.old memory.old) value).cpu; written : memory.new ≡ (stack.push (hw.machine cpu.old memory.old) value).memory⟧ where cpu = { old = borrow-push-3.new; new = args.cpu.new; }, memory = { old = borrow-push-4.new; new = args.memory.new; }, value = args.address % 256; }
+    goal returns-clause-state, line 65 : ⟦cpu.new ≡ (stack.push_address (hw.machine cpu.old memory.old) address).cpu⟧ where cpu = args.cpu, memory = args.memory, address = args.address
+    goal returns-clause-written, line 65 : ⟦memory.new ≡ (stack.push_address (hw.machine cpu.old memory.old) address).memory⟧ where cpu = args.cpu, memory = args.memory, address = args.address
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use stack-push_address-returns-clause-state-goal
+      pub stack-push_address-returns-clause-state {𝓁} : stack-push_address-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      stack-push_address-returns-clause-state known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 33.141s, Critical Path: 32.70s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

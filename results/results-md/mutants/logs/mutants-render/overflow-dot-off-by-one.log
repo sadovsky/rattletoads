@@ -1,0 +1,77 @@
+INFO: Invocation ID: 1104d7f9-77dd-434e-9a8d-259365304e60
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-render_line` has goals that its tactic doesn't prove
+   --> core/src/render.rt:252:1
+    |
+252 | pub fn render_line(ppu: &mut Ppu, image: &Cartridge)
+    | ^
+      this-call : ThisCall
+      args : { ppu : MutValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; }
+      requires : ⟦ppu.old.scanline < 240⟧ where ppu = args.ppu
+      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+      ranges-fields_of-ppu : { ppu-ctrl : fields_of-ppu.ctrl < (2 ^ 8); ppu-mask : fields_of-ppu.mask < (2 ^ 8); ppu-status : fields_of-ppu.status < (2 ^ 8); ppu-oam_addr : fields_of-ppu.oam_addr < (2 ^ 8); ppu-oam-length : length fields_of-ppu.oam ≡ 256; ppu-oam-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.oam; ppu-v : fields_of-ppu.v < (2 ^ 16); ppu-t : fields_of-ppu.t < (2 ^ 16); ppu-x : fields_of-ppu.x < (2 ^ 8); ppu-buffer : fields_of-ppu.buffer < (2 ^ 8); ppu-latch : fields_of-ppu.latch < (2 ^ 8); ppu-vram-length : length fields_of-ppu.vram ≡ 2048; ppu-vram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.vram; ppu-palette-length : length fields_of-ppu.palette ≡ 32; ppu-palette-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.palette; ppu-chr_ram-length : length fields_of-ppu.chr_ram ≡ 8192; ppu-chr_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.chr_ram; ppu-scanline : fields_of-ppu.scanline < (2 ^ 16); ppu-dot : fields_of-ppu.dot < (2 ^ 16); ppu-frame-length : length fields_of-ppu.frame ≡ 61440; ppu-frame-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.frame; ppu-hit_dot : fields_of-ppu.hit_dot < (2 ^ 16); ppu-overflow_dot : fields_of-ppu.overflow_dot < (2 ^ 16); }
+      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+      ninth-n : { result : ℕ; ensures : { value : ⟦result ≡ render.ninth 64 0 0 ppu.now s × result ≤ 64 × (result < 64 → 8 ≤ result)⟧ where ppu = { now = args.ppu.old; }, s = fields_of-ppu.scanline, result = ninth-n.result; }; range : ninth-n.result < (2 ^ 16); }
+      after-if-mask-eq1-2 : { branch :
+      | inl way
+        if-mask-eq1 : { is : (fields_of-ppu.mask / 8) % 2 ≡ 1; }
+      | inr way
+        if-mask-eq1 : { is : ¬ ((fields_of-ppu.mask / 8) % 2 ≡ 1); }
+        if-mask-eq1-else-mask-eq1 : { is : (fields_of-ppu.mask / 16) % 2 ≡ 1; }
+      }
+      if-n-lt64 : { is : ninth-n.result < 64; }
+      -- no longer known: after-if-mask-eq1-2, if-n-lt64
+      after-if-mask-eq1 : { over : ℕ; branch :
+      | inl way
+        after-if-mask-eq1-2 : { branch :
+        | inl way
+          if-mask-eq1 : { is : (fields_of-ppu.mask / 8) % 2 ≡ 1; }
+        | inr way
+          if-mask-eq1 : { is : ¬ ((fields_of-ppu.mask / 8) % 2 ≡ 1); }
+          if-mask-eq1-else-mask-eq1 : { is : (fields_of-ppu.mask / 16) % 2 ≡ 1; }
+        }
+        if-n-lt64 : { is : ninth-n.result < 64; }
+        over : { result : ℕ; is : over.result ≡ 128 + (2 * (ninth-n.result - 8)); range : over.result < (2 ^ 16); }
+        over-is : after-if-mask-eq1.over ≡ over.result
+      | inr way
+        not-then-mask-eq1 : { branch :
+        | inl way
+          if-mask-eq1 : { is : ¬ ((fields_of-ppu.mask / 8) % 2 ≡ 1); }
+          if-mask-eq1-else-mask-eq1 : { is : ¬ ((fields_of-ppu.mask / 16) % 2 ≡ 1); }
+        | inr way
+          after-if-mask-eq1-2 : { branch :
+          | inl way
+            if-mask-eq1 : { is : (fields_of-ppu.mask / 8) % 2 ≡ 1; }
+          | inr way
+            if-mask-eq1 : { is : ¬ ((fields_of-ppu.mask / 8) % 2 ≡ 1); }
+            if-mask-eq1-else-mask-eq1 : { is : (fields_of-ppu.mask / 16) % 2 ≡ 1; }
+          }
+          if-n-lt64 : { is : 64 ≤ ninth-n.result; }
+        }
+        over-is : after-if-mask-eq1.over ≡ 0
+      }
+      ranges-after-if-mask-eq1 : { over : after-if-mask-eq1.over < (2 ^ 16); }
+      first_in_range-first : { result : ℕ; ensures : { value : ⟦result ≤ 64 × ((x : ℕ) → render.sprite_scan 64 0 0 ppu.now image.now s x ≡ render.sprite_scan (64 - result) result 0 ppu.now image.now s x)⟧ where ppu = { now = ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame 0 fields_of-ppu.overflow_dot; }, image = args.image, s = fields_of-ppu.scanline, result = first_in_range-first.result; }; range : first_in_range-first.result < (2 ^ 16); }
+      borrow-draw : { new : ppu-Ppu-Value; }
+      draw : { result : ⊤; ensures : { value : ⟦ppu.new ≡ render.draw n ppu.old image.now s⟧ where ppu = { old = ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame 0 fields_of-ppu.overflow_dot; new = borrow-draw.new; }, image = args.image, s = fields_of-ppu.scanline, n = 256; }; }
+      fields_of-ppu-2 : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : borrow-draw.new ≡ ppu-Ppu-make-Ppu fields_of-ppu-2.ctrl fields_of-ppu-2.mask fields_of-ppu-2.status fields_of-ppu-2.oam_addr fields_of-ppu-2.oam fields_of-ppu-2.v fields_of-ppu-2.t fields_of-ppu-2.x fields_of-ppu-2.w fields_of-ppu-2.buffer fields_of-ppu-2.latch fields_of-ppu-2.vram fields_of-ppu-2.palette fields_of-ppu-2.chr_ram fields_of-ppu-2.scanline fields_of-ppu-2.dot fields_of-ppu-2.odd fields_of-ppu-2.nmi_line fields_of-ppu-2.nmi_pending fields_of-ppu-2.suppress fields_of-ppu-2.frame fields_of-ppu-2.hit_dot fields_of-ppu-2.overflow_dot; }
+      ranges-fields_of-ppu-2 : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+      invariant_of-ppu-2 : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu-2.ctrl fields_of-ppu-2.mask fields_of-ppu-2.status fields_of-ppu-2.oam_addr fields_of-ppu-2.oam fields_of-ppu-2.v fields_of-ppu-2.t fields_of-ppu-2.x fields_of-ppu-2.w fields_of-ppu-2.buffer fields_of-ppu-2.latch fields_of-ppu-2.vram fields_of-ppu-2.palette fields_of-ppu-2.chr_ram fields_of-ppu-2.scanline fields_of-ppu-2.dot fields_of-ppu-2.odd fields_of-ppu-2.nmi_line fields_of-ppu-2.nmi_pending fields_of-ppu-2.suppress fields_of-ppu-2.frame fields_of-ppu-2.hit_dot fields_of-ppu-2.overflow_dot
+      end-ppu : args.ppu.new ≡ ppu-Ppu-make-Ppu fields_of-ppu-2.ctrl fields_of-ppu-2.mask fields_of-ppu-2.status fields_of-ppu-2.oam_addr fields_of-ppu-2.oam fields_of-ppu-2.v fields_of-ppu-2.t fields_of-ppu-2.x fields_of-ppu-2.w fields_of-ppu-2.buffer fields_of-ppu-2.latch fields_of-ppu-2.vram fields_of-ppu-2.palette fields_of-ppu-2.chr_ram fields_of-ppu-2.scanline fields_of-ppu-2.dot fields_of-ppu-2.odd fields_of-ppu-2.nmi_line fields_of-ppu-2.nmi_pending fields_of-ppu-2.suppress fields_of-ppu-2.frame fields_of-ppu-2.hit_dot after-if-mask-eq1.over
+    goal returns, line 262 : ⟦ppu.new ≡ render.render_line ppu.old image.now⟧ where ppu = args.ppu, image = args.image
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-render_line-returns-goal
+      pub render-render_line-returns {𝓁} : render-render_line-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-render_line-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 34.863s, Critical Path: 32.45s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

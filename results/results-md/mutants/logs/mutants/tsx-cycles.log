@@ -1,0 +1,36 @@
+INFO: Invocation ID: c6336c3f-9797-42eb-bddc-04ce843c74d1
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `tsx` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:131:1
+    |
+131 | pub fn tsx(cpu: &mut Cpu)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.s fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = fields_of-cpu.s; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 1, taken = 3; }; }
+    goal returns, line 137 : ⟦cpu.new ≡ transfer.tsx cpu.old⟧ where cpu = args.cpu
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.tsx-ensures-as-written {𝓁} record {} known.this-call known.args.cpu record {}`, at `known.args.cpu.old.c`
+      -- = `std.Bool.false`, `known.args.cpu.old.i` = `std.Bool.false`, `known.args.cpu.old.d` = `std.Bool.true`, `known.args.cpu.old.v` = `std.Bool.false`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.pc 1) 65536`
+      -- = `1`, `Prim.Native.Nat.compare known.args.cpu.old.s 0` = `Prim.Native.Nat.eq`, `Prim.Native.Nat.compare 128 known.args.cpu.old.s` = `Prim.Native.Nat.gt`, `known.args.cpu.old.a` = `0`, `known.args.cpu.old.s` = `0`, `known.args.cpu.old.y` = `0`, `known.args.cpu.old.pc` = `0`, `known.args.cpu.old.cycles` = `0`, and 31 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use tsx-returns-goal
+      pub tsx-returns {𝓁} : tsx-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      tsx-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 36.089s, Critical Path: 35.58s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

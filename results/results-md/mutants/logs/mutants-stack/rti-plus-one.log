@@ -1,0 +1,50 @@
+INFO: Invocation ID: 25733d1a-c53f-4032-be81-2bea40372470
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `stack-rti` has goals that its tactic doesn't prove
+   --> core/src/stack.rt:165:1
+    |
+165 | pub fn rti(cpu: &mut Cpu, memory: &Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      borrow-pull : { new : Cpu-Value; }
+      pull-p : { result : ℕ; ensures : ⟦state : cpu.new ≡ stack.pulled cpu.old; value : result ≡ stack.top (stack.pulled cpu.old) memory.now⟧ where cpu = { old = args.cpu.old; new = borrow-pull.new; }, memory = args.memory, result = pull-p.result; range : pull-p.result < (2 ^ 8); }
+      borrow-pull-2 : { new : Cpu-Value; }
+      pull-low : { result : ℕ; ensures : ⟦state : cpu.new ≡ stack.pulled cpu.old; value : result ≡ stack.top (stack.pulled cpu.old) memory.now⟧ where cpu = { old = borrow-pull.new; new = borrow-pull-2.new; }, memory = args.memory, result = pull-low.result; range : pull-low.result < (2 ^ 8); }
+      borrow-pull-3 : { new : Cpu-Value; }
+      pull-high : { result : ℕ; ensures : ⟦state : cpu.new ≡ stack.pulled cpu.old; value : result ≡ stack.top (stack.pulled cpu.old) memory.now⟧ where cpu = { old = borrow-pull-2.new; new = borrow-pull-3.new; }, memory = args.memory, result = pull-high.result; range : pull-high.result < (2 ^ 8); }
+      borrow-set_status : { new : Cpu-Value; }
+      set_status : { result : ⊤; ensures : { value : ⟦cpu.new ≡ stack.with_status cpu.old p⟧ where cpu = { old = borrow-pull-3.new; new = borrow-set_status.new; }, p = pull-p.result; }; }
+      word : { result : ℕ; ensures : { value : ⟦result ≡ modes.word low high⟧ where low = pull-low.result, high = pull-high.result, result = word.result; }; range : word.result < (2 ^ 16); }
+      wrapping_add-pc : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = word.result, other = 1, result = wrapping_add-pc.result; range : wrapping_add-pc.result < (2 ^ 16); }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : borrow-set_status.new ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      end-cpu : args.cpu.new ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s wrapping_add-pc.result fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n (fields_of-cpu.cycles + 6)
+    goal returns, line 174 : ⟦cpu.new ≡ stack.rti cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.stack-rti-ensures-as-written {𝓁} record {} known.this-call known.args.cpu known.args.memory record {}`
+      -- at `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.s 1) 256` = `1`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.s 1) 256) 1) 256` = `2`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.s 1) 256) 1) 256) 1) 256`
+      -- = `3`, `known.args.memory.now` = `Rattle.hardware.specs.Cpu.flat std.List.[]`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌/◌ (Rattle.hardware.specs.Stack.top (Rattle.hardware.specs.Stack.pulled known.args.cpu.old) known.args.memory.now) 1) 2) 1`
+      -- = `Prim.Native.Nat.lt`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌/◌ (Rattle.hardware.specs.Stack.top (Rattle.hardware.specs.Stack.pulled known.args.cpu.old) known.args.memory.now) 2) 2) 1`
+      -- = `Prim.Native.Nat.lt`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌/◌ (Rattle.hardware.specs.Stack.top (Rattle.hardware.specs.Stack.pulled known.args.cpu.old) known.args.memory.now) 4) 2) 1`
+      -- = `Prim.Native.Nat.lt`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌/◌ (Rattle.hardware.specs.Stack.top (Rattle.hardware.specs.Stack.pulled known.args.cpu.old) known.args.memory.now) 8) 2) 1`
+      -- = `Prim.Native.Nat.lt`, `known.args.cpu.old.a` = `0`, `known.args.cpu.old.x` = `0`, `known.args.cpu.old.y` = `0`, `known.args.cpu.old.s` = `0`, and 138 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use stack-rti-returns-goal
+      pub stack-rti-returns {𝓁} : stack-rti-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      stack-rti-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 32.918s, Critical Path: 31.14s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

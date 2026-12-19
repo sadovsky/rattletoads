@@ -1,0 +1,39 @@
+INFO: Invocation ID: ebca7acf-7f0c-4404-9f94-fc49c5f34e47
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-sprite_found` has goals that its tactic doesn't prove
+   --> core/src/render.rt:109:1
+    |
+109 | fn sprite_found(ppu: &Ppu, image: &Cartridge, i: u16, s: u16, x: u16) -> u16
+    | ^
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; i : ℕ; s : ℕ; x : ℕ; }
+      requires : ⟦i < 64 × render.in_range ppu.now i s ≡ true⟧ where ppu = args.ppu, i = args.i, s = args.s
+      ranges : { i : args.i < (2 ^ 16); s : args.s < (2 ^ 16); x : args.x < (2 ^ 16); }
+      oam_byte-attribute : { result : ℕ; ensures : { value : ⟦result ≡ render.oam_byte ppu.now i k × result < 256⟧ where ppu = args.ppu, i = args.i, k = 2, result = oam_byte-attribute.result; }; range : oam_byte-attribute.result < (2 ^ 16); }
+      if-i-eq0 : { zero : ℕ; branch :
+      | inl way
+        if-i-eq0 : { is : args.i ≡ 0; }
+        zero-is : if-i-eq0.zero ≡ 128
+      | inr way
+        if-i-eq0 : { is : ¬ (args.i ≡ 0); }
+        zero-is : if-i-eq0.zero ≡ 0
+      }
+      ranges-if-i-eq0 : { zero : if-i-eq0.zero < (2 ^ 16); }
+      sprite_pixel : { result : ℕ; ensures : { value : ⟦result ≡ render.sprite_pixel ppu.now image.now i s x⟧ where ppu = args.ppu, image = args.image, i = args.i, s = args.s, x = args.x, result = sprite_pixel.result; }; range : sprite_pixel.result < (2 ^ 16); }
+    goal returns, line 115 : ⟦result ≡ render.sprite_found ppu.now image.now i s x⟧ where ppu = args.ppu, image = args.image, i = args.i, s = args.s, x = args.x, result = ((16 + ((oam_byte-attribute.result % 4) * 4)) + sprite_pixel.result) + if-i-eq0.zero
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-sprite_found-returns-goal
+      pub render-sprite_found-returns {𝓁} : render-sprite_found-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-sprite_found-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 32.532s, Critical Path: 31.01s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

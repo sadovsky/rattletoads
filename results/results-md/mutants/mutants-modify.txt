@@ -1,0 +1,12 @@
+asl-carry-bit0: refused by a handwritten proof
+lsr-is-asl: refused with open goals
+rol-ignores-carry: refused by a handwritten proof
+ror-carry-into-bit6: refused by a handwritten proof
+asl-acc-no-carry: refused with open goals
+inc-abx-cycles: refused with open goals
+dec-no-write: refused with open goals
+ror-zpx-writes-a: refused with open goals
+dey-decrements-x: refused with open goals
+rmw-skips-touch: refused with open goals
+rmw-single-write: refused with open goals
+rmw-abx-no-dummy-read: refused with open goals

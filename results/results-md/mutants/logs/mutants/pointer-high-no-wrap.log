@@ -1,0 +1,30 @@
+INFO: Invocation ID: 62d61483-2d2b-4df5-b5bb-49e61d484b74
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `pointer_at` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:225:1
+    |
+225 | fn pointer_at(memory: &Memory, p: u8) -> u16
+    | ^
+      this-call : ThisCall
+      args : { memory : RefValue Memory-Value; p : ℕ; }
+      ranges : { p : args.p < (2 ^ 8); }
+      read : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = args.memory, address = args.p, result = read.result; }; range : read.result < (2 ^ 8); }
+      read-2 : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = args.memory, address = args.p + 1, result = read-2.result; }; range : read-2.result < (2 ^ 8); }
+      word : { result : ℕ; ensures : { value : ⟦result ≡ modes.word low high⟧ where low = read.result, high = read-2.result, result = word.result; }; range : word.result < (2 ^ 16); }
+    goal returns, line 228 : ⟦result ≡ modes.pointer_at memory.now p⟧ where memory = args.memory, p = args.p, result = word.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use pointer_at-returns-goal
+      pub pointer_at-returns {𝓁} : pointer_at-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      pointer_at-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 24.550s, Critical Path: 24.15s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

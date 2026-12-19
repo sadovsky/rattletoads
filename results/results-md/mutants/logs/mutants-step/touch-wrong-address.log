@@ -1,0 +1,581 @@
+INFO: Invocation ID: 3e682277-f7dc-4895-b66a-be15d10f4e26
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `step-step` has goals that its tactic doesn't prove
+  --> core/src/step.rt:12:1
+   |
+12 | pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      read-opcode : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = fields_of-cpu.pc, result = read-opcode.result; }; range : read-opcode.result < (2 ^ 8); }
+      in_0 : { is : read-opcode.result ≡ 0; }
+      brk : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.brk cpu.old memory.old).cpu; written : memory.new ≡ (stack.brk cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_0, brk
+      in_1 : { is : read-opcode.result ≡ 1; }
+      indirect_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.indirect_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_x-address.result; }; range : indirect_x-address.result < (2 ^ 16); }
+      ora_izx : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.ora modes.indirect_x cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = indirect_x-address.result; }; }
+      -- no longer known: in_1, indirect_x-address, ora_izx, touch
+      in_2 : { is : read-opcode.result ≡ 2; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_2, end-memory, end-cpu
+      in_3 : { is : read-opcode.result ≡ 3; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_3, end-memory, end-cpu
+      in_4 : { is : read-opcode.result ≡ 4; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_4, end-memory, end-cpu
+      in_5 : { is : read-opcode.result ≡ 5; }
+      zero_page-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page-address.result; }; range : zero_page-address.result < (2 ^ 16); }
+      ora_zp : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.ora modes.zero_page cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_5 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = zero_page-address.result; }; }
+      -- no longer known: in_5, zero_page-address, ora_zp, touch-in_5
+      in_6 : { is : read-opcode.result ≡ 6; }
+      asl_zp : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.shift_left modes.zero_page cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.shift_left modes.zero_page cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_6, asl_zp
+      in_7 : { is : read-opcode.result ≡ 7; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_7, end-memory, end-cpu
+      in_8 : { is : read-opcode.result ≡ 8; }
+      php : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.php cpu.old memory.old).cpu; written : memory.new ≡ (stack.php cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_8, php
+      in_9 : { is : read-opcode.result ≡ 9; }
+      immediate-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.immediate cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = immediate-address.result; }; range : immediate-address.result < (2 ^ 16); }
+      ora_imm : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.ora modes.immediate cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_9 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = immediate-address.result; }; }
+      -- no longer known: in_9, immediate-address, ora_imm, touch-in_9
+      in_10 : { is : read-opcode.result ≡ 10; }
+      asl_acc : { result : ⊤; ensures : { value : ⟦cpu.new ≡ modify.shift_a modify.shift_left cpu.old⟧ where cpu = args.cpu; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_10, asl_acc, end-memory
+      in_11 : { is : read-opcode.result ≡ 11; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_11, end-memory, end-cpu
+      in_12 : { is : read-opcode.result ≡ 12; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_12, end-memory, end-cpu
+      in_13 : { is : read-opcode.result ≡ 13; }
+      absolute-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.absolute cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = absolute-address.result; }; range : absolute-address.result < (2 ^ 16); }
+      ora_abs : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.ora modes.absolute cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_13 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = absolute-address.result; }; }
+      -- no longer known: in_13, absolute-address, ora_abs, touch-in_13
+      in_14 : { is : read-opcode.result ≡ 14; }
+      asl_abs : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.shift_left modes.absolute cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.shift_left modes.absolute cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_14, asl_abs
+      in_15 : { is : read-opcode.result ≡ 15; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_15, end-memory, end-cpu
+      in_16 : { is : read-opcode.result ≡ 16; }
+      bpl : { result : ⊤; ensures : { value : ⟦cpu.new ≡ flow.branch (not cpu.old.n) cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_16, bpl, end-memory
+      in_17 : { is : read-opcode.result ≡ 17; }
+      indirect_y-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_y-first.result; range-field-0 : indirect_y-first.result.0 < (2 ^ 16); }
+      if-crossed : { memory : Memory-Value; branch :
+      | inl way
+        if-crossed : { is : indirect_y-first.result.1 ≡ true; }
+        borrow-dummy_touch : { new : Memory-Value; }
+        dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = indirect_y-first.result.0, crossed = indirect_y-first.result.1; }; }
+        memory-is : if-crossed.memory ≡ borrow-dummy_touch.new
+      | inr way
+        if-crossed : { is : indirect_y-first.result.1 ≡ false; }
+        memory-is : if-crossed.memory ≡ args.memory.old
+      }
+      indirect_y-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = if-crossed.memory; }, result = indirect_y-address.result; range-field-0 : indirect_y-address.result.0 < (2 ^ 16); }
+      ora_izy : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.ora modes.indirect_y cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = if-crossed.memory; }; }; }
+      touch-in_17 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = if-crossed.memory; new = args.memory.new; }, address = indirect_y-address.result.0; }; }
+      -- no longer known: in_17, indirect_y-first, if-crossed, indirect_y-address, ora_izy, touch-in_17
+      in_18 : { is : read-opcode.result ≡ 18; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_18, end-memory, end-cpu
+      in_19 : { is : read-opcode.result ≡ 19; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_19, end-memory, end-cpu
+      in_20 : { is : read-opcode.result ≡ 20; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_20, end-memory, end-cpu
+      in_21 : { is : read-opcode.result ≡ 21; }
+      zero_page_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page_x-address.result; }; range : zero_page_x-address.result < (2 ^ 16); }
+      ora_zpx : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.ora modes.zero_page_x cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_21 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = zero_page_x-address.result; }; }
+      -- no longer known: in_21, zero_page_x-address, ora_zpx, touch-in_21
+      in_22 : { is : read-opcode.result ≡ 22; }
+      asl_zpx : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.shift_left modes.zero_page_x cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.shift_left modes.zero_page_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_22, asl_zpx
+      in_23 : { is : read-opcode.result ≡ 23; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_23, end-memory, end-cpu
+      in_24 : { is : read-opcode.result ≡ 24; }
+      clc : { result : ⊤; ensures : { value : ⟦cpu.new ≡ flow.clc cpu.old⟧ where cpu = args.cpu; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_24, clc, end-memory
+      in_25 : { is : read-opcode.result ≡ 25; }
+      absolute_indexed-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.y, result = absolute_indexed-first.result; range-field-0 : absolute_indexed-first.result.0 < (2 ^ 16); }
+      if-crossed-in_25 : { memory : Memory-Value; branch :
+      | inl way
+        if-crossed-in_25 : { is : absolute_indexed-first.result.1 ≡ true; }
+        borrow-dummy_touch-then-crossed : { new : Memory-Value; }
+        dummy_touch-then-crossed : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch-then-crossed.new; }, address = absolute_indexed-first.result.0, crossed = absolute_indexed-first.result.1; }; }
+        memory-is : if-crossed-in_25.memory ≡ borrow-dummy_touch-then-crossed.new
+      | inr way
+        if-crossed-in_25 : { is : absolute_indexed-first.result.1 ≡ false; }
+        memory-is : if-crossed-in_25.memory ≡ args.memory.old
+      }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = if-crossed-in_25.memory; }, index = fields_of-cpu.y, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      ora_aby : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.ora modes.absolute_y cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = if-crossed-in_25.memory; }; }; }
+      touch-in_25 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = if-crossed-in_25.memory; new = args.memory.new; }, address = absolute_indexed-address.result.0; }; }
+      -- no longer known: in_25, absolute_indexed-first, if-crossed-in_25, absolute_indexed-address, ora_aby, touch-in_25
+      in_26 : { is : read-opcode.result ≡ 26; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_26, end-memory, end-cpu
+      in_27 : { is : read-opcode.result ≡ 27; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_27, end-memory, end-cpu
+      in_28 : { is : read-opcode.result ≡ 28; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_28, end-memory, end-cpu
+      in_29 : { is : read-opcode.result ≡ 29; }
+      absolute_indexed-first-in_29 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.x, result = absolute_indexed-first-in_29.result; range-field-0 : absolute_indexed-first-in_29.result.0 < (2 ^ 16); }
+      if-crossed-in_29 : { memory : Memory-Value; branch :
+      | inl way
+        if-crossed-in_29 : { is : absolute_indexed-first-in_29.result.1 ≡ true; }
+        borrow-dummy_touch-then-crossed-2 : { new : Memory-Value; }
+        dummy_touch-then-crossed-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch-then-crossed-2.new; }, address = absolute_indexed-first-in_29.result.0, crossed = absolute_indexed-first-in_29.result.1; }; }
+        memory-is : if-crossed-in_29.memory ≡ borrow-dummy_touch-then-crossed-2.new
+      | inr way
+        if-crossed-in_29 : { is : absolute_indexed-first-in_29.result.1 ≡ false; }
+        memory-is : if-crossed-in_29.memory ≡ args.memory.old
+      }
+      absolute_indexed-address-in_29 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = if-crossed-in_29.memory; }, index = fields_of-cpu.x, result = absolute_indexed-address-in_29.result; range-field-0 : absolute_indexed-address-in_29.result.0 < (2 ^ 16); }
+      ora_abx : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.ora modes.absolute_x cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = if-crossed-in_29.memory; }; }; }
+      touch-in_29 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = if-crossed-in_29.memory; new = args.memory.new; }, address = absolute_indexed-address-in_29.result.0; }; }
+      -- no longer known: in_29, absolute_indexed-first-in_29, if-crossed-in_29, absolute_indexed-address-in_29, ora_abx, touch-in_29
+      in_30 : { is : read-opcode.result ≡ 30; }
+      asl_abx : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.shift_left modes.absolute_x cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.shift_left modes.absolute_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_30, asl_abx
+      in_31 : { is : read-opcode.result ≡ 31; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_31, end-memory, end-cpu
+      in_32 : { is : read-opcode.result ≡ 32; }
+      jsr : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.jsr cpu.old memory.old).cpu; written : memory.new ≡ (stack.jsr cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_32, jsr
+      in_33 : { is : read-opcode.result ≡ 33; }
+      indirect_x-address-in_33 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.indirect_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_x-address-in_33.result; }; range : indirect_x-address-in_33.result < (2 ^ 16); }
+      and_izx : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.and modes.indirect_x cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_33 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = indirect_x-address-in_33.result; }; }
+      -- no longer known: in_33, indirect_x-address-in_33, and_izx, touch-in_33
+      in_34 : { is : read-opcode.result ≡ 34; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_34, end-memory, end-cpu
+      in_35 : { is : read-opcode.result ≡ 35; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_35, end-memory, end-cpu
+      in_36 : { is : read-opcode.result ≡ 36; }
+      zero_page-address-in_36 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page-address-in_36.result; }; range : zero_page-address-in_36.result < (2 ^ 16); }
+      bit_zp : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.bit modes.zero_page cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_36 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = zero_page-address-in_36.result; }; }
+      -- no longer known: in_36, zero_page-address-in_36, bit_zp, touch-in_36
+      in_37 : { is : read-opcode.result ≡ 37; }
+      zero_page-address-in_37 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page-address-in_37.result; }; range : zero_page-address-in_37.result < (2 ^ 16); }
+      and_zp : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.and modes.zero_page cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_37 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = zero_page-address-in_37.result; }; }
+      -- no longer known: in_37, zero_page-address-in_37, and_zp, touch-in_37
+      in_38 : { is : read-opcode.result ≡ 38; }
+      rol_zp : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.rotate_left modes.zero_page cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.rotate_left modes.zero_page cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_38, rol_zp
+      in_39 : { is : read-opcode.result ≡ 39; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_39, end-memory, end-cpu
+      in_40 : { is : read-opcode.result ≡ 40; }
+      plp : { result : ⊤; ensures : { value : ⟦cpu.new ≡ stack.plp cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_40, plp, end-memory
+      in_41 : { is : read-opcode.result ≡ 41; }
+      immediate-address-in_41 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.immediate cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = immediate-address-in_41.result; }; range : immediate-address-in_41.result < (2 ^ 16); }
+      and_imm : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.and modes.immediate cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_41 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = immediate-address-in_41.result; }; }
+      -- no longer known: in_41, immediate-address-in_41, and_imm, touch-in_41
+      in_42 : { is : read-opcode.result ≡ 42; }
+      rol_acc : { result : ⊤; ensures : { value : ⟦cpu.new ≡ modify.shift_a modify.rotate_left cpu.old⟧ where cpu = args.cpu; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_42, rol_acc, end-memory
+      in_43 : { is : read-opcode.result ≡ 43; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_43, end-memory, end-cpu
+      in_44 : { is : read-opcode.result ≡ 44; }
+      absolute-address-in_44 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.absolute cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = absolute-address-in_44.result; }; range : absolute-address-in_44.result < (2 ^ 16); }
+      bit_abs : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.bit modes.absolute cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_44 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = absolute-address-in_44.result; }; }
+      -- no longer known: in_44, absolute-address-in_44, bit_abs, touch-in_44
+      in_45 : { is : read-opcode.result ≡ 45; }
+      absolute-address-in_45 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.absolute cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = absolute-address-in_45.result; }; range : absolute-address-in_45.result < (2 ^ 16); }
+      and_abs : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.and modes.absolute cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_45 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = absolute-address-in_45.result; }; }
+      -- no longer known: in_45, absolute-address-in_45, and_abs, touch-in_45
+      in_46 : { is : read-opcode.result ≡ 46; }
+      rol_abs : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.rotate_left modes.absolute cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.rotate_left modes.absolute cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_46, rol_abs
+      in_47 : { is : read-opcode.result ≡ 47; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_47, end-memory, end-cpu
+      in_48 : { is : read-opcode.result ≡ 48; }
+      bmi : { result : ⊤; ensures : { value : ⟦cpu.new ≡ flow.branch (cpu.old.n) cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_48, bmi, end-memory
+      in_49 : { is : read-opcode.result ≡ 49; }
+      indirect_y-first-in_49 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_y-first-in_49.result; range-field-0 : indirect_y-first-in_49.result.0 < (2 ^ 16); }
+      if-crossed-in_49 : { memory : Memory-Value; branch :
+      | inl way
+        if-crossed-in_49 : { is : indirect_y-first-in_49.result.1 ≡ true; }
+        borrow-dummy_touch-then-crossed-3 : { new : Memory-Value; }
+        dummy_touch-then-crossed-3 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch-then-crossed-3.new; }, address = indirect_y-first-in_49.result.0, crossed = indirect_y-first-in_49.result.1; }; }
+        memory-is : if-crossed-in_49.memory ≡ borrow-dummy_touch-then-crossed-3.new
+      | inr way
+        if-crossed-in_49 : { is : indirect_y-first-in_49.result.1 ≡ false; }
+        memory-is : if-crossed-in_49.memory ≡ args.memory.old
+      }
+      indirect_y-address-in_49 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = if-crossed-in_49.memory; }, result = indirect_y-address-in_49.result; range-field-0 : indirect_y-address-in_49.result.0 < (2 ^ 16); }
+      and_izy : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.and modes.indirect_y cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = if-crossed-in_49.memory; }; }; }
+      touch-in_49 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = if-crossed-in_49.memory; new = args.memory.new; }, address = indirect_y-address-in_49.result.0; }; }
+      -- no longer known: in_49, indirect_y-first-in_49, if-crossed-in_49, indirect_y-address-in_49, and_izy, touch-in_49
+      in_50 : { is : read-opcode.result ≡ 50; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_50, end-memory, end-cpu
+      in_51 : { is : read-opcode.result ≡ 51; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_51, end-memory, end-cpu
+      in_52 : { is : read-opcode.result ≡ 52; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_52, end-memory, end-cpu
+      in_53 : { is : read-opcode.result ≡ 53; }
+      zero_page_x-address-in_53 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page_x-address-in_53.result; }; range : zero_page_x-address-in_53.result < (2 ^ 16); }
+      and_zpx : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.and modes.zero_page_x cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_53 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = zero_page_x-address-in_53.result; }; }
+      -- no longer known: in_53, zero_page_x-address-in_53, and_zpx, touch-in_53
+      in_54 : { is : read-opcode.result ≡ 54; }
+      rol_zpx : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.rotate_left modes.zero_page_x cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.rotate_left modes.zero_page_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_54, rol_zpx
+      in_55 : { is : read-opcode.result ≡ 55; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_55, end-memory, end-cpu
+      in_56 : { is : read-opcode.result ≡ 56; }
+      sec : { result : ⊤; ensures : { value : ⟦cpu.new ≡ flow.sec cpu.old⟧ where cpu = args.cpu; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_56, sec, end-memory
+      in_57 : { is : read-opcode.result ≡ 57; }
+      absolute_indexed-first-in_57 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.y, result = absolute_indexed-first-in_57.result; range-field-0 : absolute_indexed-first-in_57.result.0 < (2 ^ 16); }
+      if-crossed-in_57 : { memory : Memory-Value; branch :
+      | inl way
+        if-crossed-in_57 : { is : absolute_indexed-first-in_57.result.1 ≡ true; }
+        borrow-dummy_touch-then-crossed-4 : { new : Memory-Value; }
+        dummy_touch-then-crossed-4 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch-then-crossed-4.new; }, address = absolute_indexed-first-in_57.result.0, crossed = absolute_indexed-first-in_57.result.1; }; }
+        memory-is : if-crossed-in_57.memory ≡ borrow-dummy_touch-then-crossed-4.new
+      | inr way
+        if-crossed-in_57 : { is : absolute_indexed-first-in_57.result.1 ≡ false; }
+        memory-is : if-crossed-in_57.memory ≡ args.memory.old
+      }
+      absolute_indexed-address-in_57 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = if-crossed-in_57.memory; }, index = fields_of-cpu.y, result = absolute_indexed-address-in_57.result; range-field-0 : absolute_indexed-address-in_57.result.0 < (2 ^ 16); }
+      and_aby : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.and modes.absolute_y cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = if-crossed-in_57.memory; }; }; }
+      touch-in_57 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = if-crossed-in_57.memory; new = args.memory.new; }, address = absolute_indexed-address-in_57.result.0; }; }
+      -- no longer known: in_57, absolute_indexed-first-in_57, if-crossed-in_57, absolute_indexed-address-in_57, and_aby, touch-in_57
+      in_58 : { is : read-opcode.result ≡ 58; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_58, end-memory, end-cpu
+      in_59 : { is : read-opcode.result ≡ 59; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_59, end-memory, end-cpu
+      in_60 : { is : read-opcode.result ≡ 60; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_60, end-memory, end-cpu
+      in_61 : { is : read-opcode.result ≡ 61; }
+      absolute_indexed-first-in_61 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.x, result = absolute_indexed-first-in_61.result; range-field-0 : absolute_indexed-first-in_61.result.0 < (2 ^ 16); }
+      if-crossed-in_61 : { memory : Memory-Value; branch :
+      | inl way
+        if-crossed-in_61 : { is : absolute_indexed-first-in_61.result.1 ≡ true; }
+        borrow-dummy_touch-then-crossed-5 : { new : Memory-Value; }
+        dummy_touch-then-crossed-5 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch-then-crossed-5.new; }, address = absolute_indexed-first-in_61.result.0, crossed = absolute_indexed-first-in_61.result.1; }; }
+        memory-is : if-crossed-in_61.memory ≡ borrow-dummy_touch-then-crossed-5.new
+      | inr way
+        if-crossed-in_61 : { is : absolute_indexed-first-in_61.result.1 ≡ false; }
+        memory-is : if-crossed-in_61.memory ≡ args.memory.old
+      }
+      absolute_indexed-address-in_61 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = if-crossed-in_61.memory; }, index = fields_of-cpu.x, result = absolute_indexed-address-in_61.result; range-field-0 : absolute_indexed-address-in_61.result.0 < (2 ^ 16); }
+      and_abx : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.and modes.absolute_x cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = if-crossed-in_61.memory; }; }; }
+      touch-in_61 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = if-crossed-in_61.memory; new = args.memory.new; }, address = absolute_indexed-address-in_61.result.0; }; }
+      -- no longer known: in_61, absolute_indexed-first-in_61, if-crossed-in_61, absolute_indexed-address-in_61, and_abx, touch-in_61
+      in_62 : { is : read-opcode.result ≡ 62; }
+      rol_abx : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.rotate_left modes.absolute_x cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.rotate_left modes.absolute_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_62, rol_abx
+      in_63 : { is : read-opcode.result ≡ 63; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_63, end-memory, end-cpu
+      in_64 : { is : read-opcode.result ≡ 64; }
+      rti : { result : ⊤; ensures : { value : ⟦cpu.new ≡ stack.rti cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_64, rti, end-memory
+      in_65 : { is : read-opcode.result ≡ 65; }
+      indirect_x-address-in_65 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.indirect_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_x-address-in_65.result; }; range : indirect_x-address-in_65.result < (2 ^ 16); }
+      eor_izx : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.eor modes.indirect_x cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_65 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = indirect_x-address-in_65.result; }; }
+      -- no longer known: in_65, indirect_x-address-in_65, eor_izx, touch-in_65
+      in_66 : { is : read-opcode.result ≡ 66; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_66, end-memory, end-cpu
+      in_67 : { is : read-opcode.result ≡ 67; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_67, end-memory, end-cpu
+      in_68 : { is : read-opcode.result ≡ 68; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_68, end-memory, end-cpu
+      in_69 : { is : read-opcode.result ≡ 69; }
+      zero_page-address-in_69 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page-address-in_69.result; }; range : zero_page-address-in_69.result < (2 ^ 16); }
+      eor_zp : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.eor modes.zero_page cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_69 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = zero_page-address-in_69.result; }; }
+      -- no longer known: in_69, zero_page-address-in_69, eor_zp, touch-in_69
+      in_70 : { is : read-opcode.result ≡ 70; }
+      lsr_zp : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.shift_right modes.zero_page cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.shift_right modes.zero_page cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_70, lsr_zp
+      in_71 : { is : read-opcode.result ≡ 71; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_71, end-memory, end-cpu
+      in_72 : { is : read-opcode.result ≡ 72; }
+      pha : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.pha cpu.old memory.old).cpu; written : memory.new ≡ (stack.pha cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_72, pha
+      in_73 : { is : read-opcode.result ≡ 73; }
+      immediate-address-in_73 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.immediate cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = immediate-address-in_73.result; }; range : immediate-address-in_73.result < (2 ^ 16); }
+      eor_imm : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.eor modes.immediate cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_73 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = immediate-address-in_73.result; }; }
+      -- no longer known: in_73, immediate-address-in_73, eor_imm, touch-in_73
+      in_74 : { is : read-opcode.result ≡ 74; }
+      lsr_acc : { result : ⊤; ensures : { value : ⟦cpu.new ≡ modify.shift_a modify.shift_right cpu.old⟧ where cpu = args.cpu; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_74, lsr_acc, end-memory
+      in_75 : { is : read-opcode.result ≡ 75; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_75, end-memory, end-cpu
+      in_76 : { is : read-opcode.result ≡ 76; }
+      jmp_abs : { result : ⊤; ensures : { value : ⟦cpu.new ≡ flow.jmp_absolute cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_76, jmp_abs, end-memory
+      in_77 : { is : read-opcode.result ≡ 77; }
+      absolute-address-in_77 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.absolute cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = absolute-address-in_77.result; }; range : absolute-address-in_77.result < (2 ^ 16); }
+      eor_abs : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.eor modes.absolute cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_77 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = absolute-address-in_77.result; }; }
+      -- no longer known: in_77, absolute-address-in_77, eor_abs, touch-in_77
+      in_78 : { is : read-opcode.result ≡ 78; }
+      lsr_abs : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.shift_right modes.absolute cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.shift_right modes.absolute cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_78, lsr_abs
+      in_79 : { is : read-opcode.result ≡ 79; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_79, end-memory, end-cpu
+      in_80 : { is : read-opcode.result ≡ 80; }
+      bvc : { result : ⊤; ensures : { value : ⟦cpu.new ≡ flow.branch (not cpu.old.v) cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_80, bvc, end-memory
+      in_81 : { is : read-opcode.result ≡ 81; }
+      indirect_y-first-in_81 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_y-first-in_81.result; range-field-0 : indirect_y-first-in_81.result.0 < (2 ^ 16); }
+      if-crossed-in_81 : { memory : Memory-Value; branch :
+      | inl way
+        if-crossed-in_81 : { is : indirect_y-first-in_81.result.1 ≡ true; }
+        borrow-dummy_touch-then-crossed-6 : { new : Memory-Value; }
+        dummy_touch-then-crossed-6 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch-then-crossed-6.new; }, address = indirect_y-first-in_81.result.0, crossed = indirect_y-first-in_81.result.1; }; }
+        memory-is : if-crossed-in_81.memory ≡ borrow-dummy_touch-then-crossed-6.new
+      | inr way
+        if-crossed-in_81 : { is : indirect_y-first-in_81.result.1 ≡ false; }
+        memory-is : if-crossed-in_81.memory ≡ args.memory.old
+      }
+      indirect_y-address-in_81 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = if-crossed-in_81.memory; }, result = indirect_y-address-in_81.result; range-field-0 : indirect_y-address-in_81.result.0 < (2 ^ 16); }
+      eor_izy : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.eor modes.indirect_y cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = if-crossed-in_81.memory; }; }; }
+      touch-in_81 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = if-crossed-in_81.memory; new = args.memory.new; }, address = indirect_y-address-in_81.result.0; }; }
+      -- no longer known: in_81, indirect_y-first-in_81, if-crossed-in_81, indirect_y-address-in_81, eor_izy, touch-in_81
+      in_82 : { is : read-opcode.result ≡ 82; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_82, end-memory, end-cpu
+      in_83 : { is : read-opcode.result ≡ 83; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_83, end-memory, end-cpu
+      in_84 : { is : read-opcode.result ≡ 84; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_84, end-memory, end-cpu
+      in_85 : { is : read-opcode.result ≡ 85; }
+      zero_page_x-address-in_85 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page_x-address-in_85.result; }; range : zero_page_x-address-in_85.result < (2 ^ 16); }
+      eor_zpx : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.eor modes.zero_page_x cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_85 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = zero_page_x-address-in_85.result; }; }
+      -- no longer known: in_85, zero_page_x-address-in_85, eor_zpx, touch-in_85
+      in_86 : { is : read-opcode.result ≡ 86; }
+      lsr_zpx : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.shift_right modes.zero_page_x cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.shift_right modes.zero_page_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_86, lsr_zpx
+      in_87 : { is : read-opcode.result ≡ 87; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_87, end-memory, end-cpu
+      in_88 : { is : read-opcode.result ≡ 88; }
+      cli : { result : ⊤; ensures : { value : ⟦cpu.new ≡ flow.cli cpu.old⟧ where cpu = args.cpu; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_88, cli, end-memory
+      in_89 : { is : read-opcode.result ≡ 89; }
+      absolute_indexed-first-in_89 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.y, result = absolute_indexed-first-in_89.result; range-field-0 : absolute_indexed-first-in_89.result.0 < (2 ^ 16); }
+      if-crossed-in_89 : { memory : Memory-Value; branch :
+      | inl way
+        if-crossed-in_89 : { is : absolute_indexed-first-in_89.result.1 ≡ true; }
+        borrow-dummy_touch-then-crossed-7 : { new : Memory-Value; }
+        dummy_touch-then-crossed-7 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch-then-crossed-7.new; }, address = absolute_indexed-first-in_89.result.0, crossed = absolute_indexed-first-in_89.result.1; }; }
+        memory-is : if-crossed-in_89.memory ≡ borrow-dummy_touch-then-crossed-7.new
+      | inr way
+        if-crossed-in_89 : { is : absolute_indexed-first-in_89.result.1 ≡ false; }
+        memory-is : if-crossed-in_89.memory ≡ args.memory.old
+      }
+      absolute_indexed-address-in_89 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = if-crossed-in_89.memory; }, index = fields_of-cpu.y, result = absolute_indexed-address-in_89.result; range-field-0 : absolute_indexed-address-in_89.result.0 < (2 ^ 16); }
+      eor_aby : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.eor modes.absolute_y cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = if-crossed-in_89.memory; }; }; }
+      touch-in_89 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = if-crossed-in_89.memory; new = args.memory.new; }, address = absolute_indexed-address-in_89.result.0; }; }
+      -- no longer known: in_89, absolute_indexed-first-in_89, if-crossed-in_89, absolute_indexed-address-in_89, eor_aby, touch-in_89
+      in_90 : { is : read-opcode.result ≡ 90; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_90, end-memory, end-cpu
+      in_91 : { is : read-opcode.result ≡ 91; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_91, end-memory, end-cpu
+      in_92 : { is : read-opcode.result ≡ 92; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_92, end-memory, end-cpu
+      in_93 : { is : read-opcode.result ≡ 93; }
+      absolute_indexed-first-in_93 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.x, result = absolute_indexed-first-in_93.result; range-field-0 : absolute_indexed-first-in_93.result.0 < (2 ^ 16); }
+      if-crossed-in_93 : { memory : Memory-Value; branch :
+      | inl way
+        if-crossed-in_93 : { is : absolute_indexed-first-in_93.result.1 ≡ true; }
+        borrow-dummy_touch-then-crossed-8 : { new : Memory-Value; }
+        dummy_touch-then-crossed-8 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch-then-crossed-8.new; }, address = absolute_indexed-first-in_93.result.0, crossed = absolute_indexed-first-in_93.result.1; }; }
+        memory-is : if-crossed-in_93.memory ≡ borrow-dummy_touch-then-crossed-8.new
+      | inr way
+        if-crossed-in_93 : { is : absolute_indexed-first-in_93.result.1 ≡ false; }
+        memory-is : if-crossed-in_93.memory ≡ args.memory.old
+      }
+      absolute_indexed-address-in_93 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = if-crossed-in_93.memory; }, index = fields_of-cpu.x, result = absolute_indexed-address-in_93.result; range-field-0 : absolute_indexed-address-in_93.result.0 < (2 ^ 16); }
+      eor_abx : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.eor modes.absolute_x cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = if-crossed-in_93.memory; }; }; }
+      touch-in_93 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = if-crossed-in_93.memory; new = args.memory.new; }, address = absolute_indexed-address-in_93.result.0; }; }
+      -- no longer known: in_93, absolute_indexed-first-in_93, if-crossed-in_93, absolute_indexed-address-in_93, eor_abx, touch-in_93
+      in_94 : { is : read-opcode.result ≡ 94; }
+      lsr_abx : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.shift_right modes.absolute_x cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.shift_right modes.absolute_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_94, lsr_abx
+      in_95 : { is : read-opcode.result ≡ 95; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_95, end-memory, end-cpu
+      in_96 : { is : read-opcode.result ≡ 96; }
+      rts : { result : ⊤; ensures : { value : ⟦cpu.new ≡ stack.rts cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_96, rts, end-memory
+      in_97 : { is : read-opcode.result ≡ 97; }
+      indirect_x-address-in_97 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.indirect_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_x-address-in_97.result; }; range : indirect_x-address-in_97.result < (2 ^ 16); }
+      adc_izx : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.adc modes.indirect_x cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_97 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = indirect_x-address-in_97.result; }; }
+      -- no longer known: in_97, indirect_x-address-in_97, adc_izx, touch-in_97
+      in_98 : { is : read-opcode.result ≡ 98; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_98, end-memory, end-cpu
+      in_99 : { is : read-opcode.result ≡ 99; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_99, end-memory, end-cpu
+      in_100 : { is : read-opcode.result ≡ 100; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_100, end-memory, end-cpu
+      in_101 : { is : read-opcode.result ≡ 101; }
+      zero_page-address-in_101 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page-address-in_101.result; }; range : zero_page-address-in_101.result < (2 ^ 16); }
+      adc_zp : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.adc modes.zero_page cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_101 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = zero_page-address-in_101.result; }; }
+      -- no longer known: in_101, zero_page-address-in_101, adc_zp, touch-in_101
+      in_102 : { is : read-opcode.result ≡ 102; }
+      ror_zp : { result : ⊤; ensures : ⟦state : cpu.new ≡ (modify.shift_m modify.rotate_right modes.zero_page cpu.old memory.old).cpu; written : memory.new ≡ (modify.shift_m modify.rotate_right modes.zero_page cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_102, ror_zp
+      in_103 : { is : read-opcode.result ≡ 103; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_103, end-memory, end-cpu
+      in_104 : { is : read-opcode.result ≡ 104; }
+      pla : { result : ⊤; ensures : { value : ⟦cpu.new ≡ stack.pla cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_104, pla, end-memory
+      in_105 : { is : read-opcode.result ≡ 105; }
+      immediate-address-in_105 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.immediate cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = immediate-address-in_105.result; }; range : immediate-address-in_105.result < (2 ^ 16); }
+      adc_imm : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.adc modes.immediate cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_105 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = immediate-address-in_105.result; }; }
+      -- no longer known: in_105, immediate-address-in_105, adc_imm, touch-in_105
+      in_106 : { is : read-opcode.result ≡ 106; }
+      ror_acc : { result : ⊤; ensures : { value : ⟦cpu.new ≡ modify.shift_a modify.rotate_right cpu.old⟧ where cpu = args.cpu; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_106, ror_acc, end-memory
+      in_107 : { is : read-opcode.result ≡ 107; }
+      end-memory : args.memory.new ≡ args.memory.old
+      end-cpu : args.cpu.new ≡ args.cpu.old
+      -- no longer known: in_107, end-memory, end-cpu
+      in_108 : { is : read-opcode.result ≡ 108; }
+      jmp_ind : { result : ⊤; ensures : { value : ⟦cpu.new ≡ flow.jmp_indirect cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      end-memory : args.memory.new ≡ args.memory.old
+      -- no longer known: in_108, jmp_ind, end-memory
+      in_109 : { is : read-opcode.result ≡ 109; }
+      zero_page-address-in_109 : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page-address-in_109.result; }; range : zero_page-address-in_109.result < (2 ^ 16); }
+      adc_abs : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.adc modes.absolute cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch-in_109 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = zero_page-address-in_109.result; }; }
+    goal returns-in_109-clause-known, line 132 : ⟦result ≡ true → decode.step cpu.old memory.old ≡ Some (hw.machine cpu.new memory.new)⟧ where cpu = args.cpu, memory = args.memory, result = true
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use step-step-returns-in_109-clause-known-goal
+      pub step-step-returns-in_109-clause-known {𝓁} : step-step-returns-in_109-clause-known-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      step-step-returns-in_109-clause-known known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 49.087s, Critical Path: 48.74s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,4 @@
+compare-carry-strict: refused with open goals
+compare-adds: refused with open goals
+cpx-compares-a: refused with open goals
+cmp-izy-wrong-fetch: refused with open goals

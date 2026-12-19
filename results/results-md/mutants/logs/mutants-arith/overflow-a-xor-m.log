@@ -1,0 +1,22 @@
+INFO: Invocation ID: 5c35ee8d-b3e4-414d-a7e3-73ea9fcde45b
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> core/proofs/Lib.antt:39:32
+   |
+39 | arith-overflow-returns known = grind_qf (
+   |                                ^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for
+        `arith-overflow-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.m known.args.r (not (eqb (bit_and (bit_and (bit_xor known.args.a known.args.m) (bit_xor known.args.m known.args.r)) 128) 0))`
+      at `not (eqb (bit_and (bit_and (bit_xor known.args.a known.args.m) (bit_xor known.args.m known.args.r)) 128) 0)` = `true`, `overflow_of known.args.a known.args.m known.args.r` = `false`
+      `known.args.r` = `1`, `known.args.m` = `2`, `compare 128 known.args.a` = `gt`, `leb 128 known.args.a` = `false`, `compare 128 known.args.m` = `gt`, `leb 128 known.args.m` = `false`, `compare 128 known.args.r` = `gt`, `leb 128 known.args.r` = `false`, `eqb (bit_and (bit_and (bit_xor known.args.a known.args.m) (bit_xor known.args.m known.args.r)) 128) 0`
+      = `false`, `not (negative_of known.args.r)` = `true`, and 19 more terms
+      these don't unfold here, and an `unfolding` line may name them: `test_bit`
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from Rattle.hardware.specs.Arith use overflow_of; from Rattle.hardware.specs.Cpu use negative_of; from Rattle.nes.crate.contracts use arith-overflow-ensures-as-written; from RattleGenerated.Prelude use false, true; from RattleLanguage.Target use Target)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 31.790s, Critical Path: 31.31s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

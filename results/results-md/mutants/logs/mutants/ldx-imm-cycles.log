@@ -1,0 +1,35 @@
+INFO: Invocation ID: c69cf781-02d7-4f74-8b8f-1335744e5247
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `ldx_imm` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:423:1
+    |
+423 | pub fn ldx_imm(cpu: &mut Cpu, memory: &Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      immediate-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.immediate cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = args.memory, result = immediate-address.result; }; range : immediate-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = args.memory, address = immediate-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      load_x : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish (hw.with_zn (record cpu.old { x = value }) value) size taken⟧ where cpu = args.cpu, value = read-value.result, size = 2, taken = 3; }; }
+    goal returns, line 429 : ⟦cpu.new ≡ load.ldx modes.immediate cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.ldx_imm-ensures-as-written {𝓁} record {} known.this-call known.args.cpu known.args.memory record {}`
+      -- at `known.args.cpu.old.a` = `5`, `known.args.cpu.old.y` = `7`, `known.args.cpu.old.s` = `8`, `known.args.cpu.old.c` = `std.Bool.false`, `known.args.cpu.old.i` = `std.Bool.false`, `known.args.cpu.old.d` = `std.Bool.true`, `known.args.cpu.old.v` = `std.Bool.false`, `known.args.memory.now` = `Rattle.hardware.specs.Cpu.flat std.List.[]`,
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.pc 1) 65536`
+      -- = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.pc 2) 65536` = `2`, `known.args.cpu.old.pc` = `0`, `known.args.cpu.old.cycles` = `0`, and 21 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use ldx_imm-returns-goal
+      pub ldx_imm-returns {𝓁} : ldx_imm-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      ldx_imm-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 30.362s, Critical Path: 28.05s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

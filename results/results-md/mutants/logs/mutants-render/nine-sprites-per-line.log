@@ -1,0 +1,67 @@
+INFO: Invocation ID: cd2daf3d-eb12-41d2-8eca-b8fff39b20f1
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: module `Rattle.nes.crate.needs` has no `render-sprite_scan-returns-then-not-seen-lt8-goal` that can be named from here (did you mean `render-sprite_scan-returns-then-not-seen-lt9-goal`?)
+  --> core/proofs/Lib.antt:17:68
+   |
+17 |     render-ninth-loop-i-preserved-goal, render-ninth-returns-goal, render-sprite_scan-returns-then-not-seen-lt8-goal,
+   |                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> core/proofs/Lib.antt:185:3
+    |
+185 |   grind_qf (sprite_scan-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `get_or {A = ℕ} (8 ∷ 4 ∷ 2 ∷ 1 ∷ [])`. By the other facts alone, the goal fails, where it asks for
+        `render-sprite_scan-ensures-as-written {𝓁} record {} known.this-call known.args.ppu known.args.image known.args.s known.args.x known.args.first known.sprite_found.result`
+      at `sprite_scan 64 0 0 known.args.ppu.now known.args.image.now known.args.s known.args.x` = `0`, `known.sprite_found.result` = `18`, `known.args.s` = `1`, `known.args.x` = `0`, `known.loop-i.i`
+      = `8`, `63 - known.loop-i.i` = `55`, `known.loop-i.seen` = `8`, `compare (known.args.ppu.now.ctrl / 32 % 2) 1` = `lt`, `eqb (known.args.ppu.now.ctrl / 32 % 2) 1` = `false`, `height known.args.ppu.now` = `8`, `compare (suc known.loop-i.seen) 8` = `gt`, `ltb known.loop-i.seen 8` = `false`, and 122 more terms
+      these don't unfold here, and an `unfolding` line may name them: `sprite_scan`
+      (to paste this, add: from Prim.Native.Nat use compare, gt, lt; from Rattle.hardware.specs.Render use height; from Rattle.nes.crate.contracts use render-sprite_scan-ensures-as-written; from RattleGenerated.Prelude use [], false, ◌∷◌; from RattleLanguage.Target use Target)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> core/proofs/Lib.antt:190:3
+    |
+190 |   grind_qf (sprite_scan-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `record {if-in_range : record {is : Equal {𝓁} Bool known.in_range.result true}; if-not-seen-lt9 : record {is : known.loop-i.seen < 9}; sprite_pixel : record {result : ℕ; ensures : record {value : render-sprite_pixel-ensures-as-written {𝓁} record {}
+        known.this-call known.args.ppu known.args.image known.loop-i.i known.args.s known.args.x result}; range : result < 2 ^ 16}; if-sprite_pixel-ne0 …`
+      `get_or {A = ℕ} (8 ∷ 4 ∷ 2 ∷ 1 ∷ [])`. By the other facts alone, the goal fails, where it asks for `sprite_scan 64 0 0 known.args.ppu.now known.args.image.now known.args.s known.args.x ≡ sprite_scan (64 - known.i.result) known.i.result known.if-in_range.seen known.args.ppu.now known.args.image.now known.args.s known.args.x`
+      at `sprite_scan (64 - known.i.result) known.i.result known.if-in_range.seen known.args.ppu.now known.args.image.now known.args.s known.args.x` = `1`
+      `sprite_scan 64 0 0 known.args.ppu.now known.args.image.now known.args.s known.args.x` = `0`, `known.args.s` = `1`, `known.i.result` = `9`, `64 - known.i.result` = `55`, `known.if-in_range.seen`
+      = `9`, `known.args.x` = `0`, `known.loop-i.i` = `8`, `63 - known.loop-i.i` = `55`, `known.loop-i.seen` = `8`, `compare (known.args.ppu.now.ctrl / 32 % 2) 1` = `lt`, `eqb (known.args.ppu.now.ctrl / 32 % 2) 1` = `false`, and 132 more terms
+      these don't unfold here, and an `unfolding` line may name them: `sprite_scan`
+      (to paste this, add: from Prim.Native.Nat use compare, lt; from Rattle.nes.crate.contracts use render-sprite_pixel-ensures-as-written; from RattleGenerated.Prelude use [], false, true, ◌∷◌; from RattleLanguage.Target use Target; from RattleTyping.Proofs.Citations use Equal)
+error: `render-sprite_scan` has goals that its tactic doesn't prove
+   --> core/src/render.rt:133:1
+    |
+133 | fn sprite_scan(ppu: &Ppu, image: &Cartridge, s: u16, x: u16, first: u16) -> u16
+    | ^
+    given loop-i : render-sprite_scan-loop-i → Type κ
+    given loop-i-measure : render-sprite_scan-loop-i-measure → ℕ
+      -- render-sprite_scan-loop-i is { this-call : ThisCall; args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; x : ℕ; first : ℕ; }; ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; x : ℕ; first : ℕ; i : ℕ; i-initial : ℕ; seen : ℕ; seen-initial : ℕ; }
+      -- render-sprite_scan-loop-i-measure is { args : { ppu : ppu-Ppu-Value; image : cartridge-Cartridge-Value; s : ℕ; x : ℕ; first : ℕ; }; ppu : ppu-Ppu-Value; image : cartridge-Cartridge-Value; s : ℕ; x : ℕ; i : ℕ; seen : ℕ; }
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; x : ℕ; first : ℕ; }
+      requires : ⟦first ≤ 64 × render.sprite_scan 64 0 0 ppu.now image.now s x ≡ render.sprite_scan (64 - first) first 0 ppu.now image.now s x⟧ where ppu = args.ppu, image = args.image, s = args.s, x = args.x, first = args.first
+      ranges : { s : args.s < (2 ^ 16); x : args.x < (2 ^ 16); first : args.first < (2 ^ 16); }
+      loop-i : { i : ℕ; seen : ℕ; invariant : render-sprite_scan.loop-i { this-call = this-call; args = args; ppu = args.ppu; image = args.image; s = args.s; x = args.x; first = args.first; i = loop-i.i; seen = loop-i.seen; i-initial = args.first; seen-initial = 0; }; }
+      ranges-loop-i : { i : loop-i.i < (2 ^ 16); seen : loop-i.seen < (2 ^ 16); }
+      loop-i-test : { is : loop-i.i < 64; }
+      in_range : { result : Bool; ensures : { value : ⟦result ≡ render.in_range ppu.now i s⟧ where ppu = args.ppu, i = loop-i.i, s = args.s, result = in_range.result; }; }
+      if-in_range : { is : in_range.result ≡ true; }
+      if-not-seen-lt9 : { is : 9 ≤ loop-i.seen; }
+    goal returns-then-not-seen-lt9, line 142 : ⟦result ≡ render.sprite_scan 64 0 0 ppu.now image.now s x⟧ where ppu = args.ppu, image = args.image, s = args.s, x = args.x, result = 0
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-sprite_scan-returns-then-not-seen-lt9-goal
+      pub render-sprite_scan-returns-then-not-seen-lt9 {𝓁} : render-sprite_scan-returns-then-not-seen-lt9-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-sprite_scan-returns-then-not-seen-lt9 known = grind_qf
+found 4 errors
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 34.511s, Critical Path: 33.41s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

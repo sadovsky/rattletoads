@@ -1,0 +1,43 @@
+INFO: Invocation ID: 033b110b-46cf-4870-9fec-6423ff649eca
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `replay-verify` has goals that its tactic doesn't prove
+   --> core/src/replay.rt:113:1
+    |
+113 | pub fn verify(rom: Vec<u8>, trace: &Vec<u8>, n: u64, address: u16, value: u8) -> bool
+    | ^
+      this-call : ThisCall
+      args : { rom : vec-Vec-Value ℕ alloc-Global-Value; trace : RefValue (vec-Vec-Value ℕ alloc-Global-Value); n : ℕ; address : ℕ; value : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { rom-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) args.rom; trace-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) args.trace.now; n : args.n < (2 ^ 64); address : args.address < (2 ^ 16); value : args.value < (2 ^ 8); }
+      parse : { result : result-Result-Value cartridge-Cartridge-Value cartridge-Rejection-Value; ensures : { value : ⟦elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ]⟧ where rom = args.rom, result = parse.result; }; }
+      in-Err : { field-0 : cartridge-Rejection-Value; is : parse.result ≡ result-Result-make-Err cartridge-Cartridge-Value cartridge-Rejection-Value in-Err.field-0; }
+      -- no longer known: in-Err
+      in-Ok : { field-0 : cartridge-Cartridge-Value; is : parse.result ≡ result-Result-make-Ok cartridge-Cartridge-Value cartridge-Rejection-Value in-Ok.field-0; }
+      boot-cpu : { result : TupleOf (cons Cpu-Value (cons Memory-Value nil)); ensures : { value : ⟦hw.machine result.0 result.1 ≡ replay.boot cart⟧ where cart = in-Ok.field-0, result = boot-cpu.result; }; }
+      borrow-replay : { new : Cpu-Value; }
+      borrow-replay-2 : { new : Memory-Value; }
+      replay : { result : Bool; ensures : { value : ⟦result ≡ true → replay.replay n trace.now 0 (Some (hw.machine cpu.old memory.old)) ≡ Some (hw.machine cpu.new memory.new)⟧ where cpu = { old = boot-cpu.result.0; new = borrow-replay.new; }, memory = { old = boot-cpu.result.1; new = borrow-replay-2.new; }, trace = args.trace, n = args.n, result = replay.result; }; }
+      if-not-replay : { is : replay.result ≡ false; }
+      drop-memory : ⟦dropped self⟧ where self = borrow-replay-2.new
+      -- no longer known: if-not-replay, drop-memory
+      if-not-replay : { is : replay.result ≡ true; }
+      drop-memory : ⟦dropped self⟧ where self = borrow-replay-2.new
+    goal returns, line 124 : ⟦result ≡ true → replay.valid rom trace.now n address value ≡ true⟧ where rom = args.rom, trace = args.trace, n = args.n, address = args.address, value = args.value, result = true
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use replay-verify-returns-goal
+      pub replay-verify-returns {𝓁} : replay-verify-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      replay-verify-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 32.148s, Critical Path: 30.67s
+INFO: 8 processes: 5 disk cache hit, 3 internal.
+ERROR: Build did NOT complete successfully

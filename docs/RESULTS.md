@@ -1,0 +1,299 @@
+# Results so far (2026-12-19)
+
+This page answers the README's "Measuring Success" table, one row at a time, with the numbers measured
+during Phases 0-5. Every number links to the file it comes from.
+
+- **Times** are agent wall clock on 2026-12-19 (UTC).
+- **Mutant total.** It comes from the **full** rerun of every list made for this page: see
+  [Mutation testing](#mutation-testing).
+- **Not counted anywhere:** the time a human will need to review the spec (`docs/review-queue.md`; no
+  claim has been reviewed yet), and the lead's and the user's time.
+
+## Summary
+
+- **What is verified.** A cycle-stepped NES (NTSC 2A03 CPU with its 151 documented opcodes, NROM
+  cartridges, PPU registers, rendering, vblank/NMI, OAM DMA, controllers) is written in Rattle and
+  proved against an AnTT specification. Also proved:
+  - a replay verifier;
+  - a bus access log.
+- **Certificates.** The replay verifier has issued two certificates:
+  - Maze, our own homebrew game: won;
+  - Thwaite, a third-party GPL game built from source: level 1 survived.
+- **Independent checks the proved code passes:**
+  - nestest;
+  - Klaus Dormann's functional test (binary part);
+  - 47 blargg test ROMs;
+  - frame-by-frame agreement with Mesen. Exact at equal frame numbers on six ROMs; on Thwaite, RAM
+    outside the stack page agrees in 5,299 of 5,300 frames.
+- **What found the spec's defects.** Every spec defect was found by test ROMs, emulator comparison or a
+  real game. **No defect in reachable behaviour was found by a proof.**
+- **Speed.** An optimised build runs about 610 frames a second, about 10× real time.
+
+## Proof coverage
+
+**What is proved.** `bazel build //core:nes` exits 0 only if every function in `core/src/` meets its
+contract against `spec/specs/`: 270 `#[total]` functions. The proved contracts:
+
+| Area | Spec | Implementation | Status |
+|---|---|---|---|
+| CPU: 151 documented opcodes, addressing modes, flags, stack, BRK/NMI/IRQ/reset | `Cpu`, `Decode`, `Modes`, `Load`, `Store`, `Transfer`, `Arith`, `Logic`, `Compare`, `Modify`, `Flow`, `Stack` | `step.rt` and the family files | proved (Phase 1) |
+| Dummy accesses: indexed extra reads, read-modify-write double write | `Modes`, `Store`, `Modify` (D1-D3) | same | proved (Phase 3) |
+| iNES parser and NROM mapping (CHR ROM or 8 KiB CHR RAM) | `Cartridge` (R1-R5) | `cartridge.rt` | proved (Phase 2/3) |
+| Bus: RAM mirrors, PPU/APU/controller registers, PRG RAM, access log | `Bus` (B-lines, BL1) | `bus.rt` | proved (Phase 2/3) |
+| PPU registers, VRAM, palette, scrolling | `Ppu` (P-lines) | `ppu.rt` | proved (Phase 3) |
+| Rendering: background, sprites, sprite 0 hit, overflow | `Render` | `render.rt` | proved (Phase 3) |
+| System step: dots, vblank, NMI, odd frames, OAM DMA | `Timing` (T-lines) | `timing.rt` | proved (Phase 3) |
+| Replay certificates | `Replay` (RP1-RP8) | `replay.rt` (`verify`: result true → spec `valid`) | proved (Phase 4) |
+
+**What is glue (not proved).** These are marked `#[unconfined]`:
+
+- the six harness `main` functions (`harness/*/src/main.rt`, 797 lines), which handle file and
+  argument I/O and print traces;
+- the certificate file format and its SHA-256 check (`tools/verify-cert.sh`).
+
+**What is out of scope.** These are not modelled:
+
+- audio synthesis (APU registers are stored only);
+- the APU frame IRQ and DMC;
+- mappers other than 0;
+- undocumented opcodes;
+- open-bus behaviour;
+- sub-cycle timing (see the trusted computing base and TG1).
+
+**Proved, but awaiting review.** Every spec line is a claim waiting for review
+(`docs/verification-matrix.md` lists each area's status and evidence). A proof shows only that the
+code meets *these* claims.
+
+## Agent execution time
+
+From `docs/phase-summary.md` and `results/phaseN/cost.md`.
+
+| Phase | Wall time | Of which |
+|---|---|---|
+| 0. Toolchain | about 5 h 15 min | 4 h 43 min compiler bootstrap |
+| 1. CPU | about 68 min | |
+| 2. Headless NES, NROM | about 58 min | |
+| 3. PPU and timing | about 3 h 51 min | about 2 h 30 min mutant reruns (background) |
+| 3 (later). Bus access log | about 25 min | 10 min to a proved build |
+| 4. Replay certificates, Maze | about 21 min, plus about 25 min reference comparison | |
+| 4 (later). RP8 power-on fit | about 29 min | |
+| 4 (later). Thwaite certificate | about 36 min | about 15 min timing experiments (TG1) |
+| 5. Optimisation | about 32 min, plus re-measurement | |
+| Mutant reruns after the cost note | 41.5 min per full rerun; 7-9 min per partial rerun | |
+
+- **Total for Phases 1-5 including the later steps:** about 9 h. With Phase 0, about 14 h.
+- **Mutant reruns:**
+  - Full reruns are the largest recurring cost: about 41 minutes each, 220 mutants at about
+    5 a minute on the shared machine. Parallel worker trees did not speed them up (CPU-bound).
+  - Rerunning only the changed files' lists during an increment did: 7-9 minutes
+    (`results/phase3/cost.md`).
+
+## Refused attempts
+
+Builds the compiler refused, or runs that failed, each recorded with its fix:
+
+| Phase | Refused or failed | File |
+|---|---|---|
+| 1 | 12 | `results/phase1/attempts.md` |
+| 2 | 8, plus 6 stale mutant edits | `results/phase2/attempts.md` |
+| 3 | 32 | `results/phase3/attempts.md` |
+| 4 | 5 (Maze), 1 (RP8 unit test), 4 (Thwaite: input and tooling slips) | `results/phase4/attempts.md`, `results/phase4/cost.md` |
+| 5 | 4 | `results/phase5/attempts.md` |
+
+- **Most common fix for refused proofs:** an `unfoldable` definition with an unfolding lemma, a loop
+  invariant, or a split of a large function.
+- **Never used:** no proof was ever weakened, and no `requires` was strengthened to get a pass. There
+  are no axioms, postulates or unproved markers in the repository; a search for `axiom`, `postulate`
+  and `unproved` finds none.
+
+## Size: handwritten proof lines against spec and implementation
+
+Counted 2026-12-19 without blank and comment lines.
+
+| What | Lines |
+|---|---|
+| Specification (`spec/specs/*.antt`) | 1,100 (1,740 with comments); 38 of them generated from `spec/opcodes.csv` |
+| Implementation (`core/src/*.rt`) | 4,028, of which 682 are run-time tests and 263 generated (opcode dispatch, cycle table) |
+| Contract and ghost lines inside the implementation (`requires`, `ensures`, `invariant`, `decreases`, `ghost`) | 619 |
+| Handwritten proofs (`core/proofs/*.antt`) | 274: `Lib.antt` 200 (lemmas and answers), `Invariants.antt` 74 (loop invariants) |
+| Harness glue (`harness/*/src/*.rt`) | 797 |
+| Tooling (`tools/*.py`, `tools/*.sh`) | 1,122 |
+
+So the handwritten proof is about 7% of the implementation, or about 22% counting the contracts written
+inline. Most of it is:
+
+- bit-level carry and overflow lemmas (Phase 1: 62 lines);
+- defining-equation lemmas and loop invariants for the PPU's recursions (Phase 3: about 130);
+- the replay loop (57).
+
+## Mutation testing
+
+Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.txt`); it counts only if
+`bazel build //core:nes` refuses it.
+
+- **Full rerun for this page** (all 17 lists, 3 parallel worker trees, 2,471 s, 19:55 to 20:36 UTC): **220 of 220 refused**, 0 accepted (`results/results-md/mutants-parallel.txt`, per-list results and logs in `results/results-md/mutants/`).
+- **Equivalent mutants:** one, `first-stops-at-63` (Phase 5), was documented and replaced by one that
+  changes behaviour.
+- **Probe crate:** Phase 0 adds 4 mutants on it (`results/phase0/`).
+
+## Independent evidence
+
+| Check | Result | File |
+|---|---|---|
+| nestest (CPU state before each instruction) | 5,004 of 5,004 states agree; 149 official opcodes' size and cycles agree | `results/phase1/nestest`, rerun after every change (latest `results/phase4/rp8/nestest-dormann.txt`) |
+| Klaus Dormann 6502 functional test | all binary-mode tests pass; decimal mode traps as expected (no BCD on the 2A03) | same |
+| blargg ROMs that report at $6000 | 22 pass | `results/phase4/rp8/blargg.txt` |
+| blargg ROMs that report on screen | 25 of 27 pass | `results/phase3/blargg-screen.md` |
+| blargg: known failures | ppu_vbl_nmi 10 (T-G); instr_timing 1-2 and cpu_interrupts 1, 3-5 (APU length counter and IRQs not modelled); cpu_interrupts 2 (NMI hijacking BRK, T-H); instr_misc 04 and cpu_exec_space (APU, open bus); sprite_overflow 3 and 4 (overflow timing, the hardware bug R-C) | `results/phase3/blargg.md`, `blargg-screen.md` |
+| Mesen, frame by frame from frame 0, at equal frame numbers (after RP8) | RAM exact in every frame on 01-basics, ppu_vbl_nmi 01/02, sprite_hit 01, instr_misc 01, Maze; cpu_timing_test 566/600 | `results/phase4/power-on-fit.md` |
+| Mesen and Nestopia, every blargg ROM (refcompare) | pictures identical on every passing ROM | `results/phase4/rp8/refcompare.txt` |
+| Mesen, Thwaite with input, 5,300 frames | RAM (outside the stack page) equal in 5,299, pictures in 5,294 | `results/phase4/thwaite-compare.txt` |
+| Certificates | Maze VALID (1,216 frames), Thwaite VALID (3,428 frames); every tampered variant INVALID | `results/phase4/rp8/replay-checks.txt`, `results/phase4/thwaite-checks.txt` |
+
+## Specification defects
+
+**By test ROMs** (each fixed, with its queue line and the failing output kept):
+
+| Defect | Found by | Fix |
+|---|---|---|
+| NMI raised at the vblank flag's dot; hardware's NMI follows two dots later (T-lines) | blargg ppu_vbl_nmi 05, 06, 08 | two-dot lag (Phase 3 increment 2) |
+| Sprite 0 hit set at dot 0 of every visible line | blargg sprite_hit_tests | hit at the pixel's dot (Phase 3 increment 4) |
+| Sprite overflow counted from the sprites drawn, not from evaluation | blargg sprite_overflow_tests | overflow from the evaluation, at its dot (Phase 3 increment 4) |
+| Dummy read ordered after the operand fetch (D-B) | blargg instr_misc 03 | value read after the extra read (Phase 3 increment 5) |
+
+**By the reference emulators and a third-party game.**
+
+- **RP7 → RP8, start state.** The power-on PPU position and the frame boundary were fitted to Mesen
+  (user decision). RP7's first reading ("near vblank") was wrong.
+- **Found by Thwaite, logged and not changed:**
+  - **TG1.** An NMI one instruction early: a limit of the whole-dot model. 9 variants were tried and
+    proved, and each breaks blargg tests that pass now.
+  - **TG2.** The power-on palette. It stays as it is: changing it is the user's call (lead, 2026-12-19).
+  - **TG3.** Frame-cut granularity.
+
+**By proofs: none in reachable behaviour.** One failed proof goal (P-F) showed that the spec's `$2007`
+palette read could exceed a byte, but only in states the system can never reach. The fix reads the
+entry mod 64; it is queued as a rule-3 change with its failing build output kept. Both Phase 3 defects
+above **passed the proofs and the mutants**: the code matched a wrong spec. Only the ROMs caught them.
+
+**Failures attributable to the spec rather than the implementation:**
+
+- Every behavioural failure found after a proved build was a spec defect or a model limit: 4 fixed
+  plus RP8 and TG1-TG3.
+- No failure was an implementation bug that contradicted the spec. The proof rules those out.
+
+## Human intervention
+
+Decisions made by the user or the lead (the agent's own choices are marked "agent decision, awaiting
+review" in the queue):
+
+- **Scope:**
+  - documented opcodes only (Phase 1);
+  - PRG RAM at $6000-$7FFF so test ROMs can report there (Phase 2);
+  - sprite overflow without the hardware bug (R-C);
+  - T-G left as is.
+- **Approvals:** the user approved Phase 3.
+- **Tools allowed:** the user's libretro cores, read-only, for reference comparison.
+- **Ordering and time boxes:**
+  - reference comparison first;
+  - the bus trace time-boxed to about 90 minutes;
+  - the third-party certificate via cc65 and a GPL NROM game.
+- **Working rules:**
+  - "keep going" (stop only for user decisions, resources or real blockers);
+  - commit and push as you go;
+  - the mutant rerun policy (partial during increments, full at exits).
+- **Power-on state:** RP7 was first left as logged, then **user decision 2026-12-19:** match the
+  reference cores' power-on (RP8).
+- **Pending:** the spec review itself (about 140 claims and choices).
+
+## Performance
+
+`tools/bench.sh`; `results/phase5/optimizations.md`, `bench-buslog.txt`.
+
+| Workload | Before Phase 5 | Optimised build (O3), with the bus log in the spec |
+|---|---|---|
+| W1: Maze certificate check (1,216 frames) | 6.89 s | 1.95 s |
+| W2: 3,000 frames of a blargg ROM, frames written | 16.97 s (177 frames/s) | 4.91 s (611 frames/s) |
+| W4: proof check of `//core:nes` | 12.8 s | 12.9-14.0 s (depends on machine load) |
+
+- **Real time** is 60 frames a second, so the proved emulator runs about 10× faster than real time.
+- **Speed-ups:**
+  - O3 code generation under the same theorem;
+  - a proved change to the sprite scan, which starts from the line's first sprite in range.
+- **Logging off costs nothing measurable.**
+
+## Proof maintenance
+
+What carrying changes through the proofs cost:
+
+| Change | Cost |
+|---|---|
+| Phase 2 memory model (flat memory → NES bus with side effects), every instruction family and test moved | about 31 min; the dearest change |
+| Phase 3 rendering's new argument to `dots` | 10 earlier proof lines changed |
+| CHR RAM and overflow evaluation (Phase 3 increment 4) | +26 −21 proof lines |
+| Dummy accesses (D1-D3) | 0 proof lines, about 15 min, full mutant rerun |
+| Bus access log (BL1) | 0 proof lines, first build |
+| RP8 start state and frame boundary | 1 literal and 1 goal name; one hand-computed unit test adjusted |
+| Phase 5 sprite scan optimisation | about 30 proof lines (2 induction lemmas) |
+
+Mutant reruns after each change cost more than the proofs. A full rerun takes about 41 minutes; partial
+reruns of the changed files' lists take 7-9 minutes.
+
+## Trusted computing base
+
+What must be right for a proof or a certificate to mean what it says:
+
+- **The specification** (`spec/specs/`): about 140 claims, none reviewed yet. Two kinds are known to be
+  approximations:
+  - fitted choices: RP8, the NMI lag;
+  - simplifications listed in the queue: accesses at the start of the last cycle, extra cycles after
+    the access, no open bus.
+- **Rattle and its AnTT checker** at commit `3237c149` (research preview, not audited), bootstrapped
+  locally (stages 4 and 5 byte-equal), plus Bazel.
+- **Generated tables.** `tools/gen_decode.py` turns `spec/opcodes.csv` into the decode and cycle
+  tables, which become part of the spec.
+- **Unproved glue:**
+  - the harness `main` functions (file I/O, argument parsing);
+  - `tools/verify-cert.sh` (SHA-256 check, certificate parsing);
+  - `sha256sum`.
+- **Not trusted for proofs.** Used only as evidence:
+  - the Python tools (refcompare, gamecompare, the mutant scripts);
+  - the reference cores;
+  - the test ROMs.
+- **Hardware documentation:** NESdev wiki pages, cited per claim.
+- **Below everything:** the OS and the CPU running the checker and the compiled code.
+
+## Inference cost
+
+**Not measured by the agent.** The agent cannot read its own token usage or price. The one figure seen
+was a delegated web-reading subagent's report: about 161,000 tokens to read the Mesen, Nestopia and
+NESdev pages for RP8.
+
+## Comparison with conventional approaches
+
+Not run as a controlled experiment. Two indications:
+
+- The reference cores are conventionally tested emulators. On the comparable checks, the proved code
+  agrees with Mesen frame by frame.
+- The ROM-found defects show what a proof adds and what it does not:
+  - Adds: the code cannot drift from the spec.
+  - Does not add: the spec itself is right only as far as the tests and reviews reach.
+
+## Negative results and open items
+
+- **Defects that passed proofs and mutants.** Two Phase 3 spec defects passed both: proofs do not find
+  wrong specs.
+- **TG1, a model limit.** The whole-dot model with accesses at the start of the cycle cannot match
+  Mesen's in-cycle timing on both blargg's NMI tests and Thwaite.
+- **cpu_timing_test6** differs from Mesen in 34 of 600 frames ($0010). Unexplained.
+- **Nestopia fits no single power-on position.**
+- **blargg failures:** listed in [Independent evidence](#independent-evidence). The causes are T-G,
+  T-H, the APU IRQs and length counter, open bus, and the sprite overflow timing and its hardware bug.
+- **The bus log is not a per-cycle trace.** It has no opcode or operand fetches and no DMA reads, and
+  it cannot be compared with Mesen (no trace interface in its libretro core).
+- **Parallel mutant workers** gave no speed-up on the shared machine.
+- **The Thwaite predicate** (level 1 survived) holds even without firing; a score predicate is stronger.
+- **Power-on state** is fitted to one emulator (RP8). Hardware varies: palette and alignment.
+- **Not attempted yet:** the dot fast-forward (Phase 5 step 3), other mappers, audio, undocumented
+  opcodes.
+- **The spec review has not started.** Every "proved" above means "proved against an unreviewed spec".
