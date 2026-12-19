@@ -1,0 +1,9 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# The independent specification (specs/), as a crate with no code so that core/ can cite it.
+# opcodes.csv beside it is data for tools/check_opcodes.py.
+rattle_library(
+    name = "hardware",
+    deps = ["@rattle//library/std"],
+    visibility = ["//visibility:public"],
+)

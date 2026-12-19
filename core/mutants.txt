@@ -1,0 +1,12 @@
+# Deliberately broken variants of core/src/lib.rt. Each must be refused by `bazel build //core:nes`.
+file: core/src/lib.rt
+target: //core:nes
+
+tax-wrong-source|/pub fn tax/,/^}/ s/cpu.x = cpu.a;/cpu.x = cpu.y;/
+tay-wrong-target|/pub fn tay/,/^}/ s/cpu.y = cpu.a;/cpu.x = cpu.a;/
+txa-no-flags|/pub fn txa/,/^}/ s/set_zn(cpu, cpu.x);//
+tya-pc|/pub fn tya/,/^}/ s/finish(cpu, 1, 2);/finish(cpu, 2, 2);/
+tsx-cycles|/pub fn tsx/,/^}/ s/finish(cpu, 1, 2);/finish(cpu, 1, 3);/
+txs-sets-flags|/pub fn txs/,/^}/ s/cpu.s = cpu.x;/cpu.s = cpu.x; set_zn(cpu, cpu.x);/
+zn-negative-bound|/fn set_zn/,/^}/ s/value >= 128/value > 128/
+finish-pc-unwrapped|/fn finish/,/^}/ s/cpu.pc = cpu.pc.wrapping_add(size);/cpu.pc = cpu.pc.wrapping_add(size).wrapping_add(0); cpu.pc = cpu.pc | 1;/

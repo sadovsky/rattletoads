@@ -1,0 +1,4 @@
+// The `hardware` crate holds only the independent specification, in specs/. It has no code: the
+// implementation in core/ depends on it, and it depends on nothing of the implementation.
+
+#![targets("x86_64-linux")]

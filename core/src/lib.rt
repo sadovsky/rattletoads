@@ -1,0 +1,112 @@
+// The 2A03 CPU. Each instruction's contract is the independent spec's step for it
+// (spec/specs/), through the model below, which shows the struct as the spec's `Cpu` record.
+
+#![targets("x86_64-linux")]
+
+use core::marker::Model;
+
+ghost { from Rattle.hardware.specs.Cpu use Cpu as SpecCpu };
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Transfer as transfer };
+
+#[derive(Clone, Copy)]
+pub struct Cpu {
+    pub a: u8,
+    pub x: u8,
+    pub y: u8,
+    pub s: u8,
+    pub pc: u16,
+    pub c: bool,
+    pub z: bool,
+    pub i: bool,
+    pub d: bool,
+    pub v: bool,
+    pub n: bool,
+    pub cycles: u64,
+}
+
+impl Model for Cpu {
+    ghost Value = { SpecCpu };
+    ghost Cpu = {
+        λ a x y s pc c z i d v n cycles. record {
+            a = a; x = x; y = y; s = s; pc = pc; c = c; z = z; i = i; d = d; v = v; n = n; cycles = cycles }
+    };
+}
+
+/// The end of an instruction: PC moves past its bytes, and its cycles are counted.
+#[total]
+fn finish(cpu: &mut Cpu, size: u16, taken: u64)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    requires { taken < 8 }
+    ensures { cpu.new ≡ hw.finish cpu.old size taken }
+{
+    cpu.pc = cpu.pc.wrapping_add(size);
+    cpu.cycles = cpu.cycles + taken;
+}
+
+#[total]
+fn set_zn(cpu: &mut Cpu, value: u8)
+    ensures { cpu.new ≡ hw.with_zn cpu.old value }
+{
+    cpu.z = value == 0;
+    cpu.n = value >= 128;
+}
+
+#[total]
+pub fn tax(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ transfer.tax cpu.old }
+{
+    cpu.x = cpu.a;
+    set_zn(cpu, cpu.a);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn tay(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ transfer.tay cpu.old }
+{
+    cpu.y = cpu.a;
+    set_zn(cpu, cpu.a);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn txa(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ transfer.txa cpu.old }
+{
+    cpu.a = cpu.x;
+    set_zn(cpu, cpu.x);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn tya(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ transfer.tya cpu.old }
+{
+    cpu.a = cpu.y;
+    set_zn(cpu, cpu.y);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn tsx(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ transfer.tsx cpu.old }
+{
+    cpu.x = cpu.s;
+    set_zn(cpu, cpu.s);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn txs(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ transfer.txs cpu.old }
+{
+    cpu.s = cpu.x;
+    finish(cpu, 1, 2);
+}

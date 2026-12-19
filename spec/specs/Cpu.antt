@@ -1,0 +1,53 @@
+-- The 2A03's programmer-visible CPU state, and how an instruction reads memory.
+--
+-- Written from the documented 6502 programming model (MOS MCS6500 Programming Manual, 1976; NESdev
+-- wiki "CPU", "Status flags" and "CPU addressing modes"), not from any implementation. Every number is
+-- a natural number; widths are explicit as `% 256` and `% 65536`. AWAITING HUMAN REVIEW
+-- (docs/review-queue.md).
+--
+-- Modeling choices (also in docs/review-queue.md):
+-- - Memory is the 64 KiB the CPU addresses, as a list read with `byte_at`. Reads here have no side
+--   effects, so this is the CPU against plain memory, as in nestest's automation mode. The NES bus,
+--   whose device reads do have effects, is Phase 2.
+-- - The status register is six flags. The B "flag" and bit 5 exist only in the byte that PHP and
+--   interrupts push, and are introduced with those instructions.
+-- - `cycles` counts CPU cycles, without bound.
+
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, ltb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
+from native.List use get_or
+
+pub record Cpu : Type 0 where
+  pub a : ℕ
+  pub x : ℕ
+  pub y : ℕ
+  pub s : ℕ
+  pub pc : ℕ
+  pub c : Bool
+  pub z : Bool
+  pub i : Bool
+  pub d : Bool
+  pub v : Bool
+  pub n : Bool
+  pub cycles : ℕ
+
+-- A byte of the 64 KiB address space. Addresses wrap at 16 bits.
+abbrev pub byte_at : List ℕ → ℕ → ℕ
+byte_at memory address = get_or memory (address % 65536) 0
+
+-- The n-th byte after the opcode, which is at `pc`.
+abbrev pub operand : Cpu → List ℕ → ℕ → ℕ
+operand cpu memory k = byte_at memory (cpu.pc + k)
+
+-- Z is set when the result byte is 0, and N copies its bit 7.
+abbrev pub zero_of : ℕ → Bool
+zero_of value = eqb value 0
+
+abbrev pub negative_of : ℕ → Bool
+negative_of value = leb 128 value
+
+abbrev pub with_zn : Cpu → ℕ → Cpu
+with_zn cpu value = record cpu { z = zero_of value; n = negative_of value }
+
+-- The end of every instruction: PC moves past its bytes, and the cycles are counted.
+abbrev pub finish : Cpu → ℕ → ℕ → Cpu
+finish cpu size taken = record cpu { pc = (cpu.pc + size) % 65536; cycles = cpu.cycles + taken }

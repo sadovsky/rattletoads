@@ -1,0 +1,10 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# The emulator core. Its contracts are stated against the independent spec in //spec:hardware.
+rattle_library(
+    name = "nes",
+    deps = [
+        "//spec:hardware",
+        "@rattle//library/std",
+    ],
+)
