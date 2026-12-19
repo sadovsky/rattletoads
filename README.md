@@ -72,11 +72,13 @@ If AI meaningfully changes that cost structure, formal verification could become
 
 ## Research Objectives
 
-### 1. Verify a nontrivial software system
+Rattletoads aims to explore the use of formally verified emulation as a foundation for reasoning about executable software behavior. The first four objectives are kinds of proof; the last three are about the method and its limits.
 
-Develop an emulator whose implementation is formally verified against an independently defined specification of NES hardware behavior.
+### 1. Proof of Correctness
 
-Initial verification targets include:
+Establish that the emulator faithfully implements an independently defined formal specification of NES hardware.
+
+This includes processor instruction semantics, memory operations, interrupts, timing, and interactions between hardware subsystems. Initial verification targets include:
 
 - Ricoh 2A03 CPU instruction semantics.
 - Register, flag and stack behavior.
@@ -87,7 +89,37 @@ Initial verification targets include:
 
 Subsequent work may extend verification to graphics, audio, cartridge mappers and complete system execution.
 
-### 2. Evaluate AI-assisted proof construction
+The objective is to establish machine-checkable guarantees that the emulator behaves as specified, rather than relying exclusively on empirical testing.
+
+### 2. Proof of Completion
+
+Establish that a particular sequence of controller inputs satisfies a formally defined game completion condition.
+
+Given a ROM, initial machine state and controller input sequence, a verifier could establish that execution produces a claimed final state under the specified hardware semantics. This provides a foundation for verified tool-assisted speedruns (TAS), where recorded runs can be accompanied by independently checkable evidence of their validity.
+
+Potential applications include deterministic replay, verification of completion times, and validation against formally specified speedrunning category rules.
+
+Proof of completion establishes validity, not optimality. See [Verified TAS Replay](#verified-tas-replay) below.
+
+### 3. Proof of Exploitability
+
+Establish that a specified unintended execution behavior is reachable under defined initial conditions and permitted inputs.
+
+This includes reasoning about game glitches, memory corruption, unintended control flow, and arbitrary code execution (ACE).
+
+Rather than relying solely on empirical demonstrations, Rattletoads could provide a foundation for **proof-carrying exploits**: demonstrations of unintended software behavior accompanied by machine-checkable evidence.
+
+A formally verified emulator should faithfully reproduce exploitable behavior when that behavior follows from the underlying hardware semantics.
+
+### 4. Proof of Non-Exploitability
+
+Establish that a specified class of unintended execution behavior is unreachable under explicitly defined constraints.
+
+Unlike verifying an existing execution trace, proving non-exploitability requires reasoning over a space of possible executions. This may involve invariant construction, symbolic execution, model checking, or other formal verification techniques.
+
+Such proofs must be scoped to specific properties, initial conditions, and admissible inputs. Failure to discover an exploit does not constitute proof of non-exploitability.
+
+### 5. Evaluate AI-assisted proof construction
 
 Investigate how effectively AI coding agents can:
 
@@ -100,23 +132,13 @@ Investigate how effectively AI coding agents can:
 
 A successful proof must be accepted by the verification toolchain, not merely described convincingly by an AI agent.
 
-### 3. Stress-test Rattle
+### 6. Stress-test Rattle
 
 An emulator provides a demanding workload for an experimental verified programming language. It exercises bit-level arithmetic, mutable state, memory-mapped I/O, compositional reasoning, timing-sensitive behavior and performance-critical execution loops.
 
 The limitations encountered during development are themselves valuable research outcomes.
 
-### 4. Explore proof-carrying speedruns
-
-A verified emulator could provide a foundation for higher-assurance tool-assisted speedrun validation.
-
-Given a ROM, initial machine state and controller input sequence, a verifier could establish that execution produces a claimed final state under the specified hardware semantics.
-
-This would not establish that a speedrun is optimal, but it could provide machine-checkable evidence that the run is valid under a particular execution model.
-
-See [Verified TAS Replay](#verified-tas-replay) below.
-
-### 5. Investigate the boundaries of formal verification
+### 7. Investigate the boundaries of formal verification
 
 A perfectly verified NES emulator could faithfully reproduce every bug in Super Mario Bros.
 
@@ -125,6 +147,31 @@ This is not a contradiction. It is precisely what a correct emulator should do.
 Formal verification establishes conformance to a specification. It does not establish that the specification itself is correct, complete, secure or desirable.
 
 Running known game exploits inside a verified emulator offers a particularly tangible demonstration of this distinction.
+
+### A unified framework for the four proofs
+
+| Research objective | Central question |
+|---|---|
+| Proof of correctness | Does the emulator behave as specified? |
+| Proof of completion | Can a desired execution outcome be demonstrated? |
+| Proof of exploitability | Can an unintended execution outcome be demonstrated? |
+| Proof of non-exploitability | Can an unintended execution outcome be ruled out? |
+
+The four proof objectives connect formal verification, automated vulnerability discovery, tool-assisted speedrunning, and software security through a common foundation: formally specified machine semantics.
+
+They also illustrate an important distinction between verifying an execution environment and verifying the software running within it.
+
+A correct emulator can faithfully execute incorrect software. Indeed, its correctness may be essential to establishing the existence of that incorrect behavior.
+
+### Research scope
+
+These capabilities represent research objectives rather than currently established features of Rattletoads.
+
+Verified emulation provides a foundation for these investigations, but does not automatically solve reachability, optimality, or non-exploitability. Additional proof infrastructure, formal specifications, and verification techniques will be required.
+
+All guarantees remain conditional on the accuracy of the hardware specification, the trusted computing base, and the assumptions of each proof.
+
+**The ultimate objective is not simply to execute software, but to establish what can, must, and cannot happen when it executes.**
 
 ## Verified TAS Replay
 
@@ -181,71 +228,6 @@ Verified TAS replay is a longer-term architectural objective of Rattletoads. Ach
 A verified CPU core is an important first step, but it is not sufficient to establish full-system TAS correctness.
 
 Ultimately, Rattletoads aims to explore whether speedruns can become more than reproducible recordings: computational artifacts accompanied by formal evidence of their validity.
-
-## Beyond Emulation: Formal Reasoning About Software Behavior
-
-Rattletoads aims to explore the use of formally verified emulation as a foundation for reasoning about executable software behavior. Beyond establishing the correctness of the emulator itself, the project identifies four complementary research objectives.
-
-### 1. Proof of Correctness
-
-Establish that the emulator faithfully implements a formal specification of NES hardware.
-
-This includes processor instruction semantics, memory operations, interrupts, timing, and interactions between hardware subsystems.
-
-The objective is to establish machine-checkable guarantees that the emulator behaves as specified, rather than relying exclusively on empirical testing.
-
-### 2. Proof of Completion
-
-Establish that a particular sequence of controller inputs satisfies a formally defined game completion condition.
-
-This provides a foundation for verified tool-assisted speedruns (TAS), where recorded runs can be accompanied by independently checkable evidence of their validity.
-
-Potential applications include deterministic replay, verification of completion times, and validation against formally specified speedrunning category rules.
-
-Proof of completion establishes validity, not optimality.
-
-### 3. Proof of Exploitability
-
-Establish that a specified unintended execution behavior is reachable under defined initial conditions and permitted inputs.
-
-This includes reasoning about game glitches, memory corruption, unintended control flow, and arbitrary code execution (ACE).
-
-Rather than relying solely on empirical demonstrations, Rattletoads could provide a foundation for **proof-carrying exploits**: demonstrations of unintended software behavior accompanied by machine-checkable evidence.
-
-A formally verified emulator should faithfully reproduce exploitable behavior when that behavior follows from the underlying hardware semantics.
-
-### 4. Proof of Non-Exploitability
-
-Establish that a specified class of unintended execution behavior is unreachable under explicitly defined constraints.
-
-Unlike verifying an existing execution trace, proving non-exploitability requires reasoning over a space of possible executions. This may involve invariant construction, symbolic execution, model checking, or other formal verification techniques.
-
-Such proofs must be scoped to specific properties, initial conditions, and admissible inputs. Failure to discover an exploit does not constitute proof of non-exploitability.
-
-## A Unified Research Framework
-
-| Research objective | Central question |
-|---|---|
-| Proof of correctness | Does the emulator behave as specified? |
-| Proof of completion | Can a desired execution outcome be demonstrated? |
-| Proof of exploitability | Can an unintended execution outcome be demonstrated? |
-| Proof of non-exploitability | Can an unintended execution outcome be ruled out? |
-
-These objectives connect formal verification, automated vulnerability discovery, tool-assisted speedrunning, and software security through a common foundation: formally specified machine semantics.
-
-They also illustrate an important distinction between verifying an execution environment and verifying the software running within it.
-
-A correct emulator can faithfully execute incorrect software. Indeed, its correctness may be essential to establishing the existence of that incorrect behavior.
-
-## Research Scope
-
-These capabilities represent research objectives rather than currently established features of Rattletoads.
-
-Verified emulation provides a foundation for these investigations, but does not automatically solve reachability, optimality, or non-exploitability. Additional proof infrastructure, formal specifications, and verification techniques will be required.
-
-All guarantees remain conditional on the accuracy of the hardware specification, the trusted computing base, and the assumptions of each proof.
-
-**The ultimate objective is not simply to execute software, but to establish what can, must, and cannot happen when it executes.**
 
 ## Measuring Success
 
