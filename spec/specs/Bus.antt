@@ -14,8 +14,9 @@
 -- abstraction that stored writes and read $2002 from a host-set value).
 --
 -- Marked abstractions:
---   APU: a write to $4000-$4017 (other than $4016) is stored; reads give 0, $4015 included. $4014 (OAM
---        DMA) is stored and starts no DMA.
+--   APU: a write to $4000-$4017 (other than $4016) is stored; reads give 0, $4015 included.
+-- OAM DMA: a write to $4014 is stored and also requests DMA from that page (dma_pending, dma_page);
+-- the system step (Timing.antt) performs it after the instruction.
 --   Open bus: unmapped reads give 0, and the controller ports give 64 (bit 6, the usual open-bus value
 --        there) plus the data bit.
 --
@@ -41,6 +42,8 @@ pub record Bus : Type 0 where
   pub shift1 : ℕ
   pub shift2 : ℕ
   pub strobe : Bool
+  pub dma_pending : Bool
+  pub dma_page : ℕ
 
 abbrev pub pad_bit : Bool → ℕ → ℕ → ℕ
 pad_bit strobe pad shift = cond strobe (pad % 2) (shift % 2)
@@ -81,7 +84,8 @@ bus_write bus a v =
   cond (ltb a 8192) (record bus { ram = set bus.ram (a % 2048) v })
   (cond (ltb a 16384) (record bus { ppu = register_write bus.ppu bus.cart (a % 8) v })
   (cond (eqb a 16406) (strobe_write bus v)
+  (cond (eqb a 16404) (record bus { apu = set bus.apu 20 v; dma_pending = true; dma_page = v })
   (cond (ltb a 16408) (record bus { apu = set bus.apu (a - 16384) v })
   (cond (ltb a 24576) bus
   (cond (ltb a 32768) (record bus { prg_ram = set bus.prg_ram (a - 24576) v })
-  bus)))))
+  bus))))))

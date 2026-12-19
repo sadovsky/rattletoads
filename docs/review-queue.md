@@ -88,6 +88,34 @@ Choices in it that need review:
 | P-D | Power-up PPU state is all zero (real: vblank often set, other registers unspecified). | Determinism; harnesses start from it. |
 | P-E | Until increment 2 nothing sets vblank. The blargg runner sets vblank once per 29,781 CPU cycles as an unproved stand-in (`harness/blargg`). | Lets the Phase 2 ROMs run until the real timing lands. |
 
+### System timing (`Timing.antt`, Phase 3 increment 2, proposed 2026-12-19)
+
+What it replaces: Phase 2's `run` stepped bare instructions with no PPU time and no interrupts
+(System.antt, E5); the blargg runner's once-a-frame vblank stand-in (P-E). `run` stays for flat memory.
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| T1 | `Timing.antt` | `dot_step` | A frame is 262 scanlines of 341 dots (0-340); the position wraps 340 → next line, 261 → 0. | [NESdev] PPU frame timing; PPU rendering | — |
+| T2 | `Timing.antt` | `status_after` | Vblank is set at dot 1 of scanline 241; vblank, sprite 0 hit and overflow are cleared at dot 1 of scanline 261. | [NESdev] PPU frame timing; PPU registers | — |
+| T3 | `Timing.antt` | `dot_step` (odd) | With rendering on (mask bit 3 or 4) an odd frame skips dot 340 of scanline 261 (339 → (0, 0)); the parity flips at each new frame. | [NESdev] PPU frame timing ("odd frames") | — |
+| T4 | `Timing.antt` | `dot_step` (NMI) | The NMI output is vblank AND ctrl bit 7, recomputed every dot; a rising edge makes an NMI pending. So setting ctrl bit 7 during vblank raises one (at the next dot). | [NESdev] NMI; PPU registers | — |
+| T5 | `Ppu.antt` | `register_touch` r=2 (timing) | A $2002 read when the next dot is (241, 1) reads vblank clear and stops it being set this frame (so no NMI); when the next dot is (241, 2) or (241, 3) it reads set and cancels the pending NMI. | [NESdev] PPU frame timing ("reading $2002 near vblank") | — |
+| T6 | `Timing.antt` | `tick`, `access_cycles` | The instruction's data access happens after (base cycles − 1) CPU cycles, i.e. 3·that dots; base cycles from `spec/opcodes.csv`. | [6502] cycle tables (data access on the last cycle) | — |
+| T7 | `Timing.antt` | `tick` (NMI) | An NMI pending when the access point is reached is taken after the instruction (7 cycles, the `nmi` entry); one raised later is taken after the next instruction. | [NESdev] CPU interrupts ("polled before the last cycle") | — |
+| T8 | `Timing.antt` | `finished` | After the instruction the PPU runs 3 dots per remaining cycle (3 dots per CPU cycle, NTSC). | [NESdev] Cycle reference chart | — |
+| T9 | `Bus.antt`, `Timing.antt` | `bus_write` $4014, `with_dma`, `dma_copy` | A $4014 write requests OAM DMA from page value·256; after the instruction the 256 bytes go to OAM from oam_addr on (wrapping), taking 513 cycles, 514 if the cycle count is then odd. | [NESdev] PPU OAM ("OAM DMA"), DMA | — |
+
+Choices in it that need review:
+
+| # | Choice | Reason |
+|---|---|---|
+| T-A | Page-cross and taken-branch cycles are counted after the data access, so an indexed read of a PPU register that crosses a page is timed one cycle early. | Keeps the cycle table a plain lookup; such reads are rare. |
+| T-B | Read-modify-write instructions access at their last cycle (their read is really 2 cycles earlier; the double write is not modeled). | Phase 2 choice A4; revisit if a test needs it. |
+| T-C | The CPU/PPU alignment is fixed: an access happens on a dot boundary 3·k dots after power-on, and the PPU starts at (0, 0) of an even frame at power-on. Real consoles start in one of several alignments. | Determinism; blargg says some tests fail on some alignments. |
+| T-D | The cycle parity for DMA is the parity of the CPU's cycle count (7 at power-on). | Which parity a console has is also an alignment. |
+| T-E | DMA reads go through the side-effect-free bus read (reading registers by DMA has no effect); DMA does not delay a pending NMI. | Simplicity; DMC DMA and the APU are out of scope. |
+| T-F | No IRQ source exists (no APU frame counter, no mapper IRQ). | Out of scope unless a test needs it. |
+
 ### Cartridge (iNES)
 
 | # | File | Item | Claim | Source | Evidence |

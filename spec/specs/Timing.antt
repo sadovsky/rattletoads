@@ -1,0 +1,153 @@
+-- System timing: the PPU's dots, vblank, NMI, OAM DMA, and the CPU and PPU stepped together (NTSC).
+-- AWAITING HUMAN REVIEW (docs/review-queue.md, T-lines).
+--
+-- Sources: NESdev wiki "PPU frame timing", "PPU rendering" (frame layout, odd-frame skip), "NMI",
+-- "PPU registers" (PPUCTRL bit 7, PPUSTATUS), "PPU OAM" (OAM DMA), "Cycle reference chart"
+-- (3 PPU dots per CPU cycle on NTSC).
+--
+-- The model of one system step (`tick`), which replaces Phase 2's `run` of bare instructions on the
+-- NES:
+--   1. k = the instruction's base cycle count (from spec/opcodes.csv) minus 1. The PPU runs 3k dots:
+--      the instruction's data access then happens at the start of its last base cycle, where loads,
+--      stores and the write of read-modify-write instructions do it on the 6502.
+--   2. The NMI edge is sampled: an edge raised before this point is taken after this instruction; one
+--      raised later waits for the next instruction (the CPU polls interrupts before the last cycle).
+--   3. The instruction runs (`step`, unchanged from Phases 1-2), including its data access.
+--   4. The PPU runs 3 dots for each remaining cycle (the last base cycle, plus any page-cross or
+--      branch cycles; those extra cycles therefore come after the access, a known simplification).
+--   5. If the instruction wrote $4014, OAM DMA copies the 256 bytes of that page to OAM, starting at
+--      oam_addr, and takes 513 cycles, or 514 when the cycle count after the write is odd; the PPU runs
+--      3 dots per cycle.
+--   6. If an NMI edge was sampled in 2, the CPU takes the NMI (7 cycles, 21 dots) and the edge is
+--      cleared.
+--
+-- A PPU frame is 262 scanlines of 341 dots. Vblank is set at dot 1 of scanline 241 and cleared,
+-- with sprite 0 hit and overflow, at dot 1 of scanline 261 (the pre-render line). With rendering on
+-- (mask bit 3 or 4), an odd frame skips the last dot of the pre-render line. The NMI output is
+-- vblank and ctrl bit 7; its rising edge (seen at each dot) makes an NMI pending.
+
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], ◌∷◌, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
+from native.List use get_or, set
+from Prim.Native.Nat use suc, zero
+from Rattle.hardware.specs.Ppu use Ppu
+from Rattle.hardware.specs.Bus use Bus, bus_read
+from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, flat, machine, nes
+from Rattle.hardware.specs.Stack use nmi
+from Rattle.hardware.specs.Decode use step
+
+abbrev pub vblank_of : ℕ → Bool
+vblank_of status = eqb (status / 128) 1
+
+abbrev pub rendering : Ppu → Bool
+rendering ppu = not (eqb (ppu.mask / 8 % 4) 0)
+
+-- The flags after running the dot (scanline, dot): vblank set at (241, 1) unless suppressed; vblank,
+-- sprite 0 hit and overflow cleared at (261, 1).
+abbrev pub status_after : Ppu → ℕ
+status_after ppu =
+  cond (eqb ppu.scanline 241 && eqb ppu.dot 1 && not ppu.suppress) (ppu.status % 128 + 128)
+  (cond (eqb ppu.scanline 261 && eqb ppu.dot 1) (ppu.status % 32)
+  ppu.status)
+
+-- One PPU dot: flags, the NMI edge, then the position moves on.
+abbrev pub dot_step : Ppu → Ppu
+dot_step ppu = record ppu {
+  status = status_after ppu;
+  suppress = ppu.suppress && not (eqb ppu.scanline 241 && eqb ppu.dot 1);
+  nmi_line = vblank_of (status_after ppu) && eqb (ppu.ctrl / 128) 1;
+  nmi_pending = ppu.nmi_pending || (vblank_of (status_after ppu) && eqb (ppu.ctrl / 128) 1 && not ppu.nmi_line);
+  scanline = cond (eqb ppu.dot 340 || (eqb ppu.scanline 261 && eqb ppu.dot 339 && ppu.odd && rendering ppu))
+               ((ppu.scanline + 1) % 262) ppu.scanline;
+  dot = cond (eqb ppu.dot 340 || (eqb ppu.scanline 261 && eqb ppu.dot 339 && ppu.odd && rendering ppu))
+          0 (ppu.dot + 1);
+  odd = cond (eqb ppu.scanline 261 && (eqb ppu.dot 340 || (eqb ppu.dot 339 && ppu.odd && rendering ppu)))
+          (not ppu.odd) ppu.odd }
+
+abbrev pub dots : ℕ → Ppu → Ppu
+dots zero ppu = ppu
+dots (suc n) ppu = dot_step (dots n ppu)
+
+-- The PPU of the NES memory runs n dots; flat memory has no PPU.
+abbrev pub advance : ℕ → Memory → Memory
+advance n (flat bytes) = flat bytes
+advance n (nes bus) = nes (record bus { ppu = dots n bus.ppu })
+
+abbrev pub pending_of : Memory → Bool
+pending_of (flat bytes) = false
+pending_of (nes bus) = bus.ppu.nmi_pending
+
+abbrev pub taken : Memory → Memory
+taken (flat bytes) = flat bytes
+taken (nes bus) = nes (record bus { ppu = record bus.ppu { nmi_pending = false } })
+
+-- OAM DMA: the byte at page·256 + i goes to OAM[(oam_addr + i) mod 256], for i below n.
+abbrev pub dma_byte : Bus → ℕ → Bus
+dma_byte bus i = record bus { ppu = record bus.ppu {
+  oam = set bus.ppu.oam ((bus.ppu.oam_addr + i) % 256) (bus_read bus (bus.dma_page * 256 + i)) } }
+
+abbrev pub dma_copy : ℕ → Bus → Bus
+dma_copy zero bus = bus
+dma_copy (suc n) bus = dma_byte (dma_copy n bus) n
+
+abbrev pub dma_cycles : Cpu → ℕ
+dma_cycles cpu = 513 + cpu.cycles % 2
+
+abbrev pub dma_requested : Memory → Bool
+dma_requested (flat bytes) = false
+dma_requested (nes bus) = bus.dma_pending
+
+abbrev pub dma_done : Memory → Memory
+dma_done (flat bytes) = flat bytes
+dma_done (nes bus) = nes (record (dma_copy 256 bus) { dma_pending = false })
+
+abbrev pub with_dma : Machine → Machine
+with_dma m = cond (dma_requested m.memory)
+  (machine (record m.cpu { cycles = m.cpu.cycles + dma_cycles m.cpu })
+    (advance (3 * dma_cycles m.cpu) (dma_done m.memory)))
+  m
+
+abbrev pub with_nmi : Bool → Machine → Machine
+with_nmi pending m = cond pending
+  (machine (nmi m.cpu (taken m.memory)).cpu (advance 21 (nmi m.cpu (taken m.memory)).memory))
+  m
+
+-- BEGIN GENERATED CYCLES by tools/gen_decode.py from spec/opcodes.csv: base cycles, 0 = undefined.
+abbrev pub base_cycles : List ℕ
+base_cycles = [
+  7, 6, 0, 0, 0, 3, 5, 0, 3, 2, 2, 0, 0, 4, 6, 0, -- 00
+  2, 5, 0, 0, 0, 4, 6, 0, 2, 4, 0, 0, 0, 4, 7, 0, -- 10
+  6, 6, 0, 0, 3, 3, 5, 0, 4, 2, 2, 0, 4, 4, 6, 0, -- 20
+  2, 5, 0, 0, 0, 4, 6, 0, 2, 4, 0, 0, 0, 4, 7, 0, -- 30
+  6, 6, 0, 0, 0, 3, 5, 0, 3, 2, 2, 0, 3, 4, 6, 0, -- 40
+  2, 5, 0, 0, 0, 4, 6, 0, 2, 4, 0, 0, 0, 4, 7, 0, -- 50
+  6, 6, 0, 0, 0, 3, 5, 0, 4, 2, 2, 0, 5, 4, 6, 0, -- 60
+  2, 5, 0, 0, 0, 4, 6, 0, 2, 4, 0, 0, 0, 4, 7, 0, -- 70
+  0, 6, 0, 0, 3, 3, 3, 0, 2, 0, 2, 0, 4, 4, 4, 0, -- 80
+  2, 6, 0, 0, 4, 4, 4, 0, 2, 5, 2, 0, 0, 5, 0, 0, -- 90
+  2, 6, 2, 0, 3, 3, 3, 0, 2, 2, 2, 0, 4, 4, 4, 0, -- A0
+  2, 5, 0, 0, 4, 4, 4, 0, 2, 4, 2, 0, 4, 4, 4, 0, -- B0
+  2, 6, 0, 0, 3, 3, 5, 0, 2, 2, 2, 0, 4, 4, 6, 0, -- C0
+  2, 5, 0, 0, 0, 4, 6, 0, 2, 4, 0, 0, 0, 4, 7, 0, -- D0
+  2, 6, 0, 0, 3, 3, 5, 0, 2, 2, 2, 0, 4, 4, 6, 0, -- E0
+  2, 5, 0, 0, 0, 4, 6, 0, 2, 4, 0, 0, 0, 4, 7, 0 -- F0
+  ]
+-- END GENERATED CYCLES
+
+-- The cycles before the instruction's data access: its base cycles less 1.
+abbrev pub access_cycles : Cpu → Memory → ℕ
+access_cycles cpu memory = get_or base_cycles (byte_at memory cpu.pc) 0 - 1
+
+-- Steps 4-6, once the instruction has run from a CPU at `start` cycles.
+abbrev pub finished : ℕ → Bool → Machine → Machine
+finished start pending m =
+  with_nmi pending (with_dma (machine m.cpu (advance (3 * (m.cpu.cycles - start)) m.memory)))
+
+abbrev pub ticked : ℕ → Bool → Option Machine → Option Machine
+ticked start pending None = None
+ticked start pending (Some m) = Some (finished start pending m)
+
+-- One system step. `None` when the opcode is one `step` does not define (nothing changes then).
+abbrev pub tick : Machine → Option Machine
+tick m = ticked (m.cpu.cycles + access_cycles m.cpu m.memory)
+  (pending_of (advance (3 * access_cycles m.cpu m.memory) m.memory))
+  (step m.cpu (advance (3 * access_cycles m.cpu m.memory) m.memory))

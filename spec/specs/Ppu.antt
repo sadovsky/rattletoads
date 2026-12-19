@@ -10,6 +10,9 @@
 -- fine Y (3 bits) · nametable (2) · coarse Y (5) · coarse X (5)), x (fine X, 3 bits), w (the write
 -- toggle shared by $2005 and $2006), buffer (the $2007 read buffer), latch (the I/O latch: the last
 -- value driven on the PPU's data bus), vram (2 KiB of nametable RAM), palette (32 bytes).
+-- Timing (Timing.antt): scanline (0-261) and dot (0-340) of the next dot to run, odd (the frame's
+-- parity), nmi_line (the NMI output, vblank and ctrl bit 7, as of the last dot), nmi_pending (an NMI
+-- edge the CPU has not taken yet), suppress (a $2002 read just before vblank stops it being set).
 --
 -- Modeled choices (also in the review queue):
 --   The latch does not decay. A write to any register sets it; a read sets it to the value read,
@@ -18,7 +21,7 @@
 --   Palette reads are not affected by the grayscale bit of $2001.
 --   CHR is ROM (the parser accepts only 1 CHR unit, no CHR RAM): pattern-table writes do nothing.
 
-from RattleGenerated.Prelude use Bool, List, cond, eqb, false, ltb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, set
 from Rattle.hardware.specs.Cartridge use Cartridge, chr_byte
 
@@ -36,6 +39,12 @@ pub record Ppu : Type 0 where
   pub latch : ℕ
   pub vram : List ℕ
   pub palette : List ℕ
+  pub scanline : ℕ
+  pub dot : ℕ
+  pub odd : Bool
+  pub nmi_line : Bool
+  pub nmi_pending : Bool
+  pub suppress : Bool
 
 -- The fields of a VRAM address (v or t), and the address made from them.
 abbrev pub coarse_x : ℕ → ℕ
@@ -108,14 +117,25 @@ register_read ppu cart r =
       (vram_read ppu cart (data_address ppu) % 64 + ppu.latch / 64 * 64))
   ppu.latch))
 
+-- Where the PPU is relative to the dot (241, 1) that sets vblank.
+abbrev pub before_vblank : Ppu → Bool
+before_vblank ppu = eqb ppu.scanline 241 && eqb ppu.dot 1
+
+abbrev pub just_after_vblank : Ppu → Bool
+just_after_vblank ppu = eqb ppu.scanline 241 && (eqb ppu.dot 2 || eqb ppu.dot 3)
+
 -- The side effect of a register read. Every read sets the latch to the value read.
---   $2002: clears vblank (bit 7) and the write toggle.
+--   $2002: clears vblank (bit 7) and the write toggle. Read just before the dot that sets vblank
+--          (next dot 241,1) it also stops that dot setting it; read on that dot or the next (next dot
+--          241,2 or 241,3) it cancels the NMI edge that dot raised. (NESdev "PPU frame timing".)
 --   $2007: the buffer takes the byte at the address (for a palette address, the nametable byte
 --          underneath it, address − $1000), and v steps.
 abbrev pub register_touch : Ppu → Cartridge → ℕ → Ppu
 register_touch ppu cart r =
   cond (eqb r 2)
-    (record ppu { status = ppu.status % 128; w = false; latch = register_read ppu cart r })
+    (record ppu { status = ppu.status % 128; w = false; latch = register_read ppu cart r;
+                  suppress = before_vblank ppu;
+                  nmi_pending = ppu.nmi_pending && not (just_after_vblank ppu) })
   (cond (eqb r 7)
     (record ppu {
       buffer = cond (ltb (data_address ppu) 16128) (vram_read ppu cart (data_address ppu))

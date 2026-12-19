@@ -103,12 +103,54 @@ def splice(path, begin, end, block, indent=""):
     return text[:line_start] + indent + block.lstrip() + text[stop:]
 
 
+TIMING = ROOT / "spec" / "specs" / "Timing.antt"
+TIMPL = ROOT / "core" / "src" / "timing.rt"
+CBEGIN, CEND = "-- BEGIN GENERATED CYCLES", "-- END GENERATED CYCLES"
+RCBEGIN, RCEND = "// BEGIN GENERATED CYCLES", "// END GENERATED CYCLES"
+
+
+def cycles():
+    """Base cycle count of each opcode step supports (0 for the rest)."""
+    base = [0] * 256
+    for row in csv.DictReader(TABLE.open()):
+        if row["mnemonic"] in SUPPORTED:
+            base[int(row["opcode"], 16)] = int(row["cycles"])
+    return base
+
+
+def cycles_spec(base):
+    lines = [CBEGIN + " by tools/gen_decode.py from spec/opcodes.csv: base cycles, 0 = undefined.",
+             "abbrev pub base_cycles : List ℕ",
+             "base_cycles = ["]
+    for high in range(16):
+        sep = "," if high < 15 else ""
+        lines.append("  " + ", ".join(str(c) for c in base[16 * high:16 * high + 16]) + sep + f" -- {16 * high:02X}")
+    lines += ["  ]", CEND]
+    return "\n".join(lines)
+
+
+def cycles_impl(base):
+    lines = [RCBEGIN + " by tools/gen_decode.py from spec/opcodes.csv."]
+    for value in sorted(set(base)):
+        ops = [op for op in range(256) if base[op] == value]
+        if value == 0:
+            continue
+        lines.append("        " + " | ".join(f"0x{op:02X}" for op in ops) + f" => {value},")
+    lines.append("        _ => 0,")
+    lines.append("        " + RCEND)
+    return "\n".join(lines)
+
+
 def main():
     table = rows()
+    base = cycles()
+    new_timing = splice(TIMING, CBEGIN, CEND, cycles_spec(base))
+    new_timpl = splice(TIMPL, RCBEGIN, RCEND, cycles_impl(base), "        ")
     new_spec = splice(SPEC, BEGIN, END, spec_block(table))
     new_impl = splice(IMPL, RBEGIN, REND, impl_block(table), "        ")
     if "--check" in sys.argv:
-        stale = [p.name for p, t in ((SPEC, new_spec), (IMPL, new_impl)) if p.read_text() != t]
+        stale = [p.name for p, t in ((SPEC, new_spec), (IMPL, new_impl), (TIMING, new_timing), (TIMPL, new_timpl))
+                 if p.read_text() != t]
         if stale:
             print("out of date:", ", ".join(stale))
             sys.exit(1)
@@ -116,6 +158,8 @@ def main():
         return
     SPEC.write_text(new_spec)
     IMPL.write_text(new_impl)
+    TIMING.write_text(new_timing)
+    TIMPL.write_text(new_timpl)
     print(f"{len(table)} opcodes decoded")
 
 
