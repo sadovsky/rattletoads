@@ -1,104 +1,163 @@
 # Review queue
 
 AGENTS.md rule 6: every specification item and every new trusted assumption needs a person's review
-before it counts. Nothing below has been reviewed. When an item is reviewed, move it to "Reviewed"
+before it counts. **Nothing below has been reviewed.** When a line is reviewed, move it to "Reviewed"
 with the reviewer's name and date.
+
+How to read it. Each line is one claim in the spec (`spec/specs/*.antt`). **Source** is the hardware
+documentation it rests on: [NESdev] = the NESdev wiki page named, [6502] = the standard MOS 6502
+instruction tables (as in the 6502.org/obelisk reference). The agent wrote the specs from these
+sources; nobody has checked a line against them yet, and that check is what review is. **Evidence**
+says what has been run against the claim; none of it replaces review, because the implementation is
+proved equal to the spec, so a wrong spec would be implemented faithfully and only a reference test
+could catch it:
+
+- **N**: nestest automation mode, 5,004 states, compared with `nestest.log` (Nintendulator), CPU
+  registers and cycles per instruction; the opcode table also checked against the log. Run on both
+  flat memory and the NES bus.
+- **D**: Klaus Dormann's 6502 functional test, all binary-mode sections ($01-$29) passed.
+- **B**: blargg's CPU test ROMs on the NES bus (`results/phase2/blargg.md`); the ROM named passed.
+- **M**: deliberately broken implementations refused by the proofs (`core/mutants-<file>.txt`). This
+  shows the proof constrains the code, not that the spec is right.
+- **T**: a compiled unit test in `core/src/tests.rt` (expected values written by the agent from the
+  sources).
+- **—**: no evidence beyond the proof.
 
 ## Awaiting human review
 
-### Specification (`spec/specs/`)
+### CPU state and instruction frame
 
-| File | Item | What it claims |
-|---|---|---|
-| `Cpu.antt` | `Cpu` | The visible CPU state is A, X, Y, S, PC, the flags C Z I D V N, and a cycle count. |
-| `Cpu.antt` | `byte_at` | Memory is the 64 KiB address space; an address is taken mod 65536. |
-| `Cpu.antt` | `operand` | The k-th byte after the opcode is at PC + k, wrapping at 16 bits. |
-| `Cpu.antt` | `zero_of`, `negative_of`, `with_zn` | Z is set iff the result byte is 0; N is its bit 7 (result ≥ 128). |
-| `Cpu.antt` | `finish` | After an instruction, PC = (PC + size) mod 65536 and cycles grow by the cycles taken. |
-| `Transfer.antt` | `tax`, `tay`, `txa`, `tya`, `tsx` | Copy the register; set Z and N from the copied value; 1 byte, 2 cycles. |
-| `Transfer.antt` | `txs` | S = X; no flag changes; 1 byte, 2 cycles. |
-| `Modes.antt` | `Mode`, `size` | Nine operand-reading modes: imm, zp, zp,X, zp,Y, abs, abs,X, abs,Y, (zp,X), (zp),Y; sizes 2, 2, 2, 2, 3, 3, 3, 2, 2 bytes. |
-| `Modes.antt` | `word`, `pointer_at` | Addresses are little-endian; a page-0 pointer at p takes its high byte from (p + 1) mod 256. |
-| `Modes.antt` | `address` | imm reads PC+1; zp,X and zp,Y wrap mod 256; abs,X, abs,Y and (zp),Y add the index mod 65536; (zp,X) indexes the pointer's location mod 256. |
-| `Modes.antt` | `crosses` | A page is crossed when the base's low byte plus the index is ≥ 256, for abs,X, abs,Y and (zp),Y only. |
-| `Modes.antt` | `read_cycles`, `read_taken` | Read instructions take 2, 3, 4, 4, 4, 4, 4, 6, 5 cycles in the modes above, plus 1 when the page is crossed. |
-| `Cpu.antt` | `Machine`, `machine`, `write` | A step changes the CPU and the memory; a write sets the byte at address mod 65536. |
-| `Modes.antt` | `write_cycles` | Stores take 3, 4, 4, 4, 5, 5, 6, 6 cycles in zp, zp,X, zp,Y, abs, abs,X, abs,Y, (zp,X), (zp),Y; indexed stores always pay the extra cycle. |
-| `Store.antt` | `store`, `sta`, `stx`, `sty` | Write the register to the operand's address, no flags; size and cycles from the mode. |
-| `Decode.antt` | `Instruction`, `execute` | The instructions specified so far, and which spec function each runs. |
-| `Decode.antt` | `table`, `decode` | Opcode byte → instruction, rendered from `spec/opcodes.csv` by `tools/gen_decode.py` (24 opcodes so far; the rest map to None). The CSV itself was transcribed from the standard 6502 tables and is not yet compared with NESdev or nestest. |
-| `Decode.antt` | `step` | One step decodes the byte at PC and executes it; it says nothing (None) for an opcode not yet specified. |
-| `Load.antt` | `lda`, `ldx`, `ldy` | Load the operand into the register, set Z and N from it; size and cycles from the mode. Which modes exist is the decoder's (not yet specified). |
-| `Arith.antt` | `sum_of`, `add_with_carry`, `adc` | ADC: A = (A + M + C) mod 256; C = sum ≥ 256; Z, N from A; V = operands same sign and result sign differs. No decimal mode. |
-| `Arith.antt` | `overflow_of` | Signed overflow of a + m = r, as the sign rule above. |
-| `Arith.antt` | `sbc` | SBC is ADC of 255 − M (binary SBC: A − M − (1 − C), C = no borrow). |
-| `Compare.antt` | `compare`, `cmp`, `cpx`, `cpy` | C = register ≥ M; Z = register = M; N = bit 7 of (register − M) mod 256; nothing else changes. CPX, CPY: imm, zp, abs. |
-| `Logic.antt` | `and`, `ora`, `eor` | A = A AND/OR/XOR M bitwise; Z, N from A. |
-| `Logic.antt` | `bit6_of`, `test_bits`, `bit` | BIT (zp, abs): Z = (A AND M = 0), N = bit 7 of M, V = bit 6 of M; A unchanged. |
-| `Modify.antt` | `shifted`, `carried`, `shift_a`, `shift_m` | ASL: C = bit 7, v·2 mod 256. LSR: C = bit 0, v/2. ROL: C = bit 7, (2v + C) mod 256. ROR: C = bit 0, v/2 + 128·C. Z, N from the result. Accumulator form: 1 byte, 2 cycles. |
-| `Modify.antt` | `modify`, `inc`, `dec`, `inx`, `iny`, `dex`, `dey` | Memory forms write the new byte at the operand address; INC/DEC ±1 mod 256 with Z, N; INX..DEY 1 byte, 2 cycles. |
-| `Modes.antt` | `modify_cycles` | Read-modify-write cycles: zp 5, zp,X 6, abs 6, abs,X 7 (always, no page-cross dependence). |
-| `Flow.antt` | `clc` … `sed`, `nop` | Set/clear one flag; NOP changes nothing; 1 byte, 2 cycles. |
-| `Flow.antt` | `after_branch`, `branch_target`, `other_page`, `branch` | Offset is a signed byte from the address after the branch. Not taken: +2, 2 cycles. Taken: 3 cycles, 4 if the target page differs from that of the address after the branch. |
-| `Flow.antt` | `jmp_absolute`, `same_page_next`, `jmp_indirect` | JMP abs 3 cycles; JMP (ind) 5 cycles, high byte read from the pointer's page (page-wrap bug). |
-| `Stack.antt` | `push`, `pulled`, `top` | Push writes $0100+S then S−1; pull S+1 then reads $0100+S. |
-| `Stack.antt` | `status`, `bit_of`, `with_status` | Pushed P: C Z I D B 1 V N (bit 0..7); B = 1 from PHP/BRK, 0 from NMI/IRQ. PLP/RTI ignore bits 4, 5. |
-| `Stack.antt` | `pha`, `php`, `pla`, `plp` | 3, 3, 4, 4 cycles; PLA sets Z, N. |
-| `Stack.antt` | `jsr_pushed`, `jsr`, `rts` | JSR pushes PC+2 high then low, 6 cycles; high operand byte read after the pushes (6502 cycle order). RTS pulls low, high, PC = that + 1, 6 cycles. |
-| `Stack.antt` | `entered`, `brk`, `rti` | BRK pushes PC+2 and P with B, sets I, PC = word at $FFFE, 7 cycles. RTI pulls P, then PC low, high, no +1, 6 cycles. |
-| `Stack.antt` | `nmi`, `irq` | NMI: push PC (high, low) and P with B = 0, set I, PC = word at $FFFA, 7 cycles. IRQ: nothing while I is set, else the same with $FFFE. |
-| `Stack.antt` | `reset` | S − 3 with no writes, I set, PC = word at $FFFC, 7 cycles; other registers unchanged. |
-| `Cartridge.antt` | `Cartridge`, `Rejection`, `parse` | Accept only: magic "NES" $1A, not NES 2.0, no VS/PlayChoice bits, no trainer, not four-screen, mapper 0, 1 or 2 PRG units, exactly 1 CHR unit, exact file length. Reasons checked in that order; bytes 8-15 ignored. |
-| `Cartridge.antt` | `prg_byte`, `chr_byte` | PRG at $8000 + o reads ROM byte 16 + o mod PRG size (16 KiB images mirror); CHR o reads 16 + PRG size + o. |
-| `Bus.antt` | `bus_read`, `bus_write` | RAM $0000-$1FFF mod 2048; PPU $2000-$3FFF mod 8; $4016/$4017 controllers; $4018-$5FFF unmapped (0, writes ignored); $6000-$7FFF 8 KiB PRG RAM, always present (decided 2026-12-19 so test ROMs can report there); $8000-$FFFF PRG, writes ignored. |
-| `Bus.antt` | `pad_bit`, `bus_touch`, `strobe_write`, `shifted_in` | Strobe high: reads give button A and do not shift; a $4016 write with bit 0 set (or while set) loads both shift registers; reads give 64 + bit 0 and shift right filling with 1s. |
-| `Bus.antt` | PPU/APU abstraction | **Marked abstraction:** PPU writes stored per register, $2002 reads `ppu_status` (host-set), other PPU reads 0; APU writes stored, reads 0; $4014 starts no DMA. |
-| `Cpu.antt` | `Memory`, `byte_at`, `write`, `touch` on `nes` | Addresses taken mod 65536, then the bus functions above. |
-| `System.antt` | `power_on` | A = X = Y = 0, S = $FD, I set, other flags clear, PC = word at $FFFC, cycles = 7. |
-| `System.antt` | `run`, `Run`, `counted`, `shifted` | `run n` executes up to n instructions, stopping (and reporting it) at the first opcode `step` rejects; no interrupts are taken between instructions. |
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| C1 | `Cpu.antt` | `Cpu` | Visible CPU state: A, X, Y, S, PC, flags C Z I D V N, and a cycle count. B and bit 5 are not state. | [NESdev] CPU registers; Status flags | N, D, T |
+| C2 | `Cpu.antt` | `operand` | The k-th byte after the opcode is at PC + k, wrapping at 16 bits. | [6502] | N, D, M mutants.txt |
+| C3 | `Cpu.antt` | `zero_of`, `negative_of`, `with_zn` | Z set iff the result byte is 0; N is its bit 7. | [NESdev] Status flags | N, D, M |
+| C4 | `Cpu.antt` | `finish` | After an instruction, PC = (PC + size) mod 65536 and cycles grow by the cycles taken. | [6502] | N, D |
+| C5 | `Cpu.antt` | `Machine`, `machine` | A step changes the CPU and the memory together. | — (modeling) | N |
+
+### Memory and the NES bus
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| B1 | `Cpu.antt` | `Memory`, `byte_at` (flat) | Flat memory is 64 KiB; an address is taken mod 65536; reads have no side effects. | nestest automation mode, Dormann (both assume plain RAM) | N, D |
+| B2 | `Cpu.antt` | `write` (flat) | A write sets the byte at address mod 65536. | as B1 | N, D, M store |
+| B3 | `Cpu.antt` | `byte_at`, `write`, `touch` (nes) | On the NES variant, addresses are taken mod 65536, then the bus functions below. | — (modeling) | N (bus), B |
+| B4 | `Bus.antt` | `bus_read`, `bus_write` | $0000-$1FFF: 2 KiB RAM, mirrored every 2048 bytes. | [NESdev] CPU memory map | N (bus), B, T, M bus |
+| B5 | `Bus.antt` | `bus_read`, `bus_write` | $2000-$3FFF: the 8 PPU registers, mirrored every 8 bytes. | [NESdev] CPU memory map; PPU registers | T, M bus |
+| B6 | `Bus.antt` | `bus_read`, `bus_write` | $4000-$4017: APU and I/O registers; $4016/$4017 controller ports. | [NESdev] CPU memory map; 2A03 | T, M bus |
+| B7 | `Bus.antt` | `bus_read`, `bus_write` | $4018-$5FFF: nothing on an NROM board; reads give 0, writes ignored. | [NESdev] NROM (reads are really open bus, see A6) | T |
+| B8 | `Bus.antt` | `bus_read`, `bus_write` | $6000-$7FFF: 8 KiB PRG RAM, always present, whatever the header says (decided 2026-12-19 so test ROMs can report there). | [NESdev] NROM ("Family Basic only" PRG RAM); blargg's readme ($6000 reporting) | B (all signed ROMs), T, M bus |
+| B9 | `Bus.antt` | `bus_read`, `bus_write` | $8000-$FFFF: PRG ROM; writes ignored. | [NESdev] NROM | N (bus), B, T, M bus |
+| B10 | `Bus.antt` | `pad_bit`, `strobe_write` | A $4016 write sets the strobe to bit 0; while the strobe is high, or as it goes high, both shift registers reload from the pads. | [NESdev] Standard controller; Controller reading | T, M bus |
+| B11 | `Bus.antt` | `bus_read` ($4016/7) | A port read gives 64 + the low bit of its shift register (64 = open-bus bit 6 from the $40 high address byte). While the strobe is high it gives button A. | [NESdev] Standard controller; Open bus behavior | T, M bus |
+| B12 | `Bus.antt` | `bus_touch`, `shifted_in` | A port read with the strobe low shifts that port's register right, filling with 1s (reads after 8 give 1). | [NESdev] Standard controller | T, M bus |
+| B13 | `Bus.antt` | PPU/APU abstraction | **Marked abstraction:** PPU writes stored per register; $2002 reads `ppu_status`, set by the host; other PPU reads 0. APU writes stored; reads 0. $4014 starts no DMA. | — (abstraction until Phase 3) | T |
+
+### Cartridge (iNES)
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| R1 | `Cartridge.antt` | `parse` | Rejects, checked in this order: shorter than 16 bytes; magic not "NES" $1A; NES 2.0 (byte 7 bits 2-3 = 2); VS/PlayChoice bits; trainer; four-screen; mapper ≠ 0; PRG units not 1 or 2; CHR units ≠ 1; file length ≠ 16 + 16384·PRG + 8192. | [NESdev] iNES; NROM | T (every reason), M cartridge, B (MMC1, CNROM, CHR RAM rejected), N (nestest accepted) |
+| R2 | `Cartridge.antt` | `parse` | Header bytes 8-15 are ignored; mirroring from byte 6 bit 0, battery from bit 1. | [NESdev] iNES | T |
+| R3 | `Cartridge.antt` | `prg_byte` | CPU $8000 + o reads ROM byte 16 + (o mod PRG size), so 16 KiB images mirror at $C000. | [NESdev] NROM | N (bus, 16 KiB image), B (32 KiB images), T, M cartridge |
+| R4 | `Cartridge.antt` | `chr_byte` | CHR offset o reads ROM byte 16 + PRG size + o. | [NESdev] iNES | T |
+
+### Addressing modes
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| A1 | `Modes.antt` | `Mode`, `size` | Nine operand modes: imm, zp, zp,X, zp,Y, abs, abs,X, abs,Y, (zp,X), (zp),Y; sizes 2, 2, 2, 2, 3, 3, 3, 2, 2. | [6502] | N, D |
+| A2 | `Modes.antt` | `word`, `pointer_at` | Addresses are little-endian; a page-0 pointer at p takes its high byte from (p + 1) mod 256. | [6502]; [NESdev] CPU addressing modes | N, D, M mutants.txt |
+| A3 | `Modes.antt` | `address` | zp,X and zp,Y wrap mod 256; abs,X, abs,Y and (zp),Y add the index mod 65536; (zp,X) indexes the pointer location mod 256. | [NESdev] CPU addressing modes | N, D, B instr_misc 01-abs_x_wrap, M mutants.txt |
+| A4 | `Modes.antt` | `crosses` | A page is crossed when the base's low byte + index ≥ 256 (abs,X, abs,Y, (zp),Y only). | [6502] | N (cycles), M mutants.txt |
+| A5 | `Modes.antt` | `read_cycles`, `read_taken` | Reads take 2, 3, 4, 4, 4, 4, 4, 6, 5 cycles in the modes above, +1 on a page cross. | [6502] | N (cycles), M mutants.txt |
+| A6 | `Modes.antt` | `write_cycles` | Stores take 3, 4, 4, 4, 5, 5, 6, 6 cycles (zp … (zp),Y); indexed stores always pay the extra cycle. | [6502] | N (cycles), M store |
+| A7 | `Modes.antt` | `modify_cycles` | Read-modify-write: zp 5, zp,X 6, abs 6, abs,X 7, no page-cross dependence. | [6502] | N (cycles), M modify |
+
+### Instructions
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| I1 | `Load.antt` | `lda`, `ldx`, `ldy` | Load the operand into the register; Z, N from it. | [6502] | N, D, B 03-09 official, T, M mutants.txt |
+| I2 | `Store.antt` | `sta`, `stx`, `sty` | Write the register to the operand address; no flags. | [6502] | N, D, B 04-09 official, T, M store |
+| I3 | `Transfer.antt` | `tax`, `tay`, `txa`, `tya`, `tsx` | Copy the register; Z, N from the value; 1 byte, 2 cycles. | [6502] | N, D, B 02, T, M mutants.txt |
+| I4 | `Transfer.antt` | `txs` | S = X; no flags; 1 byte, 2 cycles. | [6502] | N, D, B 02, M mutants.txt |
+| I5 | `Arith.antt` | `adc`, `sum_of`, `add_with_carry` | A = (A + M + C) mod 256; C = sum ≥ 256; Z, N from A. | [6502] | N, D, B 03-09 official, T, M arith |
+| I6 | `Arith.antt` | `overflow_of` | V set when both operands have the same sign and the result's sign differs. | [6502]; [NESdev] Status flags | N, D, T, M arith |
+| I7 | `Arith.antt` | `sbc` | SBC is ADC of 255 − M (A − M − (1 − C); C = no borrow). | [6502] | N, D, B 03-09 official, T, M arith |
+| I8 | `Arith.antt` | decimal | The D flag is stored but never used: the 2A03 has no decimal mode. | [NESdev] CPU ("decimal mode disabled") | N, D (control: decimal check traps), B 02 (SED/CLD) |
+| I9 | `Compare.antt` | `cmp`, `cpx`, `cpy` | C = register ≥ M; Z = register = M; N = bit 7 of (register − M) mod 256; nothing else changes. CPX, CPY: imm, zp, abs only. | [6502] | N, D, B 03-09 official, T, M compare |
+| I10 | `Logic.antt` | `and`, `ora`, `eor` | A = A AND/OR/XOR M; Z, N from A. | [6502] | N, D, B 03-09 official, T, M logic |
+| I11 | `Logic.antt` | `bit` | BIT (zp, abs): Z = (A AND M = 0); N = M bit 7; V = M bit 6; A unchanged. | [6502] | N, D, B 04, 06, T, M logic |
+| I12 | `Modify.antt` | `asl`, `lsr` | ASL: C = bit 7, result 2v mod 256. LSR: C = bit 0, result v/2. Z, N from the result. | [6502] | N, D, B 02, 04-07, T, M modify |
+| I13 | `Modify.antt` | `rol`, `ror` | ROL: C = bit 7, (2v + C) mod 256. ROR: C = bit 0, v/2 + 128·C. Z, N from the result. | [6502] | N, D, B 02, 04-07, T, M modify |
+| I14 | `Modify.antt` | `shift_a` | Accumulator forms: 1 byte, 2 cycles. | [6502] | N, B 02 |
+| I15 | `Modify.antt` | `modify`, `inc`, `dec` | Memory forms write the new byte once at the operand address (see choice 2 below); INC/DEC ±1 mod 256; Z, N. | [6502] | N, D, B 04-07, T, M modify |
+| I16 | `Modify.antt` | `inx`, `iny`, `dex`, `dey` | ±1 mod 256; Z, N; 1 byte, 2 cycles. | [6502] | N, D, B 02, T, M modify |
+| I17 | `Flow.antt` | `clc` … `sed`, `nop` | Set or clear one flag; NOP changes nothing; 1 byte, 2 cycles. | [6502] | N (all but CLI, which nestest never runs), D, B 02, T, M flow |
+| I18 | `Flow.antt` | `branch_target`, `after_branch` | Branch offset is a signed byte added to the address after the branch, mod 65536. | [6502] | N, D, B 10-branches, instr_misc 02-branch_wrap, T, M flow |
+| I19 | `Flow.antt` | `branch`, `other_page` | Not taken: 2 cycles. Taken: 3, or 4 if the target is on another page than the address after the branch. | [6502] | N (cycles), M flow |
+| I20 | `Flow.antt` | `jmp_absolute` | JMP abs: PC = operand word; 3 cycles. | [6502] | N, D, B 12-jmp_jsr, T, M flow |
+| I21 | `Flow.antt` | `jmp_indirect`, `same_page_next` | JMP (ind): 5 cycles; the pointer's high byte is read from the same page (page-wrap bug at $xxFF). | [NESdev] CPU (JMP indirect bug); [6502] | N, B 12-jmp_jsr, T, M flow |
+| I22 | `Stack.antt` | `push`, `pulled`, `top` | Push writes $0100 + S, then S − 1; pull does S + 1, then reads $0100 + S (mod 256 on S). | [NESdev] Stack | N, D, B 11-stack, T, M stack |
+| I23 | `Stack.antt` | `status` | Pushed P is C Z I D B 1 V N (bits 0-7); B = 1 from PHP and BRK, 0 from NMI and IRQ. | [NESdev] Status flags ("The B flag") | N, D, B 11, 15-brk, T, M stack |
+| I24 | `Stack.antt` | `with_status` | PLP and RTI ignore bits 4 and 5. | [NESdev] Status flags | N, D, B 11, 14-rti, T, M stack |
+| I25 | `Stack.antt` | `pha`, `php`, `pla`, `plp` | 3, 3, 4, 4 cycles; PLA sets Z, N. | [6502] | N, D, B 11-stack, T, M stack |
+| I26 | `Stack.antt` | `jsr` | JSR pushes PC + 2, high then low; 6 cycles; the operand's high byte is read after the pushes. | [6502] cycle tables | N, D, B 12-jmp_jsr, T, M stack |
+| I27 | `Stack.antt` | `rts` | RTS pulls low, then high; PC = that + 1; 6 cycles. | [6502] | N, D, B 13-rts, T, M stack |
+| I28 | `Stack.antt` | `brk` | BRK pushes PC + 2 and P with B, sets I, PC = word at $FFFE; 7 cycles. | [NESdev] CPU interrupts | B 15-brk, T, M stack (nestest does not run BRK) |
+| I29 | `Stack.antt` | `rti` | RTI pulls P, then PC low, high (no + 1); 6 cycles. | [6502] | N, D, B 14-rti, T, M stack |
+
+### Interrupts, reset, power-on, running
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| E1 | `Stack.antt` | `nmi` | NMI: push PC (high, low) and P with B = 0; set I; PC = word at $FFFA; 7 cycles. | [NESdev] CPU interrupts | T, M interrupts |
+| E2 | `Stack.antt` | `irq` | IRQ: nothing while I is set; otherwise as NMI with $FFFE. | [NESdev] CPU interrupts | T, M interrupts |
+| E3 | `Stack.antt` | `reset` | Reset: S − 3 with no writes; I set; PC = word at $FFFC; 7 cycles; A, X, Y and other flags unchanged. | [NESdev] CPU power up state ("After reset") | B cpu_reset registers + ram_after_reset, T, M interrupts |
+| E4 | `System.antt` | `power_on` | Power-on: A = X = Y = 0, S = $FD, I set, other flags clear, PC = word at $FFFC, cycles = 7. | [NESdev] CPU power up state | B (all ROMs start through it), T, M system |
+| E5 | `System.antt` | `run`, `Run`, `counted`, `shifted` | `run n` executes up to n instructions, stopping (and reporting it) at the first opcode `step` rejects; no interrupts are taken between instructions. | — (definition) | T, M system, determinism check |
+| E6 | `Decode.antt` | `table`, `decode` | Opcode → instruction for the 151 documented opcodes, rendered from `spec/opcodes.csv` by `tools/gen_decode.py`; the other 105 map to None. | [6502]; [NESdev] CPU unofficial opcodes (for which are documented) | N (CSV agrees with the log on the 149 it runs), D, B 02-09 (official entries all pass), M step |
+| E7 | `Decode.antt` | `step`, `execute` | A step decodes the byte at PC and runs its spec function; read instructions then `touch` their data address; it says nothing (None) for the 105 undocumented opcodes. | — (definition) | N, D, B, M step |
 
 ### Modeling choices and trusted assumptions
 
-| Where | Assumption |
-|---|---|
-| `spec/specs/Cpu.antt` | Memory reads have no side effects (plain 64 KiB, as nestest's automation mode). The NES bus, where reads of device registers change state, is deferred to Phase 2. |
-| `spec/specs/Cpu.antt` | The B flag and bit 5 are not CPU state; they will appear only in the byte pushed by PHP, BRK and interrupts. |
-| `spec/specs/Cpu.antt` | Cycle counts are per instruction. Bus-cycle order, dummy reads and interrupt sampling are not modeled. |
-| `core/src/lib.rt` | Each instruction requires `cycles < 2^63`, since the implementation's counter is a `u64` and the spec's is unbounded. |
-| `core/src/lib.rt` | The `Model` of `Cpu` maps each field to the spec field of the same name. It is part of what the contracts mean, so it should be read with the spec. |
-| `spec/specs/Modify.antt` | Read-modify-write instructions write once (the new byte). The 6502 first writes the old byte back; with plain memory the final state is the same. Revisit with memory-mapped registers, where the extra write is visible. |
-| `spec/specs/Arith.antt` | The D flag is stored but has no effect: the 2A03 has no decimal mode. |
-| `spec/specs/Bus.antt` | Power-on RAM contents and open-bus values are not specified: harnesses start RAM at 0, and unmapped reads give 0 (controller ports 64 + bit). Real RAM powers up with unpredictable contents. |
-| `spec/specs/Stack.antt` | The entries are separate functions; when the CPU takes them (interrupt lines, sampling on the last cycle, NMI edge detection, BRK/NMI hijacking) is not modeled yet. |
+| # | Where | Assumption | Evidence or reason |
+|---|---|---|---|
+| A1 | `Cpu.antt` | Cycle counts are per instruction; bus-cycle order, dummy reads and interrupt sampling are not modeled. | B instr_misc 03-04, cpu_dummy_writes fail for this reason (expected) |
+| A2 | `core/src/lib.rt` | Each instruction requires `cycles < 2^63`: the implementation's counter is a `u64`, the spec's is unbounded. | ~3,000 years of NES time |
+| A3 | `core/src/*.rt` | The `Model` impls (Cpu, Memory, Bus, Cartridge, Rejection) map each field to the spec field of the same name; they are part of what the contracts mean. | — |
+| A4 | `Modify.antt` | RMW instructions write once (the new byte); the 6502 first writes the old byte back. Same final state on RAM; visible on registers. | B cpu_dummy_writes fail for this reason (expected) |
+| A5 | `Stack.antt` | Interrupt and reset entries are separate functions; when the CPU takes them (lines, last-cycle sampling, NMI edges, BRK/NMI hijacking) is not modeled. | B cpu_interrupts_v2 fail for this reason (expected) |
+| A6 | `Bus.antt` | Power-on RAM and open-bus values are unspecified: harnesses start RAM at 0, unmapped reads give 0 (controller ports 64 + bit). Real RAM powers up unpredictable; real open bus repeats the last bus value. | B cpu_exec_space apu fails for this reason (expected) |
+| A7 | `Decode.antt` | The 105 undocumented opcodes are out of scope (PROPOSAL: later milestones); `step` refuses them. | nestest stops at line 5004 as expected; B 02-09 stop at their first unofficial opcode |
 
-### Phase 2 memory model (proposed 2026-12-19, before it is built on)
+### Phase 2 memory model (proposed 2026-12-19, before it was built on)
 
-**What it replaces.** In Phase 1 the CPU spec's memory is a plain `List ℕ` of 65,536 bytes: `byte_at`
-reads it with no side effects and `write` sets one byte. That is exact for nestest's automation mode
+**What it replaced.** In Phase 1 the CPU spec's memory was a plain `List ℕ` of 65,536 bytes: `byte_at`
+read it with no side effects and `write` set one byte. That is exact for nestest's automation mode
 and Dormann's test, and wrong for the NES, where RAM is 2 KiB mirrored four times, ROM ignores writes,
 and some reads change state (the controller ports shift on each read).
 
-**What it becomes.** `Cpu.antt` gets `data Memory = flat (List ℕ) | nes Bus`, and every instruction
+**What it became.** `Cpu.antt` has `data Memory = flat (List ℕ) | nes Bus`, and every instruction
 spec takes a `Memory` where it took a `List ℕ`:
 
-- `byte_at memory a` becomes a read **without** side effects: the flat list, or the NES address map.
-- `write memory a v` becomes a bus write: the flat list, or RAM (mirrored), a register, or nothing for
-  ROM.
-- New: `touch memory a` applies a read's side effect. Instructions apply it once, at their data
-  access: the effective address of every read mode (LDA, ADC, CMP, BIT, ... and the read half of
-  read-modify-write). It is a no-op on `flat` memory and on every NES address but the controller ports.
-- The `flat` variant keeps Phase 1's meaning exactly, so its proofs, nestest and Dormann still apply to
-  it. The NES variant is a second machine, the one Phase 2 builds.
+- `byte_at memory a` is a read **without** side effects: the flat list, or the NES address map.
+- `write memory a v` is a bus write: the flat list, or RAM (mirrored), PRG RAM, a register, or nothing
+  for ROM.
+- `touch memory a` applies a read's side effect. Instructions apply it once, at their data access: the
+  effective address of every read mode (LDA, ADC, CMP, BIT, …, and the read half of read-modify-
+  write). It is a no-op on `flat` memory and on every NES address except the controller ports.
+- The `flat` variant keeps Phase 1's meaning exactly, so its proofs, nestest and Dormann still apply.
 
 **Choices in it that need review:**
 
-1. Side effects come only from the instruction's data access. Opcode, operand, pointer and stack reads
-   are taken to have none; that is wrong only for code or pointers in register space.
-2. Each instruction touches its data address once, after the address is computed, and before its
-   write. Dummy reads and the RMW dummy write are not modeled (they are Phase 3's cycle-level bus).
-3. Immediate mode "touches" PC + 1, which is ROM or RAM in practice, so it has no effect.
-4. PPU and APU registers are marked abstractions in Phase 2: writes are stored, reads return a value
-   that the host supplies or 0, with no side effects. They become real in Phase 3.
+| # | Choice | Evidence or reason |
+|---|---|---|
+| M1 | Side effects come only from the instruction's data access; opcode, operand, pointer and stack reads have none. Wrong only for code or pointers in register space. | B cpu_exec_space fails for this reason (expected) |
+| M2 | Each instruction touches its data address once, after the address is computed and before its write. Dummy reads and the RMW dummy write are not modeled (Phase 3's cycle-level bus). | M bus (touch mutants refused on the bus) |
+| M3 | Immediate mode "touches" PC + 1, which is ROM or RAM in practice, so it has no effect. | — |
+| M4 | PPU and APU registers are marked abstractions in Phase 2 (B13). They become real in Phase 3. | B: PPU/APU-dependent ROMs fail (expected) |
 
 ## Reviewed
 
