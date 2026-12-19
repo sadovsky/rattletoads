@@ -1,0 +1,31 @@
+INFO: Invocation ID: 47c4bacd-d8e3-4dc5-a9e2-5673392d3847
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `absolute_indexed` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:270:1
+    |
+270 | fn absolute_indexed(cpu: &Cpu, memory: &Memory, index: u8) -> (u16, bool)
+    | ^
+      this-call : ThisCall
+      args : { cpu : RefValue Cpu-Value; memory : RefValue Memory-Value; index : ℕ; }
+      ranges : { index : args.index < (2 ^ 8); }
+      operand-low : { result : ℕ; ensures : { value : ⟦result ≡ hw.operand cpu.now memory.now k⟧ where cpu = args.cpu, memory = args.memory, k = 1, result = operand-low.result; }; range : operand-low.result < (2 ^ 8); }
+      operand : { result : ℕ; ensures : { value : ⟦result ≡ hw.operand cpu.now memory.now k⟧ where cpu = args.cpu, memory = args.memory, k = 2, result = operand.result; }; range : operand.result < (2 ^ 8); }
+      word-base : { result : ℕ; ensures : { value : ⟦result ≡ modes.word low high⟧ where low = operand-low.result, high = operand.result, result = word-base.result; }; range : word-base.result < (2 ^ 16); }
+      wrapping_add : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = word-base.result, other = args.index, result = wrapping_add.result; range : wrapping_add.result < (2 ^ 16); }
+    goal returns-clause-crossed, line 276 : ⟦result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = args.cpu, memory = args.memory, index = args.index, result = (wrapping_add.result, ltb 256 (operand-low.result + args.index))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use absolute_indexed-returns-clause-crossed-goal
+      pub absolute_indexed-returns-clause-crossed {𝓁} : absolute_indexed-returns-clause-crossed-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      absolute_indexed-returns-clause-crossed known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 33.698s, Critical Path: 33.24s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

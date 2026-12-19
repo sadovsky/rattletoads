@@ -1,0 +1,38 @@
+INFO: Invocation ID: 12a9f20e-b8d0-4dca-ba18-18bdb6e22fbe
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `flow-bne` has goals that its tactic doesn't prove
+   --> core/src/flow.rt:165:1
+    |
+165 | pub fn bne(cpu: &mut Cpu, memory: &Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      branch : { result : ⊤; ensures : { value : ⟦cpu.new ≡ flow.branch taken cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory, taken = fields_of-cpu.z; }; }
+    goal returns, line 170 : ⟦cpu.new ≡ flow.branch (not cpu.old.z) cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.flow-bne-ensures-as-written {𝓁} record {} known.this-call known.args.cpu known.args.memory record {}`
+      -- at `known.args.cpu.old.c` = `std.Bool.false`, `known.args.cpu.old.i` = `std.Bool.true`, `known.args.cpu.old.d` = `std.Bool.false`, `known.args.cpu.old.v` = `std.Bool.true`, `known.args.cpu.old.n` = `std.Bool.false`, `known.args.cpu.old.z` = `std.Bool.false`, `std.Bool.not known.args.cpu.old.z` = `std.Bool.true`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.pc 2) 65536`
+      -- = `2`, `known.args.memory.now` = `Rattle.hardware.specs.Cpu.flat (std.List.◌∷◌ 0 std.List.[])`
+      -- `Prim.Native.Nat.compare 128 (Rattle.hardware.specs.Cpu.operand known.args.cpu.old known.args.memory.now 1)` = `Prim.Native.Nat.gt`
+      -- `Rattle.hardware.specs.Cpu.negative_of (Rattle.hardware.specs.Cpu.operand known.args.cpu.old known.args.memory.now 1)` = `std.Bool.false`
+      -- `native.Bool.eqb (Prim.Native.Nat.◌/◌ (Rattle.hardware.specs.Flow.after_branch known.args.cpu.old) 256) (Prim.Native.Nat.◌/◌ (Rattle.hardware.specs.Flow.branch_target known.args.cpu.old known.args.memory.now) 256)`
+      -- = `std.Bool.true`, and 40 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use flow-bne-returns-goal
+      pub flow-bne-returns {𝓁} : flow-bne-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      flow-bne-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 19.763s, Critical Path: 19.43s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

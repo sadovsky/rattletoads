@@ -1,0 +1,13 @@
+accepts-short: refused with open goals
+magic-unchecked-byte3: refused with open goals
+nes2-wrong-bits: refused with open goals
+accepts-trainer: refused with open goals
+mapper-low-only: refused with open goals
+accepts-prg-3: refused with open goals
+length-without-chr: refused with open goals
+mirroring-flipped: refused with open goals
+wrong-reason: refused with open goals
+chr-at-prg: refused with open goals
+accepts-chr-2: refused with open goals
+chr-ram-flag-inverted: refused with open goals
+chr-past-end-reads-rom: refused with open goals

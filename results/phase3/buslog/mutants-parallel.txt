@@ -1,0 +1,21 @@
+worker 2: mutants done (21 refused) at 18:14:46
+worker 1: mutants-timing done (24 refused) at 18:18:00
+worker 2: mutants-ppu done (19 refused) at 18:24:56
+worker 0: mutants-render done (37 refused) at 18:25:27
+worker 1: mutants-bus done (15 refused) at 18:26:22
+worker 2: mutants-replay done (12 refused) at 18:32:04
+worker 0: mutants-cartridge done (13 refused) at 18:32:34
+worker 1: mutants-stack done (12 refused) at 18:32:45
+worker 2: mutants-store done (7 refused) at 18:35:56
+worker 2: mutants-flow done (7 refused) at 18:39:16
+worker 1: mutants-step done (10 refused) at 18:39:20
+worker 0: mutants-modify done (12 refused) at 18:39:20
+worker 2: mutants-logic done (6 refused) at 18:42:34
+worker 0: mutants-system done (6 refused) at 18:42:38
+worker 1: mutants-arith done (7 refused) at 18:42:59
+worker 1: mutants-compare done (4 refused) at 18:44:24
+worker 0: mutants-interrupts done (5 refused) at 18:44:26
+warning: worker tree w0 differs from ours after the run
+warning: worker tree w1 differs from ours after the run
+warning: worker tree w2 differs from ours after the run
+all lists: 217 refused, 0 accepted, 2492 s with 3 workers

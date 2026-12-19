@@ -1,0 +1,15 @@
+INFO: Invocation ID: 5871e892-78f6-461c-98c2-9a529954b0ab
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: record `Rattle.nes.crate.needs.modify-rol_value-known-0` has no field `if-carry` — the fields that can be named here are `this-call`, `args`, `ranges`
+  --> core/proofs/Lib.antt:91:56
+   |
+91 | modify-rol_value-returns-clause-byte known = elim known.if-carry.branch [
+   |                                                        ^^^^^^^^^
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 31.686s, Critical Path: 30.41s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

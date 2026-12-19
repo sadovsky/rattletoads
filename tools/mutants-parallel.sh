@@ -6,9 +6,11 @@
 # included; no .git, bazel-*, fixtures or results), third_party linked back to ours, its own Bazel
 # output base and the shared disk cache ~/.cache/rattletoads-mut/disk. The lists are dealt to the
 # workers largest first (by mutant count); each worker runs tools/mutants.sh on its lists one after the
-# other. OUTDIR gets LIST-NAME.txt (mutants.sh's output) and, per mutant, NAME.log under OUTDIR/logs.
+# other. OUTDIR gets LIST-NAME.txt (mutants.sh's output) and, per mutant, NAME.log under
+# OUTDIR/logs/LIST-NAME/.
 # Exit status 0 only if every list's run exits 0 (every mutant refused). The worker trees are checked
-# afterwards to be identical to ours again (mutants.sh restores each file it edits).
+# afterwards to hold exactly the sources they were given (checksums of core/, spec/, harness/ and
+# tools/ taken when each tree was copied; mutants.sh restores each file it edits).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 here=$PWD
@@ -25,6 +27,7 @@ sync_tree() {
     --exclude=/results --exclude=/.bazelrc --exclude='/*.log' "$here/" "$w/"
   ln -sfn "$here/third_party" "$w/third_party"
   printf 'startup --output_base=%s\nbuild --disk_cache=%s\n' "$w.ob" "$base/disk" > "$w/.bazelrc"
+  (cd "$w" && find core spec harness tools -type f | sort | xargs sha256sum) > "$w.sums"
 }
 # Deal the lists, largest first, to the worker with the fewest mutants so far.
 declare -a load share
@@ -45,7 +48,8 @@ for ((k = 0; k < par; k++)); do
     for f in ${share[k]}; do
       rel=${f#"$here"/}
       name=$(basename "$f" .txt)
-      MUTANT_LOGS="$out/logs" tools/mutants.sh "$rel" "$@" > "$out/$name.txt" 2>&1 || status=1
+      mkdir -p "$out/logs/$name"
+      MUTANT_LOGS="$out/logs/$name" tools/mutants.sh "$rel" "$@" > "$out/$name.txt" 2>&1 || status=1
       echo "worker $k: $name done ($(grep -c refused "$out/$name.txt") refused) at $(date -u +%T)"
     done
     bazel shutdown >/dev/null 2>&1 || true
@@ -57,8 +61,7 @@ fail=0
 for p in "${pids[@]}"; do wait "$p" || fail=1; done
 for ((k = 0; k < par; k++)); do
   [ -z "${share[k]}" ] && continue
-  if ! diff -rq --exclude=.bazelrc --exclude='bazel-*' --exclude=third_party --exclude=.git --exclude=fixtures \
-       --exclude=results --exclude='*.log' "$here" "$base/w$k" >/dev/null 2>&1; then
+  if ! (cd "$base/w$k" && find core spec harness tools -type f | sort | xargs sha256sum | cmp -s - "$base/w$k.sums"); then
     echo "warning: worker tree w$k differs from ours after the run"; fail=1
   fi
 done

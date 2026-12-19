@@ -86,3 +86,16 @@ All numbers are for W2 (3,000 frames) built at O3, except the CPU figure, which 
     would only cover lines 240-260, about 8% of dots, so it was not attempted.
 - **A per-line list of up to 8 sprites** would help lines whose first sprite in range is early in OAM.
   It needs proofs about the list's contents.
+
+## With the bus access log in the spec (BL1, logging off; `bench-buslog.txt`)
+
+The log was added after the Phase 5 steps, so this baseline is the final one.
+
+| Build | W1 | W2 | W3 | W4 |
+|---|---|---|---|---|
+| default | 3.43 s | 8.58 s | 0.22 s | 13.98 s |
+| O3 | 1.95 s | 4.91 s | 0.22 s | 12.93 s |
+
+The log costs nothing measurable when it is off (one flag test per access), and the W2 output is
+identical. With logging on, the log grows by one 8-byte entry per access; it is meant for tracing, not
+for replays.

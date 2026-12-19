@@ -1,0 +1,55 @@
+INFO: Invocation ID: 8a4aa188-9175-4756-a5f1-8f6b478faa95
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-pixel_of` has goals that its tactic doesn't prove
+   --> core/src/render.rt:168:1
+    |
+168 | fn pixel_of(ppu: &Ppu, image: &Cartridge, s: u16, x: u16, background: u16, sprite: u16) -> u16
+    | ^
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; x : ℕ; background : ℕ; sprite : ℕ; }
+      requires : ⟦background ≡ render.bg_index ppu.now image.now x × sprite ≡ render.sprite_at ppu.now image.now s x × background < 16⟧ where ppu = args.ppu, image = args.image, s = args.s, x = args.x, background = args.background, sprite = args.sprite
+      ranges : { s : args.s < (2 ^ 16); x : args.x < (2 ^ 16); background : args.background < (2 ^ 16); sprite : args.sprite < (2 ^ 16); }
+      if-sprite-eq0 : { value : ℕ; branch :
+      | inl way
+        if-sprite-eq0 : { is : args.sprite % 64 ≡ 0; }
+        value-is : if-sprite-eq0.value ≡ args.background
+      | inr way
+        if-sprite-eq0 : { is : ¬ (args.sprite % 64 ≡ 0); }
+        if-background-eq0 : { value : ℕ; branch :
+        | inl way
+          if-background-eq0 : { is : args.background ≡ 0; }
+          value-is : if-background-eq0.value ≡ args.sprite % 64
+        | inr way
+          if-background-eq0 : { is : ¬ (args.background ≡ 0); }
+          if : { value : ℕ; branch :
+          | inl way
+            if : { is : false ≡ true; }
+            value-is : if.value ≡ args.background
+          | inr way
+            if : { is : false ≡ false; }
+            value-is : if.value ≡ args.sprite % 64
+          }
+          ranges-if : { value : if.value < (2 ^ 16); }
+          value-is : if-background-eq0.value ≡ if.value
+        }
+        ranges-if-background-eq0 : { value : if-background-eq0.value < (2 ^ 16); }
+        value-is : if-sprite-eq0.value ≡ if-background-eq0.value
+      }
+      ranges-if-sprite-eq0 : { value : if-sprite-eq0.value < (2 ^ 16); }
+    goal returns, line 180 : ⟦result ≡ render.pixel_index ppu.now image.now s x × result < 64⟧ where ppu = args.ppu, image = args.image, s = args.s, x = args.x, result = if-sprite-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-pixel_of-returns-goal
+      pub render-pixel_of-returns {𝓁} : render-pixel_of-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-pixel_of-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 40.629s, Critical Path: 38.24s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,45 @@
+INFO: Invocation ID: 42f5978d-50e9-4f20-b247-b89e0130b721
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `flow-branch_target` has goals that its tactic doesn't prove
+  --> core/src/flow.rt:82:1
+   |
+82 | fn branch_target(cpu: &Cpu, memory: &Memory) -> u16
+   | ^
+      this-call : ThisCall
+      args : { cpu : RefValue Cpu-Value; memory : RefValue Memory-Value; }
+      operand-offset : { result : ℕ; ensures : { value : ⟦result ≡ hw.operand cpu.now memory.now k⟧ where cpu = args.cpu, memory = args.memory, k = 1, result = operand-offset.result; }; range : operand-offset.result < (2 ^ 8); }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.now ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      wrapping_add-next : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = fields_of-cpu.pc, other = 2, result = wrapping_add-next.result; range : wrapping_add-next.result < (2 ^ 16); }
+      if-offset-ge128 : { is : 128 ≤ operand-offset.result; }
+      -- no longer known: if-offset-ge128
+      if-offset-ge128 : { is : operand-offset.result < 128; }
+      -- no longer known: if-offset-ge128
+      if-offset-ge128 : { value : ℕ; branch :
+      | inl way
+        if-offset-ge128 : { is : 128 ≤ operand-offset.result; }
+        wrapping_add : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = wrapping_add-next.result, other = operand-offset.result, result = wrapping_add.result; range : wrapping_add.result < (2 ^ 16); }
+        value-is : if-offset-ge128.value ≡ wrapping_add.result
+      | inr way
+        if-offset-ge128 : { is : operand-offset.result < 128; }
+        wrapping_add-else-offset-ge128 : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = wrapping_add-next.result, other = operand-offset.result, result = wrapping_add-else-offset-ge128.result; range : wrapping_add-else-offset-ge128.result < (2 ^ 16); }
+        value-is : if-offset-ge128.value ≡ wrapping_add-else-offset-ge128.result
+      }
+      ranges-if-offset-ge128 : { value : if-offset-ge128.value < (2 ^ 16); }
+    goal returns, line 91 : ⟦result ≡ flow.branch_target cpu.now memory.now⟧ where cpu = args.cpu, memory = args.memory, result = if-offset-ge128.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use flow-branch_target-returns-goal
+      pub flow-branch_target-returns {𝓁} : flow-branch_target-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      flow-branch_target-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 28.023s, Critical Path: 27.56s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

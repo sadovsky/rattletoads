@@ -1,0 +1,40 @@
+INFO: Invocation ID: e3802e76-a565-494f-9f29-9868dd8137d9
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `ppu-palette_index` has goals that its tactic doesn't prove
+  --> core/src/ppu.rt:76:1
+   |
+76 | pub fn palette_index(a: u16) -> usize
+   | ^
+      this-call : ThisCall
+      args : { a : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { a : args.a < (2 ^ 16); }
+      if-a-eq0 : { is : args.a % 4 ≡ 0; }
+      -- no longer known: if-a-eq0
+      if-a-eq0 : { is : ¬ (args.a % 4 ≡ 0); }
+      -- no longer known: if-a-eq0
+      if-a-eq0 : { branch :
+      | inl way
+        if-a-eq0 : { is : args.a % 4 ≡ 0; }
+      | inr way
+        if-a-eq0 : { is : ¬ (args.a % 4 ≡ 0); }
+      }
+    goal returns, line 79 : ⟦result ≡ video.palette_index a × result < 32⟧ where a = args.a, result = args.a % 32
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use ppu-palette_index-returns-goal
+      pub ppu-palette_index-returns {𝓁} : ppu-palette_index-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      ppu-palette_index-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 32.247s, Critical Path: 31.64s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

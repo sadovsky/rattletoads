@@ -1,0 +1,32 @@
+INFO: Invocation ID: df260591-2c39-4ad0-a143-1dc89473d4c5
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-pattern_pixel` has goals that its tactic doesn't prove
+  --> core/src/render.rt:19:1
+   |
+19 | fn pattern_pixel(ppu: &Ppu, image: &Cartridge, a: u16, k: u16) -> u16
+   | ^
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; a : ℕ; k : ℕ; }
+      requires : ⟦a + 8 < 8192 × k < 8⟧ where a = args.a, k = args.k
+      ranges : { a : args.a < (2 ^ 16); k : args.k < (2 ^ 16); }
+      pattern_byte : { result : ℕ; ensures : { value : ⟦result ≡ video.pattern_byte ppu.now image.now a⟧ where ppu = args.ppu, image = args.image, a = args.a, result = pattern_byte.result; }; range : pattern_byte.result < (2 ^ 8); }
+      pattern_bit : { result : ℕ; ensures : { value : ⟦result ≡ render.pattern_bit byte k × result < 2⟧ where byte = pattern_byte.result, k = args.k, result = pattern_bit.result; }; range : pattern_bit.result < (2 ^ 16); }
+      pattern_byte-2 : { result : ℕ; ensures : { value : ⟦result ≡ video.pattern_byte ppu.now image.now a⟧ where ppu = args.ppu, image = args.image, a = args.a + 8, result = pattern_byte-2.result; }; range : pattern_byte-2.result < (2 ^ 8); }
+      pattern_bit-2 : { result : ℕ; ensures : { value : ⟦result ≡ render.pattern_bit byte k × result < 2⟧ where byte = pattern_byte-2.result, k = args.k, result = pattern_bit-2.result; }; range : pattern_bit-2.result < (2 ^ 16); }
+    goal returns, line 23 : ⟦result ≡ render.pattern_pixel ppu.now image.now a k × result < 4⟧ where ppu = args.ppu, image = args.image, a = args.a, k = args.k, result = (2 * pattern_bit.result) + pattern_bit-2.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-pattern_pixel-returns-goal
+      pub render-pattern_pixel-returns {𝓁} : render-pattern_pixel-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-pattern_pixel-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 36.925s, Critical Path: 35.54s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

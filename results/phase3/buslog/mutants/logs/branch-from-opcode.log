@@ -1,0 +1,63 @@
+INFO: Invocation ID: 060090d4-89a3-459b-aad6-00fe4186dca5
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `flow-branch` has goals that its tactic doesn't prove
+  --> core/src/flow.rt:95:1
+   |
+95 | fn branch(cpu: &mut Cpu, memory: &Memory, taken: bool)
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue Memory-Value; taken : Bool; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      if-taken : { is : args.taken ≡ true; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      branch_target-target : { result : ℕ; ensures : { value : ⟦result ≡ flow.branch_target cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = args.memory, result = branch_target-target.result; }; range : branch_target-target.result < (2 ^ 16); }
+      if-next-target : { extra : ℕ; branch :
+      | inl way
+        if-next-target : { is : ¬ (fields_of-cpu.pc / 256 ≡ branch_target-target.result / 256); }
+        extra-is : if-next-target.extra ≡ 1
+      | inr way
+        if-next-target : { is : fields_of-cpu.pc / 256 ≡ branch_target-target.result / 256; }
+        extra-is : if-next-target.extra ≡ 0
+      }
+      ranges-if-next-target : { extra : if-next-target.extra < (2 ^ 64); }
+      -- no longer known: if-taken, fields_of-cpu, ranges-fields_of-cpu, branch_target-target, if-next-target, ranges-if-next-target
+      if-taken : { is : args.taken ≡ false; }
+      -- no longer known: if-taken
+      if-taken : { branch :
+      | inl way
+        if-taken : { is : args.taken ≡ true; }
+        fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+        ranges-fields_of-cpu : { cpu-a; cpu-x; cpu-y; cpu-s; cpu-pc; cpu-cycles; }
+        branch_target-target : { result : ℕ; ensures : { value : ⟦result ≡ flow.branch_target cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = args.memory, result = branch_target-target.result; }; range : branch_target-target.result < (2 ^ 16); }
+        if-next-target : { extra : ℕ; branch :
+        | inl way
+          if-next-target : { is : ¬ (fields_of-cpu.pc / 256 ≡ branch_target-target.result / 256); }
+          extra-is : if-next-target.extra ≡ 1
+        | inr way
+          if-next-target : { is : fields_of-cpu.pc / 256 ≡ branch_target-target.result / 256; }
+          extra-is : if-next-target.extra ≡ 0
+        }
+        ranges-if-next-target : { extra : if-next-target.extra < (2 ^ 64); }
+        end-cpu : args.cpu.new ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s branch_target-target.result fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n ((fields_of-cpu.cycles + 3) + if-next-target.extra)
+      | inr way
+        if-taken : { is : args.taken ≡ false; }
+        finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = args.cpu, size = 2, taken = 2; }; }
+      }
+    goal returns, line 107 : ⟦cpu.new ≡ flow.branch taken cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory, taken = args.taken
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use flow-branch-returns-goal
+      pub flow-branch-returns {𝓁} : flow-branch-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      flow-branch-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 34.054s, Critical Path: 33.78s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully
