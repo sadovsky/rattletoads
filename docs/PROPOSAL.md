@@ -85,11 +85,14 @@ Exit criterion: all documented encodings verified against the specification, wit
 
 ### Phase 2 — Headless NES
 
-- [ ] Parse iNES cartridge headers with explicit rejection of unsupported formats.
-- [ ] Implement NROM mapping, RAM mirroring and controller registers.
-- [ ] Introduce explicit PPU/APU abstractions and mark their assumptions.
-- [ ] Implement deterministic execution with bounded step counts.
-- [ ] Export register, memory and bus traces for comparison.
+- [x] Parse iNES cartridge headers with explicit rejection of unsupported formats. (Proved; NROM only.)
+- [x] Implement NROM mapping, RAM mirroring and controller registers. (Proved; no PRG RAM.)
+- [x] Introduce explicit PPU/APU abstractions and mark their assumptions. (`spec/specs/Bus.antt`,
+      review queue.)
+- [x] Implement deterministic execution with bounded step counts. (`run`, proved.)
+- [ ] Export register, memory and bus traces for comparison. (Partly: `harness/nes` exports CPU state
+      per instruction, PPU/APU register writes that change the stored value, and RAM. A full bus
+      trace, with every access in order, is not there; it fits Phase 3's cycle-level bus.)
 
 Exit criterion: execute a small redistributable NROM test ROM with reproducible state transitions. Do not claim full NES compatibility.
 

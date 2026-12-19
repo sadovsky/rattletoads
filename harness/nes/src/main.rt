@@ -1,0 +1,193 @@
+//! `nes_trace ROM STEPS [PAD1 [PPU_STATUS]]` loads an iNES image with the proved parser (printing the rejection if
+//! it is refused), powers on with `power_on`, and runs at most STEPS instructions with `step` on the
+//! NES bus, the controller 1 buttons held at PAD1 (decimal, bit 0 A ... bit 7 Right; default 0). Reads
+//! of $2002 give PPU_STATUS (decimal; default 0), the spec's host-set stand-in for the PPU (Phase 2
+//! abstraction): 128 makes code that waits for vertical blank go on.
+//!
+//! Trace format, one line per instruction, before it runs:
+//!   `C PC A X Y P SP CYC`                  CPU state (hex, cycles decimal), P with bit 5 set
+//! after it, for each PPU/APU register whose stored value changed:
+//!   `W ADDR VALUE`                          (hex; a write of the value already stored is not seen)
+//! and at the end:
+//!   `STOP limit|unknown-opcode N`           N instructions executed
+//!   `RAM` and 128 lines of 16 bytes         the 2 KiB of RAM
+
+#![targets("x86_64-linux")]
+
+use nes::{parse, power_on, step, Bus, Cpu, Memory, Rejection};
+use std::fs;
+use std::io::{self, Write};
+use std::process::ExitCode;
+
+#[unconfined]
+fn main() -> ExitCode {
+    let Ok(mut arguments) = std::env::try_args() else {
+        fail("error: can't read the arguments as UTF-8");
+        return ExitCode::FAILURE;
+    };
+    arguments.next();
+    let words: Vec<String> = arguments.collect();
+    if words.len() < 2 {
+        fail("usage: nes_trace ROM STEPS [PAD1 [PPU_STATUS]]");
+        return ExitCode::FAILURE;
+    }
+    let Ok(limit) = words[1].parse::<u64>() else {
+        fail("error: STEPS is not a number");
+        return ExitCode::FAILURE;
+    };
+    let mut pad1: u8 = 0;
+    if words.len() > 2 {
+        match words[2].parse::<u8>() {
+            Ok(p) => pad1 = p,
+            Err(_) => {
+                fail("error: PAD1 is not a number from 0 to 255");
+                return ExitCode::FAILURE;
+            }
+        }
+    }
+    let mut ppu_status: u8 = 0;
+    if words.len() > 3 {
+        match words[3].parse::<u8>() {
+            Ok(p) => ppu_status = p,
+            Err(_) => {
+                fail("error: PPU_STATUS is not a number from 0 to 255");
+                return ExitCode::FAILURE;
+            }
+        }
+    }
+    let Ok(rom) = fs::read(&words[0]) else {
+        fail("error: can't read the ROM");
+        return ExitCode::FAILURE;
+    };
+    let cart = match parse(rom) {
+        Ok(cart) => cart,
+        Err(reason) => {
+            fail(&format!("rejected: {}", describe(reason)));
+            return ExitCode::FAILURE;
+        }
+    };
+    let bus = Bus {
+        ram: [0u8; 2048], cart, ppu: [0u8; 8], apu: [0u8; 24], ppu_status,
+        pad1, pad2: 0, shift1: 0, shift2: 0, strobe: false,
+    };
+    let (mut cpu, mut memory) = power_on(Memory::Nes(bus));
+    let mut out = String::new();
+    let mut count: u64 = 0;
+    let mut reason = "limit";
+    while count < limit {
+        line(&mut out, &cpu);
+        let before = registers(&memory);
+        if cpu.cycles >= 1 << 62 || !step(&mut cpu, &mut memory) {
+            reason = "unknown-opcode";
+            break;
+        }
+        let after = registers(&memory);
+        let mut k: usize = 0;
+        while k < 32 {
+            if before[k] != after[k] {
+                out.push_str("W ");
+                let address: u64 = if k < 8 { 0x2000 + k as u64 } else { 0x4000 + (k - 8) as u64 };
+                hex(&mut out, address, 4);
+                out.push(' ');
+                hex(&mut out, after[k] as u64, 2);
+                out.push('\n');
+            }
+            k += 1;
+        }
+        count += 1;
+    }
+    out.push_str(&format!("STOP {} {}\nRAM\n", reason, count));
+    if let Memory::Nes(bus) = &memory {
+        let mut row: usize = 0;
+        while row < 128 {
+            let mut col: usize = 0;
+            while col < 16 {
+                if col > 0 {
+                    out.push(' ');
+                }
+                hex(&mut out, bus.ram[row * 16 + col] as u64, 2);
+                col += 1;
+            }
+            out.push('\n');
+            row += 1;
+        }
+    }
+    if io::stdout().write_all(out.as_bytes()).is_err() {
+        return ExitCode::FAILURE;
+    }
+    ExitCode::SUCCESS
+}
+
+/// The stored PPU (8) and APU (24) register values.
+#[unconfined]
+fn registers(memory: &Memory) -> [u8; 32] {
+    let mut all = [0u8; 32];
+    if let Memory::Nes(bus) = memory {
+        let mut k: usize = 0;
+        while k < 8 {
+            all[k] = bus.ppu[k];
+            k += 1;
+        }
+        while k < 32 {
+            all[k] = bus.apu[k - 8];
+            k += 1;
+        }
+    }
+    all
+}
+
+#[unconfined]
+fn describe(reason: Rejection) -> String {
+    match reason {
+        Rejection::TooShort => String::from("shorter than a header"),
+        Rejection::NotInes => String::from("not an iNES file"),
+        Rejection::Nes2 => String::from("NES 2.0 header (not supported)"),
+        Rejection::Console => String::from("VS System or PlayChoice-10 image"),
+        Rejection::Trainer => String::from("has a trainer (not supported)"),
+        Rejection::FourScreen => String::from("four-screen VRAM (not supported)"),
+        Rejection::Mapper(m) => format!("mapper {} (only NROM, mapper 0, is supported)", m),
+        Rejection::PrgSize(n) => format!("{} PRG units (NROM has 1 or 2)", n),
+        Rejection::ChrSize(n) => format!("{} CHR units (only 1 is supported)", n),
+        Rejection::WrongLength(n) => format!("file length {} does not match the header", n),
+    }
+}
+
+#[unconfined]
+fn fail(text: &str) {
+    let _ = io::stderr().write_all(format!("{text}\n").as_bytes());
+}
+
+#[unconfined]
+fn hex(out: &mut String, value: u64, digits: u32) {
+    let symbols = b"0123456789ABCDEF";
+    let mut k = digits;
+    while k > 0 {
+        k -= 1;
+        let digit = (value >> (4 * k)) & 15;
+        out.push(symbols[digit as usize] as char);
+    }
+}
+
+#[unconfined]
+fn line(out: &mut String, cpu: &Cpu) {
+    let mut p: u64 = 0x20;
+    if cpu.c { p += 1; }
+    if cpu.z { p += 2; }
+    if cpu.i { p += 4; }
+    if cpu.d { p += 8; }
+    if cpu.v { p += 64; }
+    if cpu.n { p += 128; }
+    out.push_str("C ");
+    hex(out, cpu.pc as u64, 4);
+    out.push(' ');
+    hex(out, cpu.a as u64, 2);
+    out.push(' ');
+    hex(out, cpu.x as u64, 2);
+    out.push(' ');
+    hex(out, cpu.y as u64, 2);
+    out.push(' ');
+    hex(out, p, 2);
+    out.push(' ');
+    hex(out, cpu.s as u64, 2);
+    out.push_str(&format!(" {}\n", cpu.cycles));
+}

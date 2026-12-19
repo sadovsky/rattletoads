@@ -1,0 +1,3 @@
+nes_trace fixtures/nestest/nestest.nes 100000 9 128, run twice (normal reset path, PAD1 = A+Start, $2002 = $80):
+2 runs, sha256 1fabff225a1e3e4d3e0e6ba05989d548b97ff838bb623545b360a3dce65d26f7
+STOP limit 100000

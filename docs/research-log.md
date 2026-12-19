@@ -165,3 +165,15 @@
   counter stays below 2^63 for the steps left. To state the second part, `step` now also ensures that
   one instruction adds at most 7 cycles; the tactic proved that over all 151 arms at once. The
   invariant's goals closed by the default tactic. 6 mutants refused.
+- **Trace export** (`harness/nes`, unproved glue): loads an iNES image with the proved parser (and
+  prints the rejection reason otherwise; Dormann's raw image is refused as "not an iNES file"), powers
+  on, and runs a bounded number of instructions on the NES bus. It prints the CPU state per
+  instruction, PPU/APU register writes that change the stored value, and the RAM at the end.
+  nestest's normal reset path spins on `BIT $2002 / BPL` unless `$2002` gives $80, which shows the
+  PPU abstraction's limit. With $80 and A+Start held, 100,000 instructions give byte-identical traces
+  on two runs.
+- **Phase 2 status:** four of the five PROPOSAL boxes are done. The fifth, traces, is partial: there
+  is no full ordered bus-access trace, which belongs with Phase 3's cycle-level bus. Exit criterion:
+  nestest, a redistributable NROM test ROM, runs on the NES bus with reproducible state transitions,
+  and its automation path matches nestest.log. About 51 minutes so far; 8 refused builds; 13
+  handwritten lines.

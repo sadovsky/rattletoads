@@ -7,7 +7,9 @@
 *The emulator is proven. The Turbo Tunnel is still your problem. (Eventually.)*
 
 > [!IMPORTANT]
-> **Status: Phase 1 (the CPU) done; Phase 2 starting.** All 151 documented 6502 opcodes and the
+> **Status: Phase 1 (the CPU) done; Phase 2 (headless NES) nearly done.** The NES bus for NROM
+> cartridges (iNES parsing, RAM mirroring, controllers, PPU/APU as marked abstractions) and bounded
+> execution are proved as well; nestest agrees on the NES bus too. All 151 documented 6502 opcodes and the
 > NMI/IRQ/reset entries are proved: the compiled `step` meets the spec in `spec/`, which still **awaits
 > human review**. As independent checks, that step runs nestest's 5,003 documented-opcode instructions
 > in step with nestest.log (PC, A, X, Y, P, S and cycles all agree), and passes every binary test of
@@ -166,7 +168,7 @@ flowchart LR
 |---|---|
 | 0. Toolchain feasibility | Compiler bootstrapped (4 h 43 min, largest process 7.3 GiB, on 16 shared cores). Probe crate **proved** by `bazel build //phase0`; broken variants are refused. Upstream's `cat` rechecked with AnTT alone. |
 | 1. Verified 2A03 CPU | All 151 documented opcodes, with decode and step: **proved** (a few short handwritten proofs for bit tricks), 81 mutants refused (all rerun on the final code), run-time tests pass. Differential checks: nestest.log, all 5,004 states agree; Dormann functional test, all binary tests pass (decimal tests do not apply). Undocumented opcodes out of scope for now. 68 min wall clock, 62 handwritten proof lines. NMI, IRQ and reset entries proved too. Spec awaiting human review. |
-| 2. Headless NES, NROM | Starting: the bus spec change is written down first (`docs/review-queue.md`). |
+| 2. Headless NES, NROM | iNES parsing with explicit rejection, the memory model change (flat or NES bus, read side effects by `touch`), the NROM bus with RAM mirroring and controllers, PPU/APU marked abstractions, power-on and bounded `run`: **proved**, 120 mutants refused. nestest agrees on the NES bus (ROM via the proved parser); traces are reproducible. Left: a full bus access trace. |
 | 3–5 | Not started. |
 
 ## What is here
@@ -182,6 +184,7 @@ flowchart LR
 | `core/` | The CPU implementation (crate `nes`), whose contracts are the spec's steps | `bazel build //core:nes` (proved), `bazel test //core:nes_test`, `tools/mutants.sh core/mutants.txt` |
 | `core/proofs/` | The handwritten proofs (bit tricks: ADC's overflow, BIT's masks, shift carries) | `bazel build //core:nes` |
 | `harness/binary/` | Unproved I/O harness that runs a raw 64 KiB image (Dormann's functional test) on the proved `step` | `tools/dormann.sh` (fixture not committed) |
+| `harness/nes/` | Unproved trace exporter: an iNES ROM on the proved parser, `power_on` and `step` over the NES bus | Run by hand; `results/phase2/trace-determinism.txt` |
 | `harness/nestest/` | Unproved I/O harness that runs nestest.nes on the proved `step` and prints a trace | `tools/nestest.sh` (compares with nestest.log; fixtures not committed) |
 | `results/phase1/` | Failed attempts, cost per increment, mutant refusals, the nestest comparison | — |
 | `phase0/` | Probe crate: 8-bit add with carry, and a mirrored RAM read | `bazel build //phase0` (proved), `tools/phase0-mutants.sh` |
@@ -204,6 +207,7 @@ bazel build //core:nes && bazel test //core:nes_test  # prove and run the CPU so
 for f in core/mutants*.txt; do tools/mutants.sh "$f"; done  # broken variants must be refused
 tools/nestest.sh                                    # nestest.nes vs nestest.log (downloads both, checks sha256)
 tools/dormann.sh                                    # Klaus Dormann's functional test, binary part
+bazel-bin/harness/nes/nes_trace ROM 1000            # trace an NROM image on the NES bus
 tools/recheck-program.sh cat tests/programs/cat     # upstream's cat, rechecked with AnTT alone
 python3 tools/check_opcodes.py && python3 tools/gen_decode.py --check  # need no Rattle
 ```
