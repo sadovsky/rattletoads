@@ -7,9 +7,9 @@
 *The emulator is proven. The Turbo Tunnel is still your problem. (Eventually.)*
 
 > [!IMPORTANT]
-> **Status: Phase 0, toolchain feasibility. Nothing is proved yet.** The Rattle compiler has not been
-> built for this repository, so no file here has been compiled or proof-checked. The tagline is the
-> goal, not the current state. See [the verification matrix](docs/verification-matrix.md).
+> **Status: Phase 0, toolchain feasibility.** The pinned Rattle compiler has been bootstrapped, and the
+> Phase 0 probe crate (8-bit add with carry, mirrored RAM read) is proved. No emulator code exists yet,
+> so the tagline is the goal, not the current state. See [the verification matrix](docs/verification-matrix.md).
 
 Rattletoads asks whether an AI coding agent can implement, verify and optimize an emulator against an
 independently written model of the hardware, and what the proofs cost relative to ordinary
@@ -161,7 +161,7 @@ flowchart LR
 
 | Phase | State |
 |---|---|
-| 0. Toolchain feasibility | Upstream pinned and read. Compiler bootstrap **not yet run**. Probe crate written, **unchecked**. |
+| 0. Toolchain feasibility | Compiler bootstrapped (4 h 43 min, largest process 7.3 GiB, on 16 shared cores). Probe crate **proved** by `bazel build //phase0`; broken variants are refused. Backend recheck not yet run. |
 | 1–5 | Not started, apart from the table of documented opcodes in `spec/opcodes.csv`. |
 
 ## What is here
@@ -173,19 +173,22 @@ flowchart LR
 | `docs/verification-matrix.md` | Per-subsystem status of spec, implementation, proof and tests | — |
 | `docs/research-log.md` | Dated log of what was done and found | — |
 | `spec/opcodes.csv` | The 151 documented 2A03 opcode encodings, with sizes and cycle counts | `tools/check_opcodes.py` (structural only) |
-| `phase0/` | Probe crate: 8-bit add with carry, and a mirrored RAM read | **Nothing yet** |
-| `tools/` | Fetch and bootstrap scripts for the pinned Rattle, and the opcode checker | — |
+| `phase0/` | Probe crate: 8-bit add with carry, and a mirrored RAM read | `bazel build //phase0` (proved), `tools/phase0-mutants.sh` |
+| `results/phase0/` | Logs of the bootstrap, the probe's build and the refused mutants | — |
+| `tools/` | Fetch and bootstrap scripts for the pinned Rattle, the mutant check, and the opcode checker | — |
 
 ## Reproducing
 
 You need x86-64 Linux with AVX2, rustup, gcc and Bazelisk installed as `bazel`. Upstream says that
-bootstrapping the compiler takes four to six hours on 12 cores with 32 GiB of memory.
+bootstrapping the compiler takes four to six hours on 12 cores with 32 GiB of memory; here it took
+4 h 43 min with at most 3 parallel jobs, and no process used more than 7.3 GiB.
 
 ```sh
 tools/fetch-rattle.sh                               # clone the pinned Rattle to third_party/rattle
 (cd third_party/rattle/antt && rustup target add x86_64-unknown-linux-musl)
-tools/bootstrap-resumable.sh third_party/rattle     # build the compiler; can be rerun after a stop
-bazel build //phase0                                # verify the probe crate (not yet known to pass)
+JOBS=3 OMP_NUM_THREADS=4 tools/bootstrap-resumable.sh third_party/rattle  # build the compiler; rerun after a stop
+bazel build //phase0                                # verify the probe crate
+tools/phase0-mutants.sh                             # check that broken variants are refused
 python3 tools/check_opcodes.py                      # needs no Rattle
 ```
 

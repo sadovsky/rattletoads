@@ -1,12 +1,12 @@
 # Verification matrix
 
 "Proved" means that a full `bazel build` with the pinned Rattle exited with 0 and its output is
-archived under `results/`. Nothing else counts. Last updated 2026-12-19.
+archived under `results/`. Nothing else counts. Last updated 2026-12-19 (second entry).
 
 | Subsystem | Specification | Implementation | Proof | Tests | Assumptions and deviations |
 |---|---|---|---|---|---|
-| Toolchain | — | — | Not built | — | See `docs/toolchain.md` |
-| Phase 0 probe (`phase0/`) | Written, unchecked | Written, uncompiled | **None** | None | — |
+| Toolchain | — | — | Compiler bootstrapped 2026-12-19; stages 4 and 5 equal (`results/phase0/bootstrap.txt`). Upstream `cat` example verifies. | — | The bootstrapped `rattle` and AnTT are trusted (no theorem covers them); backend recheck with AnTT alone not yet run. See `docs/toolchain.md`. |
+| Phase 0 probe (`phase0/`) | `phase0/specs/Lib.antt` (sum and carry over ℕ) | `add8`, `carry8`, `ram_read` | **Proved** 2026-12-19: `bazel build //phase0` exit 0, default tactic only, no axioms (`results/phase0/phase0-build.log`) | 4 mutants, all refused (`tools/phase0-mutants.sh`, `results/phase0/mutant-*.log`) | The spec is a probe, written by the same agent as the code, and not reviewed by a person. No run-time test of the compiled code. |
 | Opcode table (`spec/opcodes.csv`) | Data only, 151 encodings | — | None | Structural check passes | Transcribed from the standard 6502 tables; not yet compared with NESdev or nestest. BRK is listed as 1 byte, though it skips a padding byte. Branch cycles are the base count: +1 if taken, +1 more across a page. |
 | CPU | Not started | Not started | None | None | — |
 | Bus, RAM, NROM | Not started | Not started | None | None | — |

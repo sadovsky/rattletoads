@@ -1,4 +1,4 @@
-"""Rattletoads: an NES emulator written in Rattle. Not yet built: see docs/toolchain.md."""
+"""Rattletoads: an NES emulator written in Rattle. Needs the bootstrapped compiler: see docs/toolchain.md."""
 
 module(name = "rattletoads")
 

@@ -1,0 +1,44 @@
+
+INFO: Analyzed target //phase0:phase0 (0 packages loaded, 0 targets configured).
+ERROR: ./phase0/BUILD.bazel:5:15: Checking the theorem of //phase0:phase0 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //phase0:phase0) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name phase0 --output bazel-out/k8-fastbuild/bin/phase0/phase0.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `carry8` has goals that its tactic doesn't prove
+  --> phase0/src/lib.rt:23:1
+   |
+23 | pub fn carry8(a: u8, b: u8, carry: bool) -> bool
+   | ^
+      this-call : ThisCall
+      args : { a : ℕ; b : ℕ; carry : Bool; }
+      ranges : { a : args.a < (2 ^ 8); b : args.b < (2 ^ 8); }
+      if-carry : { c : ℕ; branch :
+      | inl way
+        if-carry : { is : args.carry ≡ true; }
+        c-is : if-carry.c ≡ 1
+      | inr way
+        if-carry : { is : args.carry ≡ false; }
+        c-is : if-carry.c ≡ 0
+      }
+      ranges-if-carry : { c : if-carry.c < (2 ^ 16); }
+    goal returns, line 27 : ⟦result ≡ specs.carry8 a b carry⟧ where a = args.a, b = args.b, carry = args.carry, result = ltb 256 ((args.a + args.b) + if-carry.c)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.phase0.contracts.carry8-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.args.carry (native.Bool.ltb 256 (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) known.if-carry.c))`
+      -- at `native.Bool.ltb 256 (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) known.if-carry.c)` = `std.Bool.false`
+      -- `Rattle.phase0.specs.carry8 known.args.a known.args.b known.args.carry` = `std.Bool.true`, `known.args.a` = `255`, `known.if-carry.c` = `1`
+      -- `Prim.Native.Nat.compare 257 (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) known.if-carry.c)` = `Prim.Native.Nat.gt`, `known.args.carry` = `std.Bool.true`
+      -- `Rattle.phase0.specs.carry_in known.args.carry` = `1`, `known.args.b` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.phase0.crate.needs use carry8-returns-goal
+      pub carry8-returns {𝓁} : carry8-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      carry8-returns known = grind_qf
+
+found 1 error
+Target //phase0:phase0 failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.291s, Critical Path: 1.98s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

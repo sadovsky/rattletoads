@@ -1,8 +1,8 @@
 # Toolchain notes (Phase 0)
 
-Findings about upstream Rattle, from reading its documentation at the pinned commit. Nothing below
-has been confirmed by running the toolchain yet; each claim cites the upstream file it comes from.
-Paths are relative to the upstream repository.
+Findings about upstream Rattle at the pinned commit. Claims from reading cite the upstream file they
+come from (paths relative to the upstream repository). Claims from running the toolchain are under
+"Measured" and point to `results/phase0/`.
 
 ## Pin
 
@@ -21,6 +21,36 @@ Paths are relative to the upstream repository.
   on 12 cores**. There is no prebuilt compiler.
 - To build crates: Bazelisk as `bazel` (Bazel 9.3.1), 16 GiB of memory, about 10 GB of disk. The first
   build checks the logic and standard library, about 5 minutes on 12 cores.
+
+## Measured (2026-12-19)
+
+Host: x86-64 WSL2, 16 cores shared with other long jobs (load 2 to 6 during the runs), 23 GiB of
+memory, AVX2. Bazelisk v1.25.0 installed as `~/.local/bin/bazel`, which fetched Bazel 9.3.1. Rust
+`nightly-2026-08-15` with the musl target, from `third_party/rattle/antt/rust-toolchain.toml`.
+
+- **The bootstrap fits in far less than 32 GiB.** `tools/bootstrap-resumable.sh` ran in one go, with
+  `JOBS=3 OMP_NUM_THREADS=4 CARGO_BUILD_JOBS=4` to share the machine, in **4 h 43 min** of wall time
+  (40,144 s user). Stages 4 and 5 were byte for byte equal. `build/rattle` has sha256
+  `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Largest resident set of any one process
+  (`/usr/bin/time -v`): 7.3 GiB; lowest available memory on the machine, sampled every 30 s: 12.8 GiB;
+  no swapping. `results/phase0/bootstrap.txt`, `bootstrap-memory.log`.
+- Time by stage: 0 (Cargo builds AnTT) 21 min; 1 (AnTT runs the reference compiler: 509 syntax
+  batches, a sequential naming pass over 76 crates of about 45 min, 2679 MIR batches, then code
+  generation) 3 h 27 min; 2 (with a 14 min Cargo build of the image) 39 min; 3 9 min; 4 5 min; 5 3 min.
+  Stage 1 used only 1 to 3 cores most of the time, so more jobs would shorten mostly the MIR step.
+- Stage 1 reports 11 functions that it does not compile (float rounding, `mul_add`, `sqrt`,
+  `to_u128` and two interpreter float functions). Upstream expects this note.
+- `nproc` obeys `OMP_NUM_THREADS`, which is how stages 2 to 5 were limited. The image build runs Cargo
+  under `env -i`, so it uses every core regardless.
+- **Building crates.** `bazel build //phase0` from a clean output base checks the logic, the standard
+  library and the probe in 302 s (70 actions) with `--jobs=4 --local_resources=cpu=4`. The compiler's
+  theorem step passes `--threads 12` whatever Bazel is told. A rebuild after editing only the probe
+  takes about 2 s.
+- **Upstream example reproduced.** `echo hello | bazel run //tests/programs/cat` in the upstream
+  folder verified and printed `hello` (327 s, `results/phase0/upstream-cat.log`).
+- Disk: `third_party/rattle` sources 1.0 GB; `rattle/build` 7.4 GB (4.6 GB of it stage 1's work and
+  AnTT cache, needed only to resume or rebuild); Bazel output base for this repository 7.0 GB, plus a
+  2.5 GB shared repository cache. All on the Linux disk and outside git.
 
 ## How it works
 
@@ -79,8 +109,9 @@ must be reviewed by a person), and everything in `host/`.
 
 ## Open items
 
-- [ ] Bootstrap the compiler. Not yet run. The development container used so far has 4 cores and
-      16 GiB of memory, half of upstream's stated memory requirement, so it may not be able to.
-- [ ] Reproduce an upstream verification (`bazel run //tests/programs/cat`).
-- [ ] Build `//phase0` and record the checker's output under `results/`.
+- [x] Bootstrap the compiler (2026-12-19, 4 h 43 min, largest process 7.3 GiB).
+- [x] Reproduce an upstream verification (`bazel run //tests/programs/cat`).
+- [x] Build `//phase0` and record the checker's output under `results/phase0/`.
+- [ ] Recheck the backend's proofs with AnTT alone (`bootstrap/recheck/README.md`), which would take
+      the bootstrapped `rattle` out of the trusted base for programs without foreign code.
 - [ ] Measure how proof time grows with the size of a dispatch function.

@@ -1,0 +1,35 @@
+
+INFO: Analyzed target //phase0:phase0 (0 packages loaded, 0 targets configured).
+ERROR: ./phase0/BUILD.bazel:5:15: Checking the theorem of //phase0:phase0 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //phase0:phase0) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name phase0 --output bazel-out/k8-fastbuild/bin/phase0/phase0.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `ram_read` has goals that its tactic doesn't prove
+  --> phase0/src/lib.rt:32:1
+   |
+32 | pub fn ram_read(ram: &[u8; 2048], address: u16) -> u8
+   | ^
+      this-call : ThisCall
+      args : { ram : RefValue (List ℕ); address : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { ram-length : length args.ram.now ≡ 2048; ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.ram.now; address : args.address < (2 ^ 16); }
+    goal in_bounds-ram, line 35 : (args.address % 4096) < 2048
+      element-ram : { value : ℕ; is : get_elem? args.ram.now (args.address % 4096) ≡ Some element-ram.value; }
+      ranges-ram : { value : element-ram.value < (2 ^ 8); }
+    goal returns, line 35 : ⟦item_at ram.now (address % 2048) ≡ Some result⟧ where ram = args.ram, address = args.address, result = element-ram.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.phase0.crate.needs use ram_read-in_bounds-ram-goal
+      pub ram_read-in_bounds-ram {𝓁} : ram_read-in_bounds-ram-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      ram_read-in_bounds-ram known = grind_qf
+
+found 1 error
+Target //phase0:phase0 failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.345s, Critical Path: 2.07s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

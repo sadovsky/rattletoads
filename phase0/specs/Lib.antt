@@ -1,5 +1,5 @@
 -- The specification of the Phase 0 probe, over natural numbers. It doesn't mention wrapping.
--- STATUS: NOT YET CHECKED by AnTT.
+-- STATUS: checked by `bazel build //phase0` on 2026-12-19 (results/phase0/phase0-build.log).
 
 from RattleGenerated.Prelude use Bool, cond, ltb, ℕ, ◌%◌, ◌+◌
 

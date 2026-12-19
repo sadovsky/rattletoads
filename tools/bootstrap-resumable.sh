@@ -8,6 +8,11 @@
 #
 # Usage: tools/bootstrap-resumable.sh /path/to/anthropics/rattle
 #
+# Parallelism: stage 1 runs $JOBS antt processes (upstream picks one per 4.3 GiB available, up to nproc;
+# each may take 4 GiB or more). Stages 2 to 5 run up to `nproc` compiler processes, and GNU nproc obeys
+# OMP_NUM_THREADS, so on a shared machine run for example
+#   JOBS=3 OMP_NUM_THREADS=4 CARGO_BUILD_JOBS=4 tools/bootstrap-resumable.sh third_party/rattle
+#
 # The result is /path/to/anthropics/rattle/rattle/build/rattle. As upstream says, no theorem covers it.
 
 set -euo pipefail
@@ -25,7 +30,9 @@ export ANTT_CACHE_DIR=$PWD/build/stage1/antt-cache
 
 finished() { [ -e "build/stage$1/.done" ]; }
 finish() { touch "build/stage$1/.done"; echo "Stage $1 finished at $(date -u +%FT%TZ)"; }
-restart() { finished "$1" || { rm -rf "build/stage$1"; mkdir -p "build/stage$1"; }; }
+# A stage that is built again makes every later one stale.
+invalidate_after() { local later; for ((later = $1 + 1; later <= 5; later++)); do rm -f "build/stage$later/.done"; done; }
+restart() { finished "$1" || { invalidate_after "$1"; rm -rf "build/stage$1"; mkdir -p "build/stage$1"; }; }
 
 echo "Stage 0 ($(date -u +%FT%TZ))"
 build_antt
@@ -34,6 +41,7 @@ bootstrap/mounts/generate.sh
 
 echo "Stage 1"
 if ! finished 1; then
+  invalidate_after 1
   compile_with_antt build/stage1/bootstrap
   finish 1
 fi

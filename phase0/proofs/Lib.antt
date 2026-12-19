@@ -1,4 +1,4 @@
--- STATUS: NOT YET CHECKED. The default tactic may leave goals open; they are to be answered here.
+-- STATUS: checked on 2026-12-19. The default tactic closes every goal of the probe, so nothing is answered by hand.
 
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where

@@ -1,0 +1,45 @@
+
+INFO: Analyzed target //phase0:phase0 (0 packages loaded, 0 targets configured).
+ERROR: ./phase0/BUILD.bazel:5:15: Checking the theorem of //phase0:phase0 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //phase0:phase0) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name phase0 --output bazel-out/k8-fastbuild/bin/phase0/phase0.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `add8` has goals that its tactic doesn't prove
+  --> phase0/src/lib.rt:14:1
+   |
+14 | pub fn add8(a: u8, b: u8, carry: bool) -> u8
+   | ^
+      this-call : ThisCall
+      args : { a : ℕ; b : ℕ; carry : Bool; }
+      ranges : { a : args.a < (2 ^ 8); b : args.b < (2 ^ 8); }
+      if-carry : { c : ℕ; branch :
+      | inl way
+        if-carry : { is : args.carry ≡ true; }
+        c-is : if-carry.c ≡ 1
+      | inr way
+        if-carry : { is : args.carry ≡ false; }
+        c-is : if-carry.c ≡ 0
+      }
+      ranges-if-carry : { c : if-carry.c < (2 ^ 8); }
+      wrapping_add : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = args.a, other = args.b, result = wrapping_add.result; range : wrapping_add.result < (2 ^ 8); }
+    goal returns, line 18 : ⟦result ≡ specs.sum8 a b carry⟧ where a = args.a, b = args.b, carry = args.carry, result = wrapping_add.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.phase0.contracts.add8-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.args.carry known.wrapping_add.result`
+      -- at `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) (Rattle.phase0.specs.carry_in known.args.carry)) 256` = `0`
+      -- `Rattle.phase0.specs.carry_in known.args.carry` = `1`, `known.args.a` = `255`, `known.args.b` = `0`, `known.wrapping_add.result` = `255`, `known.args.carry` = `std.Bool.true`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) (Rattle.phase0.specs.carry_in known.args.carry)) 256`
+      -- = `1`, `known.if-carry.c` = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) 256` = `255`, `Prim.Native.Nat.◌%◌ known.wrapping_add.result 256` = `255`
+      -- `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) 256` = `0`, `Prim.Native.Nat.◌/◌ known.wrapping_add.result 256` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.phase0.crate.needs use add8-returns-goal
+      pub add8-returns {𝓁} : add8-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      add8-returns known = grind_qf
+
+found 1 error
+Target //phase0:phase0 failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.356s, Critical Path: 2.02s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

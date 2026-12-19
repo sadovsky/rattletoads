@@ -2,8 +2,10 @@
 // can it prove 8-bit wrapping arithmetic against a specification over the natural numbers, and can
 // it prove an array read in bounds with no run-time check?
 //
-// STATUS: written from upstream's guide and skills, and NOT YET CHECKED by a Rattle build.
-// Nothing here is a proved claim until `bazel build //phase0` exits with 0.
+// STATUS: CHECKED. `bazel build //phase0` with the pinned Rattle exited with 0 on 2026-12-19, with the
+// default tactic closing every goal and no axioms (results/phase0/phase0-build.log). Each body broken on
+// purpose is refused (tools/phase0-mutants.sh, results/phase0/mutant-*.log). The claims are relative to
+// specs/Lib.antt and to Rattle's trusted base (docs/toolchain.md).
 
 #![targets("x86_64-linux")]
 
