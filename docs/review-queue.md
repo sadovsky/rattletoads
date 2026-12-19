@@ -22,6 +22,9 @@ with the reviewer's name and date.
 | `Modes.antt` | `address` | imm reads PC+1; zp,X and zp,Y wrap mod 256; abs,X, abs,Y and (zp),Y add the index mod 65536; (zp,X) indexes the pointer's location mod 256. |
 | `Modes.antt` | `crosses` | A page is crossed when the base's low byte plus the index is ≥ 256, for abs,X, abs,Y and (zp),Y only. |
 | `Modes.antt` | `read_cycles`, `read_taken` | Read instructions take 2, 3, 4, 4, 4, 4, 4, 6, 5 cycles in the modes above, plus 1 when the page is crossed. |
+| `Cpu.antt` | `Machine`, `machine`, `write` | A step changes the CPU and the memory; a write sets the byte at address mod 65536. |
+| `Modes.antt` | `write_cycles` | Stores take 3, 4, 4, 4, 5, 5, 6, 6 cycles in zp, zp,X, zp,Y, abs, abs,X, abs,Y, (zp,X), (zp),Y; indexed stores always pay the extra cycle. |
+| `Store.antt` | `store`, `sta`, `stx`, `sty` | Write the register to the operand's address, no flags; size and cycles from the mode. |
 | `Decode.antt` | `Instruction`, `execute` | The instructions specified so far, and which spec function each runs. |
 | `Decode.antt` | `table`, `decode` | Opcode byte → instruction, rendered from `spec/opcodes.csv` by `tools/gen_decode.py` (24 opcodes so far; the rest map to None). The CSV itself was transcribed from the standard 6502 tables and is not yet compared with NESdev or nestest. |
 | `Decode.antt` | `step` | One step decodes the byte at PC and executes it; it says nothing (None) for an opcode not yet specified. |

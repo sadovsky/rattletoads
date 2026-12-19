@@ -1,0 +1,10 @@
+# Deliberately broken variants of core/src/store.rt. Each must be refused by `bazel build //core:nes`.
+file: core/src/store.rt
+target: //core:nes
+
+put-off-by-one|/fn put/,/^}/ s/memory\[address as usize\] = value;/memory[address.wrapping_add(1) as usize] = value;/
+put-sets-flags|/fn put/,/^}/ s/finish(cpu, size, taken);/set_zn(cpu, value); finish(cpu, size, taken);/
+sta-abx-cycles|/pub fn sta_abx/,/^}/ s/put(cpu, memory, address, value, 3, 5)/put(cpu, memory, address, value, 3, 4)/
+stx-zpy-wrong-index|/pub fn stx_zpy/,/^}/ s/zero_page_y(cpu, memory)/zero_page_x(cpu, memory)/
+sty-writes-a|/pub fn sty_abs/,/^}/ s/let value = cpu.y;/let value = cpu.a;/
+sta-izy-as-izx|/pub fn sta_izy/,/^}/ s/indirect_y(cpu, memory).0/indirect_x(cpu, memory)/

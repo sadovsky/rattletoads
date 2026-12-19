@@ -6,4 +6,5 @@ pub mod Cpu
 pub mod Transfer
 pub mod Modes
 pub mod Load
+pub mod Store
 pub mod Decode

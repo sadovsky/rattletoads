@@ -14,7 +14,7 @@
 -- - `cycles` counts CPU cycles, without bound.
 
 from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, ltb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
-from native.List use get_or
+from native.List use get_or, set
 
 pub record Cpu : Type 0 where
   pub a : ℕ
@@ -51,3 +51,15 @@ with_zn cpu value = record cpu { z = zero_of value; n = negative_of value }
 -- The end of every instruction: PC moves past its bytes, and the cycles are counted.
 abbrev pub finish : Cpu → ℕ → ℕ → Cpu
 finish cpu size taken = record cpu { pc = (cpu.pc + size) % 65536; cycles = cpu.cycles + taken }
+
+-- The CPU with the memory that it addresses: what one instruction step changes.
+pub record Machine : Type 0 where
+  pub cpu : Cpu
+  pub memory : List ℕ
+
+abbrev pub machine : Cpu → List ℕ → Machine
+machine cpu memory = record { cpu = cpu; memory = memory }
+
+-- A write of one byte. Addresses wrap at 16 bits.
+abbrev pub write : List ℕ → ℕ → ℕ → List ℕ
+write memory address value = set memory (address % 65536) value

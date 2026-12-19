@@ -1,0 +1,20 @@
+-- STA, STX and STY: write the register to the operand's address. No flag changes. The modes that
+-- each has come from the decoder: STA seven (no immediate), STX zp, zp,Y, abs, STY zp, zp,X, abs.
+-- AWAITING HUMAN REVIEW (docs/review-queue.md).
+
+from RattleGenerated.Prelude use List, ℕ
+from Rattle.hardware.specs.Cpu use Cpu, Machine, finish, machine, write
+from Rattle.hardware.specs.Modes use Mode, address, size, write_cycles
+
+abbrev pub store : ℕ → Mode → Cpu → List ℕ → Machine
+store value mode cpu memory =
+  machine (finish cpu (size mode) (write_cycles mode)) (write memory (address mode cpu memory) value)
+
+abbrev pub sta : Mode → Cpu → List ℕ → Machine
+sta mode cpu memory = store cpu.a mode cpu memory
+
+abbrev pub stx : Mode → Cpu → List ℕ → Machine
+stx mode cpu memory = store cpu.x mode cpu memory
+
+abbrev pub sty : Mode → Cpu → List ℕ → Machine
+sty mode cpu memory = store cpu.y mode cpu memory

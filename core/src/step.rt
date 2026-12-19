@@ -4,14 +4,17 @@
 use super::*;
 
 ghost { use Rattle.hardware.specs.Decode as decode };
+ghost { use Rattle.hardware.specs.Cpu as hw };
 
-/// Runs the instruction at PC. It returns false, and leaves the CPU as it was, for an opcode that the
-/// spec does not define yet.
+/// Runs the instruction at PC. It returns false, and leaves the CPU and memory as they were, for an
+/// opcode that the spec does not define yet.
 #[total]
-pub fn step(cpu: &mut Cpu, memory: &Memory) -> bool
+pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
     requires { cpu.old.cycles < 2 ^ 63 }
-    ensures known { result ≡ true → decode.step cpu.old memory.now ≡ Some cpu.new }
-    ensures unknown { result ≡ false → (decode.step cpu.old memory.now ≡ None) × (cpu.new ≡ cpu.old) }
+    ensures known { result ≡ true → decode.step cpu.old memory.old ≡ Some (hw.machine cpu.new memory.new) }
+    ensures unknown {
+        result ≡ false → (decode.step cpu.old memory.old ≡ None) × (cpu.new ≡ cpu.old) × (memory.new ≡ memory.old)
+    }
 {
     let opcode = read(memory, cpu.pc);
     match opcode {
@@ -145,35 +148,35 @@ pub fn step(cpu: &mut Cpu, memory: &Memory) -> bool
         0x7E => return false,
         0x7F => return false,
         0x80 => return false,
-        0x81 => return false,
+        0x81 => { sta_izx(cpu, memory); return true; }
         0x82 => return false,
         0x83 => return false,
-        0x84 => return false,
-        0x85 => return false,
-        0x86 => return false,
+        0x84 => { sty_zp(cpu, memory); return true; }
+        0x85 => { sta_zp(cpu, memory); return true; }
+        0x86 => { stx_zp(cpu, memory); return true; }
         0x87 => return false,
         0x88 => return false,
         0x89 => return false,
         0x8A => { txa(cpu); return true; }
         0x8B => return false,
-        0x8C => return false,
-        0x8D => return false,
-        0x8E => return false,
+        0x8C => { sty_abs(cpu, memory); return true; }
+        0x8D => { sta_abs(cpu, memory); return true; }
+        0x8E => { stx_abs(cpu, memory); return true; }
         0x8F => return false,
         0x90 => return false,
-        0x91 => return false,
+        0x91 => { sta_izy(cpu, memory); return true; }
         0x92 => return false,
         0x93 => return false,
-        0x94 => return false,
-        0x95 => return false,
-        0x96 => return false,
+        0x94 => { sty_zpx(cpu, memory); return true; }
+        0x95 => { sta_zpx(cpu, memory); return true; }
+        0x96 => { stx_zpy(cpu, memory); return true; }
         0x97 => return false,
         0x98 => { tya(cpu); return true; }
-        0x99 => return false,
+        0x99 => { sta_aby(cpu, memory); return true; }
         0x9A => { txs(cpu); return true; }
         0x9B => return false,
         0x9C => return false,
-        0x9D => return false,
+        0x9D => { sta_abx(cpu, memory); return true; }
         0x9E => return false,
         0x9F => return false,
         0xA0 => { ldy_imm(cpu, memory); return true; }

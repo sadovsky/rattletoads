@@ -1,27 +1,30 @@
 INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
-ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `step-step` has goals that its tactic doesn't prove
-  --> core/src/step.rt:11:1
+  --> core/src/step.rt:12:1
    |
-11 | pub fn step(cpu: &mut Cpu, memory: &Memory) -> bool
+12 | pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
    | ^
       this-call : ThisCall
-      args : { cpu : MutValue Cpu-Value; memory : RefValue (List ℕ); }
+      args : { cpu : MutValue Cpu-Value; memory : MutValue (List ℕ); }
       requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
-      ranges : { memory-length : length args.memory.now ≡ 65536; memory-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.memory.now; }
+      ranges : { memory-length : length args.memory.old ≡ 65536; memory-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.memory.old; }
       fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
       ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
-      read-opcode : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = args.memory, address = fields_of-cpu.pc, result = read-opcode.result; }; range : read-opcode.result < (2 ^ 8); }
+      read-opcode : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = fields_of-cpu.pc, result = read-opcode.result; }; range : read-opcode.result < (2 ^ 8); }
       in_0 : { is : read-opcode.result ≡ 0; }
+      end-memory : args.memory.new ≡ args.memory.old
       end-cpu : args.cpu.new ≡ args.cpu.old
-      -- no longer known: in_0, end-cpu
+      -- no longer known: in_0, end-memory, end-cpu
       in_1 : { is : read-opcode.result ≡ 1; }
+      end-memory : args.memory.new ≡ args.memory.old
       end-cpu : args.cpu.new ≡ args.cpu.old
-      -- no longer known: in_1, end-cpu
+      -- no longer known: in_1, end-memory, end-cpu
       in_2 : { is : read-opcode.result ≡ 2; }
+      end-memory : args.memory.new ≡ args.memory.old
       end-cpu : args.cpu.new ≡ Cpu-make-Cpu 0 fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles
-    goal returns-in_2-clause-unknown, line 21 : ⟦result ≡ false → (decode.step cpu.old memory.now ≡ None) × (cpu.new ≡ cpu.old)⟧ where cpu = args.cpu, memory = args.memory, result = false
+    goal returns-in_2-clause-unknown, line 24 : ⟦result ≡ false → (decode.step cpu.old memory.old ≡ None) × (cpu.new ≡ cpu.old) × (memory.new ≡ memory.old)⟧ where cpu = args.cpu, memory = args.memory, result = false
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -33,6 +36,6 @@ error: `step-step` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 5.018s, Critical Path: 4.75s
-INFO: 8 processes: 2 internal, 6 linux-sandbox.
+INFO: Elapsed time: 4.961s, Critical Path: 4.65s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

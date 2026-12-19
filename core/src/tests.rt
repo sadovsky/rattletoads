@@ -34,22 +34,45 @@ fn loads_and_transfers() {
     memory[0x1340] = 0x7F;
     let mut cpu = reset();
 
-    check(step(&mut cpu, &memory));
+    check(step(&mut cpu, &mut memory));
     check(cpu.a == 0x80 && cpu.n && !cpu.z && cpu.pc == 2 && cpu.cycles == 2);
-    check(step(&mut cpu, &memory));
+    check(step(&mut cpu, &mut memory));
     check(cpu.x == 0x80 && cpu.n && cpu.pc == 3 && cpu.cycles == 4);
-    check(step(&mut cpu, &memory));
+    check(step(&mut cpu, &mut memory));
     check(cpu.a == 0 && cpu.z && !cpu.n && cpu.pc == 5 && cpu.cycles == 8);
-    check(step(&mut cpu, &memory));
+    check(step(&mut cpu, &mut memory));
     check(cpu.y == 0x7F && !cpu.z && !cpu.n && cpu.pc == 8 && cpu.cycles == 13);
-    check(step(&mut cpu, &memory));
+    check(step(&mut cpu, &mut memory));
     check(cpu.s == 0x80 && cpu.pc == 9 && cpu.cycles == 15);
 }
 
 #[test]
 fn stops_at_an_unknown_opcode() {
-    let memory = [0u8; 65536];
+    let mut memory = [0u8; 65536];
     let mut cpu = reset();
-    check(!step(&mut cpu, &memory));
+    check(!step(&mut cpu, &mut memory));
     check(cpu.pc == 0 && cpu.cycles == 0);
+}
+
+#[test]
+fn stores() {
+    let mut memory = [0u8; 65536];
+    // LDA #$42; LDX #$05; STA $0200,X; STX $10; LDY #$07; STY $12; STA ($10),Y with ($10) = $0305
+    let program: [u8; 15] = [0xA9, 0x42, 0xA2, 0x05, 0x9D, 0x00, 0x02, 0x86, 0x10, 0xA0, 0x07, 0x84, 0x12, 0x91, 0x10];
+    let mut k = 0;
+    while k < 15 {
+        memory[k] = program[k];
+        k += 1;
+    }
+    memory[0x11] = 0x03;
+    let mut cpu = reset();
+    let mut n = 0;
+    while n < 7 {
+        check(cpu.cycles < 100);
+        check(step(&mut cpu, &mut memory));
+        n += 1;
+    }
+    check(memory[0x0205] == 0x42 && memory[0x10] == 0x05 && memory[0x12] == 0x07);
+    check(memory[0x030C] == 0x42);
+    check(cpu.pc == 15 && cpu.cycles == 2 + 2 + 5 + 3 + 2 + 3 + 6);
 }

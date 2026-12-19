@@ -85,3 +85,16 @@ read_cycles indirect_y = 5
 -- With the page-cross cycle.
 abbrev pub read_taken : Mode → Cpu → List ℕ → ℕ
 read_taken mode cpu memory = read_cycles mode + cond (crosses mode cpu memory) 1 0
+
+-- Cycles of an instruction that only writes its operand (STA, STX, STY). Indexed modes always take
+-- the extra cycle, crossed or not. Immediate has no store; its entry is never used.
+abbrev pub write_cycles : Mode → ℕ
+write_cycles immediate = 2
+write_cycles zero_page = 3
+write_cycles zero_page_x = 4
+write_cycles zero_page_y = 4
+write_cycles absolute = 4
+write_cycles absolute_x = 5
+write_cycles absolute_y = 5
+write_cycles indirect_x = 6
+write_cycles indirect_y = 6

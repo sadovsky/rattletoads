@@ -1,0 +1,162 @@
+// STA, STX and STY. Their contract is the spec's step, which gives both the CPU and the memory.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Modes as modes };
+ghost { use Rattle.hardware.specs.Store as store };
+
+/// Writes the byte and ends the instruction.
+#[total]
+fn put(cpu: &mut Cpu, memory: &mut Memory, address: u16, value: u8, size: u16, taken: u64)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    requires { taken < 8 }
+    ensures state { cpu.new ≡ hw.finish cpu.old size taken }
+    ensures written { memory.new ≡ hw.write memory.old address value }
+{
+    memory[address as usize] = value;
+    finish(cpu, size, taken);
+}
+
+#[total]
+pub fn sta_zp(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.sta modes.zero_page cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.sta modes.zero_page cpu.old memory.old).memory }
+{
+    let address = zero_page(cpu, memory);
+    let value = cpu.a;
+    put(cpu, memory, address, value, 2, 3);
+}
+
+#[total]
+pub fn sta_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.sta modes.zero_page_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.sta modes.zero_page_x cpu.old memory.old).memory }
+{
+    let address = zero_page_x(cpu, memory);
+    let value = cpu.a;
+    put(cpu, memory, address, value, 2, 4);
+}
+
+#[total]
+pub fn sta_abs(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.sta modes.absolute cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.sta modes.absolute cpu.old memory.old).memory }
+{
+    let address = absolute(cpu, memory);
+    let value = cpu.a;
+    put(cpu, memory, address, value, 3, 4);
+}
+
+#[total]
+pub fn sta_abx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.sta modes.absolute_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.sta modes.absolute_x cpu.old memory.old).memory }
+{
+    let address = absolute_indexed(cpu, memory, cpu.x).0;
+    let value = cpu.a;
+    put(cpu, memory, address, value, 3, 5);
+}
+
+#[total]
+pub fn sta_aby(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.sta modes.absolute_y cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.sta modes.absolute_y cpu.old memory.old).memory }
+{
+    let address = absolute_indexed(cpu, memory, cpu.y).0;
+    let value = cpu.a;
+    put(cpu, memory, address, value, 3, 5);
+}
+
+#[total]
+pub fn sta_izx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.sta modes.indirect_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.sta modes.indirect_x cpu.old memory.old).memory }
+{
+    let address = indirect_x(cpu, memory);
+    let value = cpu.a;
+    put(cpu, memory, address, value, 2, 6);
+}
+
+#[total]
+pub fn sta_izy(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.sta modes.indirect_y cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.sta modes.indirect_y cpu.old memory.old).memory }
+{
+    let address = indirect_y(cpu, memory).0;
+    let value = cpu.a;
+    put(cpu, memory, address, value, 2, 6);
+}
+
+#[total]
+pub fn stx_zp(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.stx modes.zero_page cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.stx modes.zero_page cpu.old memory.old).memory }
+{
+    let address = zero_page(cpu, memory);
+    let value = cpu.x;
+    put(cpu, memory, address, value, 2, 3);
+}
+
+#[total]
+pub fn stx_zpy(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.stx modes.zero_page_y cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.stx modes.zero_page_y cpu.old memory.old).memory }
+{
+    let address = zero_page_y(cpu, memory);
+    let value = cpu.x;
+    put(cpu, memory, address, value, 2, 4);
+}
+
+#[total]
+pub fn stx_abs(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.stx modes.absolute cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.stx modes.absolute cpu.old memory.old).memory }
+{
+    let address = absolute(cpu, memory);
+    let value = cpu.x;
+    put(cpu, memory, address, value, 3, 4);
+}
+
+#[total]
+pub fn sty_zp(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.sty modes.zero_page cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.sty modes.zero_page cpu.old memory.old).memory }
+{
+    let address = zero_page(cpu, memory);
+    let value = cpu.y;
+    put(cpu, memory, address, value, 2, 3);
+}
+
+#[total]
+pub fn sty_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.sty modes.zero_page_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.sty modes.zero_page_x cpu.old memory.old).memory }
+{
+    let address = zero_page_x(cpu, memory);
+    let value = cpu.y;
+    put(cpu, memory, address, value, 2, 4);
+}
+
+#[total]
+pub fn sty_abs(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (store.sty modes.absolute cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (store.sty modes.absolute cpu.old memory.old).memory }
+{
+    let address = absolute(cpu, memory);
+    let value = cpu.y;
+    put(cpu, memory, address, value, 3, 4);
+}
