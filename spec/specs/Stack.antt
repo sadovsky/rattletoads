@@ -1,0 +1,96 @@
+-- The stack, JSR/RTS, BRK/RTI and the interrupt and reset entries. AWAITING HUMAN REVIEW
+-- (docs/review-queue.md).
+--
+-- The stack is page 1. A push writes at $0100 + S and then decreases S; a pull increases S and then
+-- reads $0100 + S (both mod 256 in S).
+--
+-- The status byte, as pushed: bit 0 C, 1 Z, 2 I, 3 D, 4 B, 5 always 1, 6 V, 7 N. B is 1 when PHP or BRK
+-- pushes it and 0 when an NMI or IRQ does; it is not CPU state. PLP and RTI take C Z I D V N from the
+-- byte and ignore bits 4 and 5.
+--
+-- JSR pushes the address of its own last byte (PC + 2), high byte first, and jumps: 6 cycles. The 6502
+-- reads JSR's high operand byte after the two pushes, so that byte comes from memory after them.
+-- RTS pulls the low then the high byte and jumps one past that address: 6 cycles.
+-- PHA, PHP: 3 cycles. PLA (Z, N from A), PLP: 4 cycles.
+-- BRK pushes PC + 2 and the status with B = 1, sets I, and jumps through the vector at $FFFE: 7 cycles.
+-- RTI pulls the status, then PC (low, high), with no +1: 6 cycles.
+
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, true, ℕ, ◌%◌, ◌+◌, ◌/◌
+from Rattle.hardware.specs.Cpu use Cpu, Machine, byte_at, finish, machine, operand, with_zn, write
+from Rattle.hardware.specs.Modes use word
+
+abbrev pub push : Machine → ℕ → Machine
+push m value = machine (record m.cpu { s = (m.cpu.s + 255) % 256 }) (write m.memory (256 + m.cpu.s) value)
+
+abbrev pub pulled : Cpu → Cpu
+pulled cpu = record cpu { s = (cpu.s + 1) % 256 }
+
+-- The byte at the top of the stack, after the pull that moved S to it.
+abbrev pub top : Cpu → List ℕ → ℕ
+top cpu memory = byte_at memory (256 + cpu.s)
+
+abbrev pub status : Cpu → Bool → ℕ
+status cpu b = cond cpu.c 1 0 + cond cpu.z 2 0 + cond cpu.i 4 0 + cond cpu.d 8 0 + cond b 16 0 + 32
+  + cond cpu.v 64 0 + cond cpu.n 128 0
+
+-- Bit k of p, with the bit given by its value 2^k.
+abbrev pub bit_of : ℕ → ℕ → Bool
+bit_of p value = eqb (p / value % 2) 1
+
+abbrev pub with_status : Cpu → ℕ → Cpu
+with_status cpu p = record cpu {
+  c = bit_of p 1; z = bit_of p 2; i = bit_of p 4; d = bit_of p 8; v = bit_of p 64; n = bit_of p 128 }
+
+abbrev pub ended : Machine → ℕ → ℕ → Machine
+ended m size taken = machine (finish m.cpu size taken) m.memory
+
+abbrev pub jumped : Machine → ℕ → ℕ → Machine
+jumped m target taken = machine (record m.cpu { pc = target; cycles = m.cpu.cycles + taken }) m.memory
+
+-- Pushes a return address, high byte first.
+abbrev pub push_address : Machine → ℕ → Machine
+push_address m address = push (push m (address / 256)) (address % 256)
+
+abbrev pub pha : Cpu → List ℕ → Machine
+pha cpu memory = ended (push (machine cpu memory) cpu.a) 1 3
+
+abbrev pub php : Cpu → List ℕ → Machine
+php cpu memory = ended (push (machine cpu memory) (status cpu true)) 1 3
+
+abbrev pub pla : Cpu → List ℕ → Cpu
+pla cpu memory =
+  finish (with_zn (record (pulled cpu) { a = top (pulled cpu) memory }) (top (pulled cpu) memory)) 1 4
+
+abbrev pub plp : Cpu → List ℕ → Cpu
+plp cpu memory = finish (with_status (pulled cpu) (top (pulled cpu) memory)) 1 4
+
+abbrev pub jsr_pushed : Cpu → List ℕ → Machine
+jsr_pushed cpu memory = push_address (machine cpu memory) ((cpu.pc + 2) % 65536)
+
+abbrev pub jsr : Cpu → List ℕ → Machine
+jsr cpu memory = jumped (jsr_pushed cpu memory)
+  (word (operand cpu memory 1) (operand cpu (jsr_pushed cpu memory).memory 2)) 6
+
+abbrev pub rts : Cpu → List ℕ → Cpu
+rts cpu memory = record (pulled (pulled cpu)) {
+  pc = (word (top (pulled cpu) memory) (top (pulled (pulled cpu)) memory) + 1) % 65536;
+  cycles = cpu.cycles + 6 }
+
+-- An interrupt-like entry: push the return address and the status (with B as given), set I, and jump
+-- through the vector at `vector`.
+abbrev pub entered : Cpu → List ℕ → ℕ → Bool → ℕ → Machine
+entered cpu memory return b vector =
+  jumped
+    (machine (record (push (push_address (machine cpu memory) return) (status cpu b)).cpu { i = true })
+      (push (push_address (machine cpu memory) return) (status cpu b)).memory)
+    (word (byte_at (push (push_address (machine cpu memory) return) (status cpu b)).memory vector)
+          (byte_at (push (push_address (machine cpu memory) return) (status cpu b)).memory (vector + 1)))
+    7
+
+abbrev pub brk : Cpu → List ℕ → Machine
+brk cpu memory = entered cpu memory ((cpu.pc + 2) % 65536) true 65534
+
+abbrev pub rti : Cpu → List ℕ → Cpu
+rti cpu memory = record (with_status (pulled (pulled (pulled cpu))) (top (pulled cpu) memory)) {
+  pc = word (top (pulled (pulled cpu)) memory) (top (pulled (pulled (pulled cpu))) memory);
+  cycles = cpu.cycles + 6 }

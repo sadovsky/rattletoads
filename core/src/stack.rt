@@ -1,0 +1,175 @@
+// The stack, JSR/RTS and BRK/RTI.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Modes as modes };
+ghost { use Rattle.hardware.specs.Stack as stack };
+
+/// Writes at $0100 + S, then decreases S.
+#[total]
+fn push(cpu: &mut Cpu, memory: &mut Memory, value: u8)
+    ensures state { cpu.new ≡ (stack.push (hw.machine cpu.old memory.old) value).cpu }
+    ensures written { memory.new ≡ (stack.push (hw.machine cpu.old memory.old) value).memory }
+{
+    memory[0x100 + cpu.s as usize] = value;
+    cpu.s = cpu.s.wrapping_sub(1);
+}
+
+/// Increases S, then reads $0100 + S.
+#[total]
+fn pull(cpu: &mut Cpu, memory: &Memory) -> u8
+    ensures state { cpu.new ≡ stack.pulled cpu.old }
+    ensures value { result ≡ stack.top (stack.pulled cpu.old) memory.now }
+{
+    cpu.s = cpu.s.wrapping_add(1);
+    memory[0x100 + cpu.s as usize]
+}
+
+/// The status byte, with bit 5 set and B as given.
+#[total]
+fn status(cpu: &Cpu, b: bool) -> u8
+    ensures { result ≡ stack.status cpu.now b }
+{
+    let mut p: u8 = 32;
+    if cpu.c { p += 1; }
+    if cpu.z { p += 2; }
+    if cpu.i { p += 4; }
+    if cpu.d { p += 8; }
+    if b { p += 16; }
+    if cpu.v { p += 64; }
+    if cpu.n { p += 128; }
+    p
+}
+
+/// C Z I D V N from a pulled status byte; bits 4 and 5 are ignored.
+#[total]
+fn set_status(cpu: &mut Cpu, p: u8)
+    ensures { cpu.new ≡ stack.with_status cpu.old p }
+{
+    cpu.c = p % 2 == 1;
+    cpu.z = p / 2 % 2 == 1;
+    cpu.i = p / 4 % 2 == 1;
+    cpu.d = p / 8 % 2 == 1;
+    cpu.v = p / 64 % 2 == 1;
+    cpu.n = p / 128 % 2 == 1;
+}
+
+/// Pushes a return address, high byte first.
+#[total]
+fn push_address(cpu: &mut Cpu, memory: &mut Memory, address: u16)
+    ensures state { cpu.new ≡ (stack.push_address (hw.machine cpu.old memory.old) address).cpu }
+    ensures written { memory.new ≡ (stack.push_address (hw.machine cpu.old memory.old) address).memory }
+{
+    push(cpu, memory, (address / 256) as u8);
+    push(cpu, memory, (address % 256) as u8);
+}
+
+#[total]
+pub fn pha(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (stack.pha cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (stack.pha cpu.old memory.old).memory }
+{
+    let a = cpu.a;
+    push(cpu, memory, a);
+    finish(cpu, 1, 3);
+}
+
+#[total]
+pub fn php(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (stack.php cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (stack.php cpu.old memory.old).memory }
+{
+    let p = status(cpu, true);
+    push(cpu, memory, p);
+    finish(cpu, 1, 3);
+}
+
+#[total]
+pub fn pla(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ stack.pla cpu.old memory.now }
+{
+    let value = pull(cpu, memory);
+    cpu.a = value;
+    set_zn(cpu, value);
+    finish(cpu, 1, 4);
+}
+
+#[total]
+pub fn plp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ stack.plp cpu.old memory.now }
+{
+    let p = pull(cpu, memory);
+    set_status(cpu, p);
+    finish(cpu, 1, 4);
+}
+
+/// JSR: the low operand byte is read before the pushes and the high one after them, as on the 6502.
+#[total]
+pub fn jsr(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (stack.jsr cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (stack.jsr cpu.old memory.old).memory }
+{
+    let low = operand(cpu, memory, 1);
+    let pc = cpu.pc;
+    let back = pc.wrapping_add(2);
+    push_address(cpu, memory, back);
+    let high = read(memory, pc.wrapping_add(2));
+    cpu.pc = word(low, high);
+    cpu.cycles = cpu.cycles + 6;
+}
+
+#[total]
+pub fn rts(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ stack.rts cpu.old memory.now }
+{
+    let low = pull(cpu, memory);
+    let high = pull(cpu, memory);
+    cpu.pc = word(low, high).wrapping_add(1);
+    cpu.cycles = cpu.cycles + 6;
+}
+
+/// Pushes the return address and the status, sets I and jumps through the vector.
+#[total]
+fn enter(cpu: &mut Cpu, memory: &mut Memory, back: u16, b: bool, vector: u16)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    requires { vector < 65535 }
+    ensures state { cpu.new ≡ (stack.entered cpu.old memory.old back b vector).cpu }
+    ensures written { memory.new ≡ (stack.entered cpu.old memory.old back b vector).memory }
+{
+    let p = status(cpu, b);
+    push_address(cpu, memory, back);
+    push(cpu, memory, p);
+    cpu.i = true;
+    cpu.pc = word(read(memory, vector), read(memory, vector + 1));
+    cpu.cycles = cpu.cycles + 7;
+}
+
+#[total]
+pub fn brk(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (stack.brk cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (stack.brk cpu.old memory.old).memory }
+{
+    let back = cpu.pc.wrapping_add(2);
+    enter(cpu, memory, back, true, 0xFFFE);
+}
+
+#[total]
+pub fn rti(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ stack.rti cpu.old memory.now }
+{
+    let p = pull(cpu, memory);
+    let low = pull(cpu, memory);
+    let high = pull(cpu, memory);
+    set_status(cpu, p);
+    cpu.pc = word(low, high);
+    cpu.cycles = cpu.cycles + 6;
+}

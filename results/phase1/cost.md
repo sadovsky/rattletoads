@@ -14,6 +14,7 @@ builds that refused the code; `attempts.md` has each one.
 | CMP CPX CPY AND ORA EOR BIT (40 opcodes) | about 4 min (09:57 to 09:59 UTC) | 6 s | 1 (BIT's mask goal, answered by hand) | 10 | 10 of 10 |
 | ASL LSR ROL ROR INC DEC INX INY DEX DEY (32 opcodes) | about 7 min (10:00 to 10:03 UTC) | 6 s | 2 (6 bit goals answered by hand; a nested tactic call) | 9 | 9 of 9 |
 | Flags, NOP, branches, JMP (18 opcodes) | about 7 min (10:04 to 10:07 UTC) | 6 s | 1 (test helper missed the cycle bound) | 7 | 7 of 7 |
+| Stack, JSR/RTS, BRK/RTI (8 opcodes; all 151 now in step) | about 7 min (10:07 to 10:11 UTC) | 7 s | 1 (two run-time test expectations wrong: $00 is now BRK; reset sets I) | 12 | 12 of 12 |
 
 The 256-arm `match` proved in seconds with the default tactic once each arm ends in `return`, so the
 dispatch-size risk noted in docs/toolchain.md has not appeared at this size.

@@ -1,0 +1,35 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `stack-pull` has goals that its tactic doesn't prove
+  --> core/src/stack.rt:21:1
+   |
+21 | fn pull(cpu: &mut Cpu, memory: &Memory) -> u8
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue (List ℕ); }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { memory-length : length args.memory.now ≡ 65536; memory-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.memory.now; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      element-memory : { value : ℕ; is : get_elem? args.memory.now (256 + fields_of-cpu.s) ≡ Some element-memory.value; }
+      ranges-memory : { value : element-memory.value < (2 ^ 8); }
+      end-cpu : args.cpu.new ≡ args.cpu.old
+    goal returns-clause-state, line 26 : ⟦cpu.new ≡ stack.pulled cpu.old⟧ where cpu = args.cpu
+    goal returns, line 26 : ⟦result ≡ stack.top (stack.pulled cpu.old) memory.now⟧ where cpu = args.cpu, memory = args.memory, result = element-memory.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use stack-pull-returns-clause-state-goal
+      pub stack-pull-returns-clause-state {𝓁} : stack-pull-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      stack-pull-returns-clause-state known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 7.362s, Critical Path: 7.09s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

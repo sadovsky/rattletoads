@@ -49,6 +49,7 @@ fn loads_and_transfers() {
 #[test]
 fn stops_at_an_unknown_opcode() {
     let mut memory = [0u8; 65536];
+    memory[0] = 0x02; // undocumented (KIL/JAM); $00 is BRK
     let mut cpu = reset();
     check(!step(&mut cpu, &mut memory));
     check(cpu.pc == 0 && cpu.cycles == 0);
@@ -221,4 +222,46 @@ fn branches_and_jumps() {
     memory[0x5000] = 0x38;
     let r = at(&mut memory, 0x5000, reset());
     check(r.c && r.pc == 0x5001 && r.cycles == 2);
+}
+
+#[test]
+fn stack_and_calls() {
+    let mut memory = [0u8; 65536];
+    // $8000: JSR $9000; $8003: BRK. $9000: PHP, PLA, RTS. BRK vector $A000: RTI target via stack.
+    memory[0x8000] = 0x20;
+    memory[0x8001] = 0x00;
+    memory[0x8002] = 0x90;
+    memory[0x9000] = 0x08; // PHP
+    memory[0x9001] = 0x68; // PLA
+    memory[0x9002] = 0x60; // RTS
+    memory[0x8003] = 0x00; // BRK
+    memory[0xFFFE] = 0x00;
+    memory[0xFFFF] = 0xA0;
+    memory[0xA000] = 0x40; // RTI
+    let mut cpu = reset();
+    cpu.pc = 0x8000;
+    cpu.s = 0xFD;
+    cpu.c = true;
+    cpu.i = false;
+    check(step(&mut cpu, &mut memory)); // JSR
+    check(cpu.pc == 0x9000 && cpu.s == 0xFB && memory[0x1FD] == 0x80 && memory[0x1FC] == 0x02);
+    check(cpu.cycles < 100);
+    check(step(&mut cpu, &mut memory)); // PHP: pushes C | B | bit 5 = $31
+    check(memory[0x1FB] == 0x31 && cpu.s == 0xFA);
+    check(cpu.cycles < 100);
+    check(step(&mut cpu, &mut memory)); // PLA
+    check(cpu.a == 0x31 && cpu.s == 0xFB);
+    check(cpu.cycles < 100);
+    check(step(&mut cpu, &mut memory)); // RTS
+    check(cpu.pc == 0x8003 && cpu.s == 0xFD);
+    check(cpu.cycles < 100);
+    check(step(&mut cpu, &mut memory)); // BRK
+    check(cpu.pc == 0xA000 && cpu.i && cpu.s == 0xFA && memory[0x1FD] == 0x80 && memory[0x1FC] == 0x05);
+    check(memory[0x1FB] == 0x31);
+    check(cpu.cycles < 100);
+    cpu.c = false;
+    cpu.i = false;
+    check(step(&mut cpu, &mut memory)); // RTI: back to $8005 with C restored
+    check(cpu.pc == 0x8005 && cpu.c && !cpu.i && cpu.s == 0xFD);
+    check(cpu.cycles == 6 + 3 + 4 + 6 + 7 + 6);
 }

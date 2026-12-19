@@ -16,7 +16,8 @@ archived under `results/`. Nothing else counts. Last updated 2026-12-19 (second 
 | CPU: CMP (8 modes), CPX, CPY (3 each); AND, ORA, EOR (8 each), BIT (2) | `spec/specs/Compare.antt`, `Logic.antt`, **awaiting human review** | `core/src/compare.rt`, `logic.rt`; BIT by masks | **Proved** 2026-12-19; BIT needed a handwritten proof (bit 6/7 masks, 10 lines) | 10 mutants refused (3 by the handwritten proof); run-time tests `compares`, `logic` | — |
 | CPU: ASL LSR ROL ROR (A and 4 memory modes), INC DEC (4 modes), INX INY DEX DEY | `spec/specs/Modify.antt`, `Modes.modify_cycles`, **awaiting human review** | `core/src/modify.rt` | **Proved** 2026-12-19; handwritten proofs for the carry masks and ROL/ROR's OR with the carry (lemmas `mask0`, `or1`, `or128`) | 9 mutants refused (3 by handwritten proofs); run-time test `modifies` | RMW dummy write not modeled (no effect with plain memory) |
 | CPU: CLC SEC CLI SEI CLV CLD SED, NOP, 8 branches, JMP abs and (ind) | `spec/specs/Flow.antt`, **awaiting human review** | `core/src/flow.rt` | **Proved** 2026-12-19 by the default tactic, no handwritten proof | 7 mutants refused; run-time test `branches_and_jumps` (backward page-crossing branch, not taken, taken, JMP ($30FF) wrap) | — |
-| CPU: other instructions | Not started | Not started | None | None | — |
+| CPU: PHA PLA PHP PLP, JSR RTS, BRK RTI | `spec/specs/Stack.antt`, **awaiting human review** | `core/src/stack.rt` | **Proved** 2026-12-19 by the default tactic | 12 mutants refused; run-time test `stack_and_calls` (JSR, PHP, PLA, RTS, BRK, RTI) | Interrupt and reset entry not yet wired in |
+| CPU: interrupts (NMI, IRQ) and reset entry | — | — | Not started | — | — |
 | Bus, RAM, NROM | Not started | Not started | None | None | — |
 | Interrupts | Not started | Not started | None | None | — |
 | PPU, APU, input | Not started | Not started | None | None | — |

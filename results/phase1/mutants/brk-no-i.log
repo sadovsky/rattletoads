@@ -1,0 +1,43 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `stack-enter` has goals that its tactic doesn't prove
+   --> core/src/stack.rt:140:1
+    |
+140 | fn enter(cpu: &mut Cpu, memory: &mut Memory, back: u16, b: bool, vector: u16)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue (List ℕ); back : ℕ; b : Bool; vector : ℕ; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63; vector < 65535⟧ where cpu = args.cpu, vector = args.vector
+      ranges : { memory-length : length args.memory.old ≡ 65536; memory-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.memory.old; back : args.back < (2 ^ 16); vector : args.vector < (2 ^ 16); }
+      status-p : { result : ℕ; ensures : { value : ⟦result ≡ stack.status cpu.now b⟧ where cpu = { now = args.cpu.old; }, b = args.b, result = status-p.result; }; range : status-p.result < (2 ^ 8); }
+      borrow-push_address : { new : List ℕ; }
+      borrow-push_address-2 : { new : Cpu-Value; }
+      push_address : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.push_address (hw.machine cpu.old memory.old) address).cpu; written : memory.new ≡ (stack.push_address (hw.machine cpu.old memory.old) address).memory⟧ where cpu = { old = args.cpu.old; new = borrow-push_address-2.new; }, memory = { old = args.memory.old; new = borrow-push_address.new; }, address = args.back; }
+      ranges-returned-memory : { memory-length; memory-items; }
+      borrow-push : { new : List ℕ; }
+      borrow-push-2 : { new : Cpu-Value; }
+      push : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.push (hw.machine cpu.old memory.old) value).cpu; written : memory.new ≡ (stack.push (hw.machine cpu.old memory.old) value).memory⟧ where cpu = { old = borrow-push_address-2.new; new = borrow-push-2.new; }, memory = { old = borrow-push_address.new; new = borrow-push.new; }, value = status-p.result; }
+      ranges-returned-memory-2 : { memory-length; memory-items; }
+      read : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-push.new; }, address = args.vector, result = read.result; }; range : read.result < (2 ^ 8); }
+      read-2 : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-push.new; }, address = args.vector + 1, result = read-2.result; }; range : read-2.result < (2 ^ 8); }
+      word-pc : { result : ℕ; ensures : { value : ⟦result ≡ modes.word low high⟧ where low = read.result, high = read-2.result, result = word-pc.result; }; range : word-pc.result < (2 ^ 16); }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : borrow-push-2.new ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      end-memory : args.memory.new ≡ borrow-push.new
+      end-cpu : args.cpu.new ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s word-pc.result fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n (fields_of-cpu.cycles + 7)
+    goal returns-clause-state, line 151 : ⟦cpu.new ≡ (stack.entered cpu.old memory.old back b vector).cpu⟧ where cpu = args.cpu, memory = args.memory, back = args.back, b = args.b, vector = args.vector
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use stack-enter-returns-clause-state-goal
+      pub stack-enter-returns-clause-state {𝓁} : stack-enter-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      stack-enter-returns-clause-state known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 7.208s, Critical Path: 6.88s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

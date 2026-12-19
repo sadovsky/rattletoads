@@ -1,0 +1,31 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `stack-php` has goals that its tactic doesn't prove
+  --> core/src/stack.rt:80:1
+   |
+80 | pub fn php(cpu: &mut Cpu, memory: &mut Memory)
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue (List ℕ); }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      ranges : { memory-length : length args.memory.old ≡ 65536; memory-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.memory.old; }
+      status-p : { result : ℕ; ensures : { value : ⟦result ≡ stack.status cpu.now b⟧ where cpu = { now = args.cpu.old; }, b = false, result = status-p.result; }; range : status-p.result < (2 ^ 8); }
+      borrow-push-2 : { new : Cpu-Value; }
+      push : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.push (hw.machine cpu.old memory.old) value).cpu; written : memory.new ≡ (stack.push (hw.machine cpu.old memory.old) value).memory⟧ where cpu = { old = args.cpu.old; new = borrow-push-2.new; }, memory = args.memory, value = status-p.result; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-push-2.new; new = args.cpu.new; }, size = 1, taken = 3; }; }
+    goal returns-clause-written, line 87 : ⟦memory.new ≡ (stack.php cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use stack-php-returns-clause-written-goal
+      pub stack-php-returns-clause-written {𝓁} : stack-php-returns-clause-written-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      stack-php-returns-clause-written known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 7.157s, Critical Path: 6.88s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

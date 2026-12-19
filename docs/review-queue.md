@@ -41,6 +41,11 @@ with the reviewer's name and date.
 | `Flow.antt` | `clc` … `sed`, `nop` | Set/clear one flag; NOP changes nothing; 1 byte, 2 cycles. |
 | `Flow.antt` | `after_branch`, `branch_target`, `other_page`, `branch` | Offset is a signed byte from the address after the branch. Not taken: +2, 2 cycles. Taken: 3 cycles, 4 if the target page differs from that of the address after the branch. |
 | `Flow.antt` | `jmp_absolute`, `same_page_next`, `jmp_indirect` | JMP abs 3 cycles; JMP (ind) 5 cycles, high byte read from the pointer's page (page-wrap bug). |
+| `Stack.antt` | `push`, `pulled`, `top` | Push writes $0100+S then S−1; pull S+1 then reads $0100+S. |
+| `Stack.antt` | `status`, `bit_of`, `with_status` | Pushed P: C Z I D B 1 V N (bit 0..7); B = 1 from PHP/BRK, 0 from NMI/IRQ. PLP/RTI ignore bits 4, 5. |
+| `Stack.antt` | `pha`, `php`, `pla`, `plp` | 3, 3, 4, 4 cycles; PLA sets Z, N. |
+| `Stack.antt` | `jsr_pushed`, `jsr`, `rts` | JSR pushes PC+2 high then low, 6 cycles; high operand byte read after the pushes (6502 cycle order). RTS pulls low, high, PC = that + 1, 6 cycles. |
+| `Stack.antt` | `entered`, `brk`, `rti` | BRK pushes PC+2 and P with B, sets I, PC = word at $FFFE, 7 cycles. RTI pulls P, then PC low, high, no +1, 6 cycles. |
 
 ### Modeling choices and trusted assumptions
 

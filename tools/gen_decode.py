@@ -21,7 +21,8 @@ IMPL = ROOT / "core" / "src" / "step.rt"
 SUPPORTED = {"LDA", "LDX", "LDY", "TAX", "TAY", "TXA", "TYA", "TSX", "TXS", "STA", "STX", "STY", "ADC", "SBC", "CMP", "CPX", "CPY", "AND", "ORA", "EOR", "BIT",
              "ASL", "LSR", "ROL", "ROR", "INC", "DEC", "INX", "INY", "DEX", "DEY",
              "CLC", "SEC", "CLI", "SEI", "CLV", "CLD", "SED", "NOP",
-             "BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ", "JMP"}
+             "BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ", "JMP",
+             "JSR", "RTS", "PHA", "PLA", "PHP", "PLP", "BRK", "RTI"}
 # Instructions without an operand mode whose implementation still reads (or writes) memory.
 USES_MEMORY = {"BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ", "JMP", "JSR", "RTS", "PHA", "PLA",
                "PHP", "PLP", "BRK", "RTI"}

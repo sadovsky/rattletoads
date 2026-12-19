@@ -15,3 +15,4 @@ Each failed `bazel build` of the CPU family, what it said, and what fixed it. Ti
 | 9 | 10:03 | //core:nes (shifts) | 6 open goals | Carries by masks (bit 7, bit 0) and ROL/ROR's OR with the carry, expected. Wrote lemmas `mask0`, `or1`, `or128` and six answers. |
 | 10 | 10:05 | //core:nes | refused | A tactic call inside another tactic's list; bound it with a typed `let`. ROL and ROR's carry goals were not in the compiler's suggestion list but exist; answered them too. |
 | 11 | 10:08 | //core:nes_test | refused | The new test helper `at` called step without showing `cycles < 2^63`; added `check(cpu.cycles < 100)`. |
+| 12 | 10:10 | //core:nes_test | 2 tests failed at run time | Both test expectations wrong, not the spec: `stops_at_an_unknown_opcode` used $00, now BRK (changed to $02); `stack_and_calls` expected PHP to push $31 but `reset()` sets I, so $35. |
