@@ -1,0 +1,18 @@
+# Thwaite: our proved replay (nes_frames ROM 5300 OUT thwaite.pads) against the cores, frame by frame, 2026-12-19T19:52:45Z
+# frames 5300 cycles 157834150
+$ gamecompare.py mesen thwaite.pads 5300
+mesen: 5300 frames; RAM equal in 5097, picture equal in 5294
+  RAM differs first at frames [6, 7, 8, 9, 10, 11, 12, 13]; addresses most often: $1F5:203 $001:1
+  picture differs first at ['0(61440 px)', '1(61440 px)', '2(61440 px)', '3(61440 px)', '4(61440 px)', '170(632 px)']
+$ gamecompare.py mesen thwaite.pads 5300 --ignore 1F0-1FF
+mesen: 5300 frames; RAM equal in 5299 (ignoring 1F0-1FF), picture equal in 5294
+  RAM differs first at frames [170]; addresses most often: $001:1
+  picture differs first at ['0(61440 px)', '1(61440 px)', '2(61440 px)', '3(61440 px)', '4(61440 px)', '170(632 px)']
+$ gamecompare.py nestopia thwaite.pads 5300
+nestopia: 5300 frames; RAM equal in 5094, picture equal in 5295
+  RAM differs first at frames [3, 5, 6, 7, 8, 9, 10, 11]; addresses most often: $1F5:203 $004:2 $185:2 $186:2 $199:2 $19A:2 $1FC:1 $003:1 $057:1 $001:1
+  picture differs first at ['1(61440 px)', '2(61440 px)', '3(61440 px)', '4(61440 px)', '170(626 px)']
+$ gamecompare.py nestopia thwaite.pads 5300 --ignore 1F0-1FF
+nestopia: 5300 frames; RAM equal in 5296 (ignoring 1F0-1FF), picture equal in 5295
+  RAM differs first at frames [5, 31, 170, 5251]; addresses most often: $004:2 $185:2 $186:2 $199:2 $19A:2 $003:1 $057:1 $001:1
+  picture differs first at ['1(61440 px)', '2(61440 px)', '3(61440 px)', '4(61440 px)', '170(626 px)']

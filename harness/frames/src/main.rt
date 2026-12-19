@@ -6,10 +6,13 @@
 //! Experiment options (RP7 fitting): `nes_frames ROM FRAMES OUT LINE DOT ODD CUT` starts the PPU at
 //! scanline LINE, dot DOT, odd frame if ODD is 1, and cuts frames when the scanline reaches CUT
 //! (default 240, as Replay.antt since RP8) instead.
+//! `nes_frames ROM FRAMES OUT PADS` instead runs from the proved `boot` with the proved replay step
+//! `frame` (Replay.antt): controller 1 holds PADS byte k (0 past the end) for frame k, exactly as a
+//! certificate replays it, and the picture and RAM are appended after each frame.
 
 #![targets("x86_64-linux")]
 
-use nes::{parse, power_on, ppu_power_on, read, tick, Bus, Memory};
+use nes::{boot, frame, parse, power_on, ppu_power_on, read, tick, Bus, Memory};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -44,6 +47,40 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    if words.len() == 4 {
+        let Ok(pads) = fs::read(&words[3]) else {
+            fail("error: can't read PADS");
+            return ExitCode::FAILURE;
+        };
+        let (mut cpu, mut memory) = boot(cart);
+        let mut out: Vec<u8> = Vec::new();
+        let mut done: u64 = 0;
+        let mut stopped = false;
+        while done < frames && cpu.cycles < 1 << 61 {
+            let k = done as usize;
+            let pad = if k < pads.len() { pads[k] } else { 0 };
+            if !frame(&mut cpu, &mut memory, pad) {
+                stopped = true;
+                break;
+            }
+            if let Memory::Nes(bus) = &memory {
+                out.extend_from_slice(&bus.ppu.frame);
+            }
+            let mut a: u16 = 0;
+            while a < 2048 {
+                out.push(read(&memory, a));
+                a += 1;
+            }
+            done += 1;
+        }
+        if fs::write(&words[2], &out).is_err() {
+            fail("error: can't write OUT");
+            return ExitCode::FAILURE;
+        }
+        let line = format!("frames {} cycles {}{}\n", done, cpu.cycles, if stopped { " (stopped: no boundary or unknown opcode)" } else { "" });
+        let _ = io::stdout().write_all(line.as_bytes());
+        return ExitCode::SUCCESS;
+    }
     let mut ppu = ppu_power_on();
     let mut cut: u16 = 240;
     if words.len() > 6 {

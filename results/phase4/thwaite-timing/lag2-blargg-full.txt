@@ -1,0 +1,64 @@
+INFO: Invocation ID: 34f1242e-2a44-4707-9f17-4cf31592232b
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/blargg:blargg_run (1 packages loaded, 0 targets configured)
+Analyzing: target //harness/blargg:blargg_run (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/blargg:blargg_run (1 packages loaded, 3 targets configured).
+INFO: Found 1 target...
+Target //harness/blargg:blargg_run up-to-date:
+  bazel-bin/harness/blargg/blargg_run
+INFO: Elapsed time: 0.497s, Critical Path: 0.15s
+INFO: 12 processes: 15 action cache hit, 2 disk cache hit, 5 internal, 5 linux-sandbox.
+INFO: Build completed successfully, 12 total actions
+INFO: 
+instr_test-v5/rom_singles/01-basics.nes              RESULT passed after 180900 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/02-implied.nes             RESULT unknown-opcode 1A at 03A0 after 642939 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/03-immediate.nes           RESULT unknown-opcode EB at 03A0 after 368104 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/04-zero_page.nes           RESULT unknown-opcode 04 at 03A0 after 670867 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/05-zp_xy.nes               RESULT unknown-opcode 14 at 03A0 after 1306960 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/06-absolute.nes            RESULT unknown-opcode 0C at 03A0 after 670955 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/07-abs_xy.nes              RESULT unknown-opcode 1C at 03A0 after 1732690 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/08-ind_x.nes               RESULT unknown-opcode 03 at 03A0 after 638812 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/09-ind_y.nes               RESULT unknown-opcode 13 at 03A0 after 638100 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/10-branches.nes            RESULT passed after 368800 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/11-stack.nes               RESULT passed after 1464900 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/12-jmp_jsr.nes             RESULT passed after 149600 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/13-rts.nes                 RESULT passed after 130200 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/14-rti.nes                 RESULT passed after 121800 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/15-brk.nes                 RESULT passed after 228200 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/16-special.nes             RESULT passed after 116200 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/official_only.nes                      RESULT rejected by the iNES parser
+instr_misc/rom_singles/01-abs_x_wrap.nes             RESULT passed after 94200 instructions, 0 resets; $6000=00, signature present
+instr_misc/rom_singles/02-branch_wrap.nes            RESULT passed after 102700 instructions, 0 resets; $6000=00, signature present
+instr_misc/rom_singles/03-dummy_reads.nes            RESULT passed after 561100 instructions, 0 resets; $6000=00, signature present
+instr_misc/rom_singles/04-dummy_reads_apu.nes        RESULT failed 2 after 532900 instructions, 0 resets; $6000=02, signature present
+instr_timing/rom_singles/1-instr_timing.nes          RESULT failed 5 after 197200 instructions, 0 resets; $6000=05, signature present
+instr_timing/rom_singles/2-branch_timing.nes         RESULT failed 1 after 765900 instructions, 0 resets; $6000=01, signature present
+cpu_interrupts_v2/rom_singles/1-cli_latency.nes      RESULT failed 3 after 168300 instructions, 0 resets; $6000=03, signature present
+cpu_interrupts_v2/rom_singles/2-nmi_and_brk.nes      RESULT failed 1 after 1093000 instructions, 0 resets; $6000=01, signature present
+cpu_interrupts_v2/rom_singles/3-nmi_and_irq.nes      RESULT failed 1 after 1315700 instructions, 0 resets; $6000=01, signature present
+cpu_interrupts_v2/rom_singles/4-irq_and_dma.nes      RESULT failed 1 after 728200 instructions, 0 resets; $6000=01, signature present
+cpu_interrupts_v2/rom_singles/5-branch_delays_irq.nes RESULT limit after 50000000 instructions, 0 resets; $6000=80, signature present
+cpu_exec_space/test_cpu_exec_space_apu.nes           RESULT failed 2 after 284200 instructions, 0 resets; $6000=02, signature present
+cpu_exec_space/test_cpu_exec_space_ppuio.nes         RESULT failed 5 after 284000 instructions, 0 resets; $6000=05, signature present
+cpu_dummy_reads/cpu_dummy_reads.nes                  RESULT rejected by the iNES parser
+cpu_dummy_writes/cpu_dummy_writes_oam.nes            RESULT unknown-opcode 0F at 002D after 1652455 instructions, 0 resets; $6000=80, signature present
+cpu_dummy_writes/cpu_dummy_writes_ppumem.nes         RESULT unknown-opcode 0F at 002B after 775209 instructions, 0 resets; $6000=80, signature present
+cpu_reset/ram_after_reset.nes                        RESULT passed after 3689600 instructions, 1 resets; $6000=00, signature present
+cpu_reset/registers.nes                              RESULT passed after 3733000 instructions, 1 resets; $6000=00, signature present
+branch_timing_tests/1.Branch_Basics.nes              RESULT limit after 50000000 instructions, 0 resets; $6000=00, signature absent
+branch_timing_tests/2.Backward_Branch.nes            RESULT limit after 50000000 instructions, 0 resets; $6000=00, signature absent
+branch_timing_tests/3.Forward_Branch.nes             RESULT limit after 50000000 instructions, 0 resets; $6000=00, signature absent
+cpu_timing_test6/cpu_timing_test.nes                 RESULT limit after 50000000 instructions, 0 resets; $6000=00, signature absent
+ppu_vbl_nmi/rom_singles/01-vbl_basics.nes            RESULT passed after 1705300 instructions, 0 resets; $6000=00, signature present
+ppu_vbl_nmi/rom_singles/02-vbl_set_time.nes          RESULT passed after 1771900 instructions, 0 resets; $6000=00, signature present
+ppu_vbl_nmi/rom_singles/03-vbl_clear_time.nes        RESULT passed after 1680800 instructions, 0 resets; $6000=00, signature present
+ppu_vbl_nmi/rom_singles/04-nmi_control.nes           RESULT passed after 324700 instructions, 0 resets; $6000=00, signature present
+ppu_vbl_nmi/rom_singles/05-nmi_timing.nes            RESULT failed 1 after 2286200 instructions, 0 resets; $6000=01, signature present
+ppu_vbl_nmi/rom_singles/06-suppression.nes           RESULT failed 1 after 2087300 instructions, 0 resets; $6000=01, signature present
+ppu_vbl_nmi/rom_singles/07-nmi_on_timing.nes         RESULT passed after 1898600 instructions, 0 resets; $6000=00, signature present
+ppu_vbl_nmi/rom_singles/08-nmi_off_timing.nes        RESULT failed 1 after 2338700 instructions, 0 resets; $6000=01, signature present
+ppu_vbl_nmi/rom_singles/09-even_odd_frames.nes       RESULT passed after 804500 instructions, 0 resets; $6000=00, signature present
+ppu_vbl_nmi/rom_singles/10-even_odd_timing.nes       RESULT failed 3 after 787500 instructions, 0 resets; $6000=03, signature present

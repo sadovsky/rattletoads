@@ -1,0 +1,15 @@
+# Replay certificate (spec/specs/Replay.antt, valid) for a third-party game: Thwaite by Damian Yerrick
+# (pinobatch), GPL-3.0, https://github.com/pinobatch/thwaite-nes commit 00e36745188bc165990f60eed6b093c3ce6ad0e3,
+# built with cc65 V2.19 (commit 555282497c3e) by games/thwaite/build.sh; thwaite.nes is not committed.
+# Predicate: gameHour ($03DE, from the build's thwaite.dbg) = 1, i.e. the first level (6:00) was survived
+# and the clock moved to 7:00. First true after 3428 frames from power-on (start state and frame boundary
+# as Replay.antt after RP8). Input: Start at frames 10-13 (title), then A on two frames of every eight
+# until frame 1495 (cutscene text, then firing at the crosshair). Check with:
+#   tools/verify-cert.sh games/thwaite/thwaite.cert
+rom thwaite.nes
+sha256 ee51cd9562f28195ba015d9857c6c4fc9bf67cdfb213e95f655e586b92195173
+pads thwaite.pads
+pads_sha256 333455020aec333af3ef7be2205a4b14f791070b096e2dd86dc37f874a132039
+frames 3428
+address 03DE
+value 01

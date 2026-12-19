@@ -1,0 +1,27 @@
+# Thwaite certificate checks, 2026-12-19T19:50:05Z, HEAD 94cbda6 + working tree
+$ tools/verify-cert.sh games/thwaite/thwaite.cert
+VALID
+exit 0
+$ nes_replay thwaite.nes thwaite.pads 3427 3DE 1
+INVALID
+$ nes_replay thwaite.nes thwaite.pads 3428 3DE 1
+VALID
+$ nes_replay thwaite.nes thwaite.pads 4000 3DE 1
+VALID
+$ nes_replay thwaite.nes thwaite.pads 3428 3DE 2   (wrong value)
+INVALID
+$ nes_replay thwaite.nes thwaite.pads 3128 3DA 41   (score 65 ($03DA = $41) right after the level reward)
+VALID
+$ nes_replay thwaite.nes thwaite.pads 3127 3DA 41   (one frame earlier)
+INVALID
+$ nes_replay thwaite.nes th-nostart.pads 3428 3DE 1   (no Start at the title)
+INVALID
+$ nes_replay thwaite.nes th-nostart.pads 6000 3DE 1   (no Start at the title)
+INVALID
+$ nes_replay thwaite.nes th-short.pads 6000 3DE 1   (trace cut at 200 frames: the game starts but nobody fires)
+VALID
+$ nes_replay th-mapper1.nes thwaite.pads 3428 3DE 1   (header says mapper 1: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one ROM bit changed)
+INVALID: SHA-256 of /tmp/claude-1000/s/296416753525/scratchpad/p7/thwaite.nes is 59350869db5ece093d9fa712d2fd40a65cbc2b5861780f2b7e8859f15301c94e, the certificate says ee51cd9562f28195ba015d9857c6c4fc9bf67cdfb213e95f655e586b92195173
+exit 1

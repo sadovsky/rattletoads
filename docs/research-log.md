@@ -383,3 +383,21 @@
     power-on dot.
   - No blargg ROM changed result; all 27 screen PNGs are identical.
   - Maze's certificate holds unchanged (same trace, same 1,216 frames).
+
+## 2026-12-19 — Third-party certificate: Thwaite
+
+- cc65 V2.19 and pinobatch's Thwaite (GPL-3.0, NROM-256) were built from source. A fresh clone gives
+  the same ROM sha256.
+- Frame by frame with input over 5,300 frames:
+  - Mesen agrees on RAM in 5,299 frames (stack page left out) and on the picture in 5,294.
+  - Nestopia agrees on RAM in 5,296.
+- **What the game found** (logged TG1-TG3, none changed):
+  - **TG1:** an NMI taken one instruction earlier than Mesen at frame 6. No start dot and no
+    NMI-lag/access-placement variant fits Thwaite and blargg's NMI tests together: 9 proved variants
+    tried, each breaking ppu_vbl_nmi 05, 06 or 08. A model limit (whole dots, accesses at the start of
+    the cycle).
+  - **TG2:** the power-on palette (zero in our model, a table in Mesen).
+  - **TG3:** the frame cut at an instruction boundary.
+- **Certificate:** `gameHour` = 1 after 3,428 frames (level 1 survived), from scripted play.
+  - Tamper tests as for Maze.
+  - Finding: the predicate also holds without firing, so a score predicate is the stronger statement.

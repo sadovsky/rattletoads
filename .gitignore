@@ -7,3 +7,6 @@ fixtures/
 # Maze: the ROM and build files are rebuilt by homebrew/maze/build.py (the certificate pins the SHA-256)
 homebrew/maze/build/
 homebrew/maze/maze.nes
+
+# Thwaite: built by games/thwaite/build.sh from pinned sources (the certificate pins the SHA-256)
+games/thwaite/thwaite.nes
