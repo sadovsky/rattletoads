@@ -1,0 +1,14 @@
+# Runs a raw 64 KiB 6502 memory image on the proved nes::step until a given PC, a trap (an instruction
+# that leaves PC unchanged, such as `jmp *` or `bne *`), an unknown opcode or a step limit. Used for
+# Klaus Dormann's 6502 functional test (tools/dormann.sh). I/O glue only; not proved.
+
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "run_binary",
+    proved = False,
+    deps = [
+        "//core:nes",
+        "@rattle//library/std",
+    ],
+)

@@ -1,0 +1,128 @@
+//! `run_binary IMAGE START STOP LIMIT WATCH` loads a 64 KiB memory image, sets PC = START (hex), and
+//! steps the proved `nes::step` until PC = STOP (hex), a trap, an unknown opcode, or LIMIT instructions.
+//! It prints one line: why it stopped, the state, the instruction count, and the byte at WATCH (hex).
+
+#![targets("x86_64-linux")]
+
+use nes::{step, Cpu};
+use std::fs;
+use std::io::{self, Write};
+use std::process::ExitCode;
+
+#[unconfined]
+fn main() -> ExitCode {
+    let Ok(mut arguments) = std::env::try_args() else {
+        fail("error: can't read the arguments as UTF-8");
+        return ExitCode::FAILURE;
+    };
+    arguments.next();
+    let words: Vec<String> = arguments.collect();
+    if words.len() != 5 {
+        fail("usage: run_binary IMAGE START STOP LIMIT WATCH");
+        return ExitCode::FAILURE;
+    }
+    let (Some(start), Some(stop), Some(watch)) = (parse_hex(&words[1]), parse_hex(&words[2]), parse_hex(&words[4])) else {
+        fail("error: START, STOP and WATCH are hex addresses");
+        return ExitCode::FAILURE;
+    };
+    let Ok(limit) = words[3].parse::<u64>() else {
+        fail("error: LIMIT is not a number");
+        return ExitCode::FAILURE;
+    };
+    let Ok(image) = fs::read(&words[0]) else {
+        fail("error: can't read the image");
+        return ExitCode::FAILURE;
+    };
+    if image.len() != 65536 {
+        fail("error: the image is not 64 KiB");
+        return ExitCode::FAILURE;
+    }
+    let mut memory = [0u8; 65536];
+    let mut k: usize = 0;
+    while k < 65536 {
+        memory[k] = image[k];
+        k += 1;
+    }
+    let mut cpu = Cpu {
+        a: 0, x: 0, y: 0, s: 0xFD, pc: start as u16,
+        c: false, z: false, i: true, d: false, v: false, n: false,
+        cycles: 0,
+    };
+    let mut count: u64 = 0;
+    let mut reason = String::from("limit");
+    while count < limit {
+        if cpu.pc as u64 == stop {
+            reason = String::from("reached");
+            break;
+        }
+        let before = cpu.pc;
+        if !step(&mut cpu, &mut memory) {
+            reason = String::from("unknown-opcode");
+            break;
+        }
+        count += 1;
+        if cpu.pc == before {
+            reason = String::from("trap");
+            break;
+        }
+    }
+    let mut out = reason;
+    out.push_str(" pc=");
+    hex(&mut out, cpu.pc as u64, 4);
+    out.push_str(" a=");
+    hex(&mut out, cpu.a as u64, 2);
+    out.push_str(" x=");
+    hex(&mut out, cpu.x as u64, 2);
+    out.push_str(" y=");
+    hex(&mut out, cpu.y as u64, 2);
+    out.push_str(" s=");
+    hex(&mut out, cpu.s as u64, 2);
+    out.push_str(&format!(" instructions={} cycles={} watch=", count, cpu.cycles));
+    hex(&mut out, memory[watch as usize] as u64, 2);
+    out.push('\n');
+    if io::stdout().write_all(out.as_bytes()).is_err() {
+        return ExitCode::FAILURE;
+    }
+    ExitCode::SUCCESS
+}
+
+#[unconfined]
+fn fail(text: &str) {
+    let _ = io::stderr().write_all(format!("{text}\n").as_bytes());
+}
+
+#[unconfined]
+fn parse_hex(text: &str) -> Option<u64> {
+    let bytes = text.as_bytes();
+    if bytes.len() == 0 || bytes.len() > 4 {
+        return None;
+    }
+    let mut value: u64 = 0;
+    let mut k: usize = 0;
+    while k < bytes.len() {
+        let b = bytes[k];
+        let digit = if b >= b'0' && b <= b'9' {
+            (b - b'0') as u64
+        } else if b >= b'A' && b <= b'F' {
+            (b - b'A' + 10) as u64
+        } else if b >= b'a' && b <= b'f' {
+            (b - b'a' + 10) as u64
+        } else {
+            return None;
+        };
+        value = value * 16 + digit;
+        k += 1;
+    }
+    Some(value)
+}
+
+#[unconfined]
+fn hex(out: &mut String, value: u64, digits: u32) {
+    let symbols = b"0123456789ABCDEF";
+    let mut k = digits;
+    while k > 0 {
+        k -= 1;
+        let digit = (value >> (4 * k)) & 15;
+        out.push(symbols[digit as usize] as char);
+    }
+}

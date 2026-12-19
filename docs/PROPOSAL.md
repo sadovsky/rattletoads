@@ -70,13 +70,16 @@ Exit criterion: reproducible compilation and proof checking of a small native ex
 
 ### Phase 1 — Verified CPU
 
-- [ ] Define independent CPU state and instruction semantics.
-- [ ] Implement fetch, decode, addressing modes and execution.
-- [ ] Begin with LDA, STA, ADC, SBC, branches and stack operations.
-- [ ] Expand to every documented opcode encoding.
-- [ ] Prove instruction-level equivalence and modeled cycle accounting.
-- [ ] Add reset, NMI and IRQ behavior.
-- [ ] Run nestest and suitable 6502 functional tests, accounting for NES-specific differences.
+- [x] Define independent CPU state and instruction semantics. (`spec/`; written by the same agent as
+      the implementation, so its independence rests on the human review it still awaits.)
+- [x] Implement fetch, decode, addressing modes and execution.
+- [x] Begin with LDA, STA, ADC, SBC, branches and stack operations.
+- [x] Expand to every documented opcode encoding. (151; undocumented opcodes are a later milestone.)
+- [x] Prove instruction-level equivalence and modeled cycle accounting. (Per-instruction cycles.)
+- [x] Add reset, NMI and IRQ behavior. (The entry sequences; when the CPU takes them is Phase 2–3.)
+- [x] Run nestest and suitable 6502 functional tests, accounting for NES-specific differences.
+      (nestest: all 5,004 states agree up to the first undocumented opcode. Klaus Dormann's
+      functional test: every binary test passes; its decimal tests do not apply to the 2A03.)
 
 Exit criterion: all documented encodings verified against the specification, with reference trace comparisons passing for supported behavior.
 

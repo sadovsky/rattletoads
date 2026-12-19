@@ -7,10 +7,11 @@
 *The emulator is proven. The Turbo Tunnel is still your problem. (Eventually.)*
 
 > [!IMPORTANT]
-> **Status: Phase 1, the CPU.** All 151 documented 6502 opcodes are proved: the compiled `step` meets
-> the spec in `spec/`, which still **awaits human review**. As an independent check, that step runs
-> nestest's 5,003 official-opcode instructions in step with nestest.log (PC, A, X, Y, P, S and cycles all
-> agree). When interrupts fire, the bus, PPU and APU are not written yet, so the tagline is the goal, not
+> **Status: Phase 1 (the CPU) done; Phase 2 starting.** All 151 documented 6502 opcodes and the
+> NMI/IRQ/reset entries are proved: the compiled `step` meets the spec in `spec/`, which still **awaits
+> human review**. As independent checks, that step runs nestest's 5,003 documented-opcode instructions
+> in step with nestest.log (PC, A, X, Y, P, S and cycles all agree), and passes every binary test of
+> Klaus Dormann's 6502 functional test. When interrupts fire, the bus, PPU and APU are not written yet, so the tagline is the goal, not
 > the current state. See [the verification matrix](docs/verification-matrix.md).
 
 Rattletoads asks whether an AI coding agent can implement, verify and optimize an emulator against an
@@ -154,8 +155,8 @@ and test ROMs look for mistakes in the specification itself. Neither replaces th
 
 ```mermaid
 flowchart LR
-    P0["Phase 0<br/>Toolchain<br/><b>done</b>"] --> P1["Phase 1<br/>Verified 2A03 CPU<br/><b>in progress</b>"]
-    P1 --> P2["Phase 2<br/>Headless NES, NROM"]
+    P0["Phase 0<br/>Toolchain<br/><b>done</b>"] --> P1["Phase 1<br/>Verified 2A03 CPU<br/><b>done</b>"]
+    P1 --> P2["Phase 2<br/>Headless NES, NROM<br/><b>in progress</b>"]
     P2 --> P3["Phase 3<br/>PPU and timing"]
     P3 --> P4["Phase 4<br/>Proof of Speedrun"]
     P4 --> P5["Phase 5<br/>Optimization"]
@@ -164,8 +165,9 @@ flowchart LR
 | Phase | State |
 |---|---|
 | 0. Toolchain feasibility | Compiler bootstrapped (4 h 43 min, largest process 7.3 GiB, on 16 shared cores). Probe crate **proved** by `bazel build //phase0`; broken variants are refused. Upstream's `cat` rechecked with AnTT alone. |
-| 1. Verified 2A03 CPU | All 151 documented opcodes, with decode and step: **proved** (a few short handwritten proofs for bit tricks), 81 mutants refused (all rerun on the final code), run-time tests pass. Differential check against nestest.log: all 5,004 states agree. NMI, IRQ and reset entries proved too. Spec awaiting human review. |
-| 2–5 | Not started. |
+| 1. Verified 2A03 CPU | All 151 documented opcodes, with decode and step: **proved** (a few short handwritten proofs for bit tricks), 81 mutants refused (all rerun on the final code), run-time tests pass. Differential checks: nestest.log, all 5,004 states agree; Dormann functional test, all binary tests pass (decimal tests do not apply). Undocumented opcodes out of scope for now. 68 min wall clock, 62 handwritten proof lines. NMI, IRQ and reset entries proved too. Spec awaiting human review. |
+| 2. Headless NES, NROM | Starting: the bus spec change is written down first (`docs/review-queue.md`). |
+| 3–5 | Not started. |
 
 ## What is here
 
@@ -179,6 +181,7 @@ flowchart LR
 | `spec/specs/` | The independent CPU spec in AnTT (crate `hardware`): state, addressing modes, every documented instruction, decode and step | Type-checked by the build; **awaiting human review** (`docs/review-queue.md`) |
 | `core/` | The CPU implementation (crate `nes`), whose contracts are the spec's steps | `bazel build //core:nes` (proved), `bazel test //core:nes_test`, `tools/mutants.sh core/mutants.txt` |
 | `core/proofs/` | The handwritten proofs (bit tricks: ADC's overflow, BIT's masks, shift carries) | `bazel build //core:nes` |
+| `harness/binary/` | Unproved I/O harness that runs a raw 64 KiB image (Dormann's functional test) on the proved `step` | `tools/dormann.sh` (fixture not committed) |
 | `harness/nestest/` | Unproved I/O harness that runs nestest.nes on the proved `step` and prints a trace | `tools/nestest.sh` (compares with nestest.log; fixtures not committed) |
 | `results/phase1/` | Failed attempts, cost per increment, mutant refusals, the nestest comparison | — |
 | `phase0/` | Probe crate: 8-bit add with carry, and a mirrored RAM read | `bazel build //phase0` (proved), `tools/phase0-mutants.sh` |
@@ -200,6 +203,7 @@ tools/phase0-mutants.sh                             # check that broken variants
 bazel build //core:nes && bazel test //core:nes_test  # prove and run the CPU so far
 for f in core/mutants*.txt; do tools/mutants.sh "$f"; done  # broken variants must be refused
 tools/nestest.sh                                    # nestest.nes vs nestest.log (downloads both, checks sha256)
+tools/dormann.sh                                    # Klaus Dormann's functional test, binary part
 tools/recheck-program.sh cat tests/programs/cat     # upstream's cat, rechecked with AnTT alone
 python3 tools/check_opcodes.py && python3 tools/gen_decode.py --check  # need no Rattle
 ```

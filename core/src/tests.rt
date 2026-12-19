@@ -290,3 +290,30 @@ fn interrupts_and_reset() {
     reset(&mut cpu, &memory);
     check(cpu.pc == 0x8000 && cpu.s == 0xF4 && cpu.i && cpu.cycles == 21);
 }
+
+#[test]
+fn flag_instructions() {
+    // CLI (not run by nestest), SEI, CLV, SED, CLD in a row.
+    let mut memory = [0u8; 65536];
+    let program: [u8; 5] = [0x58, 0x78, 0xB8, 0xF8, 0xD8];
+    let mut k = 0;
+    while k < 5 {
+        memory[k] = program[k];
+        k += 1;
+    }
+    let mut cpu = fresh();
+    cpu.v = true;
+    check(step(&mut cpu, &mut memory)); // CLI
+    check(!cpu.i && cpu.pc == 1 && cpu.cycles == 2);
+    check(step(&mut cpu, &mut memory)); // SEI
+    check(cpu.i);
+    check(cpu.cycles < 100);
+    check(step(&mut cpu, &mut memory)); // CLV
+    check(!cpu.v);
+    check(cpu.cycles < 100);
+    check(step(&mut cpu, &mut memory)); // SED
+    check(cpu.d);
+    check(cpu.cycles < 100);
+    check(step(&mut cpu, &mut memory)); // CLD
+    check(!cpu.d && cpu.pc == 5 && cpu.cycles == 10);
+}

@@ -17,6 +17,13 @@ builds that refused the code; `attempts.md` has each one.
 | Stack, JSR/RTS, BRK/RTI (8 opcodes; all 151 now in step) | about 4 min (10:07 to 10:11 UTC) | 7 s | 1 (two run-time test expectations wrong: $00 is now BRK; reset sets I) | 0 | 12 of 12 |
 | Differential nestest harness and opcodes.csv check | about 2 min (10:11 to 10:13 UTC) | 1 s harness build, under 1 s run | 0 | — | all 5,004 states agree |
 | NMI, IRQ, reset entries | about 1 min (10:14 to 10:15 UTC) | 6 s | 0 (test helper renamed to avoid a clash with `reset`) | 0 | 5 of 5 |
+| Dormann functional test harness, direct CLI/flag test | about 13 min (10:16 to 10:29 UTC) | 1 s harness build, 0.2 s run (26.8 M instructions) | 0 | — | all binary tests pass |
+
+**Phase 1 totals** (09:21 to 10:29 UTC, 2026-12-19): about 68 minutes of wall clock for 151 opcodes
+plus the NMI/IRQ/reset entries and two reference checks; 12 refused or failing attempts, all in
+`attempts.md`; 62 handwritten proof lines (`core/proofs/Lib.antt`, counting imports, without blank
+and comment lines); 81 mutants, all refused; 11 run-time tests. Not counted: the bootstrap (Phase 0)
+and the time the spec will take to review.
 
 The 256-arm `match` proved in seconds with the default tactic once each arm ends in `return`, so the
 dispatch-size risk noted in docs/toolchain.md has not appeared at this size.

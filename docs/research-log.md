@@ -107,3 +107,27 @@
   (the per-family numbers were added up wrongly). Rerunning every list on the final code found one
   stale mutant: `undefined-claims-known` edited the $00 arm, which is now BRK. It now edits $02 and is
   refused.
+
+## 2026-12-19 — Phase 1 exit
+
+- **Scope decision (lead):** stop at the 151 documented opcodes; PROPOSAL makes undocumented opcodes a
+  later milestone. The matrix marks them out of scope, and the nestest run ending at log line 5004
+  (the undocumented NOP $04) is the expected boundary.
+- **Second reference check: Klaus Dormann's 6502 functional test** (GPL-3.0, so redistributable, but
+  kept in gitignored fixtures like nestest). The prebuilt image has decimal tests enabled. They come
+  last, after test $29: the `sed` at $336D starts them. `harness/binary/` runs the unmodified image
+  from $0400 on the proved `step`. 26,764,007 instructions (84 M cycles, 0.2 s) reach $336D with
+  test_case = $2A, so tests $01 to $29 all passed in sequence; any failure would have trapped on a
+  `bne *`. As a control, running on toward the success trap stops at $3477, the first decimal ADC
+  check, as it must on a CPU without BCD. Reassembling with `disable_decimal = 1` would have meant
+  running the repository's Windows assembler; not done. The interrupt test needs a feedback I/O port
+  for IRQ/NMI and was not run; the entries are covered by proofs, mutants and a direct test instead.
+- **Direct tests for what nestest skips:** BRK/RTI (`stack_and_calls`), NMI/IRQ/reset
+  (`interrupts_and_reset`), CLI and the other flag ops (`flag_instructions`). 11 run-time tests.
+- **Phase 1 totals:** about 68 minutes of wall clock (09:21 to 10:29 UTC); 12 refused or failing
+  attempts, none a spec defect; 62 handwritten proof lines; 81 mutants, all refused. PROPOSAL's
+  Phase 1 boxes are ticked, each with its caveat; the largest is that the spec was written by the same
+  agent as the implementation and is unreviewed.
+- Next: Phase 2. First write down the memory-model change (plain 64 KiB to a bus with side effects)
+  in the review queue, then build on it while the Phase 1 proofs and the nestest comparison keep
+  passing.
