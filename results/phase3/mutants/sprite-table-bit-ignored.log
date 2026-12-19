@@ -72,7 +72,7 @@ error: `render-sprite_pixel` has goals that its tactic doesn't prove
         column-is : if-attribute-eq1-2.column ≡ column.result
       }
       ranges-if-attribute-eq1-2 : { column : if-attribute-eq1-2.column < (2 ^ 16); }
-      pattern_pixel : { result : ℕ; ensures : { value : ⟦result ≡ render.pattern_pixel image.now a k⟧ where image = args.image, a = if-height-eq16.address, k = if-attribute-eq1-2.column, result = pattern_pixel.result; }; range : pattern_pixel.result < (2 ^ 16); }
+      pattern_pixel : { result : ℕ; ensures : { value : ⟦result ≡ render.pattern_pixel ppu.now image.now a k × result < 4⟧ where ppu = args.ppu, image = args.image, a = if-height-eq16.address, k = if-attribute-eq1-2.column, result = pattern_pixel.result; }; range : pattern_pixel.result < (2 ^ 16); }
     goal returns, line 105 : ⟦result ≡ render.sprite_pixel ppu.now image.now i s x⟧ where ppu = args.ppu, image = args.image, i = args.i, s = args.s, x = args.x, result = pattern_pixel.result
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
@@ -85,6 +85,6 @@ error: `render-sprite_pixel` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 12.367s, Critical Path: 12.14s
+INFO: Elapsed time: 12.269s, Critical Path: 11.99s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

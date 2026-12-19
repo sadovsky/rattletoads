@@ -1,0 +1,56 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-chr_byte` has goals that its tactic doesn't prove
+   --> core/src/cartridge.rt:107:1
+    |
+107 | pub fn chr_byte(image: &Cartridge, offset: u16) -> u8
+    | ^
+      this-call : ThisCall
+      args : { image : RefValue cartridge-Cartridge-Value; offset : ℕ; }
+      requires : ⟦offset < 8192⟧ where offset = args.offset
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { offset : args.offset < (2 ^ 16); }
+      fields_of-image : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; is : args.image.now ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram; }
+      ranges-fields_of-image : { image-rom-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) fields_of-image.rom; image-prg_units : fields_of-image.prg_units < (2 ^ 8); }
+      invariant_of-image : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram
+      i : { result : ℕ; is : i.result ≡ (16 + (16384 * fields_of-image.prg_units)) + args.offset; range : i.result < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = fields_of-image.rom; }, result = len.result; }; range : len.result < (address_space target); }
+      if-i-len : { is : i.result < len.result; }
+      deref : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = fields_of-image.rom; }, result = deref.result; }; range-length : (2 * (length deref.result.now)) < (address_space target); range-items : EachItem ℕ (λ item. item < (2 ^ 8)) deref.result.now; }
+      -- no longer known: if-i-len, deref
+      if-i-len : { is : len.result ≤ i.result; }
+      deref-else-i-len : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = fields_of-image.rom; }, result = deref-else-i-len.result; }; range-length; range-items; }
+      -- no longer known: if-i-len, deref-else-i-len
+      if-i-len : { value : ℕ; branch :
+      | inl way
+        if-i-len : { is : i.result < len.result; }
+        deref : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = fields_of-image.rom; }, result = deref.result; }; range-length; range-items; }
+        element-value : { value : ℕ; is : get_elem? deref.result.now i.result ≡ Some element-value.value; }
+        ranges-value : { value : element-value.value < (2 ^ 8); }
+        value-is : if-i-len.value ≡ element-value.value
+      | inr way
+        if-i-len : { is : len.result ≤ i.result; }
+        deref-else-i-len : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = fields_of-image.rom; }, result = deref-else-i-len.result; }; range-length; range-items; }
+        element-value : { value : ℕ; is : get_elem? deref-else-i-len.result.now 16 ≡ Some element-value.value; }
+        ranges-value : { value : element-value.value < (2 ^ 8); }
+        value-is : if-i-len.value ≡ element-value.value
+      }
+      ranges-if-i-len : { value : if-i-len.value < (2 ^ 8); }
+    goal returns, line 112 : ⟦result ≡ cart.chr_byte image.now offset⟧ where image = args.image, offset = args.offset, result = if-i-len.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-chr_byte-returns-goal
+      pub cartridge-chr_byte-returns {𝓁} : cartridge-chr_byte-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-chr_byte-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.184s, Critical Path: 10.92s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -11,4 +11,7 @@ accepts-prg-3|/pub fn parse/,/^}/ s/if prg != 1 \&\& prg != 2 {/if prg != 1 \&\&
 length-without-chr|/pub fn parse/,/^}/ s/16384 \* (prg as usize) + 8192/16384 * (prg as usize)/
 mirroring-flipped|/pub fn parse/,/^}/ s/vertical: f6 % 2 == 1/vertical: f6 % 2 == 0/
 wrong-reason|/pub fn parse/,/^}/ s/return Err(Rejection::FourScreen);/return Err(Rejection::Trainer);/
-chr-at-prg|/pub fn chr_byte/,/^}/ s/image.rom\[16 + 16384 \* (image.prg_units as usize) + (offset as usize)\]/image.rom[16 + (offset as usize)]/
+chr-at-prg|/pub fn chr_byte/,/^}/ s/let i = 16 + 16384 \* (image.prg_units as usize) + (offset as usize);/let i = 16 + (offset as usize);/
+accepts-chr-2|/pub fn parse/,/^}/ s/if chr != 0 \&\& chr != 1 {/if chr > 2 {/
+chr-ram-flag-inverted|/pub fn parse/,/^}/ s/chr_ram: chr == 0/chr_ram: chr == 1/
+chr-past-end-reads-rom|/pub fn chr_byte/,/^}/ s/if i < image.rom.len() { image.rom\[i\] } else { 0 }/if i < image.rom.len() { image.rom[i] } else { image.rom[16] }/

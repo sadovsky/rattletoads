@@ -30,7 +30,7 @@ error: `render-sprite_found` has goals that its tactic doesn't prove
       -- `Prim.Native.Nat.◌%◌ (Rattle.hardware.specs.Render.oam_byte known.args.ppu.now known.args.i 2) 4` = `0`
       -- `Prim.Native.Nat.◌/◌ (Rattle.hardware.specs.Render.oam_byte known.args.ppu.now known.args.i 2) 32` = `0`, `std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.eqb known.args.i 0) 128 0` = `128`
       -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌/◌ known.oam_byte-attribute.result 32) 2` = `0`, `Prim.Native.Nat.◌%◌ known.oam_byte-attribute.result 4` = `0`
-      -- `Prim.Native.Nat.◌/◌ known.oam_byte-attribute.result 32` = `0`, `known.oam_byte-attribute.result` = `0`, `known.if-i-eq0.zero` = `128`, `known.sprite_pixel.result` = `0`, `known.args.ppu.now.oam` = `std.List.[]`, and 79 more terms
+      -- `Prim.Native.Nat.◌/◌ known.oam_byte-attribute.result 32` = `0`, `known.oam_byte-attribute.result` = `0`, `known.if-i-eq0.zero` = `128`, `known.sprite_pixel.result` = `0`, `known.args.ppu.now.oam` = `std.List.[]`, and 83 more terms
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -42,6 +42,6 @@ error: `render-sprite_found` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 11.587s, Critical Path: 11.30s
+INFO: Elapsed time: 11.343s, Critical Path: 11.11s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

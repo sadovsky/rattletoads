@@ -13,15 +13,15 @@ from Rattle.nes.crate.needs use
     modify-ror_value-returns-clause-byte-goal, modify-rol_value-returns-clause-out-goal,
     modify-ror_value-returns-clause-out-goal, timing-dots-loop-done-init-goal,
     timing-dots-loop-done-preserved-goal, timing-dma_copy-loop-i-init-goal, timing-dma_copy-loop-i-preserved-goal,
-    render-draw-loop-x-init-goal, render-draw-loop-x-preserved-goal, render-in_range_count-loop-i-init-goal,
-    render-in_range_count-loop-i-preserved-goal, render-sprite_scan-returns-then-not-seen-lt8-goal,
+    render-draw-loop-x-init-goal, render-draw-loop-x-preserved-goal, render-ninth-returns-then-seen-eq8-goal,
+    render-ninth-loop-i-preserved-goal, render-ninth-returns-goal, render-sprite_scan-returns-then-not-seen-lt8-goal,
     render-sprite_scan-returns-then-sprite_pixel-ne0-goal, render-sprite_scan-loop-i-preserved-goal,
     render-sprite_scan-returns-goal
 from Prim.Native.Nat use suc
 from Rattle.hardware.specs.Ppu use Ppu
 from Rattle.hardware.specs.Bus use Bus
 from Rattle.hardware.specs.Cartridge use Cartridge
-from Rattle.hardware.specs.Render use draw, in_range, in_range_count, put, sprite_found, sprite_pixel, sprite_scan
+from Rattle.hardware.specs.Render use draw, evaluated, in_range, ninth, put, sprite_found, sprite_pixel, sprite_scan
 from Rattle.hardware.specs.Timing use dot_step, dots, dma_byte, dma_copy
 
 -- Bit 7 of a byte is set exactly when the byte is at least 128.
@@ -139,14 +139,14 @@ pub draw-suc : (n : ℕ) → (p : Ppu) → (c : Cartridge) → (s : ℕ) → dra
 unfolding draw
 draw-suc n p c s = refl
 
-pub in_range_count-zero : (p : Ppu) → (s : ℕ) → in_range_count 0 p s ≡ 0
-unfolding in_range_count
-in_range_count-zero p s = refl
+pub ninth-zero : (i seen : ℕ) → (p : Ppu) → (s : ℕ) → ninth 0 i seen p s ≡ 64
+unfolding ninth
+ninth-zero i seen p s = refl
 
-pub in_range_count-suc : (n : ℕ) → (p : Ppu) → (s : ℕ) →
-  in_range_count (suc n) p s ≡ in_range_count n p s + cond (in_range p n s) 1 0
-unfolding in_range_count
-in_range_count-suc n p s = refl
+pub ninth-suc : (f i seen : ℕ) → (p : Ppu) → (s : ℕ) →
+  ninth (suc f) i seen p s ≡ cond (evaluated p i s) (cond (eqb seen 8) i (ninth f (i + 1) (seen + 1) p s)) (ninth f (i + 1) seen p s)
+unfolding ninth
+ninth-suc f i seen p s = refl
 
 pub sprite_scan-zero : (i seen : ℕ) → (p : Ppu) → (c : Cartridge) → (s x : ℕ) → sprite_scan 0 i seen p c s x ≡ 0
 unfolding sprite_scan
@@ -169,13 +169,6 @@ pub render-draw-loop-x-preserved {𝓁} : render-draw-loop-x-preserved-goal {�
 render-draw-loop-x-preserved known =
   grind_qf (draw-suc known.loop-x.x known.args.ppu.old known.args.image.now known.args.s)
 
-pub render-in_range_count-loop-i-init {𝓁} : render-in_range_count-loop-i-init-goal {𝓁}
-render-in_range_count-loop-i-init known = grind_qf (in_range_count-zero known.args.ppu.now known.args.s)
-
-pub render-in_range_count-loop-i-preserved {𝓁} : render-in_range_count-loop-i-preserved-goal {𝓁}
-render-in_range_count-loop-i-preserved known =
-  grind_qf (in_range_count-suc known.loop-i.i known.args.ppu.now known.args.s)
-
 pub render-sprite_scan-returns-then-not-seen-lt8 {𝓁} : render-sprite_scan-returns-then-not-seen-lt8-goal {𝓁}
 render-sprite_scan-returns-then-not-seen-lt8 known =
   grind_qf (sprite_scan-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now
@@ -194,3 +187,14 @@ render-sprite_scan-loop-i-preserved known =
 pub render-sprite_scan-returns {𝓁} : render-sprite_scan-returns-goal {𝓁}
 render-sprite_scan-returns known =
   grind_qf (sprite_scan-zero known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now known.args.s known.args.x)
+
+pub render-ninth-returns-then-seen-eq8 {𝓁} : render-ninth-returns-then-seen-eq8-goal {𝓁}
+render-ninth-returns-then-seen-eq8 known =
+  grind_qf (ninth-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.s)
+
+pub render-ninth-loop-i-preserved {𝓁} : render-ninth-loop-i-preserved-goal {𝓁}
+render-ninth-loop-i-preserved known =
+  grind_qf (ninth-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.s)
+
+pub render-ninth-returns {𝓁} : render-ninth-returns-goal {𝓁}
+render-ninth-returns known = grind_qf (ninth-zero known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.s)

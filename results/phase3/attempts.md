@@ -38,3 +38,15 @@ not stamped when they happened. The increment ran from 12:56:53 to about 13:07 U
 | 21 | //core:nes | open goals | `sprite_scan`'s returns and preserved goals need the defining equations: 2 lemmas plus 4 answers instantiating them at fuel `63 - i`; `draw` and `in_range_count` likewise (4 lemmas, 4 answers). |
 | 22 | //core:nes | name error | `◌-◌` not imported in `Lib.antt`. |
 | 23 | //core:nes_test | open goals | The new CHR test helper wrote into a `Vec` in a loop and lost its length; guarded the writes with `< rom.len()`. |
+
+## Increment 4: CHR RAM and the screen-reporting test ROMs
+
+| # | Target | Result | Cause and fix |
+|---|---|---|---|
+| 24 | //core:nes | open goal | `put`'s `returns` no longer closed once pattern reads depend on the PPU (CHR RAM); split out `pixel_of` and `hit_of` with the spec's `pixel_index`/`hit_at` in their contracts, plus bounds (`pattern_pixel` < 4, `bg_index` < 16). |
+| 25 | //core:nes_test | test failed | `ines_headers` expected CHR units 0 to be rejected; now it expects CHR units 2 rejected and 0 accepted as CHR RAM. |
+| 26 | blargg sprite_hit_tests | 9 of 11 failed | **Defect in my spec**: `status_after` set sprite 0 hit whenever `dot == hit_dot`, and `hit_dot = 0` (no hit) matched dot 0 of every visible line. Fixed in the spec (`0 < hit_dot`) and code; regression check in `renders_a_line`; mutant `hit-dot-zero-counts`. All 11 pass. |
+| 27 | blargg sprite_overflow_tests 2, 3 | failed #5 | **Defect in my spec**: overflow is set by the evaluation on line s, for the sprites with Y ≤ s < Y + h (drawn on s + 1); I had used the sprites drawn on line s, one line late, and dot 1. |
+| 28 | //core:nes | open goals | (expected) The new `ninth` loop needs an invariant and 2 lemmas + 3 answers (as `sprite_scan`); `dot_core` no longer closed with three chained status updates inline; moved them into `status_after` with its own contract. |
+| 29 | //core:nes_test | test failed | My `renders_a_line` dot count was one short (the PPU stands at dot 129 after processing dot 128); the model was right. |
+| 30 | blargg sprite_overflow_tests 3 | failed #12 | After the fix, checks 2-11 pass; #12 is most likely the unmodeled search bug (R-C). Not patched. |

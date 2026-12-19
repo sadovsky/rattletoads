@@ -3,7 +3,7 @@ file: core/src/render.rt
 target: //core:nes
 
 bit-order-reversed|/fn pattern_bit/,/^}/ s/\[128, 64, 32, 16, 8, 4, 2, 1\]/[1, 2, 4, 8, 16, 32, 64, 128]/
-planes-swapped|/fn pattern_pixel/,/^}/ s/pattern_bit(chr_byte(image, a), k) + 2 \* pattern_bit(chr_byte(image, a + 8), k)/2 * pattern_bit(chr_byte(image, a), k) + pattern_bit(chr_byte(image, a + 8), k)/
+planes-swapped|/fn pattern_pixel/,/^}/ s/pattern_bit(pattern_byte(ppu, image, a), k) + 2 \* pattern_bit(pattern_byte(ppu, image, a + 8), k)/2 * pattern_bit(pattern_byte(ppu, image, a), k) + pattern_bit(pattern_byte(ppu, image, a + 8), k)/
 no-prefetch-offset|/fn bg_column/,/^}/ s/ppu.v % 32 + 62 + /ppu.v % 32 + 64 + /
 fine-x-ignored|/fn bg_column/,/^}/ s/(x + ppu.x as u16) \/ 8/x \/ 8/
 no-nametable-wrap|/fn bg_table/,/^}/ s/(ppu.v \/ 1024 % 4 % 2 + bg_column(ppu, x) \/ 32) % 2/ppu.v \/ 1024 % 4 % 2/
@@ -20,16 +20,18 @@ sprite-palette-wrong|/fn sprite_found/,/^}/ s/16 + attribute % 4 \* 4/attribute 
 priority-bit-ignored|/fn sprite_found/,/^}/ s/ + attribute \/ 32 % 2 \* 64//
 nine-sprites-per-line|/fn sprite_scan/,/^}/ s/if !(seen < 8) {/if !(seen < 9) {/
 transparent-sprite-wins|/fn sprite_scan/,/^}/ s/if sprite_pixel(ppu, image, i, s, x) != 0 {/if true {/
-sprites-in-front-always|/fn put/,/^}/ s/} else if sprite \/ 64 % 2 == 1 {/} else if false {/
-hit-at-255|/fn put/,/^}/ s/ \&\& x != 255;/;/
-hit-without-background|/fn put/,/^}/ s/ \&\& background != 0 \&\& x != 255/ \&\& x != 255/
+sprites-in-front-always|/fn pixel_of/,/^}/ s/} else if sprite \/ 64 % 2 == 1 {/} else if false {/
+hit-at-255|/fn hit_of/,/^}/ s/ \&\& x != 255//
+hit-without-background|/fn hit_of/,/^}/ s/ \&\& background != 0 \&\& x != 255/ \&\& x != 255/
 hit-dot-one-early|/fn put/,/^}/ s/ppu.hit_dot = x + 1;/ppu.hit_dot = x;/
 colour-not-masked|/fn put/,/^}/ s/\[palette_index(16128 + index)\] % 64/[palette_index(16128 + index)] % 128/
-overflow-at-eight|/pub fn render_line/,/^}/ s/8 < in_range_count/7 < in_range_count/
-overflow-wrong-bit|/pub fn render_line/,/^}/ s/ppu.status \/ 64 \* 64 + 32 + ppu.status % 32/ppu.status \/ 128 * 128 + 64 + ppu.status % 64/
+overflow-at-eight|/fn ninth/,/^}/ s/if seen == 8 {/if seen == 7 {/
 hit-dot-not-reset|/pub fn render_line/,/^}/ s/ppu.hit_dot = 0;//
 coarse-x-no-switch|/fn increment_x/,/^}/ s/(1 - v \/ 1024 % 4 % 2)/(v \/ 1024 % 4 % 2)/
 coarse-y-30-no-switch|/fn increment_y/,/^}/ s/(v \/ 1024 % 4 + 2) % 4 \* 1024 + v % 32/v \/ 1024 % 4 * 1024 + v % 32/
 y-at-255|/pub fn scrolled/,/^}/ s/if d == 256 {/if d == 255 {/
 no-copy-x|/pub fn scrolled/,/^}/ s/} else if d == 257 {/} else if d == 1000 {/
 copy-y-on-visible-lines|/pub fn scrolled/,/^}/ s/} else if ppu.scanline == 261 \&\& !(d < 280)/} else if !(d < 280)/
+overflow-dot-off-by-one|/pub fn render_line/,/^}/ s/{ 129 + 2 \* (n - 8) }/{ 128 + 2 * (n - 8) }/
+overflow-drawn-range|/fn evaluated/,/^}/ s/!(s < y) \&\& s < y + height(ppu)/!(s < y + 1) \&\& s < y + 1 + height(ppu)/
+overflow-ignores-enable|/pub fn render_line/,/^}/ s/(ppu.mask \/ 8 % 2 == 1 || ppu.mask \/ 16 % 2 == 1) \&\& n < 64/n < 64/

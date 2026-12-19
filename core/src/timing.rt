@@ -42,21 +42,37 @@ pub fn dot_step(ppu: &mut Ppu, image: &Cartridge)
     dot_core(ppu);
 }
 
+/// The flags after the dot: vblank set or cleared, then sprite 0 hit, then overflow.
+#[total]
+fn status_after(ppu: &Ppu) -> u8
+    ensures { result ≡ timing.status_after ppu.now }
+{
+    let status = if ppu.scanline == 241 && ppu.dot == 1 && !ppu.suppress {
+        ppu.status % 128 + 128
+    } else if ppu.scanline == 261 && ppu.dot == 1 {
+        ppu.status % 32
+    } else {
+        ppu.status
+    };
+    let status = if ppu.scanline < 240 && ppu.hit_dot != 0 && ppu.dot == ppu.hit_dot {
+        status / 128 * 128 + 64 + status % 64
+    } else {
+        status
+    };
+    if ppu.scanline < 240 && ppu.overflow_dot != 0 && ppu.dot == ppu.overflow_dot {
+        status / 64 * 64 + 32 + status % 32
+    } else {
+        status
+    }
+}
+
 /// Flags, the NMI edge, v and the position.
 #[total]
 fn dot_core(ppu: &mut Ppu)
     ensures { ppu.new ≡ timing.dot_core ppu.old }
 {
     let vblank_dot = ppu.scanline == 241 && ppu.dot == 1;
-    let status = if vblank_dot && !ppu.suppress {
-        ppu.status % 128 + 128
-    } else if ppu.scanline == 261 && ppu.dot == 1 {
-        ppu.status % 32
-    } else if ppu.scanline < 240 && ppu.dot == ppu.hit_dot {
-        ppu.status / 128 * 128 + 64 + ppu.status % 64
-    } else {
-        ppu.status
-    };
+    let status = status_after(ppu);
     let line = status / 128 == 1 && ppu.ctrl / 128 == 1 && !(ppu.scanline == 241 && ppu.dot < 3);
     let skip = ppu.scanline == 261 && ppu.dot == 339 && ppu.odd && ppu.mask / 8 % 4 != 0;
     let wrap = ppu.dot == 340 || skip;

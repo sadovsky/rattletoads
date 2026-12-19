@@ -251,3 +251,29 @@
   on this machine are downloaded binaries, which the rules say not to run.
 - blargg with rendering on: the same 21 ROMs pass and the rest fail as before
   (`results/phase3/blargg-increment3.txt`).
+
+## 2026-12-19 — Phase 3 increment 4: CHR RAM, screen-reporting test ROMs, two spec defects
+
+- CHR RAM (CHR units 0, 8 KiB held in the PPU) went into the spec and the review queue (R5, R-F)
+  before the code. It made 27 more blargg ROMs runnable: vbl_nmi_timing, sprite_hit_tests,
+  sprite_overflow_tests, branch_timing_tests, cpu_timing_test6. They report only on screen, so
+  `tools/blargg-screen.sh` saves the proved PPU's frame for each and I read the results from the
+  frames (contact sheets in `results/phase3/frames/`).
+- **Defect 1 (mine, in `Timing.antt`).** Sprite 0 hit was set at dot 0 of every visible line,
+  because `hit_dot = 0` meant "no hit" and also matched dot 0. sprite_hit_tests 01 #4 ("should miss
+  when background rendering is off") found it. Fixed by requiring 0 < hit_dot; all 11 sprite_hit
+  ROMs pass.
+- **Defect 2 (mine, in `Render.antt`).** Overflow counted the sprites drawn on line s; hardware sets
+  it during the evaluation on line s, which looks for the sprites drawn on s + 1, at a dot that
+  depends on how many sprites it has looked at. sprite_overflow 2 #5 (Y = 239) and 3 #5 (too late)
+  found it. Fixed from NESdev's evaluation cycle description: the flag is set at dot 129 + 2·(n − 8)
+  for the ninth sprite in range at OAM index n. 2 now passes; 3 passes checks 2-11 and fails #12,
+  most likely because of the hardware search bug that the model leaves out (R-C), as 4.Obscure does.
+  Both defects passed the proof and the mutants: the code matched a wrong spec. Only the test ROMs
+  caught them, which is the case for independent checks.
+- Results: 25 of 27 screen ROMs pass, including all 7 vbl_nmi_timing (with even_odd_frames, while
+  ppu_vbl_nmi 10 still fails #3, T-G) and blargg's 16-second 6502 timing test. With the 21 earlier
+  ROMs that report at $6000, that makes 46 blargg ROMs passing.
+- Proof: CHR RAM made `put`'s goal too big for the default tactic. Splitting out `pixel_of` and
+  `hit_of`, whose contracts name the spec's `pixel_index` and `hit_at`, closed it. The new
+  evaluation loop needed an invariant, 2 lemmas and 3 answers.

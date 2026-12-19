@@ -348,7 +348,7 @@ fn rejected_as(rom: Vec<u8>, reason: u8) -> bool {
         Err(Rejection::FourScreen) => reason == 5,
         Err(Rejection::Mapper(m)) => reason == 6 && m == 0x41,
         Err(Rejection::PrgSize(n)) => reason == 7 && n == 3,
-        Err(Rejection::ChrSize(n)) => reason == 8 && n == 0,
+        Err(Rejection::ChrSize(n)) => reason == 8 && n == 2,
         Err(Rejection::WrongLength(n)) => reason == 9 && n == 24593,
     }
 }
@@ -370,8 +370,40 @@ fn ines_headers() {
     check(rejected_as(image(1, 1, 0x08, 0, size), 5));
     check(rejected_as(image(1, 1, 0x10, 0x40, size), 6));
     check(rejected_as(image(3, 1, 0, 0, size), 7));
-    check(rejected_as(image(1, 0, 0, 0, size), 8));
+    check(rejected_as(image(1, 2, 0, 0, size), 8));
     check(rejected_as(image(1, 1, 0, 0, size + 1), 9));
+    // CHR units 0: CHR RAM, and no CHR data in the file.
+    match parse(image(1, 0, 0, 0, 16 + 16384)) {
+        Ok(c) => check(c.chr_ram && !c.vertical),
+        Err(_) => check(false),
+    }
+    check(rejected_as(image(1, 0, 0, 0, size + 1), 9));
+}
+
+#[test]
+fn chr_ram() {
+    // A CHR RAM cartridge: $2007 writes to $0010 are stored and read back through the buffer.
+    let (mut memory, ok) = match parse(image(1, 0, 0, 0, 16 + 16384)) {
+        Ok(cart) => (Memory::Nes(Bus {
+            ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
+            pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0,
+        }), true),
+        Err(_) => (Memory::Flat([0u8; 65536]), false),
+    };
+    check(ok);
+    write(&mut memory, 0x2006, 0x00);
+    write(&mut memory, 0x2006, 0x10);
+    write(&mut memory, 0x2007, 0xA5);
+    write(&mut memory, 0x2007, 0x5A);
+    write(&mut memory, 0x2006, 0x00);
+    write(&mut memory, 0x2006, 0x10);
+    load(&mut memory, 0x2007); // fills the buffer
+    check(load(&mut memory, 0x2007) == 0xA5);
+    check(load(&mut memory, 0x2007) == 0x5A);
+    match &memory {
+        Memory::Nes(bus) => check(bus.ppu.chr_ram[16] == 0xA5 && bus.ppu.chr_ram[17] == 0x5A),
+        Memory::Flat(_) => check(false),
+    }
 }
 
 /// An NES bus around a blank 16 KiB-PRG image whose reset vector is $8000.
@@ -675,7 +707,9 @@ fn renders_a_line() {
     ppu.dot = 1;
     render_line(&mut ppu, &cart);
     check(ppu.frame[0] == 0x0F && ppu.frame[8] == 0x16 && ppu.frame[12] == 0x16 && ppu.hit_dot == 0);
-    check(ppu.status / 32 % 2 == 0);
+    // But line 0's evaluation finds them (drawn on line 1): the ninth, sprite 8, sets overflow at dot
+    // 129 + 2 (8 - 8).
+    check(ppu.overflow_dot == 129 && ppu.status / 32 % 2 == 0);
     // Line 1.
     ppu.scanline = 1;
     render_line(&mut ppu, &cart);
@@ -686,7 +720,7 @@ fn renders_a_line() {
     check(ppu.frame[row + 20] == 0x0F); // backdrop
     check(ppu.frame[row + 100] == 0x0F); // the ninth sprite is not drawn
     check(ppu.hit_dot == 13); // sprite 0 meets the background first at x = 12
-    check(ppu.status / 32 % 2 == 1); // nine sprites on the line: overflow
+    check(ppu.overflow_dot == 129);
     // Run the line's dots: sprite 0 hit is set at dot 13, not before.
     ppu.status = 0;
     ppu.dot = 1;
@@ -695,6 +729,19 @@ fn renders_a_line() {
     check(ppu.dot == 13 && ppu.status / 64 % 2 == 0);
     dots(&mut ppu, &cart, 1);
     check(ppu.status / 64 % 2 == 1);
-    // Coarse X moved on at dot 8 (v = 3).
-    check(ppu.v == 3);
+    // Overflow is set at dot 129, not 128.
+    dots(&mut ppu, &cart, 115);
+    check(ppu.dot == 129 && ppu.status / 32 % 2 == 0);
+    dots(&mut ppu, &cart, 1);
+    check(ppu.status / 32 % 2 == 1);
+    // Coarse X moved on at dots 8, 16, ..., 128 (v = 2 + 16).
+    check(ppu.v == 18);
+    // No hit on a line (hit_dot = 0): dot 0 must not set the flag (a defect found by blargg's
+    // sprite_hit_tests 01.basics #4).
+    ppu.scanline = 2;
+    ppu.dot = 0;
+    ppu.hit_dot = 0;
+    ppu.status = 0;
+    dots(&mut ppu, &cart, 1);
+    check(ppu.status / 64 % 2 == 0);
 }

@@ -7,14 +7,15 @@
 *The emulator is proven. The Turbo Tunnel is still your problem. (Eventually.)*
 
 > [!IMPORTANT]
-> **Status: Phase 1 (the CPU) done; Phase 2 (headless NES) nearly done.** The NES bus for NROM
-> cartridges (iNES parsing, RAM mirroring, controllers, PPU/APU as marked abstractions) and bounded
-> execution are proved as well; nestest agrees on the NES bus too. All 151 documented 6502 opcodes and the
-> NMI/IRQ/reset entries are proved: the compiled `step` meets the spec in `spec/`, which still **awaits
-> human review**. As independent checks, that step runs nestest's 5,003 documented-opcode instructions
-> in step with nestest.log (PC, A, X, Y, P, S and cycles all agree), and passes every binary test of
-> Klaus Dormann's 6502 functional test. When interrupts fire, the bus, PPU and APU are not written yet, so the tagline is the goal, not
-> the current state. See [the verification matrix](docs/verification-matrix.md).
+> **Status: Phases 1-2 done; Phase 3 (PPU and timing) at its exit criterion.** The CPU, the NROM
+> bus, the PPU registers and memory (with CHR RAM), CPU/PPU timing (dots, vblank, NMI, OAM DMA, the
+> system step) and rendering (background, sprites, sprite 0 hit, overflow) are proved against the spec
+> in `spec/`, which still **awaits human review**. Independent checks: nestest (5,004 states) and
+> Klaus Dormann's functional test agree; 46 of blargg's test ROMs pass, among them all of
+> vbl_nmi_timing and sprite_hit_tests and 9 of 10 ppu_vbl_nmi, reading results from the proved
+> frame buffer where a ROM reports only on screen. Not modeled: the APU, mappers other than NROM,
+> unofficial opcodes, dummy bus cycles. So the tagline is still the goal, not the current state. See
+> [the verification matrix](docs/verification-matrix.md).
 
 Rattletoads asks whether an AI coding agent can implement, verify and optimize an emulator against an
 independently written model of the hardware, and what the proofs cost relative to ordinary
@@ -227,7 +228,8 @@ flowchart LR
 | 0. Toolchain feasibility | **Done** (all six boxes). Compiler bootstrapped (4 h 43 min, largest process 7.3 GiB, on 16 shared cores). Probe crate **proved** by `bazel build //phase0`; broken variants are refused. Upstream's `cat` rechecked with AnTT alone. Not done: rechecking the compiler itself (needs 33 GB, this machine has 23 GiB), rechecking our own crates (needs a binary with a claim), and the bootstrap script's resume path (never exercised). |
 | 1. Verified 2A03 CPU | All 151 documented opcodes, with decode and step: **proved** (a few short handwritten proofs for bit tricks), 81 mutants refused (all rerun on the final code), run-time tests pass. Differential checks: nestest.log, all 5,004 states agree; Dormann functional test, all binary tests pass (decimal tests do not apply). Undocumented opcodes out of scope for now. 68 min wall clock, 62 handwritten proof lines. NMI, IRQ and reset entries proved too. Spec awaiting human review. |
 | 2. Headless NES, NROM | iNES parsing with explicit rejection, the memory model change (flat or NES bus, read side effects by `touch`), the NROM bus with RAM mirroring and controllers, PPU/APU marked abstractions, PRG RAM at $6000, power-on and bounded `run`: **proved**, 30 new mutants refused (111 in all). nestest agrees on the NES bus (ROM via the proved parser); traces are reproducible. blargg's CPU test ROMs: 12 pass, and instr_test's official-opcode checks all pass; the rest need the PPU, APU, interrupts or other mappers (`results/phase2/blargg.md`). A full ordered bus-access trace is deferred to Phase 3's cycle-level bus. Costs per phase: `docs/phase-summary.md`. |
-| 3–5 | Not started. |
+| 3. PPU and timing | PPU registers, VRAM/palette/OAM, CHR RAM; dots, vblank, NMI (edge and the 2-dot lag), odd-frame skip, OAM DMA, the system step `tick` (each instruction's data access on its cycle); rendering to a 256x240 frame buffer: **proved**, 194 mutants refused in all (rerun on the final code). blargg: 21 ROMs that report at $6000 pass, and 25 of 27 that report on screen (results read from the proved frames). Open: ppu_vbl_nmi 10 #3 (odd-frame skip, T-G), sprite_overflow 3 #12 and 4 #2 (unmodeled hardware search bug). Two defects in my own spec found by these ROMs and fixed. Not done: a cycle-level bus trace (dummy reads/writes are not modeled). `results/phase3/`. |
+| 4–5 | Not started. |
 
 ## What is here
 

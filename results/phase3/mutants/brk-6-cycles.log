@@ -51,6 +51,6 @@ error: `timing-base_cycles` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 11.307s, Critical Path: 11.01s
+INFO: Elapsed time: 10.409s, Critical Path: 10.13s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

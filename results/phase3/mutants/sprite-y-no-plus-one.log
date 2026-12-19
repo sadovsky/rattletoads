@@ -51,6 +51,6 @@ error: `render-in_range` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 11.774s, Critical Path: 11.48s
+INFO: Elapsed time: 11.121s, Critical Path: 10.88s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

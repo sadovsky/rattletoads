@@ -1,109 +1,47 @@
 INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
 ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
-error: `render-put` has goals that its tactic doesn't prove
-   --> core/src/render.rt:153:1
+error: `render-hit_of` has goals that its tactic doesn't prove
+   --> core/src/render.rt:170:1
     |
-153 | fn put(ppu: &mut Ppu, image: &Cartridge, s: u16, x: u16)
+170 | fn hit_of(ppu: &Ppu, image: &Cartridge, s: u16, x: u16, background: u16, sprite: u16) -> bool
     | ^
       this-call : ThisCall
-      args : { ppu : MutValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; x : ℕ; }
-      requires : ⟦s < 240 × x < 256⟧ where s = args.s, x = args.x
-      target : Target
-      target-width : address_space target ≡ 2 ^ usize_bits
-      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
-      ranges : { s : args.s < (2 ^ 16); x : args.x < (2 ^ 16); }
-      bg_index-background : { result : ℕ; ensures : { value : ⟦result ≡ render.bg_index ppu.now image.now x⟧ where ppu = { now = args.ppu.old; }, image = args.image, x = args.x, result = bg_index-background.result; }; range : bg_index-background.result < (2 ^ 16); }
-      sprite_at-sprite : { result : ℕ; ensures : { value : ⟦result ≡ render.sprite_at ppu.now image.now s x⟧ where ppu = { now = args.ppu.old; }, image = args.image, s = args.s, x = args.x, result = sprite_at-sprite.result; }; range : sprite_at-sprite.result < (2 ^ 16); }
-      if-sprite-eq0 : { index : ℕ; branch :
+      args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; x : ℕ; background : ℕ; sprite : ℕ; }
+      requires : ⟦background ≡ render.bg_index ppu.now image.now x × sprite ≡ render.sprite_at ppu.now image.now s x⟧ where ppu = args.ppu, image = args.image, s = args.s, x = args.x, background = args.background, sprite = args.sprite
+      ranges : { s : args.s < (2 ^ 16); x : args.x < (2 ^ 16); background : args.background < (2 ^ 16); sprite : args.sprite < (2 ^ 16); }
+      after-if-sprite-eq1 : { value : Bool; branch :
       | inl way
-        if-sprite-eq0 : { is : sprite_at-sprite.result % 64 ≡ 0; }
-        index-is : if-sprite-eq0.index ≡ bg_index-background.result
-      | inr way
-        if-sprite-eq0 : { is : ¬ (sprite_at-sprite.result % 64 ≡ 0); }
-        if-background-eq0 : { index : ℕ; branch :
-        | inl way
-          if-background-eq0 : { is : bg_index-background.result ≡ 0; }
-          index : { result : ℕ; is : index.result ≡ sprite_at-sprite.result % 64; range : index.result < (2 ^ 16); }
-          index-is : if-background-eq0.index ≡ index.result
-        | inr way
-          if-background-eq0 : { is : ¬ (bg_index-background.result ≡ 0); }
-          if-sprite-eq1 : { index : ℕ; branch :
-          | inl way
-            if-sprite-eq1 : { is : (sprite_at-sprite.result / 64) % 2 ≡ 1; }
-            index-is : if-sprite-eq1.index ≡ bg_index-background.result
-          | inr way
-            if-sprite-eq1 : { is : ¬ ((sprite_at-sprite.result / 64) % 2 ≡ 1); }
-            index : { result : ℕ; is : index.result ≡ sprite_at-sprite.result % 64; range : index.result < (2 ^ 16); }
-            index-is : if-sprite-eq1.index ≡ index.result
-          }
-          ranges-if-sprite-eq1 : { index : if-sprite-eq1.index < (2 ^ 16); }
-          index-is : if-background-eq0.index ≡ if-sprite-eq1.index
-        }
-        ranges-if-background-eq0 : { index : if-background-eq0.index < (2 ^ 16); }
-        index-is : if-sprite-eq0.index ≡ if-background-eq0.index
-      }
-      ranges-if-sprite-eq0 : { index : if-sprite-eq0.index < (2 ^ 16); }
-      palette_index : { result : ℕ; ensures : { value : ⟦result ≡ video.palette_index a × result < 32⟧ where a = 16128 + if-sprite-eq0.index, result = palette_index.result; }; range : palette_index.result < (address_space target); }
-      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot; }
-      ranges-fields_of-ppu : { ppu-ctrl : fields_of-ppu.ctrl < (2 ^ 8); ppu-mask : fields_of-ppu.mask < (2 ^ 8); ppu-status : fields_of-ppu.status < (2 ^ 8); ppu-oam_addr : fields_of-ppu.oam_addr < (2 ^ 8); ppu-oam-length : length fields_of-ppu.oam ≡ 256; ppu-oam-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.oam; ppu-v : fields_of-ppu.v < (2 ^ 16); ppu-t : fields_of-ppu.t < (2 ^ 16); ppu-x : fields_of-ppu.x < (2 ^ 8); ppu-buffer : fields_of-ppu.buffer < (2 ^ 8); ppu-latch : fields_of-ppu.latch < (2 ^ 8); ppu-vram-length : length fields_of-ppu.vram ≡ 2048; ppu-vram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.vram; ppu-palette-length : length fields_of-ppu.palette ≡ 32; ppu-palette-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.palette; ppu-scanline : fields_of-ppu.scanline < (2 ^ 16); ppu-dot : fields_of-ppu.dot < (2 ^ 16); ppu-frame-length : length fields_of-ppu.frame ≡ 61440; ppu-frame-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.frame; ppu-hit_dot : fields_of-ppu.hit_dot < (2 ^ 16); }
-      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot
-      element-ppu-palette : { value : ℕ; is : get_elem? fields_of-ppu.palette palette_index.result ≡ Some element-ppu-palette.value; }
-      ranges-ppu-palette : { value : element-ppu-palette.value < (2 ^ 8); }
-      colour : { result : ℕ; is : colour.result ≡ element-ppu-palette.value % 64; range : colour.result < (2 ^ 8); }
-      after-if-sprite-eq1 : { hit : Bool; branch :
-      | inl way
-        if-sprite-eq1-2 : { is : sprite_at-sprite.result / 128 ≡ 1; }
-        if-sprite-ne0 : { is : ¬ (sprite_at-sprite.result % 64 ≡ 0); }
+        if-sprite-eq1 : { is : args.sprite / 128 ≡ 1; }
+        if-sprite-ne0 : { is : ¬ (args.sprite % 64 ≡ 0); }
         if-x-ne255 : { is : ¬ (args.x ≡ 255); }
-        hit-is : after-if-sprite-eq1.hit ≡ true
+        value-is : after-if-sprite-eq1.value ≡ true
       | inr way
         not-then-sprite-eq1 : { branch :
         | inl way
-          if-sprite-eq1-2 : { is : ¬ (sprite_at-sprite.result / 128 ≡ 1); }
+          if-sprite-eq1 : { is : ¬ (args.sprite / 128 ≡ 1); }
         | inr (inl way)
-          if-sprite-eq1-2 : { is : sprite_at-sprite.result / 128 ≡ 1; }
-          if-sprite-ne0 : { is : sprite_at-sprite.result % 64 ≡ 0; }
+          if-sprite-eq1 : { is : args.sprite / 128 ≡ 1; }
+          if-sprite-ne0 : { is : args.sprite % 64 ≡ 0; }
         | inr (inr way)
-          -- as in the way before, through if-sprite-eq1-2
-          if-sprite-ne0 : { is : ¬ (sprite_at-sprite.result % 64 ≡ 0); }
+          -- as in the way before, through if-sprite-eq1
+          if-sprite-ne0 : { is : ¬ (args.sprite % 64 ≡ 0); }
           if-x-ne255 : { is : args.x ≡ 255; }
         }
-        hit-is : after-if-sprite-eq1.hit ≡ false
+        value-is : after-if-sprite-eq1.value ≡ false
       }
-      element-ppu-frame : { value : ℕ; is : get_elem? fields_of-ppu.frame ((args.s * 256) + args.x) ≡ Some element-ppu-frame.value; }
-      if-hit_dot-eq0 : { is : fields_of-ppu.hit_dot ≡ 0; }
-      if-hit : { is : after-if-sprite-eq1.hit ≡ true; }
-      -- no longer known: if-hit_dot-eq0, if-hit
-      after-if-hit_dot-eq0 : { ppu-hit_dot : ℕ; branch :
-      | inl way
-        if-hit_dot-eq0 : { is : fields_of-ppu.hit_dot ≡ 0; }
-        if-hit : { is : after-if-sprite-eq1.hit ≡ true; }
-        ppu-hit_dot-is : after-if-hit_dot-eq0.ppu-hit_dot ≡ args.x + 1
-      | inr way
-        not-then-hit_dot-eq0 : { branch :
-        | inl way
-          if-hit_dot-eq0 : { is : ¬ (fields_of-ppu.hit_dot ≡ 0); }
-        | inr way
-          if-hit_dot-eq0 : { is : fields_of-ppu.hit_dot ≡ 0; }
-          if-hit : { is : after-if-sprite-eq1.hit ≡ false; }
-        }
-        ppu-hit_dot-is : after-if-hit_dot-eq0.ppu-hit_dot ≡ fields_of-ppu.hit_dot
-      }
-      ranges-after-if-hit_dot-eq0 : { ppu-hit_dot : after-if-hit_dot-eq0.ppu-hit_dot < (2 ^ 16); }
-      end-ppu : args.ppu.new ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress (set fields_of-ppu.frame ((args.s * 256) + args.x) colour.result) after-if-hit_dot-eq0.ppu-hit_dot
-    goal returns, line 173 : ⟦ppu.new ≡ render.put ppu.old image.now s x⟧ where ppu = args.ppu, image = args.image, s = args.s, x = args.x
+    goal returns, line 174 : ⟦result ≡ render.hit_at ppu.now image.now s x⟧ where ppu = args.ppu, image = args.image, s = args.s, x = args.x, result = after-if-sprite-eq1.value
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
       mod proofs ⦃this_target : ThisTarget⦄ where
-      from Rattle.nes.crate.needs use render-put-returns-goal
-      pub render-put-returns {𝓁} : render-put-returns-goal {𝓁}
+      from Rattle.nes.crate.needs use render-hit_of-returns-goal
+      pub render-hit_of-returns {𝓁} : render-hit_of-returns-goal {𝓁}
       -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
-      render-put-returns known = grind_qf
+      render-hit_of-returns known = grind_qf
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 15.176s, Critical Path: 14.93s
+INFO: Elapsed time: 14.813s, Critical Path: 14.53s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

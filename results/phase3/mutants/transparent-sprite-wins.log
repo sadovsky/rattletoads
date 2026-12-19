@@ -40,6 +40,6 @@ error: `render-sprite_scan` has goals that its tactic doesn't prove
 found 2 errors
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 11.860s, Critical Path: 11.57s
+INFO: Elapsed time: 11.249s, Critical Path: 10.96s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

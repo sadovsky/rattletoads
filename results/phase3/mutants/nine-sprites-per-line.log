@@ -2,32 +2,32 @@ INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
 ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: module `Rattle.nes.crate.needs` has no `render-sprite_scan-returns-then-not-seen-lt8-goal` that can be named from here (did you mean `render-sprite_scan-returns-then-not-seen-lt9-goal`?)
-  --> core/proofs/Lib.antt:17:50
+  --> core/proofs/Lib.antt:17:68
    |
-17 |     render-in_range_count-loop-i-preserved-goal, render-sprite_scan-returns-then-not-seen-lt8-goal,
-   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |     render-ninth-loop-i-preserved-goal, render-ninth-returns-goal, render-sprite_scan-returns-then-not-seen-lt8-goal,
+   |                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
-   --> core/proofs/Lib.antt:186:3
+   --> core/proofs/Lib.antt:179:3
     |
-186 |   grind_qf (sprite_scan-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now
+179 |   grind_qf (sprite_scan-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now
     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
       it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `get_or {A = ℕ} (8 ∷ 4 ∷ 2 ∷ 1 ∷ [])`. By the other facts alone, the goal fails, where it asks for
         `render-sprite_scan-ensures-as-written {𝓁} record {} known.this-call known.args.ppu known.args.image known.args.s known.args.x known.sprite_found.result`
       at `sprite_scan 64 0 0 known.args.ppu.now known.args.image.now known.args.s known.args.x` = `0`, `known.sprite_found.result` = `18`, `known.args.s` = `1`, `known.args.x` = `0`, `known.loop-i.i`
-      = `8`, `63 - known.loop-i.i` = `55`, `known.loop-i.seen` = `8`, `compare (known.args.ppu.now.ctrl / 32 % 2) 1` = `lt`, `eqb (known.args.ppu.now.ctrl / 32 % 2) 1` = `false`, `height known.args.ppu.now` = `8`, `compare (suc known.loop-i.seen) 8` = `gt`, `ltb known.loop-i.seen 8` = `false`, and 100 more terms
+      = `8`, `63 - known.loop-i.i` = `55`, `known.loop-i.seen` = `8`, `compare (known.args.ppu.now.ctrl / 32 % 2) 1` = `lt`, `eqb (known.args.ppu.now.ctrl / 32 % 2) 1` = `false`, `height known.args.ppu.now` = `8`, `compare (suc known.loop-i.seen) 8` = `gt`, `ltb known.loop-i.seen 8` = `false`, and 119 more terms
       these don't unfold here, and an `unfolding` line may name them: `sprite_scan`
       (to paste this, add: from Prim.Native.Nat use compare, gt, lt; from Rattle.hardware.specs.Render use height; from Rattle.nes.crate.contracts use render-sprite_scan-ensures-as-written; from RattleGenerated.Prelude use [], false, ◌∷◌; from RattleLanguage.Target use Target; from native.List use get_or)
 error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
-   --> core/proofs/Lib.antt:191:3
+   --> core/proofs/Lib.antt:184:3
     |
-191 |   grind_qf (sprite_scan-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now
+184 |   grind_qf (sprite_scan-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now
     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
       it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `record {if-in_range : record {is : Equal {𝓁} Bool known.in_range.result true}; if-not-seen-lt9 : record {is : known.loop-i.seen < 9}; sprite_pixel : record {result : ℕ; ensures : record {value : render-sprite_pixel-ensures-as-written {𝓁} record {}
         known.this-call known.args.ppu known.args.image known.loop-i.i known.args.s known.args.x result}; range : result < 2 ^ 16}; if-sprite_pixel-ne0 …`
       `get_or {A = ℕ} (8 ∷ 4 ∷ 2 ∷ 1 ∷ [])`. By the other facts alone, the goal fails, where it asks for `sprite_scan 64 0 0 known.args.ppu.now known.args.image.now known.args.s known.args.x ≡ sprite_scan (64 - known.i.result) known.i.result known.if-in_range.seen known.args.ppu.now known.args.image.now known.args.s known.args.x`
       at `sprite_scan (64 - known.i.result) known.i.result known.if-in_range.seen known.args.ppu.now known.args.image.now known.args.s known.args.x` = `1`
       `sprite_scan 64 0 0 known.args.ppu.now known.args.image.now known.args.s known.args.x` = `0`, `known.args.s` = `1`, `known.i.result` = `9`, `64 - known.i.result` = `55`, `known.if-in_range.seen`
-      = `9`, `known.args.x` = `0`, `known.loop-i.i` = `8`, `63 - known.loop-i.i` = `55`, `known.loop-i.seen` = `8`, `compare (known.args.ppu.now.ctrl / 32 % 2) 1` = `lt`, `eqb (known.args.ppu.now.ctrl / 32 % 2) 1` = `false`, and 104 more terms
+      = `9`, `known.args.x` = `0`, `known.loop-i.i` = `8`, `63 - known.loop-i.i` = `55`, `known.loop-i.seen` = `8`, `compare (known.args.ppu.now.ctrl / 32 % 2) 1` = `lt`, `eqb (known.args.ppu.now.ctrl / 32 % 2) 1` = `false`, and 129 more terms
       these don't unfold here, and an `unfolding` line may name them: `sprite_scan`
       (to paste this, add: from Prim.Native.Nat use compare, lt; from Rattle.nes.crate.contracts use render-sprite_pixel-ensures-as-written; from RattleGenerated.Prelude use Bool, [], false, true, ◌∷◌; from RattleLanguage.Target use Target; from RattleTyping.Proofs.Citations use Equal; from native.List use get_or)
 error: `render-sprite_scan` has goals that its tactic doesn't prove
@@ -60,6 +60,6 @@ error: `render-sprite_scan` has goals that its tactic doesn't prove
 found 4 errors
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 11.504s, Critical Path: 11.26s
+INFO: Elapsed time: 11.656s, Critical Path: 11.37s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

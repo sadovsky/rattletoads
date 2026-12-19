@@ -111,11 +111,18 @@ Exit criterion: execute a small redistributable NROM test ROM with reproducible 
 
 ### Phase 3 — Video and system timing
 
-- [ ] Model PPU register side effects, VRAM mirroring and OAM.
-- [ ] Implement background and sprite rendering.
-- [ ] Model CPU/PPU synchronization, NMI timing and OAM DMA.
-- [ ] Add cycle-level bus traces and targeted timing tests.
-- [ ] Expose frame buffers through a minimal host interface.
+- [x] Model PPU register side effects, VRAM mirroring and OAM. (Proved; `Ppu.antt`, `ppu.rt`; CHR RAM
+      on NROM too.)
+- [x] Implement background and sprite rendering. (Proved; `Render.antt`, `render.rt`; a line at a
+      time, overflow without the hardware search bug.)
+- [x] Model CPU/PPU synchronization, NMI timing and OAM DMA. (Proved; `Timing.antt`, `timing.rt`;
+      each instruction's data access placed at its last base cycle.)
+- [ ] Add cycle-level bus traces and targeted timing tests. (Partly: targeted timing tests yes, many
+      blargg PPU/timing ROMs pass. No cycle-level bus trace: the model places only the instruction's
+      data access on its cycle; dummy reads and double writes are not modeled, so there is no full
+      ordered trace to export.)
+- [x] Expose frame buffers through a minimal host interface. (Unproved glue: `blargg_run ROM LIMIT
+      FRAME.ppm` writes the proved frame buffer; no window or input loop.)
 
 Exit criterion: render a redistributable test ROM and pass selected PPU/timing tests. Report verified and unverified subsystems separately.
 

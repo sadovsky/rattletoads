@@ -2,9 +2,9 @@ INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
 ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `timing-tick` has goals that its tactic doesn't prove
-   --> core/src/timing.rt:177:1
+   --> core/src/timing.rt:193:1
     |
-177 | pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
+193 | pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
     | ^
       this-call : ThisCall
       args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
@@ -58,7 +58,7 @@ error: `timing-tick` has goals that its tactic doesn't prove
       borrow-with_dma-2 : { new : Cpu-Value; }
       with_dma : { result : ⊤; ensures : ⟦value : hw.machine cpu.new memory.new ≡ timing.with_dma (hw.machine cpu.old memory.old); bounded : cpu.new.cycles ≤ cpu.old.cycles + 514⟧ where cpu = { old = borrow-step-2.new; new = borrow-with_dma-2.new; }, memory = { old = borrow-advance-2.new; new = borrow-with_dma.new; }; }
       with_nmi : { result : ⊤; ensures : ⟦value : hw.machine cpu.new memory.new ≡ timing.with_nmi pending (hw.machine cpu.old memory.old); bounded : cpu.new.cycles ≤ cpu.old.cycles + 7⟧ where pending = pending_of-pending.result, cpu = { old = borrow-with_dma-2.new; new = args.cpu.new; }, memory = { old = borrow-with_dma.new; new = args.memory.new; }; }
-    goal returns-clause-known, line 196 : ⟦result ≡ true → timing.tick (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new)⟧ where cpu = args.cpu, memory = args.memory, result = true
+    goal returns-clause-known, line 212 : ⟦result ≡ true → timing.tick (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new)⟧ where cpu = args.cpu, memory = args.memory, result = true
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -70,6 +70,6 @@ error: `timing-tick` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 18.765s, Critical Path: 18.53s
+INFO: Elapsed time: 18.518s, Critical Path: 18.26s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

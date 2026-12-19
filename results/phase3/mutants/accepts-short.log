@@ -1,0 +1,168 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-parse` has goals that its tactic doesn't prove
+  --> core/src/cartridge.rt:53:1
+   |
+53 | pub fn parse(rom: Vec<u8>) -> Result<Cartridge, Rejection>
+   | ^
+      this-call : ThisCall
+      args : { rom : vec-Vec-Value ℕ alloc-Global-Value; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { rom-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) args.rom; }
+      len-n : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = args.rom; }, result = len-n.result; }; range : len-n.result < (address_space target); }
+      if-n-lt8 : { is : len-n.result < 8; }
+      drop-rom : ⟦dropped self⟧ where self = args.rom
+      -- no longer known: if-n-lt8, drop-rom
+      if-n-lt8 : { is : 8 ≤ len-n.result; }
+      deref : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref.result; }; range-length : (2 * (length deref.result.now)) < (address_space target); range-items : EachItem ℕ (λ item. item < (2 ^ 8)) deref.result.now; }
+      element-value : { value : ℕ; is : get_elem? deref.result.now 0 ≡ Some element-value.value; }
+      ranges-value : { value : element-value.value < (2 ^ 8); }
+      if-deref-ne78 : { is : element-value.value ≡ 78; }
+      deref-else-deref-ne78 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne78.result; }; range-length; range-items; }
+      element-value-2 : { value : ℕ; is : get_elem? deref-else-deref-ne78.result.now 1 ≡ Some element-value-2.value; }
+      ranges-value-2 : { value : element-value-2.value < (2 ^ 8); }
+      if-deref-ne69 : { is : element-value-2.value ≡ 69; }
+      deref-else-deref-ne69 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne69.result; }; range-length; range-items; }
+      element-value-3 : { value : ℕ; is : get_elem? deref-else-deref-ne69.result.now 2 ≡ Some element-value-3.value; }
+      ranges-value-3 : { value : element-value-3.value < (2 ^ 8); }
+      if-deref-ne83 : { is : element-value-3.value ≡ 83; }
+      deref-else-deref-ne83 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne83.result; }; range-length; range-items; }
+      -- no longer known: if-deref-ne78, deref-else-deref-ne78, element-value-2, ranges-value-2, if-deref-ne69, deref-else-deref-ne69, element-value-3, ranges-value-3, if-deref-ne83, deref-else-deref-ne83
+      after-if-deref-ne78-2 : { branch :
+      | inl way
+        after-if-deref-ne78-3 : { branch :
+        | inl way
+          after-if-deref-ne78-4 : { branch :
+          | inl way
+            if-deref-ne78 : { is : ¬ (element-value.value ≡ 78); }
+          | inr way
+            if-deref-ne78 : { is : element-value.value ≡ 78; }
+            deref-else-deref-ne78 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne78.result; }; range-length; range-items; }
+            element-value-2 : { value : ℕ; is : get_elem? deref-else-deref-ne78.result.now 1 ≡ Some element-value-2.value; }
+            ranges-value-2 : { value : element-value-2.value < (2 ^ 8); }
+            if-deref-ne69 : { is : ¬ (element-value-2.value ≡ 69); }
+          }
+        | inr way
+          if-deref-ne78 : { is : element-value.value ≡ 78; }
+          deref-else-deref-ne78 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne78.result; }; range-length; range-items; }
+          element-value-2 : { value : ℕ; is : get_elem? deref-else-deref-ne78.result.now 1 ≡ Some element-value-2.value; }
+          ranges-value-2 : { value : element-value-2.value < (2 ^ 8); }
+          if-deref-ne69 : { is : element-value-2.value ≡ 69; }
+          deref-else-deref-ne69 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne69.result; }; range-length; range-items; }
+          element-value-3 : { value : ℕ; is : get_elem? deref-else-deref-ne69.result.now 2 ≡ Some element-value-3.value; }
+          ranges-value-3 : { value : element-value-3.value < (2 ^ 8); }
+          if-deref-ne83 : { is : ¬ (element-value-3.value ≡ 83); }
+        }
+      | inr way
+        if-deref-ne78 : { is : element-value.value ≡ 78; }
+        deref-else-deref-ne78 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne78.result; }; range-length; range-items; }
+        element-value-2 : { value : ℕ; is : get_elem? deref-else-deref-ne78.result.now 1 ≡ Some element-value-2.value; }
+        ranges-value-2 : { value : element-value-2.value < (2 ^ 8); }
+        if-deref-ne69 : { is : element-value-2.value ≡ 69; }
+        deref-else-deref-ne69 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne69.result; }; range-length; range-items; }
+        element-value-3 : { value : ℕ; is : get_elem? deref-else-deref-ne69.result.now 2 ≡ Some element-value-3.value; }
+        ranges-value-3 : { value : element-value-3.value < (2 ^ 8); }
+        if-deref-ne83 : { is : element-value-3.value ≡ 83; }
+        deref-else-deref-ne83 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne83.result; }; range-length; range-items; }
+        element-value-4 : { value : ℕ; is : get_elem? deref-else-deref-ne83.result.now 3 ≡ Some element-value-4.value; }
+        ranges-value-4 : { value : element-value-4.value < (2 ^ 8); }
+        if-deref-ne26 : { is : ¬ (element-value-4.value ≡ 26); }
+      }
+      drop-rom : ⟦dropped self⟧ where self = args.rom
+    goal returns-then-deref-ne26, line 61 : ⟦elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ]⟧ where rom = args.rom, result = result-Result-make-Err cartridge-Cartridge-Value cartridge-Rejection-Value cartridge-Rejection-make-NotInes
+      -- no longer known: after-if-deref-ne78-2, drop-rom
+      if-deref-ne78 : { is : element-value.value ≡ 78; }
+      deref-else-deref-ne78 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne78.result; }; range-length; range-items; }
+      element-value-2 : { value : ℕ; is : get_elem? deref-else-deref-ne78.result.now 1 ≡ Some element-value-2.value; }
+      ranges-value-2 : { value : element-value-2.value < (2 ^ 8); }
+      if-deref-ne69 : { is : element-value-2.value ≡ 69; }
+      deref-else-deref-ne69 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne69.result; }; range-length; range-items; }
+      element-value-3 : { value : ℕ; is : get_elem? deref-else-deref-ne69.result.now 2 ≡ Some element-value-3.value; }
+      ranges-value-3 : { value : element-value-3.value < (2 ^ 8); }
+      if-deref-ne83 : { is : element-value-3.value ≡ 83; }
+      deref-else-deref-ne83 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-else-deref-ne83.result; }; range-length; range-items; }
+      element-value-4 : { value : ℕ; is : get_elem? deref-else-deref-ne83.result.now 3 ≡ Some element-value-4.value; }
+      ranges-value-4 : { value : element-value-4.value < (2 ^ 8); }
+      if-deref-ne26 : { is : element-value-4.value ≡ 26; }
+      deref-f6 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-f6.result; }; range-length; range-items; }
+      element-value-5 : { value : ℕ; is : get_elem? deref-f6.result.now 6 ≡ Some element-value-5.value; }
+      ranges-f6 : { f6 : element-value-5.value < (2 ^ 8); }
+      deref-f7 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-f7.result; }; range-length; range-items; }
+      element-value-6 : { value : ℕ; is : get_elem? deref-f7.result.now 7 ≡ Some element-value-6.value; }
+      ranges-f7 : { f7 : element-value-6.value < (2 ^ 8); }
+      if-f7-eq2 : { is : (element-value-6.value / 4) % 4 ≡ 2; }
+      drop-rom : ⟦dropped self⟧ where self = args.rom
+    goal returns-then-f7-eq2, line 66 : ⟦elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ]⟧ where rom = args.rom, result = result-Result-make-Err cartridge-Cartridge-Value cartridge-Rejection-Value cartridge-Rejection-make-Nes2
+      -- no longer known: if-f7-eq2, drop-rom
+      if-f7-eq2 : { is : ¬ ((element-value-6.value / 4) % 4 ≡ 2); }
+      if-f7-ne0 : { is : ¬ (element-value-6.value % 4 ≡ 0); }
+      drop-rom : ⟦dropped self⟧ where self = args.rom
+    goal returns-then-f7-ne0, line 69 : ⟦elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ]⟧ where rom = args.rom, result = result-Result-make-Err cartridge-Cartridge-Value cartridge-Rejection-Value cartridge-Rejection-make-Console
+      -- no longer known: if-f7-ne0, drop-rom
+      if-f7-ne0 : { is : element-value-6.value % 4 ≡ 0; }
+      if-f6-eq1 : { is : (element-value-5.value / 4) % 2 ≡ 1; }
+      drop-rom : ⟦dropped self⟧ where self = args.rom
+    goal returns-then-f6-eq1, line 72 : ⟦elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ]⟧ where rom = args.rom, result = result-Result-make-Err cartridge-Cartridge-Value cartridge-Rejection-Value cartridge-Rejection-make-Trainer
+      -- no longer known: if-f6-eq1, drop-rom
+      if-f6-eq1 : { is : ¬ ((element-value-5.value / 4) % 2 ≡ 1); }
+      if-f6-eq1-2 : { is : (element-value-5.value / 8) % 2 ≡ 1; }
+      drop-rom : ⟦dropped self⟧ where self = args.rom
+    goal returns-then-f6-eq1-2, line 75 : ⟦elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ]⟧ where rom = args.rom, result = result-Result-make-Err cartridge-Cartridge-Value cartridge-Rejection-Value cartridge-Rejection-make-FourScreen
+      -- no longer known: if-f6-eq1-2, drop-rom
+      if-f6-eq1-2 : { is : ¬ ((element-value-5.value / 8) % 2 ≡ 1); }
+      mapper : { result : ℕ; is : mapper.result ≡ (element-value-5.value / 16) + ((element-value-6.value / 16) * 16); range : mapper.result < (2 ^ 8); }
+      if-mapper-ne0 : { is : ¬ (mapper.result ≡ 0); }
+      drop-rom : ⟦dropped self⟧ where self = args.rom
+    goal returns-then-mapper-ne0, line 79 : ⟦elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ]⟧ where rom = args.rom, result = result-Result-make-Err cartridge-Cartridge-Value cartridge-Rejection-Value (cartridge-Rejection-make-Mapper mapper.result)
+      -- no longer known: if-mapper-ne0, drop-rom
+      if-mapper-ne0 : { is : mapper.result ≡ 0; }
+      deref-prg : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-prg.result; }; range-length; range-items; }
+      element-value-7 : { value : ℕ; is : get_elem? deref-prg.result.now 4 ≡ Some element-value-7.value; }
+      ranges-prg : { prg : element-value-7.value < (2 ^ 8); }
+      if-prg-ne1 : { is : ¬ (element-value-7.value ≡ 1); }
+      if-prg-ne2 : { is : ¬ (element-value-7.value ≡ 2); }
+      drop-rom : ⟦dropped self⟧ where self = args.rom
+    goal returns-then-prg-ne2, line 83 : ⟦elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ]⟧ where rom = args.rom, result = result-Result-make-Err cartridge-Cartridge-Value cartridge-Rejection-Value (cartridge-Rejection-make-PrgSize element-value-7.value)
+      -- no longer known: if-prg-ne1, if-prg-ne2, drop-rom
+      not-then-prg-ne1 : { branch :
+      | inl way
+        if-prg-ne1 : { is : element-value-7.value ≡ 1; }
+      | inr way
+        if-prg-ne1 : { is : ¬ (element-value-7.value ≡ 1); }
+        if-prg-ne2 : { is : element-value-7.value ≡ 2; }
+      }
+      deref-chr : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.rom; }, result = deref-chr.result; }; range-length; range-items; }
+      element-value-8 : { value : ℕ; is : get_elem? deref-chr.result.now 5 ≡ Some element-value-8.value; }
+      ranges-chr : { chr : element-value-8.value < (2 ^ 8); }
+      if-chr-ne0 : { is : ¬ (element-value-8.value ≡ 0); }
+      if-chr-ne1 : { is : ¬ (element-value-8.value ≡ 1); }
+      drop-rom : ⟦dropped self⟧ where self = args.rom
+    goal returns-then-chr-ne1, line 87 : ⟦elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ]⟧ where rom = args.rom, result = result-Result-make-Err cartridge-Cartridge-Value cartridge-Rejection-Value (cartridge-Rejection-make-ChrSize element-value-8.value)
+      -- no longer known: if-chr-ne0, if-chr-ne1, drop-rom
+      not-then-chr-ne0 : { branch :
+      | inl way
+        if-chr-ne0 : { is : element-value-8.value ≡ 0; }
+      | inr way
+        if-chr-ne0 : { is : ¬ (element-value-8.value ≡ 0); }
+        if-chr-ne1 : { is : element-value-8.value ≡ 1; }
+      }
+      if-n-prg : { is : ¬ (len-n.result ≡ (16 + (16384 * element-value-7.value)) + (8192 * element-value-8.value)); }
+      drop-rom : ⟦dropped self⟧ where self = args.rom
+    goal returns-then-n-prg, line 90 : ⟦elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ]⟧ where rom = args.rom, result = result-Result-make-Err cartridge-Cartridge-Value cartridge-Rejection-Value (cartridge-Rejection-make-WrongLength len-n.result)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-parse-returns-then-deref-ne26-goal
+      pub cartridge-parse-returns-then-deref-ne26 {𝓁} : cartridge-parse-returns-then-deref-ne26-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-parse-returns-then-deref-ne26 known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 12.261s, Critical Path: 12.03s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

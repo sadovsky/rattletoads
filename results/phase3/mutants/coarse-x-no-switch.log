@@ -2,9 +2,9 @@ INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
 ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `render-increment_x` has goals that its tactic doesn't prove
-   --> core/src/render.rt:221:1
+   --> core/src/render.rt:250:1
     |
-221 | fn increment_x(v: u16) -> u16
+250 | fn increment_x(v: u16) -> u16
     | ^
       this-call : ThisCall
       args : { v : ℕ; }
@@ -23,7 +23,7 @@ error: `render-increment_x` has goals that its tactic doesn't prove
         value-is : if-v-eq31.value ≡ args.v + 1
       }
       ranges-if-v-eq31 : { value : if-v-eq31.value < (2 ^ 16); }
-    goal returns, line 229 : ⟦result ≡ render.increment_x v × result < 32768⟧ where v = args.v, result = if-v-eq31.value
+    goal returns, line 258 : ⟦result ≡ render.increment_x v × result < 32768⟧ where v = args.v, result = if-v-eq31.value
       -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
       -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-v-eq31.value (Rattle.hardware.specs.Render.increment_x known.args.v)`
       -- at `Rattle.hardware.specs.Render.increment_x known.args.v` = `0`, `known.if-v-eq31.value` = `1024`, `known.args.v` = `1055`, `Prim.Native.Nat.◌%◌ known.args.v 32` = `31`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.v 32) 31`
@@ -41,6 +41,6 @@ error: `render-increment_x` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 11.575s, Critical Path: 11.30s
+INFO: Elapsed time: 11.184s, Critical Path: 10.90s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully
