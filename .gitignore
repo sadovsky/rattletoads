@@ -1,0 +1,4 @@
+/bazel-*
+/MODULE.bazel.lock
+/third_party/rattle
+__pycache__/

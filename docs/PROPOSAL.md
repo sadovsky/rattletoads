@@ -1,0 +1,164 @@
+# RattleNES
+
+**A formally verified NES emulator, from 6502 semantics to native machine code.**
+
+RattleNES is an experimental emulator built using [Anthropic Rattle](https://github.com/anthropics/rattle). Its goal is to demonstrate whether AI-assisted development can make machine-checked correctness practical for a nontrivial, historically well-understood hardware system.
+
+## Research question
+
+Can an AI coding agent implement, verify, and optimize an emulator while preserving an independently specified model of the original hardware? What is the cost of producing proofs relative to conventional implementation and testing?
+
+## Scope
+
+Start with the Ricoh 2A03 CPU used in the NTSC NES, not a generic decimal-capable 6502. Build a headless, deterministic core before attempting graphics, audio, or commercial game compatibility. The first release targets documented instructions and mapper 0 (NROM). Undocumented opcodes, PAL timing, additional mappers, and analog audio behavior are later milestones.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    S[Independent hardware specification] --> P[Machine-checked proofs]
+    I[Rattle emulator implementation] --> P
+    P --> B[Native executable]
+    R[ROM and controller trace] --> B
+    B --> T[Execution trace and final state]
+    T --> D[Differential test harness]
+    E[Independent reference emulator] --> D
+```
+
+Keep the specification separate from the implementation. Use the actual specification and proof mechanisms supported by the pinned Rattle release; inspect its examples before choosing syntax or proof tactics. Do not assume arbitrary Rust code or external libraries are verifiable.
+
+### Machine state
+
+- CPU: A, X, Y, SP, PC, status flags, interrupt state and cycle counter.
+- Bus: internal RAM, cartridge mapping, device registers and observable read/write events.
+- PPU: registers, VRAM, OAM, scanline/dot counters and interrupt generation.
+- APU: channel state, frame sequencer and interrupt state; initially abstracted.
+- Input: controller latch, shift registers and deterministic input schedule.
+
+Represent fixed-width arithmetic explicitly. Model device reads as state transitions, not pure memory lookups, because reads may have side effects.
+
+## Proof obligations
+
+Define an independent transition relation `SpecStep(s, input)` and implementation `ImplStep(s, input)`. For each supported instruction, prove that valid initial states yield equivalent architectural state and, where modeled, equivalent bus events and cycle counts.
+
+| Property | Acceptance criterion |
+|---|---|
+| Instruction semantics | All 151 documented opcode encodings satisfy the independent specification |
+| Arithmetic | Correct wrapping, carry, overflow, zero and negative flags; decimal adjustment disabled on 2A03 |
+| Addressing | Correct zero-page wrapping, indexed page crossing and indirect JMP behavior |
+| Stack and interrupts | Correct stack wrapping, status encoding, vectors and modeled interrupt sequencing |
+| Memory safety | No out-of-bounds access for any accepted input within the verified core |
+| Cartridge mapping | NROM-128 and NROM-256 address translation matches specification |
+| Timing | Instruction cycle counts match the model, including conditional penalties |
+| Determinism | Identical initial state and input schedule produce identical traces under the modeled environment |
+| Optimization | Optimized transitions refine the same independent specification |
+
+Instruction-level timing is not equivalent to cycle-accurate bus behavior. DMA, dummy accesses, interrupt sampling and PPU interactions require separate specifications and proofs.
+
+## Implementation roadmap
+
+### Phase 0 — Toolchain feasibility
+
+- [ ] Pin the upstream Rattle commit and document license and prerequisites.
+- [ ] Build or bootstrap the toolchain in a supported environment.
+- [ ] Run upstream examples and reproduce a successful verification.
+- [ ] Verify a small fixed-width arithmetic function and a bounded memory operation.
+- [ ] Establish how proof checking, executable generation and external interfaces work.
+- [ ] Record unsupported features and trusted components.
+
+Exit criterion: reproducible compilation and proof checking of a small native executable. If the toolchain cannot support the intended state representation, document the limitation before expanding scope.
+
+### Phase 1 — Verified CPU
+
+- [ ] Define independent CPU state and instruction semantics.
+- [ ] Implement fetch, decode, addressing modes and execution.
+- [ ] Begin with LDA, STA, ADC, SBC, branches and stack operations.
+- [ ] Expand to every documented opcode encoding.
+- [ ] Prove instruction-level equivalence and modeled cycle accounting.
+- [ ] Add reset, NMI and IRQ behavior.
+- [ ] Run nestest and suitable 6502 functional tests, accounting for NES-specific differences.
+
+Exit criterion: all documented encodings verified against the specification, with reference trace comparisons passing for supported behavior.
+
+### Phase 2 — Headless NES
+
+- [ ] Parse iNES cartridge headers with explicit rejection of unsupported formats.
+- [ ] Implement NROM mapping, RAM mirroring and controller registers.
+- [ ] Introduce explicit PPU/APU abstractions and mark their assumptions.
+- [ ] Implement deterministic execution with bounded step counts.
+- [ ] Export register, memory and bus traces for comparison.
+
+Exit criterion: execute a small redistributable NROM test ROM with reproducible state transitions. Do not claim full NES compatibility.
+
+### Phase 3 — Video and system timing
+
+- [ ] Model PPU register side effects, VRAM mirroring and OAM.
+- [ ] Implement background and sprite rendering.
+- [ ] Model CPU/PPU synchronization, NMI timing and OAM DMA.
+- [ ] Add cycle-level bus traces and targeted timing tests.
+- [ ] Expose frame buffers through a minimal host interface.
+
+Exit criterion: render a redistributable test ROM and pass selected PPU/timing tests. Report verified and unverified subsystems separately.
+
+### Phase 4 — Proof of Speedrun
+
+Create a deterministic replay verifier accepting a ROM hash, initial state, controller input trace, frame count and completion predicate. Verify that the supplied trace reaches the claimed state under the modeled hardware semantics. Use a simple homebrew game for the first demonstration.
+
+A replay certificate establishes validity under the chosen model and predicate; it does not establish optimality, human authorship or compliance with every speedrunning category rule.
+
+### Phase 5 — AI-assisted optimization
+
+Ask coding agents to optimize dispatch, memory access and rendering while preserving the same specification. Benchmark baseline and optimized executables with identical workloads and report proof-checking time, runtime, memory use and proof failures.
+
+## Proposed repository layout
+
+```text
+rattlenes/
+  README.md
+  AGENTS.md
+  docs/           # hardware model, assumptions, research notes
+  spec/           # independent formal specifications
+  core/           # Rattle implementation
+  proofs/         # proof artifacts where supported
+  host/           # unverified I/O and presentation adapters
+  tests/          # unit, differential and integration tests
+  fixtures/       # redistributable ROMs and expected traces
+  tools/          # bootstrap, trace comparison, benchmarks
+  results/        # verification coverage and measurements
+```
+
+This layout is conceptual; adapt file extensions and build organization to upstream Rattle conventions.
+
+## Testing and evidence
+
+Use independent references, including [NESdev Wiki](https://www.nesdev.org/wiki/Nesdev_Wiki), documented processor behavior, nestest, and appropriately licensed hardware test ROMs. Compare against a pinned reference emulator such as Mesen 2. Tests complement proofs by detecting specification errors and modeling omissions; they do not replace proofs.
+
+Maintain a verification matrix per subsystem: specification status, implementation status, proof status, assumptions, test coverage and known deviations. Archive toolchain commit, build commands, proof-checker output and benchmark configuration. Never count an admitted, skipped or assumed theorem as a completed proof.
+
+## Agent development rules
+
+1. Read the pinned Rattle documentation and examples before generating implementation code.
+2. Work in small, independently checkable increments; begin with Phase 0.
+3. Keep specifications independent of implementation details. Never weaken a specification merely to make a proof pass.
+4. Do not invent language syntax, proof output, benchmark results or successful builds.
+5. Preserve failing tests and proof counterexamples as regression artifacts.
+6. Require explicit review of specification changes and new trusted assumptions.
+7. Keep host I/O outside the verified core unless its behavior can be modeled and verified.
+8. Do not distribute copyrighted commercial ROMs; use redistributable fixtures or locally supplied ROMs.
+9. Update the verification matrix and research log after each milestone.
+
+## Definition of done for v0.1
+
+A reproducibly built native executable implements the documented 2A03 CPU instruction set, with machine-checked instruction-level correctness against an independent specification, passing differential tests for supported behavior. The repository includes proof evidence, explicit assumptions, known limitations and reproducible instructions. Graphics and audio are not required for v0.1.
+
+## Research deliverables
+
+- Public source repository and reproducible verification workflow.
+- Proof coverage report and trusted computing base inventory.
+- Comparative measurements of implementation, verification and optimization effort.
+- A deterministic replay demonstration, followed by a graphical emulator if feasible.
+- Technical article: **I Asked AI to Write an NES Emulator. Then I Made It Prove It Was Correct.**
+
+## Limits of the claim
+
+Formal verification establishes properties relative to a specification, proof system and trusted assumptions. It does not automatically establish fidelity to physical hardware, correctness of the specification, security of host adapters, or absence of toolchain defects. Rattle is experimental; validate its current capabilities and limitations directly against the pinned upstream repository before making claims about end-to-end machine-code guarantees.

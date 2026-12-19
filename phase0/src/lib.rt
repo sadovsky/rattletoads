@@ -1,0 +1,36 @@
+// The Phase 0 probe. It asks two questions of the toolchain before any emulator code is written:
+// can it prove 8-bit wrapping arithmetic against a specification over the natural numbers, and can
+// it prove an array read in bounds with no run-time check?
+//
+// STATUS: written from upstream's guide and skills, and NOT YET CHECKED by a Rattle build.
+// Nothing here is a proved claim until `bazel build //phase0` exits with 0.
+
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? as item_at };
+
+/// The sum byte of the 2A03's adder: A + M + C, kept to eight bits.
+#[total]
+pub fn add8(a: u8, b: u8, carry: bool) -> u8
+    ensures { result ≡ specs.sum8 a b carry }
+{
+    let c: u8 = if carry { 1 } else { 0 };
+    a.wrapping_add(b).wrapping_add(c)
+}
+
+/// The adder's carry out.
+#[total]
+pub fn carry8(a: u8, b: u8, carry: bool) -> bool
+    ensures { result ≡ specs.carry8 a b carry }
+{
+    let c: u16 = if carry { 1 } else { 0 };
+    (a as u16) + (b as u16) + c > 255
+}
+
+/// A read of the 2 KiB of internal RAM, which the NES mirrors every 0x800 bytes.
+#[total]
+pub fn ram_read(ram: &[u8; 2048], address: u16) -> u8
+    ensures { item_at ram.now (address % 2048) ≡ Some result }
+{
+    ram[(address % 2048) as usize]
+}

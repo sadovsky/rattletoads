@@ -1,0 +1,13 @@
+-- The specification of the Phase 0 probe, over natural numbers. It doesn't mention wrapping.
+-- STATUS: NOT YET CHECKED by AnTT.
+
+from RattleGenerated.Prelude use Bool, cond, ltb, ℕ, ◌%◌, ◌+◌
+
+abbrev pub carry_in : Bool → ℕ
+carry_in carry = cond carry 1 0
+
+abbrev pub sum8 : ℕ → ℕ → Bool → ℕ
+sum8 a b carry = (a + b + carry_in carry) % 256
+
+abbrev pub carry8 : ℕ → ℕ → Bool → Bool
+carry8 a b carry = ltb 255 (a + b + carry_in carry)

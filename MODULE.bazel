@@ -1,0 +1,10 @@
+"""Rattletoads: an NES emulator written in Rattle. Not yet built: see docs/toolchain.md."""
+
+module(name = "rattletoads")
+
+# Rattle has no package registry. tools/fetch-rattle.sh clones the pinned commit to third_party/rattle.
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "third_party/rattle/rattle",
+)

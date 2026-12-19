@@ -1,0 +1,8 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# The Phase 0 probe: one fixed-width arithmetic function and one bounded memory read.
+# NOT YET CHECKED by any Rattle build. See docs/toolchain.md.
+rattle_library(
+    name = "phase0",
+    deps = ["@rattle//library/std"],
+)
