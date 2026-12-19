@@ -1,0 +1,31 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `system-power_on` has goals that its tactic doesn't prove
+  --> core/src/system.rt:10:1
+   |
+10 | pub fn power_on(memory: Memory) -> (Cpu, Memory)
+   | ^
+      this-call : ThisCall
+      args : { memory : Memory-Value; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      read : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory; }, address = 65530, result = read.result; }; range : read.result < (2 ^ 8); }
+      read-2 : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory; }, address = 65531, result = read-2.result; }; range : read-2.result < (2 ^ 8); }
+      word-pc : { result : ℕ; ensures : { value : ⟦result ≡ modes.word low high⟧ where low = read.result, high = read-2.result, result = word-pc.result; }; range : word-pc.result < (2 ^ 16); }
+    goal returns, line 19 : ⟦hw.machine result.0 result.1 ≡ system.power_on memory⟧ where memory = args.memory, result = (Cpu-make-Cpu 0 0 0 253 word-pc.result false false true false false false 7, args.memory)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use system-power_on-returns-goal
+      pub system-power_on-returns {𝓁} : system-power_on-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      system-power_on-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 8.330s, Critical Path: 8.04s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

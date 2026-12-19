@@ -12,6 +12,7 @@ ghost { use Rattle.hardware.specs.Cpu as hw };
 pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
     requires { cpu.old.cycles < 2 ^ 63 }
     ensures known { result ≡ true → decode.step cpu.old memory.old ≡ Some (hw.machine cpu.new memory.new) }
+    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 7 }
     ensures unknown {
         result ≡ false → (decode.step cpu.old memory.old ≡ None) × (cpu.new ≡ cpu.old) × (memory.new ≡ memory.old)
     }

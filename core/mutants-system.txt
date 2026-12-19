@@ -1,0 +1,10 @@
+# Deliberately broken variants of core/src/system.rt. Each must be refused by `bazel build //core:nes`.
+file: core/src/system.rt
+target: //core:nes
+
+power-on-s|/pub fn power_on/,/^}/ s/s: 0xFD/s: 0xFF/
+power-on-nmi-vector|/pub fn power_on/,/^}/ s/read(\&memory, 0xFFFC), read(\&memory, 0xFFFD)/read(\&memory, 0xFFFA), read(\&memory, 0xFFFB)/
+power-on-cycles|/pub fn power_on/,/^}/ s/cycles: 7,/cycles: 0,/
+run-one-extra|/pub fn run/,/^}/ s/while done < limit {/while done <= limit {/
+run-stop-not-reported|/pub fn run/,/^}/ s/return (done, true);/return (done, false);/
+run-counts-failed-step|/pub fn run/,/^}/ s/return (done, true);/return (done + 1, true);/

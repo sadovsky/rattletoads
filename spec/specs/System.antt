@@ -1,0 +1,42 @@
+-- Running the machine: power-on and bounded, deterministic execution. AWAITING HUMAN REVIEW
+-- (docs/review-queue.md).
+--
+-- Power-on: A = X = Y = 0, S = $FD, I set and the other flags clear, PC from the reset vector at
+-- $FFFC, and 7 cycles counted (the reset sequence's). This is the state nestest.log starts from.
+-- RAM contents are whatever the bus holds (harnesses start it at 0; real RAM is unpredictable).
+--
+-- `run n` executes up to n instructions and stops early, without changing anything, at an opcode that
+-- `step` does not define. Nothing else happens between instructions yet: no interrupt is taken.
+
+from RattleGenerated.Prelude use Bool, None, Option, Some, false, true, ℕ, ◌+◌
+from Prim.Native.Nat use suc, zero
+from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, machine
+from Rattle.hardware.specs.Modes use word
+from Rattle.hardware.specs.Decode use step
+
+abbrev pub power_on : Memory → Machine
+power_on memory = machine
+  (record {
+    a = 0; x = 0; y = 0; s = 253; pc = word (byte_at memory 65532) (byte_at memory 65533);
+    c = false; z = false; i = true; d = false; v = false; n = false; cycles = 7 })
+  memory
+
+pub record Run : Type 0 where
+  pub machine : Machine
+  pub executed : ℕ
+  pub stopped : Bool
+
+abbrev pub counted : Run → Run
+counted r = record r { executed = r.executed + 1 }
+
+abbrev pub after : Option Machine → Machine → (Machine → Run) → Run
+after None m rest = record { machine = m; executed = 0; stopped = true }
+after (Some next) m rest = counted (rest next)
+
+abbrev pub run : ℕ → Machine → Run
+run zero m = record { machine = m; executed = 0; stopped = false }
+run (suc n) m = after (step m.cpu m.memory) m (run n)
+
+-- A run's count with k more instructions before it (used to state the loop invariant of `run`).
+abbrev pub shifted : ℕ → Run → Run
+shifted k r = record r { executed = r.executed + k }

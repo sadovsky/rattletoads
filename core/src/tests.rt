@@ -442,3 +442,21 @@ fn controller_reads() {
         b += 1;
     }
 }
+
+#[test]
+fn power_on_and_run() {
+    // Power-on on flat memory whose reset vector is $8000, then a bounded run that stops at $02.
+    let mut bytes = [0u8; 65536];
+    bytes[0xFFFC] = 0x00;
+    bytes[0xFFFD] = 0x80;
+    bytes[0x8000] = 0xA9; // LDA #$5A
+    bytes[0x8001] = 0x5A;
+    bytes[0x8002] = 0xE8; // INX
+    bytes[0x8003] = 0x02; // undefined: stops the run
+    let (mut cpu, mut memory) = power_on(Memory::Flat(bytes));
+    check(cpu.pc == 0x8000 && cpu.s == 0xFD && cpu.i && cpu.cycles == 7);
+    let (done, stopped) = run(&mut cpu, &mut memory, 10);
+    check(done == 2 && stopped && cpu.a == 0x5A && cpu.x == 1 && cpu.pc == 0x8003 && cpu.cycles == 11);
+    let (done, stopped) = run(&mut cpu, &mut memory, 0);
+    check(done == 0 && !stopped);
+}

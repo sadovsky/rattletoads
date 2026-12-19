@@ -1,0 +1,45 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `system-run` has goals that its tactic doesn't prove
+  --> core/src/system.rt:25:1
+   |
+25 | pub fn run(cpu: &mut Cpu, memory: &mut Memory, limit: u64) -> (u64, bool)
+   | ^
+    given loop-done : system-run-loop-done → Type κ
+    given loop-done-measure : system-run-loop-done-measure → ℕ
+      -- system-run-loop-done is { this-call : ThisCall; args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; limit : ℕ; }; cpu : MutValue Cpu-Value; cpu-initial : MutValue Cpu-Value; memory : MutValue Memory-Value; memory-initial : MutValue Memory-Value; limit : ℕ; done : ℕ; done-initial : ℕ; }
+      -- system-run-loop-done-measure is { args : { cpu : Cpu-Value; memory : Memory-Value; limit : ℕ; }; cpu : Cpu-Value; memory : Memory-Value; limit : ℕ; done : ℕ; }
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; limit : ℕ; }
+      requires : ⟦cpu.old.cycles + 7 * limit < 2 ^ 63⟧ where cpu = args.cpu, limit = args.limit
+      ranges : { limit : args.limit < (2 ^ 64); }
+      loop-done : { cpu : Cpu-Value; memory : Memory-Value; done : ℕ; invariant : system-run.loop-done { this-call = this-call; args = args; cpu = { old = loop-done.cpu; new = args.cpu.new; }; memory = { old = loop-done.memory; new = args.memory.new; }; limit = args.limit; done = loop-done.done; cpu-initial = args.cpu; memory-initial = args.memory; done-initial = 0; }; }
+      ranges-loop-done : { done : loop-done.done < (2 ^ 64); }
+      loop-done-test : { is : loop-done.done ≤ args.limit; }
+      borrow-step : { new : Memory-Value; }
+      borrow-step-2 : { new : Cpu-Value; }
+      step : { result : Bool; ensures : ⟦known : result ≡ true → decode.step cpu.old memory.old ≡ Some (hw.machine cpu.new memory.new); bounded : cpu.new.cycles ≤ cpu.old.cycles + 7; unknown : result ≡ false → (decode.step cpu.old memory.old ≡ None) × (cpu.new ≡ cpu.old) × (memory.new ≡ memory.old)⟧ where cpu = { old = loop-done.cpu; new = borrow-step-2.new; }, memory = { old = loop-done.memory; new = borrow-step.new; }, result = step.result; }
+      if-not-step : { is : step.result ≡ false; }
+      end-memory : args.memory.new ≡ borrow-step.new
+      end-cpu : args.cpu.new ≡ borrow-step-2.new
+    goal returns-then-not-step, line 32 : ⟦system.run limit (hw.machine cpu.old memory.old) ≡ record { machine = hw.machine cpu.new memory.new; executed = result.0; stopped = result.1 }⟧ where cpu = args.cpu, memory = args.memory, limit = args.limit, result = (loop-done.done, true)
+      -- no longer known: if-not-step, end-memory, end-cpu
+      if-not-step : { is : step.result ≡ true; }
+      done : { result : ℕ; is : done.result ≡ loop-done.done + 1; range : done.result < (2 ^ 64); }
+    goal loop-done-preserved, line 30 : system-run.loop-done { this-call = this-call; args = args; cpu = { old = borrow-step-2.new; new = args.cpu.new; }; memory = { old = borrow-step.new; new = args.memory.new; }; limit = args.limit; done = done.result; cpu-initial = args.cpu; memory-initial = args.memory; done-initial = 0; }
+    goal loop-done-smaller, line 30 : (system-run.loop-done-measure { args = { cpu = args.cpu.old; memory = args.memory.old; limit = args.limit; }; cpu = borrow-step-2.new; memory = borrow-step.new; limit = args.limit; done = done.result; }) < (system-run.loop-done-measure { args = { cpu = args.cpu.old; memory = args.memory.old; limit = args.limit; }; cpu = loop-done.cpu; memory = loop-done.memory; limit = args.limit; done = loop-done.done; })
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use system-run-returns-then-not-step-goal
+      pub system-run-returns-then-not-step {𝓁} : system-run-returns-then-not-step-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      system-run-returns-then-not-step known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 9.634s, Critical Path: 9.39s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

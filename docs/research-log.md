@@ -158,3 +158,10 @@
   refused too. Tests cover the mirrors and a strobe and eight controller reads through the CPU.
   **nestest on the NES bus**, with the ROM loaded by the proved parser: all 5,004 states agree. Flat
   memory still agrees, and Dormann still passes.
+- **Power-on and bounded execution** (`spec/specs/System.antt`, `core/src/system.rt`): `power_on`
+  gives nestest's starting state from the reset vector. `run n` executes at most n instructions and
+  reports an early stop. The first loop in the project needed an invariant (`core/proofs/Invariants.antt`):
+  the whole run equals the part done so far followed by the run of what is left, and the cycle
+  counter stays below 2^63 for the steps left. To state the second part, `step` now also ensures that
+  one instruction adds at most 7 cycles; the tactic proved that over all 151 arms at once. The
+  invariant's goals closed by the default tactic. 6 mutants refused.

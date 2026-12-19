@@ -24,6 +24,8 @@ mod cartridge;
 pub use cartridge::*;
 mod bus;
 pub use bus::*;
+mod system;
+pub use system::*;
 #[cfg(test)]
 mod tests;
 pub use step::step;

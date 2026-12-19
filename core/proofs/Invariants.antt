@@ -1,0 +1,20 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌^◌, ◌<◌, ◌≤◌
+from std.Path use ◌≡◌
+from Rattle.nes.crate.given use system-run-given
+from Rattle.hardware.specs.Cpu use machine
+from Rattle.hardware.specs.System use run, shifted
+
+-- `run`'s loop: the whole run is the part done so far followed by the run of what is left, and the
+-- cycle counter stays far enough below 2^63 for the steps that are left.
+abbrev pub system-run {𝓁} : system-run-given {𝓁, _}
+system-run = record {
+  loop-done = λ now.
+    (run now.limit (machine now.args.cpu.old now.args.memory.old)
+       ≡ shifted now.done (run (now.limit - now.done) (machine now.cpu.old now.memory.old)))
+    × (now.done ≤ now.limit)
+    × (now.cpu.old.cycles + 7 * (now.limit - now.done) < 2 ^ 63);
+  loop-done-measure = λ now. now.limit - now.done;
+}

@@ -54,6 +54,8 @@ with the reviewer's name and date.
 | `Bus.antt` | `pad_bit`, `bus_touch`, `strobe_write`, `shifted_in` | Strobe high: reads give button A and do not shift; a $4016 write with bit 0 set (or while set) loads both shift registers; reads give 64 + bit 0 and shift right filling with 1s. |
 | `Bus.antt` | PPU/APU abstraction | **Marked abstraction:** PPU writes stored per register, $2002 reads `ppu_status` (host-set), other PPU reads 0; APU writes stored, reads 0; $4014 starts no DMA. |
 | `Cpu.antt` | `Memory`, `byte_at`, `write`, `touch` on `nes` | Addresses taken mod 65536, then the bus functions above. |
+| `System.antt` | `power_on` | A = X = Y = 0, S = $FD, I set, other flags clear, PC = word at $FFFC, cycles = 7. |
+| `System.antt` | `run`, `Run`, `counted`, `shifted` | `run n` executes up to n instructions, stopping (and reporting it) at the first opcode `step` rejects; no interrupts are taken between instructions. |
 
 ### Modeling choices and trusted assumptions
 

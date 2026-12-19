@@ -1,0 +1,37 @@
+// Power-on and bounded, deterministic execution (spec/specs/System.antt).
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.System as system };
+
+/// The CPU state after power-on and the reset sequence, with PC from the reset vector.
+#[total]
+pub fn power_on(memory: Memory) -> (Cpu, Memory)
+    ensures { hw.machine result.0 result.1 ≡ system.power_on memory }
+{
+    let pc = word(read(&memory, 0xFFFC), read(&memory, 0xFFFD));
+    let cpu = Cpu {
+        a: 0, x: 0, y: 0, s: 0xFD, pc,
+        c: false, z: false, i: true, d: false, v: false, n: false,
+        cycles: 7,
+    };
+    (cpu, memory)
+}
+
+/// Runs up to `limit` instructions; stops early at an opcode that `step` does not define.
+/// Returns how many ran and whether it stopped early.
+#[total]
+pub fn run(cpu: &mut Cpu, memory: &mut Memory, limit: u64) -> (u64, bool)
+    requires { cpu.old.cycles + 7 * limit < 2 ^ 63 }
+    ensures { system.run limit (hw.machine cpu.old memory.old) ≡ record { machine = hw.machine cpu.new memory.new; executed = result.0; stopped = result.1 } }
+{
+    let mut done: u64 = 0;
+    while done < limit {
+        if !step(cpu, memory) {
+            return (done, true);
+        }
+        done += 1;
+    }
+    (done, false)
+}
