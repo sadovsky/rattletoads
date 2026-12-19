@@ -3,7 +3,7 @@ file: core/src/bus.rt
 target: //core:nes
 
 ram-mirror-4k|/pub fn bus_read/,/^}/ s/nes.ram\[(a % 2048) as usize\]/nes.ram[(a % 1024) as usize]/
-ppu-status-wrong-register|/pub fn bus_read/,/^}/ s/if a % 8 == 2 { nes.ppu_status }/if a % 8 == 3 { nes.ppu_status }/
+ppu-register-unmirrored|/pub fn bus_read/,/^}/ s/register_read(\&nes.ppu, \&nes.cart, a % 8)/register_read(\&nes.ppu, \&nes.cart, a % 16)/
 pad-no-open-bus|/pub fn bus_read/,/^}/ s/64 + pad_bit(nes.strobe, nes.pad1, nes.shift1)/pad_bit(nes.strobe, nes.pad1, nes.shift1)/
 port2-reads-pad1|/pub fn bus_read/,/^}/ s/64 + pad_bit(nes.strobe, nes.pad2, nes.shift2)/64 + pad_bit(nes.strobe, nes.pad1, nes.shift1)/
 touch-shifts-with-strobe|/pub fn bus_touch/,/^}/ s/if a == 0x4016 \&\& !nes.strobe {/if a == 0x4016 {/
@@ -14,3 +14,4 @@ ram-write-unmirrored|/pub fn bus_write/,/^}/ s/nes.ram\[(a % 2048) as usize\] = 
 prg-ram-read-offset|/pub fn bus_read/,/^}/ s/nes.prg_ram\[(a - 0x6000) as usize\]/nes.prg_ram[(a - 0x6001) as usize]/
 prg-ram-read-only|/pub fn bus_write/,/^}/ s/nes.prg_ram\[(a - 0x6000) as usize\] = v;//
 prg-ram-from-5000|/pub fn bus_read/,/^}/ s/} else if a < 0x6000 {/} else if a < 0x5000 {/
+ppu-read-no-side-effect|/pub fn bus_touch/,/^}/ s/register_touch(\&mut nes.ppu, \&nes.cart, a % 8);//

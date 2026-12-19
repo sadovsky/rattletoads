@@ -379,14 +379,15 @@ fn nes_bus() -> Memory {
     let mut rom = image(1, 1, 0, 0, 16 + 16384 + 8192);
     rom[16] = 0xA9; // $8000: LDA #$5A
     rom[17] = 0x5A;
+    let mut ppu = ppu_power_on();
+    ppu.status = 0x80;
     match parse(rom) {
         Ok(cart) => Memory::Nes(Bus {
             ram: [0u8; 2048],
             prg_ram: [0u8; 8192],
             cart,
-            ppu: [0u8; 8],
+            ppu,
             apu: [0u8; 24],
-            ppu_status: 0x80,
             pad1: 0b1000_1001, // A, Start, Right
             pad2: 0,
             shift1: 0,
@@ -462,4 +463,58 @@ fn power_on_and_run() {
     check(done == 2 && stopped && cpu.a == 0x5A && cpu.x == 1 && cpu.pc == 0x8003 && cpu.cycles == 11);
     let (done, stopped) = run(&mut cpu, &mut memory, 0);
     check(done == 0 && !stopped);
+}
+
+/// A CPU read of `a`: the value, then the read's side effect.
+fn load(memory: &mut Memory, a: u16) -> u8 {
+    let value = read(memory, a);
+    touch(memory, a);
+    value
+}
+
+#[test]
+fn ppu_registers() {
+    let mut memory = nes_bus(); // horizontal mirroring, vblank set
+    // $2002 gives vblank and clears it; it also resets the $2005/$2006 toggle.
+    write(&mut memory, 0x2006, 0x3F); // first write: w set
+    // Bits 4-0 come from the latch, which the $2006 write set to $3F.
+    check(load(&mut memory, 0x2002) == 0x80 + 0x1F && load(&mut memory, 0x2002) == 0x1F);
+    // Write $55 at $2108 through $2006/$2007 (the second $2006 write starts over after the $2002 read).
+    write(&mut memory, 0x2006, 0x21);
+    write(&mut memory, 0x2006, 0x08);
+    write(&mut memory, 0x2007, 0x55);
+    write(&mut memory, 0x2006, 0x25); // $2508 is the same byte with horizontal mirroring
+    write(&mut memory, 0x2006, 0x08);
+    let stale = load(&mut memory, 0x2007); // the buffer's old contents
+    check(stale == 0 && load(&mut memory, 0x2007) == 0x55);
+    // Vertical step: $2000 bit 2 makes $2007 add 32.
+    write(&mut memory, 0x2000, 0x04);
+    write(&mut memory, 0x2006, 0x20);
+    write(&mut memory, 0x2006, 0x00);
+    write(&mut memory, 0x2007, 0x11); // $2000
+    write(&mut memory, 0x2007, 0x22); // $2020
+    write(&mut memory, 0x2000, 0x00);
+    write(&mut memory, 0x2006, 0x20);
+    write(&mut memory, 0x2006, 0x20);
+    load(&mut memory, 0x2007);
+    check(load(&mut memory, 0x2007) == 0x22);
+    // Palette: $3F10 is $3F00; a palette read needs no buffer; entries are 6 bits.
+    write(&mut memory, 0x2006, 0x3F);
+    write(&mut memory, 0x2006, 0x10);
+    write(&mut memory, 0x2007, 0xEA); // the latch is now $EA
+    write(&mut memory, 0x2006, 0x3F);
+    write(&mut memory, 0x2006, 0x00); // the latch is now $00
+    check(load(&mut memory, 0x2007) == 0x2A);
+    // OAM: $2004 writes advance oam_addr; attribute bits 2-4 read as 0.
+    write(&mut memory, 0x2003, 0x02);
+    write(&mut memory, 0x2004, 0xFF);
+    write(&mut memory, 0x2004, 0x77);
+    write(&mut memory, 0x2003, 0x02);
+    check(load(&mut memory, 0x2004) == 0xE3 && load(&mut memory, 0x2004) == 0xE3);
+    write(&mut memory, 0x2003, 0x03);
+    check(load(&mut memory, 0x2004) == 0x77);
+    // Write-only registers read as the latch; $2002's low bits are the latch's.
+    write(&mut memory, 0x2001, 0x5A);
+    check(load(&mut memory, 0x2000) == 0x5A && load(&mut memory, 0x3FFD) == 0x5A);
+    check(load(&mut memory, 0x2002) == 0x1A);
 }

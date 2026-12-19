@@ -22,6 +22,8 @@ mod stack;
 pub use stack::*;
 mod cartridge;
 pub use cartridge::*;
+mod ppu;
+pub use ppu::*;
 mod bus;
 pub use bus::*;
 mod system;

@@ -90,8 +90,8 @@ stepped ppu = (ppu.v + cond (eqb (ppu.ctrl / 4 % 2) 1) 32 1) % 32768
 -- A register read (register r = address mod 8), without side effects.
 --   $2002: status bits 7-5, the latch's bits 4-0.
 --   $2004: the OAM byte at oam_addr; bits 2-4 of each attribute byte (index mod 4 = 2) read as 0.
---   $2007: below $3F00 the buffer; a palette address gives the palette byte at once, with the
---          latch's bits 7-6.
+--   $2007: below $3F00 the buffer; a palette address gives the palette byte's 6 bits at once, with
+--          the latch's bits 7-6.
 --   The write-only registers give the latch.
 abbrev pub oam_read : Ppu → ℕ
 oam_read ppu =
@@ -105,7 +105,7 @@ register_read ppu cart r =
   (cond (eqb r 4) (oam_read ppu)
   (cond (eqb r 7)
     (cond (ltb (data_address ppu) 16128) ppu.buffer
-      (vram_read ppu cart (data_address ppu) + ppu.latch / 64 * 64))
+      (vram_read ppu cart (data_address ppu) % 64 + ppu.latch / 64 * 64))
   ppu.latch))
 
 -- The side effect of a register read. Every read sets the latch to the value read.

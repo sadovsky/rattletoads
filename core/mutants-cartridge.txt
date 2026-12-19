@@ -11,3 +11,4 @@ accepts-prg-3|/pub fn parse/,/^}/ s/if prg != 1 \&\& prg != 2 {/if prg != 1 \&\&
 length-without-chr|/pub fn parse/,/^}/ s/16384 \* (prg as usize) + 8192/16384 * (prg as usize)/
 mirroring-flipped|/pub fn parse/,/^}/ s/vertical: f6 % 2 == 1/vertical: f6 % 2 == 0/
 wrong-reason|/pub fn parse/,/^}/ s/return Err(Rejection::FourScreen);/return Err(Rejection::Trainer);/
+chr-at-prg|/pub fn chr_byte/,/^}/ s/image.rom\[16 + 16384 \* (image.prg_units as usize) + (offset as usize)\]/image.rom[16 + (offset as usize)]/

@@ -1,0 +1,186 @@
+// The PPU's registers and memory (spec/specs/Ppu.antt). Written in the spec's arithmetic (/, %, *)
+// rather than bit operations, so that the default tactic proves each function.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Ppu as video };
+
+#[derive(Drop)]
+pub struct Ppu {
+    pub ctrl: u8,
+    pub mask: u8,
+    pub status: u8,
+    pub oam_addr: u8,
+    pub oam: [u8; 256],
+    pub v: u16,
+    pub t: u16,
+    pub x: u8,
+    pub w: bool,
+    pub buffer: u8,
+    pub latch: u8,
+    pub vram: [u8; 2048],
+    pub palette: [u8; 32],
+}
+
+impl Model for Ppu {
+    ghost Value = { video.Ppu };
+    ghost Ppu = { λ ctrl mask status oam_addr oam v t x w buffer latch vram palette. record { ctrl = ctrl; mask = mask; status = status; oam_addr = oam_addr; oam = oam; v = v; t = t; x = x; w = w; buffer = buffer; latch = latch; vram = vram; palette = palette } };
+}
+
+/// The PPU at power-up, as the spec's choice P-D: everything zero.
+#[total]
+pub fn ppu_power_on() -> Ppu {
+    Ppu {
+        ctrl: 0, mask: 0, status: 0, oam_addr: 0, oam: [0u8; 256], v: 0, t: 0, x: 0, w: false,
+        buffer: 0, latch: 0, vram: [0u8; 2048], palette: [0u8; 32],
+    }
+}
+
+#[total]
+fn scroll(fy: u16, nt: u16, cy: u16, cx: u16) -> u16
+    requires { fy < 8 × nt < 4 × cy < 32 × cx < 32 }
+    ensures { result ≡ video.scroll fy nt cy cx }
+{
+    fy * 4096 + nt * 1024 + cy * 32 + cx
+}
+
+#[total]
+fn nametable_index(image: &Cartridge, a: u16) -> usize
+    requires { 8192 ≤ a }
+    ensures { result ≡ video.nametable_index image.now a × result < 2048 }
+{
+    if image.vertical {
+        ((a - 8192) % 4096 / 1024 % 2 * 1024 + a % 1024) as usize
+    } else {
+        ((a - 8192) % 4096 / 2048 * 1024 + a % 1024) as usize
+    }
+}
+
+#[total]
+fn palette_index(a: u16) -> usize
+    ensures { result ≡ video.palette_index a × result < 32 }
+{
+    if a % 4 == 0 { (a % 16) as usize } else { (a % 32) as usize }
+}
+
+/// A read of PPU memory below $4000, without the buffer.
+#[total]
+pub fn vram_read(ppu: &Ppu, image: &Cartridge, a: u16) -> u8
+    requires { a < 16384 }
+    ensures { result ≡ video.vram_read ppu.now image.now a }
+{
+    if a < 8192 {
+        chr_byte(image, a)
+    } else if a < 16128 {
+        ppu.vram[nametable_index(image, a)]
+    } else {
+        ppu.palette[palette_index(a)]
+    }
+}
+
+/// A write of PPU memory below $4000.
+#[total]
+pub fn vram_write(ppu: &mut Ppu, image: &Cartridge, a: u16, value: u8)
+    requires { a < 16384 }
+    ensures { ppu.new ≡ video.vram_write ppu.old image.now a value }
+{
+    if a < 8192 {
+    } else if a < 16128 {
+        ppu.vram[nametable_index(image, a)] = value;
+    } else {
+        ppu.palette[palette_index(a)] = value % 64;
+    }
+}
+
+#[total]
+fn stepped(ppu: &Ppu) -> u16
+    ensures { result ≡ video.stepped ppu.now }
+{
+    let step: u32 = if ppu.ctrl / 4 % 2 == 1 { 32 } else { 1 };
+    ((ppu.v as u32 + step) % 32768) as u16
+}
+
+#[total]
+fn oam_read(ppu: &Ppu) -> u8
+    ensures { result ≡ video.oam_read ppu.now }
+{
+    let b = ppu.oam[ppu.oam_addr as usize];
+    if ppu.oam_addr % 4 == 2 { b - b / 4 % 8 * 4 } else { b }
+}
+
+/// A register read (r = address mod 8), without side effects.
+#[total]
+pub fn register_read(ppu: &Ppu, image: &Cartridge, r: u16) -> u8
+    ensures { result ≡ video.register_read ppu.now image.now r }
+{
+    if r == 2 {
+        ppu.status / 32 * 32 + ppu.latch % 32
+    } else if r == 4 {
+        oam_read(ppu)
+    } else if r == 7 {
+        let a = ppu.v % 16384;
+        if a < 16128 { ppu.buffer } else { vram_read(ppu, image, a) % 64 + ppu.latch / 64 * 64 }
+    } else {
+        ppu.latch
+    }
+}
+
+/// The side effect of a register read.
+#[total]
+pub fn register_touch(ppu: &mut Ppu, image: &Cartridge, r: u16)
+    ensures { ppu.new ≡ video.register_touch ppu.old image.now r }
+{
+    let value = register_read(ppu, image, r);
+    if r == 2 {
+        ppu.status = ppu.status % 128;
+        ppu.w = false;
+    } else if r == 7 {
+        let a = ppu.v % 16384;
+        let next = if a < 16128 { vram_read(ppu, image, a) } else { vram_read(ppu, image, a - 4096) };
+        ppu.buffer = next;
+        ppu.v = stepped(ppu);
+    }
+    ppu.latch = value;
+}
+
+/// A register write.
+#[total]
+pub fn register_write(ppu: &mut Ppu, image: &Cartridge, r: u16, value: u8)
+    ensures { ppu.new ≡ video.register_write ppu.old image.now r value }
+{
+    if r == 0 {
+        ppu.ctrl = value;
+        ppu.t = scroll(ppu.t / 4096 % 8, (value % 4) as u16, ppu.t / 32 % 32, ppu.t % 32);
+    } else if r == 1 {
+        ppu.mask = value;
+    } else if r == 3 {
+        ppu.oam_addr = value;
+    } else if r == 4 {
+        ppu.oam[ppu.oam_addr as usize] = value;
+        ppu.oam_addr = ((ppu.oam_addr as u16 + 1) % 256) as u8;
+    } else if r == 5 {
+        if ppu.w {
+            ppu.t = scroll((value % 8) as u16, ppu.t / 1024 % 4, (value / 8) as u16, ppu.t % 32);
+            ppu.w = false;
+        } else {
+            ppu.t = ppu.t / 32 * 32 + (value / 8) as u16;
+            ppu.x = value % 8;
+            ppu.w = true;
+        }
+    } else if r == 6 {
+        if ppu.w {
+            ppu.t = ppu.t / 256 * 256 + value as u16;
+            ppu.v = ppu.t;
+            ppu.w = false;
+        } else {
+            ppu.t = (value % 64) as u16 * 256 + ppu.t % 256;
+            ppu.w = true;
+        }
+    } else if r == 7 {
+        let a = ppu.v % 16384;
+        let next = stepped(ppu);
+        vram_write(ppu, image, a, value);
+        ppu.v = next;
+    }
+    ppu.latch = value;
+}

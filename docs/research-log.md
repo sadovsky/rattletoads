@@ -190,3 +190,20 @@
   - 6 are rejected by the parser (MMC1, CNROM, CHR RAM).
   - No spec defect. The first reset attempt pressed the button too soon after the ROM's request, and
     the ROM asked again. Waiting about 2 million instructions, as the ROM's message asks, fixed it.
+
+## 2026-12-19 — Phase 3 increment 1: PPU registers and memory
+
+- The user approved Phase 3. The spec came first: `spec/specs/Ppu.antt` replaces the Phase 2 PPU
+  abstraction, and its claims went into the review queue (P1-P16, choices P-A..P-E) before any code.
+- `core/src/ppu.rt` is written in the spec's arithmetic (/, %, *), not bit operations. The default
+  tactic proved every function with no handwritten lines. One open goal, a palette byte plus latch
+  bits that could overflow a u8, was closed by reading the palette mod 64 in the spec. Writes already
+  stored entries mod 64, so the meaning did not change.
+- Kept passing: the Phase 1/2 proofs, the 15 earlier tests (16 with `ppu_registers`), nestest on flat
+  memory and on the bus (5,004 states), Dormann, and all 12 passing blargg ROMs. 129 of 129 mutants
+  refused on the final code.
+- blargg moved forward: instr_misc 03 and cpu_exec_space_ppuio now pass their $2002/$2007 checks and
+  fail later on dummy reads. The cpu_dummy_writes ROMs now get far enough to reach an unofficial
+  opcode ($0F), so they are out of scope.
+- Until increment 2, the blargg runner sets vblank once every 29,781 CPU cycles as an unproved
+  stand-in (review queue P-E).

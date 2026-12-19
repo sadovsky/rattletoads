@@ -1,12 +1,14 @@
 //! `nes_trace ROM STEPS [PAD1 [PPU_STATUS]]` loads an iNES image with the proved parser (printing the rejection if
 //! it is refused), powers on with `power_on`, and runs at most STEPS instructions with `step` on the
-//! NES bus, the controller 1 buttons held at PAD1 (decimal, bit 0 A ... bit 7 Right; default 0). Reads
-//! of $2002 give PPU_STATUS (decimal; default 0), the spec's host-set stand-in for the PPU (Phase 2
-//! abstraction): 128 makes code that waits for vertical blank go on.
+//! NES bus, the controller 1 buttons held at PAD1 (decimal, bit 0 A ... bit 7 Right; default 0). The
+//! PPU starts with status PPU_STATUS (decimal; default 0; 128 = vblank set). Nothing sets vblank again
+//! until the PPU timing of Phase 3 increment 2, so code that waits for it a second time waits forever.
 //!
 //! Trace format, one line per instruction, before it runs:
 //!   `C PC A X Y P SP CYC`                  CPU state (hex, cycles decimal), P with bit 5 set
-//! after it, for each PPU/APU register whose stored value changed:
+//! after it, when the PPU's register state changed:
+//!   `P CTRL MASK STATUS OAMADDR V T X W`    (hex; W is 0 or 1)
+//! and for each APU register whose stored value changed:
 //!   `W ADDR VALUE`                          (hex; a write of the value already stored is not seen)
 //! and at the end:
 //!   `STOP limit|unknown-opcode N`           N instructions executed
@@ -14,7 +16,7 @@
 
 #![targets("x86_64-linux")]
 
-use nes::{parse, power_on, step, Bus, Cpu, Memory, Rejection};
+use nes::{parse, power_on, ppu_power_on, step, Bus, Cpu, Memory, Rejection};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -66,8 +68,10 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    let mut ppu = ppu_power_on();
+    ppu.status = ppu_status;
     let bus = Bus {
-        ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: [0u8; 8], apu: [0u8; 24], ppu_status,
+        ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu, apu: [0u8; 24],
         pad1, pad2: 0, shift1: 0, shift2: 0, strobe: false,
     };
     let (mut cpu, mut memory) = power_on(Memory::Nes(bus));
@@ -83,10 +87,29 @@ fn main() -> ExitCode {
         }
         let after = registers(&memory);
         let mut k: usize = 0;
-        while k < 32 {
+        let mut changed = false;
+        while k < 10 {
+            changed = changed || before[k] != after[k];
+            k += 1;
+        }
+        if changed {
+            out.push('P');
+            let widths: [u32; 8] = [2, 2, 2, 2, 4, 4, 1, 1];
+            let values: [u64; 8] = [after[0] as u64, after[1] as u64, after[2] as u64, after[3] as u64,
+                after[4] as u64 + 256 * after[5] as u64, after[6] as u64 + 256 * after[7] as u64,
+                after[8] as u64, after[9] as u64];
+            let mut f: usize = 0;
+            while f < 8 {
+                out.push(' ');
+                hex(&mut out, values[f], widths[f]);
+                f += 1;
+            }
+            out.push('\n');
+        }
+        while k < 34 {
             if before[k] != after[k] {
                 out.push_str("W ");
-                let address: u64 = if k < 8 { 0x2000 + k as u64 } else { 0x4000 + (k - 8) as u64 };
+                let address: u64 = 0x4000 + (k - 10) as u64;
                 hex(&mut out, address, 4);
                 out.push(' ');
                 hex(&mut out, after[k] as u64, 2);
@@ -118,18 +141,26 @@ fn main() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// The stored PPU (8) and APU (24) register values.
+/// The PPU's register state (ctrl, mask, status, oam_addr, v low/high, t low/high, x, w) and the 24
+/// stored APU register values.
 #[unconfined]
-fn registers(memory: &Memory) -> [u8; 32] {
-    let mut all = [0u8; 32];
+fn registers(memory: &Memory) -> [u8; 34] {
+    let mut all = [0u8; 34];
     if let Memory::Nes(bus) = memory {
-        let mut k: usize = 0;
-        while k < 8 {
-            all[k] = bus.ppu[k];
-            k += 1;
-        }
-        while k < 32 {
-            all[k] = bus.apu[k - 8];
+        let p = &bus.ppu;
+        all[0] = p.ctrl;
+        all[1] = p.mask;
+        all[2] = p.status;
+        all[3] = p.oam_addr;
+        all[4] = (p.v % 256) as u8;
+        all[5] = (p.v / 256) as u8;
+        all[6] = (p.t % 256) as u8;
+        all[7] = (p.t / 256) as u8;
+        all[8] = p.x;
+        all[9] = if p.w { 1 } else { 0 };
+        let mut k: usize = 10;
+        while k < 34 {
+            all[k] = bus.apu[k - 10];
             k += 1;
         }
     }

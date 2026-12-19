@@ -1,0 +1,20 @@
+# Deliberately broken variants of core/src/ppu.rt. Each must be refused by `bazel build //core:nes`.
+file: core/src/ppu.rt
+target: //core:nes
+
+vertical-as-horizontal|/fn nametable_index/,/^}/ s|((a - 8192) % 4096 / 1024 % 2 \* 1024 + a % 1024)|((a - 8192) % 4096 / 2048 * 1024 + a % 1024)|
+palette-no-backdrop-mirror|/fn palette_index/,/^}/ s/if a % 4 == 0 { (a % 16) as usize }/if a % 4 == 0 { (a % 32) as usize }/
+step-down-16|/fn stepped/,/^}/ s/{ 32 } else { 1 }/{ 16 } else { 1 }/
+status-without-latch|/pub fn register_read/,/^}/ s/ppu.status \/ 32 \* 32 + ppu.latch % 32/ppu.status \/ 32 * 32/
+status-read-keeps-toggle|/pub fn register_touch/,/^}/ s/ppu.w = false;//
+status-read-clears-sprite0|/pub fn register_touch/,/^}/ s/ppu.status = ppu.status % 128;/ppu.status = ppu.status % 64;/
+palette-read-buffers-palette|/pub fn register_touch/,/^}/ s/vram_read(ppu, image, a - 4096)/vram_read(ppu, image, a)/
+buffer-not-updated|/pub fn register_touch/,/^}/ s/ppu.buffer = next;//
+fine-x-wrong|/pub fn register_write/,/^}/ s|ppu.x = value % 8;|ppu.x = value / 32;|
+second-2006-no-copy|/pub fn register_write/,/^}/ s/ppu.v = ppu.t;//
+first-2006-keeps-bit14|/pub fn register_write/,/^}/ s/(value % 64) as u16 \* 256/(value % 128) as u16 * 256/
+oam-write-no-increment|/pub fn register_write/,/^}/ s/(ppu.oam_addr as u16 + 1) % 256/(ppu.oam_addr as u16) % 256/
+oam-attribute-unmasked|/fn oam_read/,/^}/ s|{ b - b / 4 % 8 \* 4 }|{ b }|
+write-keeps-latch|/pub fn register_write/,/^}/ s/    ppu.latch = value;//
+palette-write-8-bit|/pub fn vram_write/,/^}/ s/= value % 64;/= value;/
+ctrl-one-nametable-bit|/pub fn register_write/,/^}/ s/(value % 4) as u16/(value % 2) as u16/

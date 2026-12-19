@@ -99,3 +99,12 @@ pub fn prg_byte(image: &Cartridge, offset: u16) -> u8
     let size = 16384 * (image.prg_units as usize);
     image.rom[16 + (offset as usize) % size]
 }
+
+/// The CHR byte at an offset below 8 KiB (the parser accepts exactly one 8 KiB CHR unit).
+#[total]
+pub fn chr_byte(image: &Cartridge, offset: u16) -> u8
+    requires { offset < 8192 }
+    ensures { result ≡ cart.chr_byte image.now offset }
+{
+    image.rom[16 + 16384 * (image.prg_units as usize) + (offset as usize)]
+}
