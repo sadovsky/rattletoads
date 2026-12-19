@@ -10,9 +10,10 @@
 --                ROMs that report there); always mapped here, whatever the header says
 --   $8000-$FFFF  PRG ROM (16 KiB images mirrored); writes do nothing
 --
--- Marked abstractions, to be replaced in Phase 3:
---   PPU: a write is stored per register; a read of $2002 gives `ppu_status`, which the host sets, and
---        any other PPU register reads 0. No PPU read or write has another effect.
+-- PPU registers ($2000-$3FFF, register = address mod 8): Ppu.antt (Phase 3; replaces the Phase 2
+-- abstraction that stored writes and read $2002 from a host-set value).
+--
+-- Marked abstractions:
 --   APU: a write to $4000-$4017 (other than $4016) is stored; reads give 0, $4015 included. $4014 (OAM
 --        DMA) is stored and starts no DMA.
 --   Open bus: unmapped reads give 0, and the controller ports give 64 (bit 6, the usual open-bus value
@@ -27,14 +28,14 @@
 from RattleGenerated.Prelude use Bool, List, cond, eqb, false, ltb, true, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌
 from native.List use get_or, set
 from Rattle.hardware.specs.Cartridge use Cartridge, prg_byte
+from Rattle.hardware.specs.Ppu use Ppu, register_read, register_touch, register_write
 
 pub record Bus : Type 0 where
   pub ram : List ℕ
   pub prg_ram : List ℕ
   pub cart : Cartridge
-  pub ppu : List ℕ
+  pub ppu : Ppu
   pub apu : List ℕ
-  pub ppu_status : ℕ
   pub pad1 : ℕ
   pub pad2 : ℕ
   pub shift1 : ℕ
@@ -48,22 +49,24 @@ pad_bit strobe pad shift = cond strobe (pad % 2) (shift % 2)
 abbrev pub bus_read : Bus → ℕ → ℕ
 bus_read bus a =
   cond (ltb a 8192) (get_or bus.ram (a % 2048) 0)
-  (cond (ltb a 16384) (cond (eqb (a % 8) 2) bus.ppu_status 0)
+  (cond (ltb a 16384) (register_read bus.ppu bus.cart (a % 8))
   (cond (eqb a 16406) (64 + pad_bit bus.strobe bus.pad1 bus.shift1)
   (cond (eqb a 16407) (64 + pad_bit bus.strobe bus.pad2 bus.shift2)
   (cond (ltb a 24576) 0
   (cond (ltb a 32768) (get_or bus.prg_ram (a - 24576) 0)
   (prg_byte bus.cart (a - 32768)))))))
 
--- The side effect of a read: only the controller ports have one.
+-- The side effect of a read: the PPU registers and the controller ports have one.
 abbrev pub shifted_in : ℕ → ℕ
 shifted_in shift = shift / 2 + 128
 
 abbrev pub bus_touch : Bus → ℕ → Bus
 bus_touch bus a =
-  cond (eqb a 16406) (cond bus.strobe bus (record bus { shift1 = shifted_in bus.shift1 }))
+  cond (ltb a 8192) bus
+  (cond (ltb a 16384) (record bus { ppu = register_touch bus.ppu bus.cart (a % 8) })
+  (cond (eqb a 16406) (cond bus.strobe bus (record bus { shift1 = shifted_in bus.shift1 }))
   (cond (eqb a 16407) (cond bus.strobe bus (record bus { shift2 = shifted_in bus.shift2 }))
-  bus)
+  bus)))
 
 -- A write of $4016: the strobe takes bit 0; while it is or was high, the shift registers load.
 abbrev pub strobe_write : Bus → ℕ → Bus
@@ -76,7 +79,7 @@ strobe_write bus v = record bus {
 abbrev pub bus_write : Bus → ℕ → ℕ → Bus
 bus_write bus a v =
   cond (ltb a 8192) (record bus { ram = set bus.ram (a % 2048) v })
-  (cond (ltb a 16384) (record bus { ppu = set bus.ppu (a % 8) v })
+  (cond (ltb a 16384) (record bus { ppu = register_write bus.ppu bus.cart (a % 8) v })
   (cond (eqb a 16406) (strobe_write bus v)
   (cond (ltb a 16408) (record bus { apu = set bus.apu (a - 16384) v })
   (cond (ltb a 24576) bus

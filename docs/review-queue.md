@@ -51,7 +51,42 @@ could catch it:
 | B10 | `Bus.antt` | `pad_bit`, `strobe_write` | A $4016 write sets the strobe to bit 0; while the strobe is high, or as it goes high, both shift registers reload from the pads. | [NESdev] Standard controller; Controller reading | T, M bus |
 | B11 | `Bus.antt` | `bus_read` ($4016/7) | A port read gives 64 + the low bit of its shift register (64 = open-bus bit 6 from the $40 high address byte). While the strobe is high it gives button A. | [NESdev] Standard controller; Open bus behavior | T, M bus |
 | B12 | `Bus.antt` | `bus_touch`, `shifted_in` | A port read with the strobe low shifts that port's register right, filling with 1s (reads after 8 give 1). | [NESdev] Standard controller | T, M bus |
-| B13 | `Bus.antt` | PPU/APU abstraction | **Marked abstraction:** PPU writes stored per register; $2002 reads `ppu_status`, set by the host; other PPU reads 0. APU writes stored; reads 0. $4014 starts no DMA. | — (abstraction until Phase 3) | T |
+| B13 | `Bus.antt` | APU abstraction | **Marked abstraction:** APU writes stored; reads 0, $4015 included. $4014 starts no DMA (until Phase 3 increment 2). The PPU part of the Phase 2 abstraction is replaced by the P-lines below (2026-12-19). | — | T |
+| B14 | `Bus.antt` | `bus_read`, `bus_touch`, `bus_write` ($2000-$3FFF) | PPU register = address mod 8; reads, read side effects and writes are `register_read`, `register_touch`, `register_write`. | [NESdev] CPU memory map; PPU registers | — (Phase 3, being built) |
+
+### PPU registers and memory (`Ppu.antt`, Phase 3 increment 1, proposed 2026-12-19)
+
+What it replaces: Phase 2's B13 PPU abstraction (writes stored per register, $2002 read from a value
+the host set, other reads 0, no side effects).
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| P1 | `Ppu.antt` | `Ppu` | PPU state seen through the registers: ctrl, mask, status (bits 7-5), oam_addr, 256-byte OAM, v, t (15 bits), x (3 bits), w, the $2007 read buffer, the I/O latch, 2 KiB nametable RAM, 32-byte palette. | [NESdev] PPU registers; PPU scrolling | — |
+| P2 | `Ppu.antt` | `coarse_x` … `scroll` | v and t are laid out fine Y (bits 12-14) · nametable (10-11) · coarse Y (5-9) · coarse X (0-4). | [NESdev] PPU scrolling | — |
+| P3 | `Ppu.antt` | `nametable_index` | $2000-$2FFF hold four 1 KiB tables in 2 KiB; $3000-$3EFF mirror $2000-$2EFF. Vertical mirroring (header byte 6 bit 0) maps table n to n mod 2, horizontal to n / 2. | [NESdev] PPU memory map; Mirroring | — |
+| P4 | `Ppu.antt` | `palette_index` | Palette: 32 bytes at $3F00, mirrored to $3FFF; $3F10/$14/$18/$1C are $3F00/$04/$08/$0C. Entries are 6 bits. | [NESdev] PPU palettes | — |
+| P5 | `Ppu.antt` | `vram_read`, `vram_write` | $0000-$1FFF reads CHR ROM, writes do nothing (no CHR RAM accepted). | [NESdev] PPU memory map; NROM | — |
+| P6 | `Ppu.antt` | `register_write` r=0 | $2000 write: ctrl = value; t's nametable bits = value bits 0-1. | [NESdev] PPU scrolling ("$2000 write") | — |
+| P7 | `Ppu.antt` | `register_write` r=1, 3 | $2001: mask = value. $2003: oam_addr = value. | [NESdev] PPU registers | — |
+| P8 | `Ppu.antt` | `register_write` r=4 | $2004 write: OAM[oam_addr] = value, then oam_addr + 1 mod 256. | [NESdev] PPU registers (OAMDATA) | — |
+| P9 | `Ppu.antt` | `register_write` r=5 | $2005 first write: t coarse X = value / 8, x = value mod 8; second: t fine Y = value mod 8, coarse Y = value / 8; each write flips w. | [NESdev] PPU scrolling | — |
+| P10 | `Ppu.antt` | `register_write` r=6 | $2006 first write: t = (value mod 64)·256 + t mod 256 (bit 14 cleared); second: t low byte = value, v = t; each write flips w. | [NESdev] PPU scrolling | — |
+| P11 | `Ppu.antt` | `register_write` r=7, `stepped` | $2007 write: PPU memory at v mod $4000 = value, then v += 32 if ctrl bit 2 else 1 (mod $8000). | [NESdev] PPU registers (PPUDATA) | — |
+| P12 | `Ppu.antt` | `register_read` r=2 | $2002 read gives status bits 7-5 and the latch's bits 4-0. | [NESdev] PPU registers (PPUSTATUS); Open bus behavior | — |
+| P13 | `Ppu.antt` | `register_touch` r=2 | Reading $2002 clears vblank (bit 7) and w. | [NESdev] PPU registers; PPU scrolling | — |
+| P14 | `Ppu.antt` | `oam_read` | $2004 read gives OAM[oam_addr], with bits 2-4 of attribute bytes (index mod 4 = 2) as 0; no increment. | [NESdev] PPU OAM ("unimplemented bits"); PPU registers | — |
+| P15 | `Ppu.antt` | `register_read`, `register_touch` r=7 | $2007 read below $3F00 gives the buffer, then the buffer takes the byte at v; at a palette address it gives the palette byte (bits 7-6 from the latch) and the buffer takes the nametable byte at v − $1000. v steps as P11. | [NESdev] PPU registers ("The PPUDATA read buffer") | — |
+| P16 | `Ppu.antt` | latch | A write to any PPU register sets the latch to the value; a read sets it to the value read; write-only registers read as the latch. | [NESdev] Open bus behavior ("PPU open bus") | — |
+
+Choices in it that need review:
+
+| # | Choice | Reason |
+|---|---|---|
+| P-A | The latch does not decay (real hardware loses it after about 600 ms). | Decay needs a time base; ppu_open_bus tests will fail on this. |
+| P-B | Register accesses during rendering behave as outside it ($2004 reads, $2007 increments during rendering not modeled). | Rendering is increment 3. |
+| P-C | Palette reads ignore the grayscale bit of $2001. | Rarely relevant; noted. |
+| P-D | Power-up PPU state is all zero (real: vblank often set, other registers unspecified). | Determinism; harnesses start from it. |
+| P-E | Until increment 2 nothing sets vblank. The blargg runner sets vblank once per 29,781 CPU cycles as an unproved stand-in (`harness/blargg`). | Lets the Phase 2 ROMs run until the real timing lands. |
 
 ### Cartridge (iNES)
 

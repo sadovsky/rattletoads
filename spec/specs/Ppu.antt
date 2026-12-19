@@ -1,0 +1,158 @@
+-- The PPU's CPU-facing registers and its memory, for an NROM cartridge. AWAITING HUMAN REVIEW
+-- (docs/review-queue.md, P-lines). Timing (dots, scanlines, vblank set, NMI) and rendering come later
+-- in Phase 3; this module is what a register access does.
+--
+-- Sources: NESdev wiki "PPU registers", "PPU scrolling" (v, t, x, w), "PPU memory map", "Mirroring",
+-- "PPU palettes", "PPU OAM", "Open bus behavior" (the PPU's I/O latch).
+--
+-- State: ctrl ($2000), mask ($2001), status (bits 7 vblank, 6 sprite 0 hit, 5 overflow; the low five
+-- bits are kept 0), oam_addr ($2003), oam (256 bytes), v and t (15-bit VRAM addresses, laid out as
+-- fine Y (3 bits) · nametable (2) · coarse Y (5) · coarse X (5)), x (fine X, 3 bits), w (the write
+-- toggle shared by $2005 and $2006), buffer (the $2007 read buffer), latch (the I/O latch: the last
+-- value driven on the PPU's data bus), vram (2 KiB of nametable RAM), palette (32 bytes).
+--
+-- Modeled choices (also in the review queue):
+--   The latch does not decay. A write to any register sets it; a read sets it to the value read,
+--   whose undriven bits are the latch's own (so the latch keeps them).
+--   Register accesses during rendering behave as outside it ($2004 and $2007 glitches not modeled).
+--   Palette reads are not affected by the grayscale bit of $2001.
+--   CHR is ROM (the parser accepts only 1 CHR unit, no CHR RAM): pattern-table writes do nothing.
+
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, ltb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
+from native.List use get_or, set
+from Rattle.hardware.specs.Cartridge use Cartridge, chr_byte
+
+pub record Ppu : Type 0 where
+  pub ctrl : ℕ
+  pub mask : ℕ
+  pub status : ℕ
+  pub oam_addr : ℕ
+  pub oam : List ℕ
+  pub v : ℕ
+  pub t : ℕ
+  pub x : ℕ
+  pub w : Bool
+  pub buffer : ℕ
+  pub latch : ℕ
+  pub vram : List ℕ
+  pub palette : List ℕ
+
+-- The fields of a VRAM address (v or t), and the address made from them.
+abbrev pub coarse_x : ℕ → ℕ
+coarse_x a = a % 32
+
+abbrev pub coarse_y : ℕ → ℕ
+coarse_y a = a / 32 % 32
+
+abbrev pub nametable : ℕ → ℕ
+nametable a = a / 1024 % 4
+
+abbrev pub fine_y : ℕ → ℕ
+fine_y a = a / 4096 % 8
+
+abbrev pub scroll : ℕ → ℕ → ℕ → ℕ → ℕ
+scroll fy nt cy cx = fy * 4096 + nt * 1024 + cy * 32 + cx
+
+-- PPU memory ($0000-$3FFF). Nametables: four logical 1 KiB tables at $2000, $2400, $2800, $2C00
+-- ($3000-$3EFF mirror $2000-$2EFF) in 2 KiB of RAM; vertical mirroring (header byte 6 bit 0 set)
+-- maps table n to n mod 2, horizontal to n / 2.
+abbrev pub nametable_index : Cartridge → ℕ → ℕ
+nametable_index cart a =
+  cond cart.vertical ((a - 8192) % 4096 / 1024 % 2 * 1024 + a % 1024)
+    ((a - 8192) % 4096 / 2048 * 1024 + a % 1024)
+
+-- Palette: 32 entries at $3F00-$3F1F, mirrored up to $3FFF; $3F10, $3F14, $3F18, $3F1C are the same
+-- bytes as $3F00, $3F04, $3F08, $3F0C.
+abbrev pub palette_index : ℕ → ℕ
+palette_index a = cond (eqb (a % 4) 0) (a % 16) (a % 32)
+
+-- A read of PPU memory at an address below 16384, without the buffer: the byte stored there.
+abbrev pub vram_read : Ppu → Cartridge → ℕ → ℕ
+vram_read ppu cart a =
+  cond (ltb a 8192) (chr_byte cart a)
+  (cond (ltb a 16128) (get_or ppu.vram (nametable_index cart a) 0)
+  (get_or ppu.palette (palette_index a) 0))
+
+-- A write of PPU memory at an address below 16384. Palette entries are 6 bits.
+abbrev pub vram_write : Ppu → Cartridge → ℕ → ℕ → Ppu
+vram_write ppu cart a value =
+  cond (ltb a 8192) ppu
+  (cond (ltb a 16128) (record ppu { vram = set ppu.vram (nametable_index cart a) value })
+  (record ppu { palette = set ppu.palette (palette_index a) (value % 64) }))
+
+-- The address that $2007 uses, and the step after each $2007 access: 32 if $2000 bit 2 is set, else 1.
+abbrev pub data_address : Ppu → ℕ
+data_address ppu = ppu.v % 16384
+
+abbrev pub stepped : Ppu → ℕ
+stepped ppu = (ppu.v + cond (eqb (ppu.ctrl / 4 % 2) 1) 32 1) % 32768
+
+-- A register read (register r = address mod 8), without side effects.
+--   $2002: status bits 7-5, the latch's bits 4-0.
+--   $2004: the OAM byte at oam_addr; bits 2-4 of each attribute byte (index mod 4 = 2) read as 0.
+--   $2007: below $3F00 the buffer; a palette address gives the palette byte at once, with the
+--          latch's bits 7-6.
+--   The write-only registers give the latch.
+abbrev pub oam_read : Ppu → ℕ
+oam_read ppu =
+  cond (eqb (ppu.oam_addr % 4) 2)
+    (get_or ppu.oam ppu.oam_addr 0 - get_or ppu.oam ppu.oam_addr 0 / 4 % 8 * 4)
+    (get_or ppu.oam ppu.oam_addr 0)
+
+abbrev pub register_read : Ppu → Cartridge → ℕ → ℕ
+register_read ppu cart r =
+  cond (eqb r 2) (ppu.status / 32 * 32 + ppu.latch % 32)
+  (cond (eqb r 4) (oam_read ppu)
+  (cond (eqb r 7)
+    (cond (ltb (data_address ppu) 16128) ppu.buffer
+      (vram_read ppu cart (data_address ppu) + ppu.latch / 64 * 64))
+  ppu.latch))
+
+-- The side effect of a register read. Every read sets the latch to the value read.
+--   $2002: clears vblank (bit 7) and the write toggle.
+--   $2007: the buffer takes the byte at the address (for a palette address, the nametable byte
+--          underneath it, address − $1000), and v steps.
+abbrev pub register_touch : Ppu → Cartridge → ℕ → Ppu
+register_touch ppu cart r =
+  cond (eqb r 2)
+    (record ppu { status = ppu.status % 128; w = false; latch = register_read ppu cart r })
+  (cond (eqb r 7)
+    (record ppu {
+      buffer = cond (ltb (data_address ppu) 16128) (vram_read ppu cart (data_address ppu))
+        (vram_read ppu cart (data_address ppu - 4096));
+      v = stepped ppu;
+      latch = register_read ppu cart r })
+  (record ppu { latch = register_read ppu cart r }))
+
+-- A register write. Every write sets the latch to the value written.
+--   $2000: ctrl; t's nametable bits take bits 0-1.
+--   $2001: mask.   $2002: nothing else.   $2003: oam_addr.
+--   $2004: the OAM byte at oam_addr, then oam_addr + 1 (mod 256).
+--   $2005: first write (w clear): t's coarse X = value / 8, x = value mod 8; second: t's fine Y =
+--          value mod 8, coarse Y = value / 8. Each write flips w.
+--   $2006: first write: t = (value mod 64) · 256 + t mod 256 (bit 14 cleared); second: t = t's high
+--          byte · 256 + value, and v = t. Each write flips w.
+--   $2007: writes PPU memory at v, then v steps.
+abbrev pub register_write : Ppu → Cartridge → ℕ → ℕ → Ppu
+register_write ppu cart r value =
+  cond (eqb r 0)
+    (record ppu { ctrl = value; t = scroll (fine_y ppu.t) (value % 4) (coarse_y ppu.t) (coarse_x ppu.t);
+                  latch = value })
+  (cond (eqb r 1) (record ppu { mask = value; latch = value })
+  (cond (eqb r 3) (record ppu { oam_addr = value; latch = value })
+  (cond (eqb r 4)
+    (record ppu { oam = set ppu.oam ppu.oam_addr value; oam_addr = (ppu.oam_addr + 1) % 256;
+                  latch = value })
+  (cond (eqb r 5)
+    (cond ppu.w
+      (record ppu { t = scroll (value % 8) (nametable ppu.t) (value / 8) (coarse_x ppu.t); w = false;
+                    latch = value })
+      (record ppu { t = ppu.t / 32 * 32 + value / 8; x = value % 8; w = true; latch = value }))
+  (cond (eqb r 6)
+    (cond ppu.w
+      (record ppu { t = ppu.t / 256 * 256 + value; v = ppu.t / 256 * 256 + value; w = false;
+                    latch = value })
+      (record ppu { t = value % 64 * 256 + ppu.t % 256; w = true; latch = value }))
+  (cond (eqb r 7)
+    (record (vram_write ppu cart (data_address ppu) value) { v = stepped ppu; latch = value })
+  (record ppu { latch = value })))))))
