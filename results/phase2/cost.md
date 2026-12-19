@@ -14,3 +14,4 @@ Same columns as `results/phase1/cost.md`. Failed attempts are in `attempts.md`.
 (`attempts.md`) plus 6 stale mutant edits; 13 handwritten lines (one loop invariant); 27 new mutants
 (9 cartridge, 9 bus, 3 touch in the step and modify lists, 6 system), all refused; 108 in all.
 | PRG RAM at $6000-$7FFF | about 3 min (11:37 to 11:40 UTC) | 8 s | 0 | 0 | 3 of 3 |
+| blargg CPU test ROMs: runner with the proved reset entry, 39 ROMs classified | about 3 min (11:41 to 11:44 UTC) | 1 s | 0 builds (the first reset timing pressed too early; waited longer) | — | — |

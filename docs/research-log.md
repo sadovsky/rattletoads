@@ -177,3 +177,16 @@
   nestest, a redistributable NROM test ROM, runs on the NES bus with reproducible state transitions,
   and its automation path matches nestest.log. About 51 minutes so far; 8 refused builds; 13
   handwritten lines.
+- **PRG RAM** at $6000-$7FFF (lead's decision, so ROMs that report there can run): spec first, then
+  proof, 3 mutants refused, test extended.
+- **blargg's CPU test ROMs**, a third independent check (`results/phase2/blargg.md`). 39 ROMs were
+  fetched from a mirror; no licence is stated, so they stay local. Results:
+  - 12 pass: instr_test 01 and 10-16, instr_misc 01-02, and both cpu_reset ROMs. The cpu_reset ROMs
+    pass after one press of the proved reset entry, which checks it independently.
+  - instr_test 02-09 pass all 119 of their official-opcode checks before stopping at their first
+    unofficial opcode, as designed. This was confirmed from the sources: official entries come first,
+    and failures print as they are found.
+  - 13 fail or hang for want of the PPU, APU, interrupts, dummy accesses or open bus.
+  - 6 are rejected by the parser (MMC1, CNROM, CHR RAM).
+  - No spec defect. The first reset attempt pressed the button too soon after the ROM's request, and
+    the ROM asked again. Waiting about 2 million instructions, as the ROM's message asks, fixed it.

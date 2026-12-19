@@ -1,0 +1,39 @@
+instr_test-v5/rom_singles/01-basics.nes              RESULT passed after 102000 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/02-implied.nes             RESULT unknown-opcode 1A at 03A0 after 620184 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/03-immediate.nes           RESULT unknown-opcode EB at 03A0 after 345349 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/04-zero_page.nes           RESULT unknown-opcode 04 at 03A0 after 648112 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/05-zp_xy.nes               RESULT unknown-opcode 14 at 03A0 after 1284205 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/06-absolute.nes            RESULT unknown-opcode 0C at 03A0 after 648200 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/07-abs_xy.nes              RESULT unknown-opcode 1C at 03A0 after 1709935 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/08-ind_x.nes               RESULT unknown-opcode 03 at 03A0 after 616057 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/09-ind_y.nes               RESULT unknown-opcode 13 at 03A0 after 615345 instructions, 0 resets; $6000=80, signature present
+instr_test-v5/rom_singles/10-branches.nes            RESULT passed after 296000 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/11-stack.nes               RESULT passed after 1389000 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/12-jmp_jsr.nes             RESULT passed after 78000 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/13-rts.nes                 RESULT passed after 48000 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/14-rti.nes                 RESULT passed after 48000 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/15-brk.nes                 RESULT passed after 151000 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/rom_singles/16-special.nes             RESULT passed after 31000 instructions, 0 resets; $6000=00, signature present
+instr_test-v5/official_only.nes                      RESULT rejected by the iNES parser
+instr_misc/rom_singles/01-abs_x_wrap.nes             RESULT passed after 15000 instructions, 0 resets; $6000=00, signature present
+instr_misc/rom_singles/02-branch_wrap.nes            RESULT passed after 15000 instructions, 0 resets; $6000=00, signature present
+instr_misc/rom_singles/03-dummy_reads.nes            RESULT failed 2 after 36000 instructions, 0 resets; $6000=02, signature present
+instr_misc/rom_singles/04-dummy_reads_apu.nes        RESULT failed 2 after 426000 instructions, 0 resets; $6000=02, signature present
+instr_timing/rom_singles/1-instr_timing.nes          RESULT failed 5 after 57000 instructions, 0 resets; $6000=05, signature present
+instr_timing/rom_singles/2-branch_timing.nes         RESULT failed 1 after 653000 instructions, 0 resets; $6000=01, signature present
+cpu_interrupts_v2/rom_singles/1-cli_latency.nes      RESULT failed 3 after 69000 instructions, 0 resets; $6000=03, signature present
+cpu_interrupts_v2/rom_singles/2-nmi_and_brk.nes      RESULT failed 1 after 290000 instructions, 0 resets; $6000=01, signature present
+cpu_interrupts_v2/rom_singles/3-nmi_and_irq.nes      RESULT failed 1 after 486000 instructions, 0 resets; $6000=01, signature present
+cpu_interrupts_v2/rom_singles/4-irq_and_dma.nes      RESULT failed 1 after 496000 instructions, 0 resets; $6000=01, signature present
+cpu_interrupts_v2/rom_singles/5-branch_delays_irq.nes RESULT limit after 50000000 instructions, 0 resets; $6000=80, signature present
+cpu_exec_space/test_cpu_exec_space_apu.nes           RESULT failed 2 after 100000 instructions, 0 resets; $6000=02, signature present
+cpu_exec_space/test_cpu_exec_space_ppuio.nes         RESULT failed 2 after 80000 instructions, 0 resets; $6000=02, signature present
+cpu_dummy_reads/cpu_dummy_reads.nes                  RESULT rejected by the iNES parser
+cpu_dummy_writes/cpu_dummy_writes_oam.nes            RESULT failed 2 after 1104000 instructions, 0 resets; $6000=02, signature present
+cpu_dummy_writes/cpu_dummy_writes_ppumem.nes         RESULT failed 2 after 101000 instructions, 0 resets; $6000=02, signature present
+cpu_reset/ram_after_reset.nes                        RESULT passed after 3528000 instructions, 1 resets; $6000=00, signature present
+cpu_reset/registers.nes                              RESULT passed after 3527000 instructions, 1 resets; $6000=00, signature present
+branch_timing_tests/1.Branch_Basics.nes              RESULT rejected by the iNES parser
+branch_timing_tests/2.Backward_Branch.nes            RESULT rejected by the iNES parser
+branch_timing_tests/3.Forward_Branch.nes             RESULT rejected by the iNES parser
+cpu_timing_test6/cpu_timing_test.nes                 RESULT rejected by the iNES parser

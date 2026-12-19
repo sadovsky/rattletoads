@@ -1,0 +1,13 @@
+# Runs a blargg-style test ROM (results reported through $6000) on the NES bus with the proved parser,
+# power_on and run, and prints the result. I/O glue only; not proved.
+
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "blargg_run",
+    proved = False,
+    deps = [
+        "//core:nes",
+        "@rattle//library/std",
+    ],
+)

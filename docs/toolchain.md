@@ -133,6 +133,8 @@ The Dormann image was used as published. Reassembling it with `disable_decimal =
 repository's as65 (a Windows executable); running a downloaded executable was avoided, and stopping
 at the start of the decimal tests gives the same coverage.
 
+| `fixtures/blargg/…` (39 ROMs: instr_test-v5, instr_misc, instr_timing, cpu_interrupts_v2, cpu_exec_space, cpu_dummy_reads, cpu_dummy_writes, cpu_reset, branch_timing_tests, cpu_timing_test6) | https://github.com/christopherpow/nes-test-roms (mirror of blargg's test ROMs; no licence stated, used locally only) | `tools/blargg.sha256` |
+
 Downloaded 2026-12-19. `tools/nestest.sh` fetches the first two if missing and checks the sums.
 
 ## Open items
