@@ -7,9 +7,10 @@
 *The emulator is proven. The Turbo Tunnel is still your problem. (Eventually.)*
 
 > [!IMPORTANT]
-> **Status: Phase 0, toolchain feasibility.** The pinned Rattle compiler has been bootstrapped, and the
-> Phase 0 probe crate (8-bit add with carry, mirrored RAM read) is proved. No emulator code exists yet,
-> so the tagline is the goal, not the current state. See [the verification matrix](docs/verification-matrix.md).
+> **Status: Phase 1, the CPU.** The pinned Rattle compiler is bootstrapped. The first CPU family, loads
+> and register transfers (24 of the 151 documented opcodes, with decode and step), is proved against
+> the spec in `spec/`, which still **awaits human review**. The rest of the CPU is not written, so the
+> tagline is the goal, not the current state. See [the verification matrix](docs/verification-matrix.md).
 
 Rattletoads asks whether an AI coding agent can implement, verify and optimize an emulator against an
 independently written model of the hardware, and what the proofs cost relative to ordinary
@@ -152,7 +153,7 @@ and test ROMs look for mistakes in the specification itself. Neither replaces th
 
 ```mermaid
 flowchart LR
-    P0["Phase 0<br/>Toolchain<br/><b>in progress</b>"] --> P1["Phase 1<br/>Verified 2A03 CPU"]
+    P0["Phase 0<br/>Toolchain<br/><b>done</b>"] --> P1["Phase 1<br/>Verified 2A03 CPU<br/><b>in progress</b>"]
     P1 --> P2["Phase 2<br/>Headless NES, NROM"]
     P2 --> P3["Phase 3<br/>PPU and timing"]
     P3 --> P4["Phase 4<br/>Proof of Speedrun"]
@@ -161,8 +162,9 @@ flowchart LR
 
 | Phase | State |
 |---|---|
-| 0. Toolchain feasibility | Compiler bootstrapped (4 h 43 min, largest process 7.3 GiB, on 16 shared cores). Probe crate **proved** by `bazel build //phase0`; broken variants are refused. Backend recheck not yet run. |
-| 1–5 | Not started, apart from the table of documented opcodes in `spec/opcodes.csv`. |
+| 0. Toolchain feasibility | Compiler bootstrapped (4 h 43 min, largest process 7.3 GiB, on 16 shared cores). Probe crate **proved** by `bazel build //phase0`; broken variants are refused. Upstream's `cat` rechecked with AnTT alone. |
+| 1. Verified 2A03 CPU | Loads (LDA, LDX, LDY in all their modes) and transfers (TAX TAY TXA TYA TSX TXS), with decode and step: **proved**, 24 mutants refused, run-time test passes. Spec awaiting human review. 127 opcodes to go. |
+| 2–5 | Not started. |
 
 ## What is here
 
@@ -173,9 +175,12 @@ flowchart LR
 | `docs/verification-matrix.md` | Per-subsystem status of spec, implementation, proof and tests | — |
 | `docs/research-log.md` | Dated log of what was done and found | — |
 | `spec/opcodes.csv` | The 151 documented 2A03 opcode encodings, with sizes and cycle counts | `tools/check_opcodes.py` (structural only) |
+| `spec/specs/` | The independent CPU spec in AnTT (crate `hardware`): state, addressing modes, loads, transfers, decode | Type-checked by the build; **awaiting human review** (`docs/review-queue.md`) |
+| `core/` | The CPU implementation (crate `nes`), whose contracts are the spec's steps | `bazel build //core:nes` (proved), `bazel test //core:nes_test`, `tools/mutants.sh core/mutants.txt` |
+| `results/phase1/` | Failed attempts, cost per increment, mutant refusals | — |
 | `phase0/` | Probe crate: 8-bit add with carry, and a mirrored RAM read | `bazel build //phase0` (proved), `tools/phase0-mutants.sh` |
-| `results/phase0/` | Logs of the bootstrap, the probe's build and the refused mutants | — |
-| `tools/` | Fetch and bootstrap scripts for the pinned Rattle, the mutant check, and the opcode checker | — |
+| `results/phase0/` | Logs of the bootstrap, the probe's build, the refused mutants and the recheck | — |
+| `tools/` | Fetch, bootstrap and recheck scripts for the pinned Rattle, mutant checks, the decode generator and the opcode checker | — |
 
 ## Reproducing
 
@@ -189,7 +194,10 @@ tools/fetch-rattle.sh                               # clone the pinned Rattle to
 JOBS=3 OMP_NUM_THREADS=4 tools/bootstrap-resumable.sh third_party/rattle  # build the compiler; rerun after a stop
 bazel build //phase0                                # verify the probe crate
 tools/phase0-mutants.sh                             # check that broken variants are refused
-python3 tools/check_opcodes.py                      # needs no Rattle
+bazel build //core:nes && bazel test //core:nes_test  # prove and run the CPU so far
+tools/mutants.sh core/mutants.txt && tools/mutants.sh core/mutants-step.txt
+tools/recheck-program.sh cat tests/programs/cat     # upstream's cat, rechecked with AnTT alone
+python3 tools/check_opcodes.py && python3 tools/gen_decode.py --check  # need no Rattle
 ```
 
 ## What This Project Is Not

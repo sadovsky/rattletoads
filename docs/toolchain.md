@@ -48,6 +48,13 @@ memory, AVX2. Bazelisk v1.25.0 installed as `~/.local/bin/bazel`, which fetched 
   takes about 2 s.
 - **Upstream example reproduced.** `echo hello | bazel run //tests/programs/cat` in the upstream
   folder verified and printed `hello` (327 s, `results/phase0/upstream-cat.log`).
+- **Recheck with AnTT alone.** `tools/recheck-program.sh cat tests/programs/cat` (upstream's
+  `recheck.sh` after building `cat`) rechecked the claim, the backend's proof and the MIR, then
+  compiled `cat` with the bootstrap backend: "build/cat-rechecked meets claims/cat.antt", and it
+  copies its input. 2 min 49 s, 12 jobs, largest process 3.7 GiB. Upstream's `caches.sh` stops
+  under `set -e` when no `compiler/*logic` folder exists (only a program was built); the script here
+  lists the caches itself. For a program rechecked this way the bootstrapped `rattle` is no longer
+  trusted for its proofs or code, but the reference front end and AnTT still are.
 - Disk: `third_party/rattle` sources 1.0 GB; `rattle/build` 7.4 GB (4.6 GB of it stage 1's work and
   AnTT cache, needed only to resume or rebuild); Bazel output base for this repository 7.0 GB, plus a
   2.5 GB shared repository cache. All on the Linux disk and outside git.
@@ -112,6 +119,10 @@ must be reviewed by a person), and everything in `host/`.
 - [x] Bootstrap the compiler (2026-12-19, 4 h 43 min, largest process 7.3 GiB).
 - [x] Reproduce an upstream verification (`bazel run //tests/programs/cat`).
 - [x] Build `//phase0` and record the checker's output under `results/phase0/`.
-- [ ] Recheck the backend's proofs with AnTT alone (`bootstrap/recheck/README.md`), which would take
-      the bootstrapped `rattle` out of the trusted base for programs without foreign code.
+- [x] Recheck a program's proofs with AnTT alone (`bootstrap/recheck/README.md`): upstream's `cat`
+      rechecked and rebuilt by the bootstrap backend, 2026-12-19 (`results/phase0/recheck-cat.txt`).
+- [ ] Recheck the compiler itself (`verified`). Upstream gives 33 GB for the last step (41 GB with
+      `KERNEL=both`), more than this machine's 23 GiB, so it was not attempted.
+- [ ] Recheck Rattletoads' own code. Only a program with a claim in `bootstrap/recheck/claims/` can be
+      rechecked; the core is a library, so this needs a `rattle_binary` and a claim of our own.
 - [ ] Measure how proof time grows with the size of a dispatch function.

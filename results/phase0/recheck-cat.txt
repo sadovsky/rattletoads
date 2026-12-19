@@ -1,0 +1,46 @@
+# Recheck of upstream's cat with AnTT alone (bootstrap/recheck/recheck.sh), 2026-12-19, JOBS=12.
+# Caches came from 'bazel build //tests/programs/cat' in the upstream folder.
+bazel/checked_linux_logic
+library/core/core.contracts.cache
+library/core/core.theorem.cache
+library/os/os.contracts.cache
+library/os/os.theorem.cache
+library/access/access.contracts.cache
+library/access/access.theorem.cache
+library/global/global.contracts.cache
+library/global/global.theorem.cache
+library/alloc/alloc.contracts.cache
+library/alloc/alloc.theorem.cache
+library/heap/heap.contracts.cache
+library/heap/heap.theorem.cache
+library/std/std.contracts.cache
+library/std/std.theorem.cache
+tests/programs/cat/cat.theorem.cache
+tests/programs/cat/cat.verdict.cache
+recheck start 2026-12-19T09:38:13Z
+ Downloading crates ...
+    Finished `release` profile [optimized] target(s) in 1m 12s
+the claim, from source
+the MIR, as modules
+the backend's proof, and the MIR
+the program's proof
+the executable
+survey: 14 items
+survey: 1 items
+survey: 3 items
+survey: 5 items
+survey: 3 items
+survey: 1 items
+0 functions aren't compiled, and overflow if they are called; ./third_party/rattle/rattle/build/recheck-cat-work/stubs lists them
+code: 12 pieces
+./third_party/rattle/rattle/build/cat-rechecked meets ./third_party/rattle/rattle/bootstrap/recheck/claims/cat.antt
+	Command being timed: "bootstrap/recheck/recheck.sh cat build/cat-rechecked bazel-bin/bazel/checked_linux_logic bazel-bin/library/core/core.contracts.cache bazel-bin/library/core/core.theorem.cache bazel-bin/library/os/os.contracts.cache bazel-bin/library/os/os.theorem.cache bazel-bin/library/access/access.contracts.cache bazel-bin/library/access/access.theorem.cache bazel-bin/library/global/global.contracts.cache bazel-bin/library/global/global.theorem.cache bazel-bin/library/alloc/alloc.contracts.cache bazel-bin/library/alloc/alloc.theorem.cache bazel-bin/library/heap/heap.contracts.cache bazel-bin/library/heap/heap.theorem.cache bazel-bin/library/std/std.contracts.cache bazel-bin/library/std/std.theorem.cache bazel-bin/tests/programs/cat/cat.theorem.cache bazel-bin/tests/programs/cat/cat.verdict.cache"
+	User time (seconds): 751.09
+	System time (seconds): 27.65
+	Percent of CPU this job got: 460%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:49.29
+	Maximum resident set size (kbytes): 3891692
+	Exit status: 0
+recheck end 2026-12-19T09:41:03Z
+hello
+# Rerun with tools/recheck-program.sh cat tests/programs/cat: meets claims/cat.antt, 1 min 32 s wall (bazel build cached), largest process 3.8 GiB, exit 0.

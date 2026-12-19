@@ -43,3 +43,29 @@
   a one-time cost of about five hours on this machine.
 - Next: the backend recheck with AnTT alone, then the first real specification: the 2A03 register
   state and one instruction family, to measure proof cost on a non-trivial function.
+
+## 2026-12-19 (later) — Backend recheck; first CPU family proved end to end
+
+- **Recheck with AnTT alone.** Upstream's `bootstrap/recheck/recheck.sh` rechecked `cat` and the
+  bootstrap backend compiled it: "meets claims/cat.antt", 2 min 49 s, largest process 3.7 GiB. The
+  first attempt stopped silently: upstream's `caches.sh` runs `ls -d .../compiler/*logic` under
+  `set -e`, and that folder exists only when the compiler was built. `tools/recheck-program.sh` lists
+  the caches without that step. Rechecking the compiler itself needs 33 GB by upstream's account and
+  was not attempted. Our crates cannot be rechecked yet: recheck needs a program with a claim.
+- **Phase 1 started: the load/transfer family.** `spec/` is now the crate `hardware`, with only AnTT
+  specs: CPU state and flags, memory reads, the nine operand-reading addressing modes, LDA/LDX/LDY,
+  the six transfers, and decode/step from a table rendered from `spec/opcodes.csv`. `core/` is the
+  crate `nes`, whose `Cpu` has a `Model` equal to the spec's record, so each contract is literally
+  `cpu.new ≡ spec cpu.old memory.now`. 24 opcode functions and a 256-arm `step` are proved, with the
+  default tactic and no handwritten proof.
+- Three increments, each committed: transfers (about 10 min, 2 failed builds), modes and loads (about
+  10 min, 1), decode and step (about 8 min, 3). Every failure was syntax, an import or a missing
+  fact, never a wrong spec; each is in `results/phase1/attempts.md`. 24 mutants, all refused.
+  `//core:nes_test` runs the compiled step on a five-instruction program.
+- The 256-arm dispatch, the main scaling risk named in Phase 0, proved in seconds when each arm ends
+  in `return`.
+- All spec items are listed in `docs/review-queue.md` and **await human review**. Choices made
+  without review: plain memory with no read side effects (the bus is Phase 2), no B flag in the
+  state, cycles per instruction only, and a `cycles < 2^63` requirement on the implementation.
+- Next: the store family (STA/STX/STY), which needs memory writes in the spec's step, then ADC/SBC
+  and compares.
