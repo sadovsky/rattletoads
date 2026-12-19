@@ -3,10 +3,12 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌^◌, ◌<◌, ◌≤◌
 from std.Path use ◌≡◌
-from Rattle.nes.crate.given use system-run-given, timing-dots-given, timing-dma_copy-given
+from Rattle.nes.crate.given use system-run-given, timing-dots-given, timing-dma_copy-given, render-sprite_scan-given,
+  render-draw-given, render-in_range_count-given
 from Rattle.hardware.specs.Cpu use machine
 from Rattle.hardware.specs.System use run, shifted
 from Rattle.hardware.specs.Timing use dots, dma_copy
+from Rattle.hardware.specs.Render use draw, in_range_count, sprite_scan
 
 -- `run`'s loop: the whole run is the part done so far followed by the run of what is left, and the
 -- cycle counter stays far enough below 2^63 for the steps that are left.
@@ -23,7 +25,7 @@ system-run = record {
 -- `dots`' loop: the PPU so far is the spec's `dots` of the count done.
 abbrev pub timing-dots {𝓁} : timing-dots-given {𝓁, _}
 timing-dots = record {
-  loop-done = λ now. (now.ppu.old ≡ dots now.done now.args.ppu.old) × (now.done ≤ now.n);
+  loop-done = λ now. (now.ppu.old ≡ dots now.done now.args.ppu.old now.args.image.now) × (now.done ≤ now.n);
   loop-done-measure = λ now. now.n - now.done;
 }
 
@@ -31,5 +33,29 @@ timing-dots = record {
 abbrev pub timing-dma_copy {𝓁} : timing-dma_copy-given {𝓁, _}
 timing-dma_copy = record {
   loop-i = λ now. (now.nes.old ≡ dma_copy now.i now.args.nes.old) × (now.i ≤ now.n);
+  loop-i-measure = λ now. now.n - now.i;
+}
+
+-- The OAM scan: the whole scan is the scan of what is left from sprite i, `seen` in range so far.
+abbrev pub render-sprite_scan {𝓁} : render-sprite_scan-given {𝓁, _}
+render-sprite_scan = record {
+  loop-i = λ now.
+    (sprite_scan 64 0 0 now.args.ppu.now now.args.image.now now.args.s now.args.x
+       ≡ sprite_scan (64 - now.i) now.i now.seen now.args.ppu.now now.args.image.now now.args.s now.args.x)
+    × (now.i ≤ 64) × (now.seen ≤ now.i);
+  loop-i-measure = λ now. 64 - now.i;
+}
+
+-- Drawing a line: the PPU so far is the spec's `draw` of the pixels done.
+abbrev pub render-draw {𝓁} : render-draw-given {𝓁, _}
+render-draw = record {
+  loop-x = λ now. (now.ppu.old ≡ draw now.x now.args.ppu.old now.args.image.now now.args.s) × (now.x ≤ now.n);
+  loop-x-measure = λ now. now.n - now.x;
+}
+
+-- Counting sprites in range: the count so far is the spec's count of the sprites looked at.
+abbrev pub render-in_range_count {𝓁} : render-in_range_count-given {𝓁, _}
+render-in_range_count = record {
+  loop-i = λ now. (now.count ≡ in_range_count now.i now.args.ppu.now now.args.s) × (now.i ≤ now.n) × (now.count ≤ now.i);
   loop-i-measure = λ now. now.n - now.i;
 }

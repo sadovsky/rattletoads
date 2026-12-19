@@ -7,6 +7,11 @@
 //! button resets the CPU only (the PPU's reset is not modeled).
 //! Prints one line `RESULT passed|failed CODE|reset-requested|unknown-opcode XX at PPPP|limit|rejected`
 //! with the instruction count, then the text.
+//!
+//! `blargg_run ROM LIMIT FRAME.ppm` also runs on until two more frames have been drawn (the ROM's
+//! printed text reaches the screen) and writes the proved PPU's frame buffer, converted to RGB with a
+//! common NTSC display palette (`PALETTE`, not part of the spec: colours on real sets vary), as a
+//! binary PPM.
 
 #![targets("x86_64-linux")]
 
@@ -24,7 +29,7 @@ fn main() -> ExitCode {
     arguments.next();
     let words: Vec<String> = arguments.collect();
     if words.len() < 1 {
-        fail("usage: blargg_run ROM [LIMIT]");
+        fail("usage: blargg_run ROM [LIMIT [FRAME.ppm]]");
         return ExitCode::FAILURE;
     }
     let mut limit: u64 = 200_000_000;
@@ -99,6 +104,40 @@ fn main() -> ExitCode {
             requested_at = 0;
         }
     }
+    if words.len() > 2 {
+        // Two full frames more: wait for line 240 twice, so the whole picture is from one frame.
+        let mut seen = 0;
+        let mut was_visible = false;
+        let mut guard: u64 = 0;
+        while seen < 3 && guard < 1_000_000 && cpu.cycles < 1 << 61 {
+            if !tick(&mut cpu, &mut memory) {
+                break;
+            }
+            guard += 1;
+            if let Memory::Nes(bus) = &memory {
+                let visible = bus.ppu.scanline < 240;
+                if was_visible && !visible {
+                    seen += 1;
+                }
+                was_visible = visible;
+            }
+        }
+        if let Memory::Nes(bus) = &memory {
+            let mut image: Vec<u8> = Vec::new();
+            image.extend_from_slice(b"P6\n256 240\n255\n");
+            let mut i = 0;
+            while i < 61440 {
+                let c = (bus.ppu.frame[i] % 64) as usize;
+                image.push(PALETTE[3 * c]);
+                image.push(PALETTE[3 * c + 1]);
+                image.push(PALETTE[3 * c + 2]);
+                i += 1;
+            }
+            if fs::write(&words[2], &image).is_err() {
+                fail("error: can't write the frame");
+            }
+        }
+    }
     let signed = read(&memory, 0x6001) == 0xDE && read(&memory, 0x6002) == 0xB0 && read(&memory, 0x6003) == 0x61;
     let mut out = format!("RESULT {} after {} instructions, {} resets; $6000={:02X}, signature {}\n", result, total,
         resets, read(&memory, 0x6000), if signed { "present" } else { "absent" });
@@ -125,3 +164,23 @@ fn print(text: &str) {
 fn fail(text: &str) {
     let _ = io::stderr().write_all(format!("{text}\n").as_bytes());
 }
+
+/// A common NTSC display palette (RGB for NES colours 0-63); display glue, not part of the spec.
+const PALETTE: [u8; 192] = [
+    0x7C, 0x7C, 0x7C, 0x00, 0x00, 0xFC, 0x00, 0x00, 0xBC, 0x44, 0x28, 0xBC,
+    0x94, 0x00, 0x84, 0xA8, 0x00, 0x20, 0xA8, 0x10, 0x00, 0x88, 0x14, 0x00,
+    0x50, 0x30, 0x00, 0x00, 0x78, 0x00, 0x00, 0x68, 0x00, 0x00, 0x58, 0x00,
+    0x00, 0x40, 0x58, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0xBC, 0xBC, 0xBC, 0x00, 0x78, 0xF8, 0x00, 0x58, 0xF8, 0x68, 0x44, 0xFC,
+    0xD8, 0x00, 0xCC, 0xE4, 0x00, 0x58, 0xF8, 0x38, 0x00, 0xE4, 0x5C, 0x10,
+    0xAC, 0x7C, 0x00, 0x00, 0xB8, 0x00, 0x00, 0xA8, 0x00, 0x00, 0xA8, 0x44,
+    0x00, 0x88, 0x88, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0xF8, 0xF8, 0xF8, 0x3C, 0xBC, 0xFC, 0x68, 0x88, 0xFC, 0x98, 0x78, 0xF8,
+    0xF8, 0x78, 0xF8, 0xF8, 0x58, 0x98, 0xF8, 0x78, 0x58, 0xFC, 0xA0, 0x44,
+    0xF8, 0xB8, 0x00, 0xB8, 0xF8, 0x18, 0x58, 0xD8, 0x54, 0x58, 0xF8, 0x98,
+    0x00, 0xE8, 0xD8, 0x78, 0x78, 0x78, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0xFC, 0xFC, 0xFC, 0xA4, 0xE4, 0xFC, 0xB8, 0xB8, 0xF8, 0xD8, 0xB8, 0xF8,
+    0xF8, 0xB8, 0xF8, 0xF8, 0xA4, 0xC0, 0xF0, 0xD0, 0xB0, 0xFC, 0xE0, 0xA8,
+    0xF8, 0xD8, 0x78, 0xD8, 0xF8, 0x78, 0xB8, 0xF8, 0xB8, 0xB8, 0xF8, 0xD8,
+    0x00, 0xFC, 0xFC, 0xF8, 0xD8, 0xF8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+];

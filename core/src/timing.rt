@@ -23,16 +23,37 @@ pub fn base_cycles(op: u8) -> u8
     }
 }
 
-/// One PPU dot.
+/// The line drawn at its dot 1.
 #[total]
-pub fn dot_step(ppu: &mut Ppu)
-    ensures { ppu.new ≡ timing.dot_step ppu.old }
+fn rendered(ppu: &mut Ppu, image: &Cartridge)
+    ensures { ppu.new ≡ timing.rendered ppu.old image.now }
+{
+    if ppu.scanline < 240 && ppu.dot == 1 {
+        render_line(ppu, image);
+    }
+}
+
+/// One PPU dot: the line drawn at its dot 1, then flags, the NMI edge, v and the position.
+#[total]
+pub fn dot_step(ppu: &mut Ppu, image: &Cartridge)
+    ensures { ppu.new ≡ timing.dot_step ppu.old image.now }
+{
+    rendered(ppu, image);
+    dot_core(ppu);
+}
+
+/// Flags, the NMI edge, v and the position.
+#[total]
+fn dot_core(ppu: &mut Ppu)
+    ensures { ppu.new ≡ timing.dot_core ppu.old }
 {
     let vblank_dot = ppu.scanline == 241 && ppu.dot == 1;
     let status = if vblank_dot && !ppu.suppress {
         ppu.status % 128 + 128
     } else if ppu.scanline == 261 && ppu.dot == 1 {
         ppu.status % 32
+    } else if ppu.scanline < 240 && ppu.dot == ppu.hit_dot {
+        ppu.status / 128 * 128 + 64 + ppu.status % 64
     } else {
         ppu.status
     };
@@ -44,6 +65,9 @@ pub fn dot_step(ppu: &mut Ppu)
     ppu.nmi_line = line;
     ppu.suppress = ppu.suppress && !vblank_dot;
     ppu.status = status;
+    if ppu.mask / 8 % 4 != 0 && (ppu.scanline < 240 || ppu.scanline == 261) {
+        ppu.v = scrolled(ppu);
+    }
     if wrap {
         ppu.scanline = (ppu.scanline + 1) % 262;
         ppu.dot = 0;
@@ -54,12 +78,12 @@ pub fn dot_step(ppu: &mut Ppu)
 
 /// `n` PPU dots.
 #[total]
-pub fn dots(ppu: &mut Ppu, n: u64)
-    ensures { ppu.new ≡ timing.dots n ppu.old }
+pub fn dots(ppu: &mut Ppu, image: &Cartridge, n: u64)
+    ensures { ppu.new ≡ timing.dots n ppu.old image.now }
 {
     let mut done: u64 = 0;
     while done < n {
-        dot_step(ppu);
+        dot_step(ppu, image);
         done += 1;
     }
 }
@@ -71,7 +95,7 @@ pub fn advance(memory: &mut Memory, n: u64)
 {
     match memory {
         Memory::Flat(_) => {}
-        Memory::Nes(nes) => dots(&mut nes.ppu, n),
+        Memory::Nes(nes) => dots(&mut nes.ppu, &nes.cart, n),
     }
 }
 
@@ -122,7 +146,7 @@ fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
                 let cost = 513 + cpu.cycles % 2;
                 dma_copy(nes, 256);
                 nes.dma_pending = false;
-                dots(&mut nes.ppu, 3 * cost);
+                dots(&mut nes.ppu, &nes.cart, 3 * cost);
                 cpu.cycles = cpu.cycles + cost;
             }
         }

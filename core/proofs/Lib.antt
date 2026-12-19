@@ -3,7 +3,7 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
 
-from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, eqb, inl, inr, leb, not, refl, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≡◌
+from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, cond, eqb, inl, inr, leb, ltb, not, refl, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≡◌
 from native.Bits use
     bit_and-one, bit_and-two-pow, bit_and-zero, bit_or-add-bit_and, bit_or-zero, test_bit, test_bit-bit_and,
     test_bit-bit_xor, test_bit_def
@@ -12,10 +12,16 @@ from Rattle.nes.crate.needs use
     modify-lsr_value-returns-clause-out-goal, modify-rol_value-returns-clause-byte-goal,
     modify-ror_value-returns-clause-byte-goal, modify-rol_value-returns-clause-out-goal,
     modify-ror_value-returns-clause-out-goal, timing-dots-loop-done-init-goal,
-    timing-dots-loop-done-preserved-goal, timing-dma_copy-loop-i-init-goal, timing-dma_copy-loop-i-preserved-goal
+    timing-dots-loop-done-preserved-goal, timing-dma_copy-loop-i-init-goal, timing-dma_copy-loop-i-preserved-goal,
+    render-draw-loop-x-init-goal, render-draw-loop-x-preserved-goal, render-in_range_count-loop-i-init-goal,
+    render-in_range_count-loop-i-preserved-goal, render-sprite_scan-returns-then-not-seen-lt8-goal,
+    render-sprite_scan-returns-then-sprite_pixel-ne0-goal, render-sprite_scan-loop-i-preserved-goal,
+    render-sprite_scan-returns-goal
 from Prim.Native.Nat use suc
 from Rattle.hardware.specs.Ppu use Ppu
 from Rattle.hardware.specs.Bus use Bus
+from Rattle.hardware.specs.Cartridge use Cartridge
+from Rattle.hardware.specs.Render use draw, in_range, in_range_count, put, sprite_found, sprite_pixel, sprite_scan
 from Rattle.hardware.specs.Timing use dot_step, dots, dma_byte, dma_copy
 
 -- Bit 7 of a byte is set exactly when the byte is at least 128.
@@ -96,13 +102,13 @@ modify-ror_value-returns-clause-out known = grind_qf (mask0 known.args.value)
 
 -- `dots` and `dma_copy` are unfoldable (so that a tactic never unrolls them over a concrete count);
 -- their two defining equations, for the loops that compute them.
-pub dots-zero : (p : Ppu) → dots 0 p ≡ p
+pub dots-zero : (p : Ppu) → (c : Cartridge) → dots 0 p c ≡ p
 unfolding dots
-dots-zero p = refl
+dots-zero p c = refl
 
-pub dots-suc : (n : ℕ) → (p : Ppu) → dots (suc n) p ≡ dot_step (dots n p)
+pub dots-suc : (n : ℕ) → (p : Ppu) → (c : Cartridge) → dots (suc n) p c ≡ dot_step (dots n p c) c
 unfolding dots
-dots-suc n p = refl
+dots-suc n p c = refl
 
 pub dma_copy-zero : (b : Bus) → dma_copy 0 b ≡ b
 unfolding dma_copy
@@ -113,13 +119,78 @@ unfolding dma_copy
 dma_copy-suc n b = refl
 
 pub timing-dots-loop-done-init {𝓁} : timing-dots-loop-done-init-goal {𝓁}
-timing-dots-loop-done-init known = grind_qf (dots-zero known.args.ppu.old)
+timing-dots-loop-done-init known = grind_qf (dots-zero known.args.ppu.old known.args.image.now)
 
 pub timing-dots-loop-done-preserved {𝓁} : timing-dots-loop-done-preserved-goal {𝓁}
-timing-dots-loop-done-preserved known = grind_qf (dots-suc known.loop-done.done known.args.ppu.old)
+timing-dots-loop-done-preserved known = grind_qf (dots-suc known.loop-done.done known.args.ppu.old known.args.image.now)
 
 pub timing-dma_copy-loop-i-init {𝓁} : timing-dma_copy-loop-i-init-goal {𝓁}
 timing-dma_copy-loop-i-init known = grind_qf (dma_copy-zero known.args.nes.old)
 
 pub timing-dma_copy-loop-i-preserved {𝓁} : timing-dma_copy-loop-i-preserved-goal {𝓁}
 timing-dma_copy-loop-i-preserved known = grind_qf (dma_copy-suc known.loop-i.i known.args.nes.old)
+
+-- The rendering loops' recursions, likewise unfoldable.
+pub draw-zero : (p : Ppu) → (c : Cartridge) → (s : ℕ) → draw 0 p c s ≡ p
+unfolding draw
+draw-zero p c s = refl
+
+pub draw-suc : (n : ℕ) → (p : Ppu) → (c : Cartridge) → (s : ℕ) → draw (suc n) p c s ≡ put (draw n p c s) c s n
+unfolding draw
+draw-suc n p c s = refl
+
+pub in_range_count-zero : (p : Ppu) → (s : ℕ) → in_range_count 0 p s ≡ 0
+unfolding in_range_count
+in_range_count-zero p s = refl
+
+pub in_range_count-suc : (n : ℕ) → (p : Ppu) → (s : ℕ) →
+  in_range_count (suc n) p s ≡ in_range_count n p s + cond (in_range p n s) 1 0
+unfolding in_range_count
+in_range_count-suc n p s = refl
+
+pub sprite_scan-zero : (i seen : ℕ) → (p : Ppu) → (c : Cartridge) → (s x : ℕ) → sprite_scan 0 i seen p c s x ≡ 0
+unfolding sprite_scan
+sprite_scan-zero i seen p c s x = refl
+
+pub sprite_scan-suc : (f i seen : ℕ) → (p : Ppu) → (c : Cartridge) → (s x : ℕ) →
+  sprite_scan (suc f) i seen p c s x ≡
+    cond (in_range p i s)
+      (cond (ltb seen 8)
+        (cond (eqb (sprite_pixel p c i s x) 0) (sprite_scan f (i + 1) (seen + 1) p c s x) (sprite_found p c i s x))
+        0)
+      (sprite_scan f (i + 1) seen p c s x)
+unfolding sprite_scan
+sprite_scan-suc f i seen p c s x = refl
+
+pub render-draw-loop-x-init {𝓁} : render-draw-loop-x-init-goal {𝓁}
+render-draw-loop-x-init known = grind_qf (draw-zero known.args.ppu.old known.args.image.now known.args.s)
+
+pub render-draw-loop-x-preserved {𝓁} : render-draw-loop-x-preserved-goal {𝓁}
+render-draw-loop-x-preserved known =
+  grind_qf (draw-suc known.loop-x.x known.args.ppu.old known.args.image.now known.args.s)
+
+pub render-in_range_count-loop-i-init {𝓁} : render-in_range_count-loop-i-init-goal {𝓁}
+render-in_range_count-loop-i-init known = grind_qf (in_range_count-zero known.args.ppu.now known.args.s)
+
+pub render-in_range_count-loop-i-preserved {𝓁} : render-in_range_count-loop-i-preserved-goal {𝓁}
+render-in_range_count-loop-i-preserved known =
+  grind_qf (in_range_count-suc known.loop-i.i known.args.ppu.now known.args.s)
+
+pub render-sprite_scan-returns-then-not-seen-lt8 {𝓁} : render-sprite_scan-returns-then-not-seen-lt8-goal {𝓁}
+render-sprite_scan-returns-then-not-seen-lt8 known =
+  grind_qf (sprite_scan-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now
+    known.args.s known.args.x)
+
+pub render-sprite_scan-returns-then-sprite_pixel-ne0 {𝓁} : render-sprite_scan-returns-then-sprite_pixel-ne0-goal {𝓁}
+render-sprite_scan-returns-then-sprite_pixel-ne0 known =
+  grind_qf (sprite_scan-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now
+    known.args.s known.args.x)
+
+pub render-sprite_scan-loop-i-preserved {𝓁} : render-sprite_scan-loop-i-preserved-goal {𝓁}
+render-sprite_scan-loop-i-preserved known =
+  grind_qf (sprite_scan-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now
+    known.args.s known.args.x)
+
+pub render-sprite_scan-returns {𝓁} : render-sprite_scan-returns-goal {𝓁}
+render-sprite_scan-returns known =
+  grind_qf (sprite_scan-zero known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.image.now known.args.s known.args.x)

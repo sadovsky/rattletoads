@@ -1,0 +1,268 @@
+// PPU rendering (spec/specs/Render.antt): background, sprites, the frame buffer, and v's scroll
+// updates while rendering. Arithmetic as in the spec; one loop per line for pixels, one per pixel for
+// the OAM scan, one per line for the overflow count.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Render as render };
+
+#[total]
+fn pattern_bit(byte: u8, k: u16) -> u16
+    requires { k < 8 }
+    ensures { result ≡ render.pattern_bit byte k }
+{
+    let masks: [u8; 8] = [128, 64, 32, 16, 8, 4, 2, 1];
+    ((byte / masks[k as usize]) % 2) as u16
+}
+
+#[total]
+fn pattern_pixel(image: &Cartridge, a: u16, k: u16) -> u16
+    requires { a + 8 < 8192 × k < 8 }
+    ensures { result ≡ render.pattern_pixel image.now a k }
+{
+    pattern_bit(chr_byte(image, a), k) + 2 * pattern_bit(chr_byte(image, a + 8), k)
+}
+
+#[total]
+fn bg_column(ppu: &Ppu, x: u16) -> u16
+    requires { x < 256 }
+    ensures { result ≡ render.bg_column ppu.now x }
+{
+    ppu.v % 32 + 62 + (x + ppu.x as u16) / 8
+}
+
+#[total]
+fn bg_table(ppu: &Ppu, x: u16) -> u16
+    requires { x < 256 }
+    ensures { result ≡ render.bg_table ppu.now x × result < 4 }
+{
+    ppu.v / 1024 % 4 / 2 * 2 + (ppu.v / 1024 % 4 % 2 + bg_column(ppu, x) / 32) % 2
+}
+
+#[total]
+fn bg_index(ppu: &Ppu, image: &Cartridge, x: u16) -> u16
+    requires { x < 256 }
+    ensures { result ≡ render.bg_index ppu.now image.now x }
+{
+    let column = bg_column(ppu, x) % 32;
+    let table = bg_table(ppu, x);
+    let row = ppu.v / 32 % 32;
+    let tile = vram_read(ppu, image, 8192 + table * 1024 + row * 32 + column) as u16;
+    let pixel = pattern_pixel(image, ppu.ctrl as u16 / 16 % 2 * 4096 + tile * 16 + ppu.v / 4096 % 8,
+        (x + ppu.x as u16) % 8);
+    if ppu.mask / 8 % 2 != 1 || (x < 8 && ppu.mask / 2 % 2 != 1) || pixel == 0 {
+        return 0;
+    }
+    let byte = vram_read(ppu, image, 8192 + table * 1024 + 960 + row / 4 * 8 + column / 4) as u16;
+    let high: u16 = if row / 2 % 2 == 1 { 16 } else { 1 };
+    let low: u16 = if column / 2 % 2 == 1 { 4 } else { 1 };
+    4 * (byte / (high * low) % 4) + pixel
+}
+
+#[total]
+fn height(ppu: &Ppu) -> u16
+    ensures { result ≡ render.height ppu.now }
+{
+    if ppu.ctrl / 32 % 2 == 1 { 16 } else { 8 }
+}
+
+#[total]
+fn oam_byte(ppu: &Ppu, i: u16, k: u16) -> u16
+    requires { i < 64 × k < 4 }
+    ensures { result ≡ render.oam_byte ppu.now i k × result < 256 }
+{
+    ppu.oam[(4 * i + k) as usize] as u16
+}
+
+#[total]
+fn in_range(ppu: &Ppu, i: u16, s: u16) -> bool
+    requires { i < 64 }
+    ensures { result ≡ render.in_range ppu.now i s }
+{
+    let y = oam_byte(ppu, i, 0);
+    !(s < y + 1) && s < y + 1 + height(ppu)
+}
+
+#[total]
+fn sprite_pixel(ppu: &Ppu, image: &Cartridge, i: u16, s: u16, x: u16) -> u16
+    requires { i < 64 × render.in_range ppu.now i s ≡ true }
+    ensures { result ≡ render.sprite_pixel ppu.now image.now i s x }
+{
+    let sx = oam_byte(ppu, i, 3);
+    if x < sx || !(x < sx + 8) {
+        return 0;
+    }
+    let attribute = oam_byte(ppu, i, 2);
+    let tile = oam_byte(ppu, i, 1);
+    let line = s - (oam_byte(ppu, i, 0) + 1);
+    let row = if attribute / 128 == 1 { height(ppu) - 1 - line } else { line };
+    let address = if height(ppu) == 16 {
+        tile % 2 * 4096 + (tile / 2 * 2 + row / 8) * 16 + row % 8
+    } else {
+        ppu.ctrl as u16 / 8 % 2 * 4096 + tile * 16 + row
+    };
+    let column = if attribute / 64 % 2 == 1 { 7 - (x - sx) } else { x - sx };
+    pattern_pixel(image, address, column)
+}
+
+#[total]
+fn sprite_found(ppu: &Ppu, image: &Cartridge, i: u16, s: u16, x: u16) -> u16
+    requires { i < 64 × render.in_range ppu.now i s ≡ true }
+    ensures { result ≡ render.sprite_found ppu.now image.now i s x }
+{
+    let attribute = oam_byte(ppu, i, 2);
+    let zero: u16 = if i == 0 { 128 } else { 0 };
+    16 + attribute % 4 * 4 + sprite_pixel(ppu, image, i, s, x) + attribute / 32 % 2 * 64 + zero
+}
+
+/// The OAM scan for one pixel.
+#[total]
+fn sprite_scan(ppu: &Ppu, image: &Cartridge, s: u16, x: u16) -> u16
+    ensures { result ≡ render.sprite_scan 64 0 0 ppu.now image.now s x }
+{
+    let mut i: u16 = 0;
+    let mut seen: u16 = 0;
+    while i < 64 {
+        if in_range(ppu, i, s) {
+            if !(seen < 8) {
+                return 0;
+            }
+            if sprite_pixel(ppu, image, i, s, x) != 0 {
+                return sprite_found(ppu, image, i, s, x);
+            }
+            seen += 1;
+        }
+        i += 1;
+    }
+    0
+}
+
+#[total]
+fn sprite_at(ppu: &Ppu, image: &Cartridge, s: u16, x: u16) -> u16
+    ensures { result ≡ render.sprite_at ppu.now image.now s x }
+{
+    if ppu.mask / 16 % 2 != 1 || (x < 8 && ppu.mask / 4 % 2 != 1) {
+        0
+    } else {
+        sprite_scan(ppu, image, s, x)
+    }
+}
+
+/// Pixel x of line s, drawn: the frame buffer entry, and the line's first sprite 0 hit.
+#[total]
+fn put(ppu: &mut Ppu, image: &Cartridge, s: u16, x: u16)
+    requires { s < 240 × x < 256 }
+    ensures { ppu.new ≡ render.put ppu.old image.now s x }
+{
+    let background = bg_index(ppu, image, x);
+    let sprite = sprite_at(ppu, image, s, x);
+    let index = if sprite % 64 == 0 {
+        background
+    } else if background == 0 {
+        sprite % 64
+    } else if sprite / 64 % 2 == 1 {
+        background
+    } else {
+        sprite % 64
+    };
+    let colour = ppu.palette[palette_index(16128 + index)] % 64;
+    let hit = sprite / 128 == 1 && sprite % 64 != 0 && background != 0 && x != 255;
+    ppu.frame[(s * 256 + x) as usize] = colour;
+    if ppu.hit_dot == 0 && hit {
+        ppu.hit_dot = x + 1;
+    }
+}
+
+/// The first `n` pixels of line s.
+#[total]
+fn draw(ppu: &mut Ppu, image: &Cartridge, s: u16, n: u16)
+    requires { s < 240 × n ≤ 256 }
+    ensures { ppu.new ≡ render.draw n ppu.old image.now s }
+{
+    let mut x: u16 = 0;
+    while x < n {
+        put(ppu, image, s, x);
+        x += 1;
+    }
+}
+
+/// How many of the first `n` sprites are in range of line s.
+#[total]
+fn in_range_count(ppu: &Ppu, s: u16, n: u16) -> u16
+    requires { n ≤ 64 }
+    ensures { result ≡ render.in_range_count n ppu.now s }
+{
+    let mut i: u16 = 0;
+    let mut count: u16 = 0;
+    while i < n {
+        if in_range(ppu, i, s) {
+            count += 1;
+        }
+        i += 1;
+    }
+    count
+}
+
+/// The visible line at the PPU's scanline, drawn at its dot 1.
+#[total]
+pub fn render_line(ppu: &mut Ppu, image: &Cartridge)
+    requires { ppu.old.scanline < 240 }
+    ensures { ppu.new ≡ render.render_line ppu.old image.now }
+{
+    let s = ppu.scanline;
+    let over = (ppu.mask / 8 % 2 == 1 || ppu.mask / 16 % 2 == 1) && 8 < in_range_count(ppu, s, 64);
+    let status = if over { ppu.status / 64 * 64 + 32 + ppu.status % 32 } else { ppu.status };
+    ppu.hit_dot = 0;
+    draw(ppu, image, s, 256);
+    ppu.status = status;
+}
+
+#[total]
+fn increment_x(v: u16) -> u16
+    requires { v < 32768 }
+    ensures { result ≡ render.increment_x v × result < 32768 }
+{
+    if v % 32 == 31 {
+        (v / 4096 % 8) * 4096 + (v / 1024 % 4 / 2 * 2 + (1 - v / 1024 % 4 % 2)) * 1024 + (v / 32 % 32) * 32
+    } else {
+        v + 1
+    }
+}
+
+#[total]
+fn increment_y(v: u16) -> u16
+    requires { v < 32768 }
+    ensures { result ≡ render.increment_y v × result < 32768 }
+{
+    if v / 4096 % 8 < 7 {
+        v + 4096
+    } else if v / 32 % 32 == 29 {
+        (v / 1024 % 4 + 2) % 4 * 1024 + v % 32
+    } else if v / 32 % 32 == 31 {
+        v / 1024 % 4 * 1024 + v % 32
+    } else {
+        v / 1024 % 4 * 1024 + (v / 32 % 32 + 1) * 32 + v % 32
+    }
+}
+
+/// v after the dot, while rendering on a visible or the pre-render line.
+#[total]
+pub fn scrolled(ppu: &Ppu) -> u16
+    requires { ppu.now.v < 32768 × ppu.now.t < 32768 }
+    ensures { result ≡ render.scrolled ppu.now × result < 32768 }
+{
+    let v = ppu.v;
+    let t = ppu.t;
+    let d = ppu.dot;
+    if d == 256 {
+        increment_y(increment_x(v))
+    } else if (d % 8 == 0 && 0 < d && d < 256) || d == 328 || d == 336 {
+        increment_x(v)
+    } else if d == 257 {
+        (v / 4096 % 8) * 4096 + (v / 1024 % 4 / 2 * 2 + t / 1024 % 4 % 2) * 1024 + (v / 32 % 32) * 32 + t % 32
+    } else if ppu.scanline == 261 && !(d < 280) && !(304 < d) {
+        (t / 4096 % 8) * 4096 + (t / 1024 % 4 / 2 * 2 + v / 1024 % 4 % 2) * 1024 + (t / 32 % 32) * 32 + v % 32
+    } else {
+        v
+    }
+}

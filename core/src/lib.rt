@@ -26,6 +26,8 @@ mod ppu;
 pub use ppu::*;
 mod bus;
 pub use bus::*;
+mod render;
+pub use render::*;
 mod timing;
 pub use timing::*;
 mod system;

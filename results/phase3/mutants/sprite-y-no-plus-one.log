@@ -1,0 +1,56 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-in_range` has goals that its tactic doesn't prove
+  --> core/src/render.rt:78:1
+   |
+78 | fn in_range(ppu: &Ppu, i: u16, s: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; i : ℕ; s : ℕ; }
+      requires : ⟦i < 64⟧ where i = args.i
+      ranges : { i : args.i < (2 ^ 16); s : args.s < (2 ^ 16); }
+      oam_byte-y : { result : ℕ; ensures : { value : ⟦result ≡ render.oam_byte ppu.now i k × result < 256⟧ where ppu = args.ppu, i = args.i, k = 0, result = oam_byte-y.result; }; range : oam_byte-y.result < (2 ^ 16); }
+      if-not-s-y : { is : oam_byte-y.result ≤ args.s; }
+      height : { result : ℕ; ensures : { value : ⟦result ≡ render.height ppu.now⟧ where ppu = args.ppu, result = height.result; }; range : height.result < (2 ^ 16); }
+      -- no longer known: if-not-s-y, height
+      after-if-not-s-y : { value : Bool; branch :
+      | inl way
+        if-not-s-y : { is : oam_byte-y.result ≤ args.s; }
+        height : { result : ℕ; ensures : { value : ⟦result ≡ render.height ppu.now⟧ where ppu = args.ppu, result = height.result; }; range : height.result < (2 ^ 16); }
+        if-s-y : { is : args.s < (oam_byte-y.result + height.result); }
+        value-is : after-if-not-s-y.value ≡ true
+      | inr way
+        not-then-not-s-y : { branch :
+        | inl way
+          if-not-s-y : { is : args.s < oam_byte-y.result; }
+        | inr way
+          if-not-s-y : { is : oam_byte-y.result ≤ args.s; }
+          height : { result : ℕ; ensures : { value : ⟦result ≡ render.height ppu.now⟧ where ppu = args.ppu, result = height.result; }; range : height.result < (2 ^ 16); }
+          if-s-y : { is : (oam_byte-y.result + height.result) ≤ args.s; }
+        }
+        value-is : after-if-not-s-y.value ≡ false
+      }
+    goal returns, line 83 : ⟦result ≡ render.in_range ppu.now i s⟧ where ppu = args.ppu, i = args.i, s = args.s, result = after-if-not-s-y.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.render-in_range-ensures-as-written {𝓁} record {} known.this-call known.args.ppu known.args.i known.args.s known.after-if-not-s-y.value`
+      -- at `Rattle.hardware.specs.Render.in_range known.args.ppu.now known.args.i known.args.s` = `std.Bool.false`, `known.after-if-not-s-y.value` = `std.Bool.true`, `known.args.ppu.now.oam` = `std.List.[]`
+      -- `native.Bool.ltb known.args.s (Prim.Native.Nat.◌+◌ (Rattle.hardware.specs.Render.oam_byte known.args.ppu.now known.args.i 0) 1)` = `std.Bool.true`
+      -- `std.Bool.not (native.Bool.ltb known.args.s (Prim.Native.Nat.◌+◌ (Rattle.hardware.specs.Render.oam_byte known.args.ppu.now known.args.i 0) 1))` = `std.Bool.false`
+      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌/◌ known.args.ppu.now.ctrl 32) 2) 1` = `std.Bool.false`, `Rattle.hardware.specs.Render.height known.args.ppu.now` = `8`
+      -- `known.args.s` = `0`, `known.args.i` = `0`, `Rattle.hardware.specs.Render.oam_byte known.args.ppu.now known.args.i 0` = `0`, `known.args.ppu.now.ctrl` = `0`
+      -- `Prim.Native.Nat.◌/◌ known.args.ppu.now.ctrl 32` = `0`, and 6 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-in_range-returns-goal
+      pub render-in_range-returns {𝓁} : render-in_range-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-in_range-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.774s, Critical Path: 11.48s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -230,3 +230,24 @@
   before vblank missed that frame, as on hardware. The test now checks both phases.
 - Kept passing: Phase 1/2 proofs, nestest flat and bus, Dormann, and the 12 earlier blargg ROMs (21
   pass now).
+
+## 2026-12-19 — Phase 3 increment 3: rendering (first frame)
+
+- Spec first: `Render.antt` and review lines RN1-RN12 and choices R-A..R-E, committed before the
+  implementation. Each visible line is drawn whole at its dot 1, from v and fine X as they are then.
+  The two-tile prefetch shows up as a −2 on coarse X. Background, sprites (8 per line in OAM order,
+  8x16, flips, priority), sprite 0 hit at its dot, overflow without the hardware bug, and the scroll
+  updates of v while rendering. The frame buffer holds NES colours 0-63.
+- Proof: everything is proved. Three new loops (pixels in a line, the OAM scan per pixel, the overflow
+  count) need invariants, six defining-equation lemmas and eight answers. With the `dot_step` split
+  into `rendered` and `dot_core`, that is 86 handwritten lines. The incremental rebuild of `//core:nes`
+  is 12.7 s (10.5 s before), so the per-dot step and rendering loops have not made proof time a
+  problem.
+- First rendered frames: blargg ROMs print their results on screen. `blargg_run ROM LIMIT FRAME.ppm`
+  writes the proved PPU's frame buffer (display palette in the glue). instr_test 01 shows
+  "01-basics / Passed"; 10-even_odd_timing shows its failure text. PNGs are in `results/phase3/frames/`.
+  The text sits at the bottom of the screen. That fits a console that scrolls up, but I could not
+  check it against a reference emulator: none is installed system-wide, and the Python packages
+  on this machine are downloaded binaries, which the rules say not to run.
+- blargg with rendering on: the same 21 ROMs pass and the rest fail as before
+  (`results/phase3/blargg-increment3.txt`).

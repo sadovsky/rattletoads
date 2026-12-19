@@ -1,0 +1,45 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: module `Rattle.nes.crate.needs` has no `render-sprite_scan-returns-then-sprite_pixel-ne0-goal` that can be named from here (names in it that begin alike: `render-sprite_scan-returns-then-goal`, `render-sprite_scan-returns-then-not-seen-lt8-goal`, `render-sprite_scan-returns-goal`, `render-sprite_scan-at-in_range-requires`, `render-sprite_scan-at-loop-i-init`, `render-sprite_scan-at-loop-i-preserved`, `render-sprite_scan-at-loop-i-smaller`, `render-sprite_scan-at-overflow_add-i`)
+  --> core/proofs/Lib.antt:18:5
+   |
+18 |     render-sprite_scan-returns-then-sprite_pixel-ne0-goal, render-sprite_scan-loop-i-preserved-goal,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+error: `render-sprite_scan` has goals that its tactic doesn't prove
+   --> core/src/render.rt:120:1
+    |
+120 | fn sprite_scan(ppu: &Ppu, image: &Cartridge, s: u16, x: u16) -> u16
+    | ^
+    given loop-i : render-sprite_scan-loop-i → Type κ
+    given loop-i-measure : render-sprite_scan-loop-i-measure → ℕ
+      -- render-sprite_scan-loop-i is { this-call : ThisCall; args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; x : ℕ; }; ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; x : ℕ; i : ℕ; i-initial : ℕ; seen : ℕ; seen-initial : ℕ; }
+      -- render-sprite_scan-loop-i-measure is { args : { ppu : ppu-Ppu-Value; image : cartridge-Cartridge-Value; s : ℕ; x : ℕ; }; ppu : ppu-Ppu-Value; image : cartridge-Cartridge-Value; s : ℕ; x : ℕ; i : ℕ; seen : ℕ; }
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; x : ℕ; }
+      ranges : { s : args.s < (2 ^ 16); x : args.x < (2 ^ 16); }
+      loop-i : { i : ℕ; seen : ℕ; invariant : render-sprite_scan.loop-i { this-call = this-call; args = args; ppu = args.ppu; image = args.image; s = args.s; x = args.x; i = loop-i.i; seen = loop-i.seen; i-initial = 0; seen-initial = 0; }; }
+      ranges-loop-i : { i : loop-i.i < (2 ^ 16); seen : loop-i.seen < (2 ^ 16); }
+      loop-i-test : { is : loop-i.i < 64; }
+      in_range : { result : Bool; ensures : { value : ⟦result ≡ render.in_range ppu.now i s⟧ where ppu = args.ppu, i = loop-i.i, s = args.s, result = in_range.result; }; }
+      if-in_range : { is : in_range.result ≡ true; }
+      if-not-seen-lt8 : { is : 8 ≤ loop-i.seen; }
+      -- no longer known: if-not-seen-lt8
+      if-not-seen-lt8 : { is : loop-i.seen < 8; }
+      if : { is : true ≡ true; }
+      sprite_found : { result : ℕ; ensures : { value : ⟦result ≡ render.sprite_found ppu.now image.now i s x⟧ where ppu = args.ppu, image = args.image, i = loop-i.i, s = args.s, x = args.x, result = sprite_found.result; }; range : sprite_found.result < (2 ^ 16); }
+    goal returns-then, line 131 : ⟦result ≡ render.sprite_scan 64 0 0 ppu.now image.now s x⟧ where ppu = args.ppu, image = args.image, s = args.s, x = args.x, result = sprite_found.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-sprite_scan-returns-then-goal
+      pub render-sprite_scan-returns-then {𝓁} : render-sprite_scan-returns-then-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-sprite_scan-returns-then known = grind_qf
+found 2 errors
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.860s, Critical Path: 11.57s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

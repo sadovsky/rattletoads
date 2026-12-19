@@ -2,9 +2,9 @@ INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
 ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `timing-with_dma` has goals that its tactic doesn't prove
-   --> core/src/timing.rt:113:1
+   --> core/src/timing.rt:137:1
     |
-113 | fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
+137 | fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
     | ^
       this-call : ThisCall
       args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
@@ -22,7 +22,7 @@ error: `timing-with_dma` has goals that its tactic doesn't prove
       fields_of-nes-2 : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; is : borrow-dma_copy.new ≡ bus-Bus-make-Bus fields_of-nes-2.ram fields_of-nes-2.prg_ram fields_of-nes-2.cart fields_of-nes-2.ppu fields_of-nes-2.apu fields_of-nes-2.pad1 fields_of-nes-2.pad2 fields_of-nes-2.shift1 fields_of-nes-2.shift2 fields_of-nes-2.strobe fields_of-nes-2.dma_pending fields_of-nes-2.dma_page; }
       ranges-fields_of-nes-2 : { nes-ram-length; nes-ram-items; nes-prg_ram-length; nes-prg_ram-items; nes-apu-length; nes-apu-items; nes-pad1; nes-pad2; nes-shift1; nes-shift2; nes-dma_page; }
       borrow-dots : { new : ppu-Ppu-Value; }
-      dots : { result : ⊤; ensures : { value : ⟦ppu.new ≡ timing.dots n ppu.old⟧ where ppu = { old = fields_of-nes-2.ppu; new = borrow-dots.new; }, n = 3 * cost.result; }; }
+      dots : { result : ⊤; ensures : { value : ⟦ppu.new ≡ timing.dots n ppu.old image.now⟧ where ppu = { old = fields_of-nes-2.ppu; new = borrow-dots.new; }, image = { now = fields_of-nes-2.cart; }, n = 3 * cost.result; }; }
       end-nes : borrow-nes.new ≡ bus-Bus-make-Bus fields_of-nes-2.ram fields_of-nes-2.prg_ram fields_of-nes-2.cart borrow-dots.new fields_of-nes-2.apu fields_of-nes-2.pad1 fields_of-nes-2.pad2 fields_of-nes-2.shift1 fields_of-nes-2.shift2 fields_of-nes-2.strobe false fields_of-nes-2.dma_page
       -- no longer known: in-Nes, borrow-nes, fields_of-nes, ranges-fields_of-nes, if-dma_pending, cost, borrow-dma_copy, dma_copy, fields_of-nes-2, ranges-fields_of-nes-2, borrow-dots, dots, end-nes
       match-memory : { cpu-cycles : ℕ; memory : Memory-Value; branch :
@@ -44,7 +44,7 @@ error: `timing-with_dma` has goals that its tactic doesn't prove
           fields_of-nes-2 : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; is : borrow-dma_copy.new ≡ bus-Bus-make-Bus fields_of-nes-2.ram fields_of-nes-2.prg_ram fields_of-nes-2.cart fields_of-nes-2.ppu fields_of-nes-2.apu fields_of-nes-2.pad1 fields_of-nes-2.pad2 fields_of-nes-2.shift1 fields_of-nes-2.shift2 fields_of-nes-2.strobe fields_of-nes-2.dma_pending fields_of-nes-2.dma_page; }
           ranges-fields_of-nes-2 : { nes-ram-length; nes-ram-items; nes-prg_ram-length; nes-prg_ram-items; nes-apu-length; nes-apu-items; nes-pad1; nes-pad2; nes-shift1; nes-shift2; nes-dma_page; }
           borrow-dots : { new : ppu-Ppu-Value; }
-          dots : { result : ⊤; ensures : { value : ⟦ppu.new ≡ timing.dots n ppu.old⟧ where ppu = { old = fields_of-nes-2.ppu; new = borrow-dots.new; }, n = 3 * cost.result; }; }
+          dots : { result : ⊤; ensures : { value : ⟦ppu.new ≡ timing.dots n ppu.old image.now⟧ where ppu = { old = fields_of-nes-2.ppu; new = borrow-dots.new; }, image = { now = fields_of-nes-2.cart; }, n = 3 * cost.result; }; }
           end-nes : borrow-nes.new ≡ bus-Bus-make-Bus fields_of-nes-2.ram fields_of-nes-2.prg_ram fields_of-nes-2.cart borrow-dots.new fields_of-nes-2.apu fields_of-nes-2.pad1 fields_of-nes-2.pad2 fields_of-nes-2.shift1 fields_of-nes-2.shift2 fields_of-nes-2.strobe false fields_of-nes-2.dma_page
           cpu-cycles-is : if-dma_pending.cpu-cycles ≡ fields_of-cpu.cycles + cost.result
         | inr way
@@ -59,7 +59,7 @@ error: `timing-with_dma` has goals that its tactic doesn't prove
       ranges-match-memory : { cpu-cycles : match-memory.cpu-cycles < (2 ^ 64); }
       end-memory : args.memory.new ≡ match-memory.memory
       end-cpu : args.cpu.new ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n match-memory.cpu-cycles
-    goal returns, line 129 : ⟦hw.machine cpu.new memory.new ≡ timing.with_dma (hw.machine cpu.old memory.old)⟧ where cpu = args.cpu, memory = args.memory
+    goal returns, line 153 : ⟦hw.machine cpu.new memory.new ≡ timing.with_dma (hw.machine cpu.old memory.old)⟧ where cpu = args.cpu, memory = args.memory
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -71,6 +71,6 @@ error: `timing-with_dma` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 10.240s, Critical Path: 9.97s
+INFO: Elapsed time: 11.626s, Critical Path: 11.32s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

@@ -27,3 +27,14 @@ not stamped when they happened. The increment ran from 12:56:53 to about 13:07 U
 | 15 | //core:nes_test | open goals | The new helper's loop lost a bound; it takes a bool instead. |
 | 16 | blargg ppu_vbl_nmi 05, 06, 08 | failed | NMI came 2 PPU clocks early against the readme's tables. First tried "the NMI output must be high 3 dots in a row": 05, 06, 08 passed but 07 broke (an NMI enabled near the end of vblank must still fire). Final rule: the NMI output stays low during the first two dots of vblank (T4); all four pass. The $2002 "cancel pending" rule became unnecessary and was removed. Taken from test evidence; flagged in the review queue. |
 | 17 | blargg ppu_vbl_nmi 10 | failed #3 | Moved the odd-frame skip decision one dot later (end of the pre-render line, skipping (0, 0)); no change in the output, so reverted to NESdev's literal rule. Left open (T-G). |
+
+## Increment 3: rendering
+
+| # | Target | Result | Cause and fix |
+|---|---|---|---|
+| 18 | //spec | parse error | `[128, 64, …]`: list brackets need spaces inside (`[ 128, … ]`). |
+| 19 | //core:nes | open goals | (expected) `sprite_scan`, `draw`, `in_range_count` loops need invariants; `in_range` overflow on `y + 1` because `oam_byte` did not say its result is below 256 (added to its ensures). `Invariants.antt`/`Lib.antt` still called `dots` without the cartridge. |
+| 20 | //core:nes | open goals | `dot_step`'s `returns` did not close with the line drawn inside it (the drawn PPU's fields are opaque behind the unfoldable `draw`). Split into `rendered` and `dot_core`, matching the spec's `dot_core (rendered ppu cart)`; both close with the default tactic. |
+| 21 | //core:nes | open goals | `sprite_scan`'s returns and preserved goals need the defining equations: 2 lemmas plus 4 answers instantiating them at fuel `63 - i`; `draw` and `in_range_count` likewise (4 lemmas, 4 answers). |
+| 22 | //core:nes | name error | `◌-◌` not imported in `Lib.antt`. |
+| 23 | //core:nes_test | open goals | The new CHR test helper wrote into a `Vec` in a loop and lost its length; guarded the writes with `< rom.len()`. |

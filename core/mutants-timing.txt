@@ -2,15 +2,15 @@
 file: core/src/timing.rt
 target: //core:nes
 
-vblank-line-240|/pub fn dot_step/,/^}/ s/let vblank_dot = ppu.scanline == 241/let vblank_dot = ppu.scanline == 240/
-clear-at-260|/pub fn dot_step/,/^}/ s/} else if ppu.scanline == 261 \&\& ppu.dot == 1 {/} else if ppu.scanline == 260 \&\& ppu.dot == 1 {/
-clear-keeps-sprite0|/pub fn dot_step/,/^}/ s/ppu.status % 32/ppu.status % 64/
-nmi-no-lag|/pub fn dot_step/,/^}/ s/ \&\& !(ppu.scanline == 241 \&\& ppu.dot < 3)//
-nmi-level-not-edge|/pub fn dot_step/,/^}/ s/(line \&\& !ppu.nmi_line)/line/
-skip-at-338|/pub fn dot_step/,/^}/ s/let skip = ppu.scanline == 261 \&\& ppu.dot == 339/let skip = ppu.scanline == 261 \&\& ppu.dot == 338/
-parity-stuck|/pub fn dot_step/,/^}/ s/{ !ppu.odd }/{ ppu.odd }/
-suppress-ignored|/pub fn dot_step/,/^}/ s/if vblank_dot \&\& !ppu.suppress {/if vblank_dot {/
-frame-263-lines|/pub fn dot_step/,/^}/ s/% 262/% 263/
+vblank-line-240|/fn dot_core/,/^}/ s/let vblank_dot = ppu.scanline == 241/let vblank_dot = ppu.scanline == 240/
+clear-at-260|/fn dot_core/,/^}/ s/} else if ppu.scanline == 261 \&\& ppu.dot == 1 {/} else if ppu.scanline == 260 \&\& ppu.dot == 1 {/
+clear-keeps-sprite0|/fn dot_core/,/^}/ s/ppu.status % 32/ppu.status % 64/
+nmi-no-lag|/fn dot_core/,/^}/ s/ \&\& !(ppu.scanline == 241 \&\& ppu.dot < 3)//
+nmi-level-not-edge|/fn dot_core/,/^}/ s/(line \&\& !ppu.nmi_line)/line/
+skip-at-338|/fn dot_core/,/^}/ s/let skip = ppu.scanline == 261 \&\& ppu.dot == 339/let skip = ppu.scanline == 261 \&\& ppu.dot == 338/
+parity-stuck|/fn dot_core/,/^}/ s/{ !ppu.odd }/{ ppu.odd }/
+suppress-ignored|/fn dot_core/,/^}/ s/if vblank_dot \&\& !ppu.suppress {/if vblank_dot {/
+frame-263-lines|/fn dot_core/,/^}/ s/% 262/% 263/
 dma-512|/fn with_dma/,/^}/ s/let cost = 513 + cpu.cycles % 2;/let cost = 512 + cpu.cycles % 2;/
 dma-no-parity|/fn with_dma/,/^}/ s/let cost = 513 + cpu.cycles % 2;/let cost = 513;/
 dma-ignores-oam-addr|/fn dma_byte/,/^}/ s/((nes.ppu.oam_addr as u16 + i) % 256)/(i % 256)/
@@ -20,3 +20,6 @@ nmi-sampled-late|/pub fn tick/,/^}/ s/with_nmi(pending, cpu, memory);/let late =
 nmi-not-cleared|/fn with_nmi/,/^}/ s/Memory::Nes(nes) => nes.ppu.nmi_pending = false,/Memory::Nes(_) => {}/
 two-dots-per-cycle|/pub fn tick/,/^}/ s/advance(memory, 3 \* rest);/advance(memory, 2 * rest);/
 brk-6-cycles|/BEGIN GENERATED CYCLES/,/END GENERATED CYCLES/ s/0x00 | 0x1E | 0x3E | 0x5E | 0x7E | 0xDE | 0xFE => 7,/0x1E | 0x3E | 0x5E | 0x7E | 0xDE | 0xFE => 7, 0x00 => 6,/
+hit-not-set|/fn dot_core/,/^}/ s/} else if ppu.scanline < 240 \&\& ppu.dot == ppu.hit_dot {/} else if false {/
+scroll-when-off|/fn dot_core/,/^}/ s/if ppu.mask \/ 8 % 4 != 0 \&\& (ppu.scanline < 240/if (ppu.scanline < 240/
+line-not-drawn|/fn rendered/,/^}/ s/render_line(ppu, image);//

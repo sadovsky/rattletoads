@@ -2,9 +2,9 @@ INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
 ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `timing-with_nmi` has goals that its tactic doesn't prove
-   --> core/src/timing.rt:134:1
+   --> core/src/timing.rt:158:1
     |
-134 | fn with_nmi(pending: bool, cpu: &mut Cpu, memory: &mut Memory)
+158 | fn with_nmi(pending: bool, cpu: &mut Cpu, memory: &mut Memory)
     | ^
       this-call : ThisCall
       args : { pending : Bool; cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
@@ -35,7 +35,7 @@ error: `timing-with_nmi` has goals that its tactic doesn't prove
         end-cpu : args.cpu.new ≡ args.cpu.old
         end-memory : args.memory.new ≡ args.memory.old
       }
-    goal returns, line 146 : ⟦hw.machine cpu.new memory.new ≡ timing.with_nmi pending (hw.machine cpu.old memory.old)⟧ where pending = args.pending, cpu = args.cpu, memory = args.memory
+    goal returns, line 170 : ⟦hw.machine cpu.new memory.new ≡ timing.with_nmi pending (hw.machine cpu.old memory.old)⟧ where pending = args.pending, cpu = args.cpu, memory = args.memory
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -47,6 +47,6 @@ error: `timing-with_nmi` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 12.425s, Critical Path: 12.13s
+INFO: Elapsed time: 12.812s, Critical Path: 12.54s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

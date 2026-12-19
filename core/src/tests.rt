@@ -620,3 +620,81 @@ fn oam_dma() {
         Memory::Flat(_) => check(false),
     }
 }
+
+/// A cartridge whose CHR has tile 1 = pixel 1 everywhere (low plane $FF) and tile 2 = pixel 2.
+fn chr_cart() -> Cartridge {
+    let mut rom = image(1, 1, 0, 0, 16 + 16384 + 8192);
+    let mut k: usize = 0;
+    while k < 8 {
+        if 16 + 16384 + 40 + k < rom.len() {
+            rom[16 + 16384 + 16 + k] = 0xFF; // tile 1, low plane
+            rom[16 + 16384 + 40 + k] = 0xFF; // tile 2, high plane
+        }
+        k += 1;
+    }
+    match parse(rom) {
+        Ok(cart) => cart,
+        Err(_) => {
+            check(false);
+            match parse(image(1, 1, 0, 0, 16 + 16384 + 8192)) {
+                Ok(cart) => cart,
+                Err(_) => loop {},
+            }
+        }
+    }
+}
+
+#[test]
+fn renders_a_line() {
+    let cart = chr_cart();
+    let mut ppu = ppu_power_on();
+    ppu.mask = 0x1E; // background and sprites, also in the left 8 pixels
+    ppu.v = 2; // two tiles ahead, as after the prefetch at dots 328 and 336
+    ppu.vram[1] = 1; // nametable 0, column 1: tile 1
+    ppu.palette[0] = 0x0F;
+    ppu.palette[1] = 0x16;
+    ppu.palette[17] = 0x30;
+    ppu.palette[18] = 0x2A;
+    let mut i: usize = 0;
+    while i < 64 {
+        ppu.oam[4 * i] = 0xF0; // off screen
+        i += 1;
+    }
+    // Sprite 0: tile 2 at X = 12, in front. Sprite 1: tile 1 at X = 0, behind the background.
+    ppu.oam[0] = 0; ppu.oam[1] = 2; ppu.oam[2] = 0; ppu.oam[3] = 12;
+    ppu.oam[4] = 0; ppu.oam[5] = 1; ppu.oam[6] = 0x20; ppu.oam[7] = 0;
+    // Sprites 2-7: transparent, at X = 200; sprite 8 (the ninth on the line): tile 1 at X = 100.
+    i = 2;
+    while i < 8 {
+        ppu.oam[4 * i] = 0; ppu.oam[4 * i + 3] = 200;
+        i += 1;
+    }
+    ppu.oam[32] = 0; ppu.oam[33] = 1; ppu.oam[35] = 100;
+    // Line 0: sprites with Y = 0 start on line 1, so only the background shows.
+    ppu.scanline = 0;
+    ppu.dot = 1;
+    render_line(&mut ppu, &cart);
+    check(ppu.frame[0] == 0x0F && ppu.frame[8] == 0x16 && ppu.frame[12] == 0x16 && ppu.hit_dot == 0);
+    check(ppu.status / 32 % 2 == 0);
+    // Line 1.
+    ppu.scanline = 1;
+    render_line(&mut ppu, &cart);
+    let row: usize = 256;
+    check(ppu.frame[row] == 0x30 && ppu.frame[row + 7] == 0x30); // sprite behind a transparent background
+    check(ppu.frame[row + 8] == 0x16 && ppu.frame[row + 11] == 0x16); // background
+    check(ppu.frame[row + 12] == 0x2A && ppu.frame[row + 19] == 0x2A); // sprite 0 in front
+    check(ppu.frame[row + 20] == 0x0F); // backdrop
+    check(ppu.frame[row + 100] == 0x0F); // the ninth sprite is not drawn
+    check(ppu.hit_dot == 13); // sprite 0 meets the background first at x = 12
+    check(ppu.status / 32 % 2 == 1); // nine sprites on the line: overflow
+    // Run the line's dots: sprite 0 hit is set at dot 13, not before.
+    ppu.status = 0;
+    ppu.dot = 1;
+    ppu.v = 2;
+    dots(&mut ppu, &cart, 12);
+    check(ppu.dot == 13 && ppu.status / 64 % 2 == 0);
+    dots(&mut ppu, &cart, 1);
+    check(ppu.status / 64 % 2 == 1);
+    // Coarse X moved on at dot 8 (v = 3).
+    check(ppu.v == 3);
+}
