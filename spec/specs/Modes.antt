@@ -134,10 +134,11 @@ indexed indirect_y = true
 
 -- The side effects of an instruction that reads its operand: the extra read on a page cross, then
 -- the read itself.
+abbrev pub before_read : Mode → Cpu → Memory → Memory
+before_read mode cpu memory = cond (crosses mode cpu memory) (touch memory (dummy_address mode cpu memory)) memory
+
 abbrev pub read_touch : Mode → Cpu → Memory → Memory
-read_touch mode cpu memory =
-  touch (cond (crosses mode cpu memory) (touch memory (dummy_address mode cpu memory)) memory)
-    (address mode cpu memory)
+read_touch mode cpu memory = touch (before_read mode cpu memory) (address mode cpu (before_read mode cpu memory))
 
 -- The extra read of a store or read-modify-write in an indexed mode.
 abbrev pub dummied : Mode → Cpu → Memory → Memory

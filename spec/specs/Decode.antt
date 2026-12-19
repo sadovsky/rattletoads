@@ -9,7 +9,7 @@ from RattleGenerated.Prelude use List, None, Option, Some, [], not, ℕ, ◌∷�
 from native.List use get_or
 from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, machine, touch
 from Rattle.hardware.specs.Modes use
-    Mode, absolute, absolute_x, address, read_touch, absolute_y, immediate, indirect_x, indirect_y, zero_page, zero_page_x,
+    Mode, absolute, absolute_x, address, before_read, read_touch, absolute_y, immediate, indirect_x, indirect_y, zero_page, zero_page_x,
     zero_page_y
 from Rattle.hardware.specs.Load use lda, ldx, ldy
 from Rattle.hardware.specs.Transfer use tax, tay, tsx, txa, txs, tya
@@ -87,9 +87,9 @@ pub data Instruction : Type 0 where
   RTI : Instruction
 
 abbrev pub execute : Instruction → Cpu → Memory → Machine
-execute (LDA mode) cpu memory = machine (lda mode cpu memory) (read_touch mode cpu memory)
-execute (LDX mode) cpu memory = machine (ldx mode cpu memory) (read_touch mode cpu memory)
-execute (LDY mode) cpu memory = machine (ldy mode cpu memory) (read_touch mode cpu memory)
+execute (LDA mode) cpu memory = machine (lda mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
+execute (LDX mode) cpu memory = machine (ldx mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
+execute (LDY mode) cpu memory = machine (ldy mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
 execute TAX cpu memory = machine (tax cpu) memory
 execute TAY cpu memory = machine (tay cpu) memory
 execute TXA cpu memory = machine (txa cpu) memory
@@ -99,15 +99,15 @@ execute TXS cpu memory = machine (txs cpu) memory
 execute (STA mode) cpu memory = sta mode cpu memory
 execute (STX mode) cpu memory = stx mode cpu memory
 execute (STY mode) cpu memory = sty mode cpu memory
-execute (ADC mode) cpu memory = machine (adc mode cpu memory) (read_touch mode cpu memory)
-execute (SBC mode) cpu memory = machine (sbc mode cpu memory) (read_touch mode cpu memory)
-execute (CMP mode) cpu memory = machine (cmp mode cpu memory) (read_touch mode cpu memory)
-execute (CPX mode) cpu memory = machine (cpx mode cpu memory) (read_touch mode cpu memory)
-execute (CPY mode) cpu memory = machine (cpy mode cpu memory) (read_touch mode cpu memory)
-execute (AND mode) cpu memory = machine (and mode cpu memory) (read_touch mode cpu memory)
-execute (ORA mode) cpu memory = machine (ora mode cpu memory) (read_touch mode cpu memory)
-execute (EOR mode) cpu memory = machine (eor mode cpu memory) (read_touch mode cpu memory)
-execute (BIT mode) cpu memory = machine (bit mode cpu memory) (read_touch mode cpu memory)
+execute (ADC mode) cpu memory = machine (adc mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
+execute (SBC mode) cpu memory = machine (sbc mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
+execute (CMP mode) cpu memory = machine (cmp mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
+execute (CPX mode) cpu memory = machine (cpx mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
+execute (CPY mode) cpu memory = machine (cpy mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
+execute (AND mode) cpu memory = machine (and mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
+execute (ORA mode) cpu memory = machine (ora mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
+execute (EOR mode) cpu memory = machine (eor mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
+execute (BIT mode) cpu memory = machine (bit mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
 execute (ASL mode) cpu memory = shift_m shift_left mode cpu memory
 execute ASL_A cpu memory = machine (shift_a shift_left cpu) memory
 execute (LSR mode) cpu memory = shift_m shift_right mode cpu memory

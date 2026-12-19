@@ -178,7 +178,7 @@ Choices in it that need review:
 | # | Choice | Reason |
 |---|---|---|
 | D-A | The extra read and the real access happen at the same PPU time (the instruction's data access point, T-A), not one CPU cycle (3 dots) apart; likewise the two writes of a read-modify-write. | Keeps the per-instruction system step; only ordering, not spacing, is modeled. |
-| D-B | The value an instruction reads comes from memory as it was before the extra read; only the side effects are ordered. They differ only when both addresses are side-effecting registers (e.g. $2002 then a mirror of $2002 in one instruction). | Keeps the CPU side of all Phase 1-2 proofs unchanged. |
+| D-B | **Changed 2026-12-19.** The instruction reads its operand bytes, pointer and value from memory as the extra read left it (`before_read`, `dummied` then `modify_at`). Hardware fetches the operand bytes and pointer before the extra read; the two differ only for code or pointers in register space (out of scope, D-C). The first version took everything from memory before the extra read; instr_misc 03 failed #3 (LDA abs,X) and #10 (ROL abs,X) with it, since there the extra read of $2002 must clear vblank before the real read of its mirror. | Value after the extra read is what hardware does (D1, D3); re-reading operands keeps each instruction's proof unchanged. |
 | D-C | Other dummy accesses are not modeled: (zp,X)'s read of the unindexed zero-page address, zp,X / zp,Y's read before indexing, implied and stack instructions' reads of the next byte or the stack, branch and JMP dummy fetches. | On NROM those reads hit RAM or ROM, which have no read side effects, except code running from I/O space (cpu_exec_space), out of scope. |
 
 ### Addressing modes
