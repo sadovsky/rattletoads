@@ -1,0 +1,13 @@
+# Deliberately broken variants of core/src/cartridge.rt. Each must be refused by `bazel build //core:nes`.
+file: core/src/cartridge.rt
+target: //core:nes
+
+accepts-short|/pub fn parse/,/^}/ s/if n < 16 {/if n < 8 {/
+magic-unchecked-byte3|/pub fn parse/,/^}/ s/ || rom\[3\] != 0x1A//
+nes2-wrong-bits|/pub fn parse/,/^}/ s/if f7 \/ 4 % 4 == 2 {/if f7 \/ 4 % 4 == 3 {/
+accepts-trainer|/pub fn parse/,/^}/ s/if f6 \/ 4 % 2 == 1 {/if false {/
+mapper-low-only|/pub fn parse/,/^}/ s/let mapper = f6 \/ 16 + f7 \/ 16 \* 16;/let mapper = f6 \/ 16;/
+accepts-prg-3|/pub fn parse/,/^}/ s/if prg != 1 \&\& prg != 2 {/if prg != 1 \&\& prg != 2 \&\& prg != 3 {/
+length-without-chr|/pub fn parse/,/^}/ s/16384 \* (prg as usize) + 8192/16384 * (prg as usize)/
+mirroring-flipped|/pub fn parse/,/^}/ s/vertical: f6 % 2 == 1/vertical: f6 % 2 == 0/
+wrong-reason|/pub fn parse/,/^}/ s/return Err(Rejection::FourScreen);/return Err(Rejection::Trainer);/

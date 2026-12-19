@@ -13,4 +13,5 @@ pub mod Logic
 pub mod Modify
 pub mod Flow
 pub mod Stack
+pub mod Cartridge
 pub mod Decode

@@ -1,0 +1,76 @@
+-- iNES cartridge images, NROM (mapper 0) only. AWAITING HUMAN REVIEW (docs/review-queue.md).
+--
+-- An iNES file is a 16-byte header, then PRG ROM (16 KiB units), then CHR ROM (8 KiB units).
+-- Header: bytes 0-3 "NES" $1A; 4 PRG units; 5 CHR units; 6 flags: bit 0 vertical mirroring, bit 1
+-- battery-backed RAM, bit 2 a 512-byte trainer, bit 3 four-screen VRAM, bits 4-7 mapper low nibble;
+-- 7 flags: bits 0-1 VS System / PlayChoice-10, bits 2-3 = 2 for NES 2.0, bits 4-7 mapper high nibble.
+-- Bytes 8-15 are not read.
+--
+-- Accepted: mapper 0, 1 or 2 PRG units, 1 CHR unit, no trainer, not NES 2.0, not VS/PlayChoice, not
+-- four-screen, and a file exactly as long as the header says. Everything else is rejected with the
+-- first reason in this order: too short, bad magic, NES 2.0, console type, trainer, four-screen, mapper,
+-- PRG size, CHR size, length.
+
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌&&◌, ◌||◌
+from native.List use get_or, length
+
+pub record Cartridge : Type 0 where
+  pub rom : List ℕ
+  pub prg_units : ℕ
+  pub vertical : Bool
+  pub battery : Bool
+
+pub data Rejection : Type 0 where
+  too_short : Rejection
+  not_ines : Rejection
+  nes2 : Rejection
+  console : Rejection
+  trainer : Rejection
+  four_screen : Rejection
+  mapper : ℕ → Rejection
+  prg_size : ℕ → Rejection
+  chr_size : ℕ → Rejection
+  wrong_length : ℕ → Rejection
+
+pub data Parsed : Type 0 where
+  accepted : Cartridge → Parsed
+  rejected : Rejection → Parsed
+
+abbrev pub header : List ℕ → ℕ → ℕ
+header rom k = get_or rom k 0
+
+abbrev pub bit_set : ℕ → ℕ → Bool
+bit_set value unit = eqb (value / unit % 2) 1
+
+abbrev pub magic : List ℕ → Bool
+magic rom = eqb (header rom 0) 78 && eqb (header rom 1) 69 && eqb (header rom 2) 83 && eqb (header rom 3) 26
+
+abbrev pub mapper_of : List ℕ → ℕ
+mapper_of rom = header rom 6 / 16 + 16 * (header rom 7 / 16)
+
+abbrev pub expected_length : List ℕ → ℕ
+expected_length rom = 16 + 16384 * header rom 4 + 8192 * header rom 5
+
+abbrev pub parse : List ℕ → Parsed
+parse rom =
+  cond (ltb (length rom) 16) (rejected too_short)
+  (cond (not (magic rom)) (rejected not_ines)
+  (cond (eqb (header rom 7 / 4 % 4) 2) (rejected nes2)
+  (cond (not (eqb (header rom 7 % 4) 0)) (rejected console)
+  (cond (bit_set (header rom 6) 4) (rejected trainer)
+  (cond (bit_set (header rom 6) 8) (rejected four_screen)
+  (cond (not (eqb (mapper_of rom) 0)) (rejected (mapper (mapper_of rom)))
+  (cond (not (eqb (header rom 4) 1 || eqb (header rom 4) 2)) (rejected (prg_size (header rom 4)))
+  (cond (not (eqb (header rom 5) 1)) (rejected (chr_size (header rom 5)))
+  (cond (not (eqb (length rom) (expected_length rom))) (rejected (wrong_length (length rom)))
+  (accepted record {
+    rom = rom; prg_units = header rom 4;
+    vertical = bit_set (header rom 6) 1; battery = bit_set (header rom 6) 2 }))))))))))
+
+-- The PRG byte for CPU address $8000 + offset (offset < 32768): 16 KiB images are mirrored.
+abbrev pub prg_byte : Cartridge → ℕ → ℕ
+prg_byte cart offset = get_or cart.rom (16 + offset % (16384 * cart.prg_units)) 0
+
+-- The CHR byte at PPU address offset (< 8192).
+abbrev pub chr_byte : Cartridge → ℕ → ℕ
+chr_byte cart offset = get_or cart.rom (16 + 16384 * cart.prg_units + offset) 0

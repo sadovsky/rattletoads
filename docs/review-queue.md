@@ -48,6 +48,8 @@ with the reviewer's name and date.
 | `Stack.antt` | `entered`, `brk`, `rti` | BRK pushes PC+2 and P with B, sets I, PC = word at $FFFE, 7 cycles. RTI pulls P, then PC low, high, no +1, 6 cycles. |
 | `Stack.antt` | `nmi`, `irq` | NMI: push PC (high, low) and P with B = 0, set I, PC = word at $FFFA, 7 cycles. IRQ: nothing while I is set, else the same with $FFFE. |
 | `Stack.antt` | `reset` | S − 3 with no writes, I set, PC = word at $FFFC, 7 cycles; other registers unchanged. |
+| `Cartridge.antt` | `Cartridge`, `Rejection`, `parse` | Accept only: magic "NES" $1A, not NES 2.0, no VS/PlayChoice bits, no trainer, not four-screen, mapper 0, 1 or 2 PRG units, exactly 1 CHR unit, exact file length. Reasons checked in that order; bytes 8-15 ignored. |
+| `Cartridge.antt` | `prg_byte`, `chr_byte` | PRG at $8000 + o reads ROM byte 16 + o mod PRG size (16 KiB images mirror); CHR o reads 16 + PRG size + o. |
 
 ### Modeling choices and trusted assumptions
 

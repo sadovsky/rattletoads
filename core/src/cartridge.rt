@@ -1,0 +1,91 @@
+// iNES parsing for NROM cartridges, with an explicit reason for each rejection.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Cartridge as cart };
+
+/// An accepted NROM image. The bytes are kept whole; PRG and CHR are read at their offsets.
+#[derive(Drop)]
+pub struct Cartridge {
+    pub rom: Vec<u8>,
+    pub prg_units: u8,
+    pub vertical: bool,
+    pub battery: bool,
+}
+
+impl Model for Cartridge {
+    ghost Value = { cart.Cartridge };
+    ghost Cartridge = { λ rom prg_units vertical battery. record { rom = rom; prg_units = prg_units; vertical = vertical; battery = battery } };
+}
+
+/// Why an image was refused; the spec's `Rejection`, variant for variant.
+#[derive(Clone, Copy)]
+pub enum Rejection {
+    TooShort,
+    NotInes,
+    Nes2,
+    Console,
+    Trainer,
+    FourScreen,
+    Mapper(u8),
+    PrgSize(u8),
+    ChrSize(u8),
+    WrongLength(usize),
+}
+
+impl Model for Rejection {
+    ghost Value = { cart.Rejection };
+    ghost TooShort = { cart.too_short };
+    ghost NotInes = { cart.not_ines };
+    ghost Nes2 = { cart.nes2 };
+    ghost Console = { cart.console };
+    ghost Trainer = { cart.trainer };
+    ghost FourScreen = { cart.four_screen };
+    ghost Mapper = { λ m. cart.mapper m };
+    ghost PrgSize = { λ n. cart.prg_size n };
+    ghost ChrSize = { λ n. cart.chr_size n };
+    ghost WrongLength = { λ n. cart.wrong_length n };
+}
+
+#[total]
+pub fn parse(rom: Vec<u8>) -> Result<Cartridge, Rejection>
+    ensures { elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ] }
+{
+    let n = rom.len();
+    if n < 16 {
+        return Err(Rejection::TooShort);
+    }
+    if rom[0] != 0x4E || rom[1] != 0x45 || rom[2] != 0x53 || rom[3] != 0x1A {
+        return Err(Rejection::NotInes);
+    }
+    let f6 = rom[6];
+    let f7 = rom[7];
+    if f7 / 4 % 4 == 2 {
+        return Err(Rejection::Nes2);
+    }
+    if f7 % 4 != 0 {
+        return Err(Rejection::Console);
+    }
+    if f6 / 4 % 2 == 1 {
+        return Err(Rejection::Trainer);
+    }
+    if f6 / 8 % 2 == 1 {
+        return Err(Rejection::FourScreen);
+    }
+    let mapper = f6 / 16 + f7 / 16 * 16;
+    if mapper != 0 {
+        return Err(Rejection::Mapper(mapper));
+    }
+    let prg = rom[4];
+    if prg != 1 && prg != 2 {
+        return Err(Rejection::PrgSize(prg));
+    }
+    let chr = rom[5];
+    if chr != 1 {
+        return Err(Rejection::ChrSize(chr));
+    }
+    if n != 16 + 16384 * (prg as usize) + 8192 {
+        return Err(Rejection::WrongLength(n));
+    }
+    Ok(Cartridge { rom, prg_units: prg, vertical: f6 % 2 == 1, battery: f6 / 2 % 2 == 1 })
+}

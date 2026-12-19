@@ -317,3 +317,59 @@ fn flag_instructions() {
     check(step(&mut cpu, &mut memory)); // CLD
     check(!cpu.d && cpu.pc == 5 && cpu.cycles == 10);
 }
+
+/// A blank NROM-128 image (16 KiB PRG, 8 KiB CHR) with header bytes 4..7 as given.
+fn image(prg: u8, chr: u8, f6: u8, f7: u8, size: usize) -> Vec<u8>
+    ensures { length result ≡ size }
+{
+    let mut rom: Vec<u8> = Vec::new();
+    rom.resize(size, 0);
+    if size >= 8 {
+        rom[0] = 0x4E;
+        rom[1] = 0x45;
+        rom[2] = 0x53;
+        rom[3] = 0x1A;
+        rom[4] = prg;
+        rom[5] = chr;
+        rom[6] = f6;
+        rom[7] = f7;
+    }
+    rom
+}
+
+fn rejected_as(rom: Vec<u8>, reason: u8) -> bool {
+    match parse(rom) {
+        Ok(_) => false,
+        Err(Rejection::TooShort) => reason == 0,
+        Err(Rejection::NotInes) => reason == 1,
+        Err(Rejection::Nes2) => reason == 2,
+        Err(Rejection::Console) => reason == 3,
+        Err(Rejection::Trainer) => reason == 4,
+        Err(Rejection::FourScreen) => reason == 5,
+        Err(Rejection::Mapper(m)) => reason == 6 && m == 0x41,
+        Err(Rejection::PrgSize(n)) => reason == 7 && n == 3,
+        Err(Rejection::ChrSize(n)) => reason == 8 && n == 0,
+        Err(Rejection::WrongLength(n)) => reason == 9 && n == 24593,
+    }
+}
+
+#[test]
+fn ines_headers() {
+    let size = 16 + 16384 + 8192;
+    match parse(image(1, 1, 0x03, 0, size)) {
+        Ok(c) => check(c.prg_units == 1 && c.vertical && c.battery),
+        Err(_) => check(false),
+    }
+    check(rejected_as(image(1, 1, 0, 0, 8), 0));
+    let mut bad = image(1, 1, 0, 0, size);
+    bad[3] = 0x1B;
+    check(rejected_as(bad, 1));
+    check(rejected_as(image(1, 1, 0, 0x08, size), 2));
+    check(rejected_as(image(1, 1, 0, 0x01, size), 3));
+    check(rejected_as(image(1, 1, 0x04, 0, size), 4));
+    check(rejected_as(image(1, 1, 0x08, 0, size), 5));
+    check(rejected_as(image(1, 1, 0x10, 0x40, size), 6));
+    check(rejected_as(image(3, 1, 0, 0, size), 7));
+    check(rejected_as(image(1, 0, 0, 0, size), 8));
+    check(rejected_as(image(1, 1, 0, 0, size + 1), 9));
+}
