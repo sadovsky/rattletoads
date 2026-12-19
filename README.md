@@ -4,7 +4,7 @@
 
 **A formally verified NES emulator written in [Rattle](https://github.com/anthropics/rattle).**
 
-*The emulator is proven. The Turbo Tunnel is still your problem.*
+*The emulator is proven. The Turbo Tunnel is still your problem. (Eventually.)*
 
 > [!IMPORTANT]
 > **Status: Phase 0, toolchain feasibility. Nothing is proved yet.** The Rattle compiler has not been
@@ -14,6 +14,123 @@
 Rattletoads asks whether an AI coding agent can implement, verify and optimize an emulator against an
 independently written model of the hardware, and what the proofs cost relative to ordinary
 implementation and testing. The full plan is in [docs/PROPOSAL.md](docs/PROPOSAL.md).
+
+## Why?
+
+The world does not need another NES emulator. It might, however, need a better understanding of the economics of software correctness in the age of AI.
+
+Rattletoads is an experiment in AI-assisted formal verification using [Rattle](https://github.com/anthropics/rattle), Anthropic's experimental programming language and verification toolchain.
+
+> Can AI coding agents build a nontrivial, real-time software system and produce machine-checkable evidence of its correctness at a fraction of the historical cost of formal verification?
+
+The emulator is the artifact. **The economics of correctness are the experiment.**
+
+## Why the NES?
+
+The Nintendo Entertainment System occupies an interesting point in the complexity spectrum. It is substantially more complicated than the algorithms typically used to demonstrate formal verification, yet sufficiently constrained to make verification tractable.
+
+- Well-documented hardware semantics.
+- A finite, deterministic digital machine model under specified inputs.
+- Decades of independent reference implementations.
+- Extensive hardware validation ROMs.
+- Interacting CPU, PPU, APU, interrupt and memory-mapping subsystems.
+- Precise timing requirements.
+- Meaningful real-time performance constraints.
+
+An NES emulator is small enough to reason about, but complicated enough that correctness is not trivial. It also has the advantage of being considerably more entertaining than a verified sorting algorithm.
+
+## The Economics of Correctness
+
+AI is rapidly reducing the cost of discovering unintended software behavior. Automated vulnerability discovery, reverse engineering and exploit research are becoming increasingly accessible.
+
+Can the same technology reduce the cost of establishing software correctness?
+
+| Breaking software | Proving software |
+|---|---|
+| Vulnerability discovery | Formal verification |
+| Finding counterexamples | Establishing invariants |
+| Exploiting unintended behavior | Establishing intended behavior |
+| Automated reverse engineering | Automated proof construction |
+| Reducing the cost of attack | Reducing the cost of assurance |
+
+These are complementary applications of AI to software engineering.
+
+Historically, formal verification has been reserved primarily for systems where the consequences of failure justify the substantial investment in specialized expertise, engineering time and mathematical reasoning.
+
+If AI meaningfully changes that cost structure, formal verification could become practical for a much broader class of software. Rattletoads is an attempt to investigate that possibility.
+
+## Research Objectives
+
+### 1. Verify a nontrivial software system
+
+Develop an emulator whose implementation is formally verified against an independently defined specification of NES hardware behavior.
+
+Initial verification targets include:
+
+- Ricoh 2A03 CPU instruction semantics.
+- Register, flag and stack behavior.
+- Addressing modes and memory operations.
+- Interrupt handling.
+- Cycle accounting.
+- Deterministic execution.
+
+Subsequent work may extend verification to graphics, audio, cartridge mappers and complete system execution.
+
+### 2. Evaluate AI-assisted proof construction
+
+Investigate how effectively AI coding agents can:
+
+- Translate hardware documentation into formal specifications.
+- Implement software against those specifications.
+- Construct machine-checkable proofs.
+- Diagnose failed proof obligations.
+- Identify specification defects.
+- Optimize implementations while preserving correctness guarantees.
+
+A successful proof must be accepted by the verification toolchain, not merely described convincingly by an AI agent.
+
+### 3. Stress-test Rattle
+
+An emulator provides a demanding workload for an experimental verified programming language. It exercises bit-level arithmetic, mutable state, memory-mapped I/O, compositional reasoning, timing-sensitive behavior and performance-critical execution loops.
+
+The limitations encountered during development are themselves valuable research outcomes.
+
+### 4. Explore proof-carrying speedruns
+
+A verified emulator could provide a foundation for higher-assurance tool-assisted speedrun validation.
+
+Given a ROM, initial machine state and controller input sequence, a verifier could establish that execution produces a claimed final state under the specified hardware semantics.
+
+This would not establish that a speedrun is optimal, but it could provide machine-checkable evidence that the run is valid under a particular execution model.
+
+### 5. Investigate the boundaries of formal verification
+
+A perfectly verified NES emulator could faithfully reproduce every bug in Super Mario Bros.
+
+This is not a contradiction. It is precisely what a correct emulator should do.
+
+Formal verification establishes conformance to a specification. It does not establish that the specification itself is correct, complete, secure or desirable.
+
+Running known game exploits inside a verified emulator offers a particularly tangible demonstration of this distinction.
+
+## Measuring Success
+
+The project will evaluate more than whether games successfully execute.
+
+| Metric | Research question |
+|---|---|
+| Proof coverage | How much specified behavior has been formally verified? |
+| Agent execution time | How much automated effort is required? |
+| Inference cost | What is the computational cost of producing correctness guarantees? |
+| Human intervention | Where does automated reasoning require human expertise? |
+| Specification defects | How frequently are failures attributable to the specification rather than the implementation? |
+| Performance | Can verified code satisfy real-time emulation requirements? |
+| Proof maintenance | How expensive is it to preserve correctness as the implementation evolves? |
+| Trusted computing base | What assumptions remain outside the verified system? |
+
+Where practical, results will be compared against conventional implementation and testing approaches.
+
+Negative results, failed proofs and limitations will be documented alongside successful verification.
 
 ## How it fits together
 
@@ -72,6 +189,14 @@ bazel build //phase0                                # verify the probe crate (no
 python3 tools/check_opcodes.py                      # needs no Rattle
 ```
 
+## What This Project Is Not
+
+Rattletoads is not intended to be the fastest, most compatible or most feature-complete NES emulator.
+
+It is also not an assertion that formal verification eliminates all software vulnerabilities, that AI-generated specifications are inherently trustworthy, or that successful compilation constitutes proof of correctness.
+
+Verification claims will be limited to explicitly established properties and their documented assumptions.
+
 ## Limits of the claim
 
 Formal verification establishes properties relative to a specification, a proof system and trusted
@@ -81,6 +206,18 @@ with [known holes](https://github.com/anthropics/rattle/blob/main/rattle/docs/TH
 `docs/toolchain.md` lists what a Rattletoads proof would and would not trust.
 
 No commercial ROMs are distributed here. Rattletoads is not affiliated with any game or its owners.
+
+## The Bigger Picture
+
+The interesting question is not whether AI can write an NES emulator. It can.
+
+The interesting question is whether AI can write an NES emulator, prove that it behaves as specified, optimize it without invalidating those proofs, and do all of this at an economically meaningful cost.
+
+If it can, the implications extend considerably beyond retro gaming.
+
+**AI is making software cheaper to write and cheaper to break. Can it also make software cheaper to prove correct?**
+
+That's what Rattletoads is here to find out.
 
 ## License
 
