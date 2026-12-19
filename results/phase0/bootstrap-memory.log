@@ -1,4 +1,4 @@
-# Every 10th 30-second sample of tools' memory watchdog, plus the sample with the least available memory (full log kept outside git).
+# Every 10th 30-second sample (5 min apart) of the memory watchdog during the bootstrap, plus the sample with the least available memory. Full log kept outside git.
 2026-12-19T04:18:18Z avail_kib=19446028 swapfree_kib=15719016 load=4.17 antt_rss_kib=512568
 2026-12-19T04:23:18Z avail_kib=16035288 swapfree_kib=15718580 load=4.84 antt_rss_kib=3564032
 2026-12-19T04:28:18Z avail_kib=20284168 swapfree_kib=15718636 load=1.95 antt_rss_kib=2320008
