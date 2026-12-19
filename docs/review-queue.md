@@ -22,6 +22,9 @@ with the reviewer's name and date.
 | `Modes.antt` | `address` | imm reads PC+1; zp,X and zp,Y wrap mod 256; abs,X, abs,Y and (zp),Y add the index mod 65536; (zp,X) indexes the pointer's location mod 256. |
 | `Modes.antt` | `crosses` | A page is crossed when the base's low byte plus the index is ≥ 256, for abs,X, abs,Y and (zp),Y only. |
 | `Modes.antt` | `read_cycles`, `read_taken` | Read instructions take 2, 3, 4, 4, 4, 4, 4, 6, 5 cycles in the modes above, plus 1 when the page is crossed. |
+| `Decode.antt` | `Instruction`, `execute` | The instructions specified so far, and which spec function each runs. |
+| `Decode.antt` | `table`, `decode` | Opcode byte → instruction, rendered from `spec/opcodes.csv` by `tools/gen_decode.py` (24 opcodes so far; the rest map to None). The CSV itself was transcribed from the standard 6502 tables and is not yet compared with NESdev or nestest. |
+| `Decode.antt` | `step` | One step decodes the byte at PC and executes it; it says nothing (None) for an opcode not yet specified. |
 | `Load.antt` | `lda`, `ldx`, `ldy` | Load the operand into the register, set Z and N from it; size and cycles from the mode. Which modes exist is the decoder's (not yet specified). |
 
 ### Modeling choices and trusted assumptions

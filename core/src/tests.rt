@@ -1,0 +1,55 @@
+// Run-time tests of the compiled code. They complement the proofs: they check that the build's
+// executable runs the instructions, not what the instructions mean.
+
+use super::*;
+
+fn check(condition: bool)
+    ensures { condition ≡ true }
+{
+    if !condition {
+        abort();
+    }
+}
+
+fn reset() -> Cpu
+    ensures { result.cycles ≡ 0 }
+{
+    Cpu { a: 0, x: 0, y: 0, s: 0xFD, pc: 0, c: false, z: false, i: true, d: false, v: false, n: false, cycles: 0 }
+}
+
+#[test]
+fn loads_and_transfers() {
+    let mut memory = [0u8; 65536];
+    // LDA #$80; TAX; LDA $10,X (reads $90); LDY $1234,X with a page cross; TXS
+    memory[0] = 0xA9;
+    memory[1] = 0x80;
+    memory[2] = 0xAA;
+    memory[3] = 0xB5;
+    memory[4] = 0x10;
+    memory[5] = 0xBC;
+    memory[6] = 0xC0;
+    memory[7] = 0x12;
+    memory[8] = 0x9A;
+    memory[0x90] = 0x00;
+    memory[0x1340] = 0x7F;
+    let mut cpu = reset();
+
+    check(step(&mut cpu, &memory));
+    check(cpu.a == 0x80 && cpu.n && !cpu.z && cpu.pc == 2 && cpu.cycles == 2);
+    check(step(&mut cpu, &memory));
+    check(cpu.x == 0x80 && cpu.n && cpu.pc == 3 && cpu.cycles == 4);
+    check(step(&mut cpu, &memory));
+    check(cpu.a == 0 && cpu.z && !cpu.n && cpu.pc == 5 && cpu.cycles == 8);
+    check(step(&mut cpu, &memory));
+    check(cpu.y == 0x7F && !cpu.z && !cpu.n && cpu.pc == 8 && cpu.cycles == 13);
+    check(step(&mut cpu, &memory));
+    check(cpu.s == 0x80 && cpu.pc == 9 && cpu.cycles == 15);
+}
+
+#[test]
+fn stops_at_an_unknown_opcode() {
+    let memory = [0u8; 65536];
+    let mut cpu = reset();
+    check(!step(&mut cpu, &memory));
+    check(cpu.pc == 0 && cpu.cycles == 0);
+}

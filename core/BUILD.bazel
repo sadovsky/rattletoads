@@ -1,4 +1,4 @@
-load("@rattle//bazel:rules.bzl", "rattle_library")
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
 
 # The emulator core. Its contracts are stated against the independent spec in //spec:hardware.
 rattle_library(
@@ -7,4 +7,10 @@ rattle_library(
         "//spec:hardware",
         "@rattle//library/std",
     ],
+)
+
+rattle_test(
+    name = "nes_test",
+    size = "small",
+    crate = ":nes",
 )

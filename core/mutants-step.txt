@@ -1,0 +1,9 @@
+# Deliberately broken variants of the opcode dispatch. Each must be refused by `bazel build //core:nes`.
+file: core/src/step.rt
+target: //core:nes
+
+a9-wrong-mode|s/0xA9 => { lda_imm(cpu, memory); return true; }/0xA9 => { lda_zp(cpu, memory); return true; }/
+aa-is-tay|s/0xAA => { tax(cpu); return true; }/0xAA => { tay(cpu); return true; }/
+undefined-claims-known|s/0x00 => return false,/0x00 => { tax(cpu); return true; }/
+defined-claims-unknown|s/0xBD => { lda_abx(cpu, memory); return true; }/0xBD => return false,/
+unknown-changes-cpu|s/0x02 => return false,/0x02 => { cpu.a = 0; return false; }/

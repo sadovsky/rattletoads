@@ -5,6 +5,11 @@
 
 use core::marker::Model;
 
+mod step;
+#[cfg(test)]
+mod tests;
+pub use step::step;
+
 ghost { from Rattle.hardware.specs.Cpu use Cpu as SpecCpu };
 ghost { use Rattle.hardware.specs.Cpu as hw };
 ghost { use Rattle.hardware.specs.Transfer as transfer };
