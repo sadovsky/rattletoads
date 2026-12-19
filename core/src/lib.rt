@@ -32,6 +32,8 @@ mod timing;
 pub use timing::*;
 mod system;
 pub use system::*;
+mod replay;
+pub use replay::*;
 #[cfg(test)]
 mod tests;
 pub use step::step;

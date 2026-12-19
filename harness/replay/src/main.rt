@@ -1,0 +1,59 @@
+//! `nes_replay ROM PADS FRAMES ADDRESS VALUE` asks the proved verifier `verify` (core/src/replay.rt,
+//! spec/specs/Replay.antt `valid`) whether the iNES image ROM, run from `boot` for FRAMES frames with
+//! controller 1 set from PADS (one byte per frame, bit 0 A ... bit 7 Right), ends with CPU RAM byte
+//! ADDRESS (hex) equal to VALUE (hex). Prints VALID or INVALID; exit status 0 only for VALID.
+//! I/O glue only: reading the files and the numbers is not proved. tools/verify-cert.sh checks the
+//! certificate's SHA-256 before calling this.
+
+#![targets("x86_64-linux")]
+
+use nes::verify;
+use std::fs;
+use std::io::{self, Write};
+use std::process::ExitCode;
+
+#[unconfined]
+fn main() -> ExitCode {
+    let Ok(mut arguments) = std::env::try_args() else {
+        say("error: can't read the arguments as UTF-8");
+        return ExitCode::FAILURE;
+    };
+    arguments.next();
+    let words: Vec<String> = arguments.collect();
+    if words.len() < 5 {
+        say("usage: nes_replay ROM PADS FRAMES ADDRESS VALUE");
+        return ExitCode::FAILURE;
+    }
+    let Ok(rom) = fs::read(&words[0]) else {
+        say("error: can't read the ROM");
+        return ExitCode::FAILURE;
+    };
+    let Ok(pads) = fs::read(&words[1]) else {
+        say("error: can't read PADS");
+        return ExitCode::FAILURE;
+    };
+    let Ok(frames) = words[2].parse::<u64>() else {
+        say("error: FRAMES is not a number");
+        return ExitCode::FAILURE;
+    };
+    let Ok(address) = u16::from_str_radix(&words[3], 16) else {
+        say("error: ADDRESS is not a hex number below 10000");
+        return ExitCode::FAILURE;
+    };
+    let Ok(value) = u8::from_str_radix(&words[4], 16) else {
+        say("error: VALUE is not a hex number below 100");
+        return ExitCode::FAILURE;
+    };
+    if verify(rom, &pads, frames, address, value) {
+        let _ = io::stdout().write_all(b"VALID\n");
+        ExitCode::SUCCESS
+    } else {
+        let _ = io::stdout().write_all(b"INVALID\n");
+        ExitCode::FAILURE
+    }
+}
+
+#[unconfined]
+fn say(text: &str) {
+    let _ = io::stderr().write_all(format!("{text}\n").as_bytes());
+}

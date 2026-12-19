@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Checks a replay certificate: the SHA-256 of the ROM and of the pads file (here, unproved), then the
+# replay itself with the proved verifier (bazel-bin/harness/replay/nes_replay, core/src/replay.rt).
+#   tools/verify-cert.sh CERT
+# CERT lines: `rom FILE`, `sha256 HEX`, `pads FILE`, `pads_sha256 HEX`, `frames N`, `address HEX`,
+# `value HEX`; `#` starts a comment; FILE paths are relative to CERT's folder. Prints VALID or INVALID.
+set -euo pipefail
+cert=$1
+dir=$(dirname "$cert")
+field() { awk -v k="$1" '$1 == k { print $2 }' "$cert"; }
+rom=$dir/$(field rom); pads=$dir/$(field pads)
+for want in "$(field sha256) $rom" "$(field pads_sha256) $pads"; do
+  set -- $want
+  got=$(sha256sum "$2" | cut -d' ' -f1)
+  if [ "$got" != "$1" ]; then echo "INVALID: SHA-256 of $2 is $got, the certificate says $1"; exit 1; fi
+done
+cd "$(dirname "$0")/.."
+bazel build --jobs="${JOBS:-4}" //harness/replay:nes_replay >/dev/null 2>&1
+cd - >/dev/null
+exec "$(dirname "$0")/../bazel-bin/harness/replay/nes_replay" "$rom" "$pads" "$(field frames)" "$(field address)" "$(field value)"

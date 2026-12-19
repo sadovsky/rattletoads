@@ -16,13 +16,18 @@ from Rattle.nes.crate.needs use
     render-draw-loop-x-init-goal, render-draw-loop-x-preserved-goal, render-ninth-returns-then-seen-eq8-goal,
     render-ninth-loop-i-preserved-goal, render-ninth-returns-goal, render-sprite_scan-returns-then-not-seen-lt8-goal,
     render-sprite_scan-returns-then-sprite_pixel-ne0-goal, render-sprite_scan-loop-i-preserved-goal,
-    render-sprite_scan-returns-goal
+    render-sprite_scan-returns-goal, replay-frame-returns-then-s-ge241-goal, replay-frame-loop-fuel-preserved-goal,
+    replay-replay-loop-k-preserved-goal, replay-replay-returns-goal
 from Prim.Native.Nat use suc
 from Rattle.hardware.specs.Ppu use Ppu
 from Rattle.hardware.specs.Bus use Bus
 from Rattle.hardware.specs.Cartridge use Cartridge
 from Rattle.hardware.specs.Render use draw, evaluated, in_range, ninth, put, sprite_found, sprite_pixel, sprite_scan
-from Rattle.hardware.specs.Timing use dot_step, dots, dma_byte, dma_copy
+from Rattle.hardware.specs.Timing use dot_step, dots, dma_byte, dma_copy, tick
+from Rattle.hardware.specs.Cpu use Machine, machine
+from Rattle.hardware.specs.Replay use frame, frame_from, replay, scanline_of
+from RattleGenerated.Prelude use Bool, List, Option, Some, ◌&&◌
+from native.List use get_or
 
 -- Bit 7 of a byte is set exactly when the byte is at least 128.
 pub bit7 : (x : ℕ) → x < 2 ^ 8 → test_bit x 7 ≡ leb 128 x
@@ -198,3 +203,38 @@ render-ninth-loop-i-preserved known =
 
 pub render-ninth-returns {𝓁} : render-ninth-returns-goal {𝓁}
 render-ninth-returns known = grind_qf (ninth-zero known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.s)
+
+-- The replay recursions (Replay.antt), unfoldable.
+pub frame_from-suc-some : (f : ℕ) → (v : Bool) → (m : Machine) →
+  frame_from (suc f) v (Some m) ≡
+    cond (v && not (ltb (scanline_of m.memory) 241)) (Some m) (frame_from f (ltb (scanline_of m.memory) 241) (tick m))
+unfolding frame_from
+frame_from-suc-some f v m = refl
+
+pub replay-zero : (t : List ℕ) → (k : ℕ) → (o : Option Machine) → replay 0 t k o ≡ o
+unfolding replay
+replay-zero t k o = refl
+
+pub replay-suc-some : (n : ℕ) → (t : List ℕ) → (k : ℕ) → (m : Machine) →
+  replay (suc n) t k (Some m) ≡ replay n t (suc k) (frame (get_or t k 0) m)
+unfolding replay
+replay-suc-some n t k m = refl
+
+pub replay-frame-returns-then-s-ge241 {𝓁} : replay-frame-returns-then-s-ge241-goal {𝓁}
+replay-frame-returns-then-s-ge241 known =
+  grind_qf (frame_from-suc-some (known.loop-fuel.fuel - 1) known.loop-fuel.visible
+    (machine known.loop-fuel.cpu known.loop-fuel.memory))
+
+pub replay-frame-loop-fuel-preserved {𝓁} : replay-frame-loop-fuel-preserved-goal {𝓁}
+replay-frame-loop-fuel-preserved known =
+  grind_qf (frame_from-suc-some (known.loop-fuel.fuel - 1) known.loop-fuel.visible
+    (machine known.loop-fuel.cpu known.loop-fuel.memory))
+
+pub replay-replay-loop-k-preserved {𝓁} : replay-replay-loop-k-preserved-goal {𝓁}
+replay-replay-loop-k-preserved known =
+  grind_qf (replay-suc-some (known.args.n - known.loop-k.k - 1) known.args.trace.now known.loop-k.k
+    (machine known.loop-k.cpu known.loop-k.memory))
+
+pub replay-replay-returns {𝓁} : replay-replay-returns-goal {𝓁}
+replay-replay-returns known =
+  grind_qf (replay-zero known.args.trace.now known.loop-k.k (Some (machine known.loop-k.cpu known.loop-k.memory)))

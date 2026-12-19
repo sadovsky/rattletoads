@@ -4,6 +4,7 @@
 use super::*;
 
 ghost { use Rattle.hardware.specs.Ppu as video };
+ghost { use Rattle.hardware.specs.Replay as replay };
 
 #[derive(Drop)]
 pub struct Ppu {
@@ -40,7 +41,9 @@ impl Model for Ppu {
 
 /// The PPU at power-up, as the spec's choice P-D: everything zero.
 #[total]
-pub fn ppu_power_on() -> Ppu {
+pub fn ppu_power_on() -> Ppu
+    ensures { result ≡ replay.ppu_start }
+{
     Ppu {
         ctrl: 0, mask: 0, status: 0, oam_addr: 0, oam: [0u8; 256], v: 0, t: 0, x: 0, w: false,
         buffer: 0, latch: 0, vram: [0u8; 2048], palette: [0u8; 32], chr_ram: [0u8; 8192],

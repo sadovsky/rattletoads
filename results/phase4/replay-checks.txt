@@ -1,0 +1,25 @@
+# Phase 4 replay checks, 2026-12-19T17:13:45Z, HEAD 2e5dec2 + working tree
+$ tools/verify-cert.sh homebrew/maze/maze.cert
+VALID
+exit 0
+$ nes_replay maze.nes maze.pads 1215 4 1
+INVALID
+$ nes_replay maze.nes maze.pads 1216 4 1
+VALID
+$ nes_replay maze.nes maze.pads 1400 4 1
+VALID
+$ nes_replay maze.nes maze.pads 1216 4 2   (wrong value)
+INVALID
+$ nes_replay maze.nes drop.pads 1216 4 1   (the move at frame 600 removed)
+INVALID
+$ nes_replay maze.nes drop.pads 1400 4 1   (the move at frame 600 removed)
+INVALID
+$ nes_replay maze.nes drop.pads 3000 4 1   (the move at frame 600 removed)
+INVALID
+$ nes_replay maze.nes short.pads 3000 4 1   (trace cut at 700 frames)
+INVALID
+$ nes_replay mapper1.nes maze.pads 1216 4 1   (header says mapper 1: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one ROM bit changed)
+INVALID: SHA-256 of /tmp/claude-1000/s/296416753525/scratchpad/maze.nes is cbe8fc6ca42a21131c051a450d1ddc67f1c2cbf08371e9a5033cd9e289854ffb, the certificate says 71f1ea641671160df68d4974874c5497b7e9ecf0cd0d536739516426516e1f59
+exit 1

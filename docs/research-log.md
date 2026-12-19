@@ -294,3 +294,31 @@
 - Still no ordered bus-access trace: the accesses are now in the right order inside the proved
   `step`, but nothing records them for export. That would need a log in the spec's memory model or a
   trusted instrumented copy; left open.
+
+## 2026-12-19 — Reference cores (Mesen, Nestopia) and Phase 4's first certificate
+
+- Reference comparison (`results/phase3/refcompare.md`):
+  - The user's libretro cores ran read-only from a ctypes harness (`tools/refcompare.py`); our frames
+    came from `harness/frames`.
+  - On every ROM the model passes, the last 10 frames match both cores with 0 differing pixels.
+  - Every ROM whose picture differs is one we already fail for a known reason. sprite_overflow 3 and 4
+    now differ against both cores by the same pixels, which supports the R-C explanation.
+  - New finding: blargg's shell times the first vblank after power-on. Both cores give a value 11 loop
+    steps (about 200 cycles) away from ours. Starting our PPU at scanline 241-261 instead of 0 comes
+    within one step. So the cores start the PPU near vblank; P-D starts it at line 0. Hardware varies.
+    Logged, not patched.
+  - Harness notes: Mesen crashes unless `retro_init` comes before the callbacks other than the
+    environment. Core option requests are answered "not set" with the value pointer cleared.
+- Phase 4:
+  - No prebuilt NROM homebrew game with a confirmed permissive licence was found, and no 6502
+    assembler is installed. So I wrote one (`tools/asm6502.py`, opcodes from `spec/opcodes.csv`) and a
+    tiny MIT maze game (`homebrew/maze`). A BFS finds the winning trace.
+  - Spec first: `Replay.antt` (RP1-RP5, queued before use).
+  - Then `replay.rt`, proved sound in 5 refused attempts: missing `mod` line, declaration order,
+    invariants, `unfolding` lemmas, and one goal over grind's step limit. That last one was closed by
+    moving the trace lookup into a function with its own contract (code only).
+  - The certificate checks VALID in 7.2 s; damaged variants are INVALID.
+  - Process slip: while the mutant run was editing `replay.rt` in place, I built a harness that depends
+    on `//core:nes`, which AGENTS.md forbids. The mutant verdicts come from separate builds, but I
+    reran the whole list afterwards with nothing else running: 12 of 12 refused. The first run is kept
+    as `mutants-replay-first.txt`.

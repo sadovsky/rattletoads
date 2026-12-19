@@ -1,0 +1,352 @@
+== branch_timing_tests/1.Branch_Basics.nes (3000 frames; ours: frames 3000 cycles 89339124)
+mesen: frames 3000; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2994 of 3000 frames match the core's RAM within 3 frames; first unmatched: 3; bytes differing in the last frame at every offset: none
+nestopia: frames 3000; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2996 of 3000 frames match the core's RAM within 3 frames; first unmatched: 3; bytes differing in the last frame at every offset: none
+== branch_timing_tests/2.Backward_Branch.nes (3000 frames; ours: frames 3000 cycles 89339124)
+mesen: frames 3000; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2993 of 3000 frames match the core's RAM within 3 frames; first unmatched: 4; bytes differing in the last frame at every offset: none
+nestopia: frames 3000; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2996 of 3000 frames match the core's RAM within 3 frames; first unmatched: 5; bytes differing in the last frame at every offset: none
+== branch_timing_tests/3.Forward_Branch.nes (3000 frames; ours: frames 3000 cycles 89339124)
+mesen: frames 3000; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2994 of 3000 frames match the core's RAM within 3 frames; first unmatched: 4; bytes differing in the last frame at every offset: none
+nestopia: frames 3000; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2993 of 3000 frames match the core's RAM within 3 frames; first unmatched: 4; bytes differing in the last frame at every offset: none
+== cpu_dummy_reads/cpu_dummy_reads.nes: not run (error: rejected by the iNES parser)
+== cpu_dummy_writes/cpu_dummy_writes_oam.nes (345 frames; ours: frames 192 cycles 5717170 (stopped: unknown opcode))
+mesen: frames 192; pictures of the last 10 frames at offset -2: 3 of them differ, 8452 pixels in all; last frame 8345 pixels differ, 4 colours, 1 colour(s) shared by two indices
+    RAM: 2 of 192 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $224=08/13
+nestopia: frames 192; pictures of the last 10 frames at offset +2: 7 of them differ, 376 pixels in all; last frame 58 pixels differ, 4 colours
+    RAM: 2 of 192 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $012=39/EF $013=1A/61 $014=02/2F $015=52/48 $016=19/00 $018=03/06 $01A=19/00 $01C=86/7B $027=30/2E $1F4=BA/E5 $1F5=E5/F0 $1F6=0A/E5
+== cpu_dummy_writes/cpu_dummy_writes_ppumem.nes (230 frames; ours: frames 95 cycles 2828443 (stopped: unknown opcode))
+mesen: frames 95; pictures of the last 10 frames at offset -2: 8 of them differ, 21233 pixels in all; last frame 6987 pixels differ, 4 colours, 1 colour(s) shared by two indices
+    RAM: 2 of 95 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $018=03/1D $019=98/A0 $01A=19/00 $025=AB/B3 $027=FE/0F $028=03/06 $02B=FE/0F $032=26/25 $033=03/00 $034=17/00 $1F4=BA/00 $1F5=E5/00
+nestopia: frames 95; pictures of the last 10 frames at offset -2: 8 of them differ, 21233 pixels in all; last frame 6987 pixels differ, 4 colours, 1 colour(s) shared by two indices
+    RAM: 2 of 95 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $018=03/1D $019=98/A0 $01A=19/00 $025=AB/B3 $027=FE/0F $028=03/06 $02B=FE/0F $032=26/25 $033=03/00 $034=17/00 $1F4=BA/00 $1F5=E5/00
+== cpu_exec_space/test_cpu_exec_space_apu.nes (159 frames; ours: frames 159 cycles 4732723)
+mesen: frames 159; pictures of the last 8 frames at offset +2: 8 of them differ, 38104 pixels in all; last frame 4765 pixels differ, 4 colours, 1 colour(s) shared by two indices
+    RAM: 2 of 159 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $00E=FD/49 $00F=E6/EC $010=02/00 $012=60/4A $013=F4/FC $014=08/03 $015=DE/A3 $016=FF/85 $018=1D/18 $019=C8/78 $01A=FF/85 $01B=E0/A0
+nestopia: frames 159; pictures of the last 8 frames at offset +2: 8 of them differ, 38086 pixels in all; last frame 4756 pixels differ, 4 colours, 1 colour(s) shared by two indices
+    RAM: 2 of 159 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $00E=FD/49 $00F=E6/EC $010=02/00 $012=60/DF $013=F4/79 $014=08/E8 $015=DE/A6 $016=FF/7D $018=1D/18 $019=C8/78 $01A=FF/7D $01B=E0/A0
+== cpu_exec_space/test_cpu_exec_space_ppuio.nes (160 frames; ours: frames 160 cycles 4762502)
+mesen: frames 160; pictures of the last 8 frames at offset +2: 8 of them differ, 18208 pixels in all; last frame 2276 pixels differ, 3 colours, 1 colour(s) shared by two indices
+    RAM: 2 of 160 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $00E=FD/61 $00F=E6/E4 $010=05/55 $012=04/85 $013=4B/BE $014=0D/12 $015=E0/38 $016=FF/00 $01C=C6/99 $021=00/01 $1EF=23/64 $1F3=E9/22
+nestopia: frames 160; pictures of the last 8 frames at offset +2: 8 of them differ, 18208 pixels in all; last frame 2276 pixels differ, 3 colours, 1 colour(s) shared by two indices
+    RAM: 2 of 160 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $00E=FD/61 $00F=E6/E4 $010=05/55 $012=04/85 $013=4B/BE $014=0D/12 $015=E0/38 $016=FF/00 $01C=C6/99 $021=00/01 $1EF=23/64 $1F3=E9/22
+== cpu_interrupts_v2/rom_singles/1-cli_latency.nes (142 frames; ours: frames 142 cycles 4226455)
+mesen: frames 142; pictures of the last 8 frames at offset +2: 8 of them differ, 2656 pixels in all; last frame 332 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 5 of 142 frames match the core's RAM within 3 frames; first unmatched: 4; bytes differing in the last frame at every offset: $00A=03/00 $00E=3B/22 $00F=E8/E7 $011=00/80 $012=80/EC $013=BA/83 $014=FF/FB $015=0C/AA $016=00/2A $01C=48/30 $01D=40/E0 $01E=48/1B
+nestopia: frames 142; pictures of the last 8 frames at offset +2: 8 of them differ, 2656 pixels in all; last frame 332 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 6 of 142 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: $00A=03/00 $00E=3B/22 $00F=E8/E7 $011=00/80 $012=80/EC $013=BA/83 $014=FF/FB $015=0C/AA $016=00/2A $01C=48/30 $01D=40/E0 $01E=48/1B
+== cpu_interrupts_v2/rom_singles/2-nmi_and_brk.nes (262 frames; ours: frames 262 cycles 7800132)
+mesen: frames 262; pictures of the last 8 frames at offset +2: 8 of them differ, 9112 pixels in all; last frame 1139 pixels differ, 2 colours
+    RAM: 23 of 262 frames match the core's RAM within 3 frames; first unmatched: 9; bytes differing in the last frame at every offset: $00A=01/00 $00E=2E/22 $00F=E7/E6 $011=01/0A $012=BE/B5 $013=FF/51 $014=A4/80 $015=2A/F7 $019=90/88 $01A=60/40 $01B=A7/9E $01F=26/27
+nestopia: frames 262; pictures of the last 8 frames at offset +2: 8 of them differ, 9112 pixels in all; last frame 1139 pixels differ, 2 colours
+    RAM: 15 of 262 frames match the core's RAM within 3 frames; first unmatched: 13; bytes differing in the last frame at every offset: $00A=01/00 $00E=2E/22 $00F=E7/E6 $011=01/0A $012=BE/B5 $013=FF/51 $014=A4/80 $015=2A/F7 $019=90/88 $01A=60/40 $01B=A7/9E $01F=26/27
+== cpu_interrupts_v2/rom_singles/3-nmi_and_irq.nes (291 frames; ours: frames 291 cycles 8663770)
+mesen: frames 291; pictures of the last 8 frames at offset +2: 8 of them differ, 7184 pixels in all; last frame 898 pixels differ, 2 colours
+    RAM: 40 of 291 frames match the core's RAM within 3 frames; first unmatched: 9; bytes differing in the last frame at every offset: $00A=01/00 $00E=2E/22 $00F=E7/E6 $011=01/0C $012=42/B0 $013=2C/8C $014=C8/99 $015=B8/61 $016=00/25 $019=A0/98 $01A=A0/80 $01B=8C/83
+nestopia: frames 291; pictures of the last 8 frames at offset +2: 8 of them differ, 7184 pixels in all; last frame 898 pixels differ, 2 colours
+    RAM: 86 of 291 frames match the core's RAM within 3 frames; first unmatched: 53; bytes differing in the last frame at every offset: $00A=01/00 $00E=2E/22 $00F=E7/E6 $011=01/0C $012=42/B0 $013=2C/8C $014=C8/99 $015=B8/61 $016=00/25 $019=A0/98 $01A=A0/80 $01B=8C/83
+== cpu_interrupts_v2/rom_singles/4-irq_and_dma.nes (217 frames; ours: frames 217 cycles 6459991)
+mesen: frames 217; pictures of the last 8 frames at offset +2: 8 of them differ, 14600 pixels in all; last frame 1825 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 4 of 217 frames match the core's RAM within 3 frames; first unmatched: 4; bytes differing in the last frame at every offset: $00A=01/00 $00E=2E/22 $00F=E8/E7 $011=01/09 $012=21/C2 $013=1A/29 $014=D8/19 $015=FE/DB $016=00/FA $01C=D0/C8 $01D=60/40 $01E=A0/85
+nestopia: frames 217; pictures of the last 8 frames at offset +2: 8 of them differ, 14600 pixels in all; last frame 1825 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 5 of 217 frames match the core's RAM within 3 frames; first unmatched: 5; bytes differing in the last frame at every offset: $00A=01/00 $00E=2E/22 $00F=E8/E7 $011=01/09 $012=21/C2 $013=1A/29 $014=D8/19 $015=FE/DB $016=00/FA $01C=D0/C8 $01D=60/40 $01E=A0/85
+== cpu_interrupts_v2/rom_singles/5-branch_delays_irq.nes (3000 frames; ours: frames 3000 cycles 89339122)
+mesen: frames 3000; pictures of the last 8 frames at offset +2: 8 of them differ, 32120 pixels in all; last frame 4015 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 9 of 3000 frames match the core's RAM within 3 frames; first unmatched: 8; bytes differing in the last frame at every offset: $00E=40/22 $00F=E2/E8 $011=00/0A $012=5A/ED $013=D8/D0 $014=EA/74 $015=F2/CB $016=00/FA $01B=03/00 $01C=20/E0 $01D=00/A0 $01E=19/26
+nestopia: frames 3000; pictures of the last 8 frames at offset +2: 8 of them differ, 32120 pixels in all; last frame 4015 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 10 of 3000 frames match the core's RAM within 3 frames; first unmatched: 10; bytes differing in the last frame at every offset: $00E=40/22 $00F=E2/E8 $011=00/0A $012=5A/ED $013=D8/D0 $014=EA/74 $015=F2/CB $016=00/FA $01B=03/00 $01C=20/E0 $01D=00/A0 $01E=19/26
+== cpu_reset/ram_after_reset.nes (615 frames; ours: frames 615 cycles 18312709)
+mesen: frames 615; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 561 of 615 frames match the core's RAM within 3 frames; first unmatched: 14; bytes differing in the last frame at every offset: none
+nestopia: frames 615; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 615 of 615 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== cpu_reset/registers.nes (621 frames; ours: frames 621 cycles 18491395)
+mesen: frames 621; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 566 of 621 frames match the core's RAM within 3 frames; first unmatched: 16; bytes differing in the last frame at every offset: none
+nestopia: frames 621; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 620 of 621 frames match the core's RAM within 3 frames; first unmatched: 43; bytes differing in the last frame at every offset: none
+== cpu_timing_test6/cpu_timing_test.nes (3000 frames; ours: frames 3000 cycles 89339122)
+mesen: frames 3000; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 272 of 3000 frames match the core's RAM within 3 frames; first unmatched: 9; bytes differing in the last frame at every offset: $1FB=05/00
+nestopia: frames 3000; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 446 of 3000 frames match the core's RAM within 3 frames; first unmatched: 38; bytes differing in the last frame at every offset: $1FB=05/00
+== instr_misc/rom_singles/01-abs_x_wrap.nes (135 frames; ours: frames 135 cycles 4017990)
+mesen: frames 135; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2 of 135 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $222=08/13
+nestopia: frames 135; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2 of 135 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $222=08/13
+== instr_misc/rom_singles/02-branch_wrap.nes (134 frames; ours: frames 134 cycles 3988209)
+mesen: frames 134; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2 of 134 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $222=08/13
+nestopia: frames 134; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2 of 134 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $222=08/13
+== instr_misc/rom_singles/03-dummy_reads.nes (197 frames; ours: frames 197 cycles 5864389)
+mesen: frames 197; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2 of 197 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $222=08/13
+nestopia: frames 197; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 2 of 197 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $222=08/13
+== instr_misc/rom_singles/04-dummy_reads_apu.nes (193 frames; ours: frames 193 cycles 5745260)
+mesen: frames 193; pictures of the last 8 frames at offset +2: 8 of them differ, 3864 pixels in all; last frame 483 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 2 of 193 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $00E=99/E1 $00F=E6/E3 $010=02/00 $012=C7/A2 $013=D1/C2 $014=67/7E $015=17/91 $016=FF/40 $019=58/30 $01A=80/E0 $01B=9C/20 $01E=BE/B3
+nestopia: frames 193; pictures of the last 8 frames at offset +2: 8 of them differ, 3864 pixels in all; last frame 483 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 2 of 193 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $00E=99/E1 $00F=E6/E3 $010=02/00 $012=C7/A2 $013=D1/C2 $014=67/7E $015=17/91 $016=FF/40 $019=58/30 $01A=80/E0 $01B=9C/20 $01E=BE/B3
+== instr_test-v5/official_only.nes: not run (error: rejected by the iNES parser)
+== instr_test-v5/rom_singles/01-basics.nes (146 frames; ours: frames 146 cycles 4345578)
+mesen: frames 146; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 128 of 146 frames match the core's RAM within 3 frames; first unmatched: 7; bytes differing in the last frame at every offset: none
+nestopia: frames 146; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 146 of 146 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/02-implied.nes (208 frames; ours: frames 72 cycles 2145411 (stopped: unknown opcode))
+mesen: frames 72; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 2 of 72 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $012=84/3E $013=77/0B $014=73/6A $015=3E/12 $200=0B/16
+nestopia: frames 72; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM (ignoring $200): 52 of 72 frames match the core's RAM within 3 frames; first unmatched: 10; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/03-immediate.nes (172 frames; ours: frames 42 cycles 1261563 (stopped: unknown opcode))
+mesen: frames 42; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 2 of 42 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $012=FC/7C $013=E8/4B $014=7E/15 $015=84/95 $200=0B/16
+nestopia: frames 42; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 2 of 42 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $015=84/69 $200=0B/16
+== instr_test-v5/rom_singles/04-zero_page.nes (212 frames; ours: frames 75 cycles 2243416 (stopped: unknown opcode))
+mesen: frames 75; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 2 of 75 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $012=1F/E1 $013=13/F1 $014=08/C1 $015=28/05 $029=06/07 $0FE=81/FF $200=0B/16
+nestopia: frames 75; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM (ignoring $200): 50 of 75 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/05-zp_xy.nes (298 frames; ours: frames 146 cycles 4360081 (stopped: unknown opcode))
+mesen: frames 146; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 2 of 146 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $012=BD/FE $013=B2/AD $014=26/1D $015=CB/D6 $199=EF/EA $200=0B/16
+nestopia: frames 146; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM (ignoring $200): 96 of 146 frames match the core's RAM within 3 frames; first unmatched: 8; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/06-absolute.nes (212 frames; ours: frames 75 cycles 2252798 (stopped: unknown opcode))
+mesen: frames 75; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 2 of 75 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $012=09/88 $013=25/D0 $014=DC/B3 $015=C1/E0 $200=0B/16
+nestopia: frames 75; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM (ignoring $200): 52 of 75 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/07-abs_xy.nes (355 frames; ours: frames 194 cycles 5804387 (stopped: unknown opcode))
+mesen: frames 194; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 2 of 194 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $190=85/7D $200=0B/16
+nestopia: frames 194; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM (ignoring $200): 128 of 194 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/08-ind_x.nes (208 frames; ours: frames 73 cycles 2187894 (stopped: unknown opcode))
+mesen: frames 73; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 2 of 73 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $012=4B/3A $013=C1/0C $014=8E/07 $015=38/BB $200=0B/16
+nestopia: frames 73; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM (ignoring $200): 50 of 73 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/09-ind_y.nes (208 frames; ours: frames 73 cycles 2182960 (stopped: unknown opcode))
+mesen: frames 73; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM: 2 of 73 frames match the core's RAM within 3 frames; first unmatched: 2; bytes differing in the last frame at every offset: $012=F8/CF $013=05/5B $014=0D/BE $015=01/C7 $199=C1/BC $200=0B/16
+nestopia: frames 73; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 1 colours
+    RAM (ignoring $200): 50 of 73 frames match the core's RAM within 3 frames; first unmatched: 8; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/10-branches.nes (172 frames; ours: frames 172 cycles 5119873)
+mesen: frames 172; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 129 of 172 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+nestopia: frames 172; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 160 of 172 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/11-stack.nes (319 frames; ours: frames 319 cycles 9497627)
+mesen: frames 319; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 153 of 319 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+nestopia: frames 319; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 267 of 319 frames match the core's RAM within 3 frames; first unmatched: 9; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/12-jmp_jsr.nes (142 frames; ours: frames 142 cycles 4226456)
+mesen: frames 142; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 122 of 142 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+nestopia: frames 142; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 139 of 142 frames match the core's RAM within 3 frames; first unmatched: 8; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/13-rts.nes (140 frames; ours: frames 140 cycles 4166893)
+mesen: frames 140; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 124 of 140 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+nestopia: frames 140; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 138 of 140 frames match the core's RAM within 3 frames; first unmatched: 28; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/14-rti.nes (138 frames; ours: frames 138 cycles 4107332)
+mesen: frames 138; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 122 of 138 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+nestopia: frames 138; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 135 of 138 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/15-brk.nes (153 frames; ours: frames 153 cycles 4554040)
+mesen: frames 153; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 125 of 153 frames match the core's RAM within 3 frames; first unmatched: 6; bytes differing in the last frame at every offset: none
+nestopia: frames 153; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 147 of 153 frames match the core's RAM within 3 frames; first unmatched: 8; bytes differing in the last frame at every offset: none
+== instr_test-v5/rom_singles/16-special.nes (139 frames; ours: frames 139 cycles 4137112)
+mesen: frames 139; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 123 of 139 frames match the core's RAM within 3 frames; first unmatched: 15; bytes differing in the last frame at every offset: none
+nestopia: frames 139; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM (ignoring $200): 139 of 139 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== instr_timing/rom_singles/1-instr_timing.nes (145 frames; ours: frames 145 cycles 4315796)
+mesen: frames 145; pictures of the last 8 frames at offset +2: 8 of them differ, 16096 pixels in all; last frame 2012 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 12 of 145 frames match the core's RAM within 3 frames; first unmatched: 12; bytes differing in the last frame at every offset: $00A=01/32 $00E=A5/D1 $00F=ED/E4 $011=05/02 $012=57/7E $013=24/92 $014=C7/AE $015=ED/A3 $016=00/02 $019=80/48 $01A=20/40 $01B=DC/88
+nestopia: frames 145; pictures of the last 8 frames at offset +2: 8 of them differ, 16096 pixels in all; last frame 2012 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 12 of 145 frames match the core's RAM within 3 frames; first unmatched: 12; bytes differing in the last frame at every offset: $00A=01/00 $00E=A5/D1 $00F=ED/E4 $011=05/02 $012=57/7E $013=24/92 $014=C7/AE $015=ED/A3 $016=00/02 $019=80/48 $01A=20/40 $01B=DC/88
+== instr_timing/rom_singles/2-branch_timing.nes (221 frames; ours: frames 221 cycles 6579115)
+mesen: frames 221; pictures of the last 8 frames at offset +2: 8 of them differ, 3216 pixels in all; last frame 402 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 4 of 221 frames match the core's RAM within 3 frames; first unmatched: 4; bytes differing in the last frame at every offset: $00A=01/DF $00E=98/F3 $00F=E8/E5 $011=01/10 $012=34/04 $013=EF/5D $014=1E/4F $015=AD/50 $019=70/30 $01B=BD/1D $1EE=1C/72 $1EF=E7/67
+nestopia: frames 221; pictures of the last 8 frames at offset +2: 8 of them differ, 3216 pixels in all; last frame 402 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 4 of 221 frames match the core's RAM within 3 frames; first unmatched: 4; bytes differing in the last frame at every offset: $00A=01/DF $00E=98/F3 $00F=E8/E5 $011=01/10 $012=34/04 $013=EF/5D $014=1E/4F $015=AD/50 $019=70/30 $01B=BD/1D $1EE=1C/72 $1EF=E7/67
+== ppu_vbl_nmi/rom_singles/01-vbl_basics.nes (346 frames; ours: frames 346 cycles 10301697)
+mesen: frames 346; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 285 of 346 frames match the core's RAM within 3 frames; first unmatched: 5; bytes differing in the last frame at every offset: none
+nestopia: frames 346; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 346 of 346 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== ppu_vbl_nmi/rom_singles/02-vbl_set_time.nes (352 frames; ours: frames 352 cycles 10480386)
+mesen: frames 352; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 188 of 352 frames match the core's RAM within 3 frames; first unmatched: 10; bytes differing in the last frame at every offset: none
+nestopia: frames 352; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 161 of 352 frames match the core's RAM within 3 frames; first unmatched: 13; bytes differing in the last frame at every offset: none
+== ppu_vbl_nmi/rom_singles/03-vbl_clear_time.nes (350 frames; ours: frames 350 cycles 10420824)
+mesen: frames 350; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 194 of 350 frames match the core's RAM within 3 frames; first unmatched: 10; bytes differing in the last frame at every offset: none
+nestopia: frames 350; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 350 of 350 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== ppu_vbl_nmi/rom_singles/04-nmi_control.nes (164 frames; ours: frames 164 cycles 4881629)
+mesen: frames 164; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 22 of 164 frames match the core's RAM within 3 frames; first unmatched: 8; bytes differing in the last frame at every offset: $020=06/04 $1E8=26/00 $1E9=68/00 $1EA=E8/00
+nestopia: frames 164; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 29 of 164 frames match the core's RAM within 3 frames; first unmatched: 8; bytes differing in the last frame at every offset: $1EF=A6/26
+== ppu_vbl_nmi/rom_singles/05-nmi_timing.nes (416 frames; ours: frames 416 cycles 12386345)
+mesen: frames 416; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 232 of 416 frames match the core's RAM within 3 frames; first unmatched: 10; bytes differing in the last frame at every offset: none
+nestopia: frames 416; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 416 of 416 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== ppu_vbl_nmi/rom_singles/06-suppression.nes (413 frames; ours: frames 413 cycles 12297005)
+mesen: frames 413; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 239 of 413 frames match the core's RAM within 3 frames; first unmatched: 10; bytes differing in the last frame at every offset: none
+nestopia: frames 413; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 413 of 413 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== ppu_vbl_nmi/rom_singles/07-nmi_on_timing.nes (379 frames; ours: frames 379 cycles 11284464)
+mesen: frames 379; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 223 of 379 frames match the core's RAM within 3 frames; first unmatched: 10; bytes differing in the last frame at every offset: none
+nestopia: frames 379; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 379 of 379 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== ppu_vbl_nmi/rom_singles/08-nmi_off_timing.nes (431 frames; ours: frames 431 cycles 12833053)
+mesen: frames 431; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 227 of 431 frames match the core's RAM within 3 frames; first unmatched: 10; bytes differing in the last frame at every offset: none
+nestopia: frames 431; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 430 of 431 frames match the core's RAM within 3 frames; first unmatched: 211; bytes differing in the last frame at every offset: none
+== ppu_vbl_nmi/rom_singles/09-even_odd_frames.nes (235 frames; ours: frames 235 cycles 6996050)
+mesen: frames 235; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 133 of 235 frames match the core's RAM within 3 frames; first unmatched: 5; bytes differing in the last frame at every offset: none
+nestopia: frames 235; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 154 of 235 frames match the core's RAM within 3 frames; first unmatched: 16; bytes differing in the last frame at every offset: none
+== ppu_vbl_nmi/rom_singles/10-even_odd_timing.nes (233 frames; ours: frames 233 cycles 6936489)
+mesen: frames 233; pictures of the last 8 frames at offset +2: 8 of them differ, 5232 pixels in all; last frame 654 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 19 of 233 frames match the core's RAM within 3 frames; first unmatched: 9; bytes differing in the last frame at every offset: $00A=03/00 $00E=39/20 $00F=E9/E8 $012=E1/00 $013=7E/03 $014=20/F1 $015=C2/9E $016=00/07 $020=48/30 $021=40/E0 $022=5D/2C $1FD=03/00
+nestopia: frames 233; pictures of the last 8 frames at offset +2: 8 of them differ, 5232 pixels in all; last frame 654 pixels differ, 2 colours, 1 colour(s) shared by two indices
+    RAM: 71 of 233 frames match the core's RAM within 3 frames; first unmatched: 71; bytes differing in the last frame at every offset: $00A=03/00 $00E=39/20 $00F=E9/E8 $012=E1/00 $013=7E/03 $014=20/F1 $015=C2/9E $016=00/07 $020=48/30 $021=40/E0 $022=5D/2C $1FD=03/00
+== sprite_hit_tests_2005.10.05/01.basics.nes (1500 frames; ours: frames 1500 cycles 44668374)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1497 of 1500 frames match the core's RAM within 3 frames; first unmatched: 34; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== sprite_hit_tests_2005.10.05/02.alignment.nes (1500 frames; ours: frames 1500 cycles 44668375)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1497 of 1500 frames match the core's RAM within 3 frames; first unmatched: 31; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== sprite_hit_tests_2005.10.05/03.corners.nes (1500 frames; ours: frames 1500 cycles 44668375)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1497 of 1500 frames match the core's RAM within 3 frames; first unmatched: 21; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== sprite_hit_tests_2005.10.05/04.flip.nes (1500 frames; ours: frames 1500 cycles 44668373)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1497 of 1500 frames match the core's RAM within 3 frames; first unmatched: 19; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== sprite_hit_tests_2005.10.05/05.left_clip.nes (1500 frames; ours: frames 1500 cycles 44668375)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1497 of 1500 frames match the core's RAM within 3 frames; first unmatched: 29; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== sprite_hit_tests_2005.10.05/06.right_edge.nes (1500 frames; ours: frames 1500 cycles 44668373)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1497 of 1500 frames match the core's RAM within 3 frames; first unmatched: 24; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== sprite_hit_tests_2005.10.05/07.screen_bottom.nes (1500 frames; ours: frames 1500 cycles 44668374)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1497 of 1500 frames match the core's RAM within 3 frames; first unmatched: 25; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== sprite_hit_tests_2005.10.05/08.double_height.nes (1500 frames; ours: frames 1500 cycles 44668373)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1497 of 1500 frames match the core's RAM within 3 frames; first unmatched: 21; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== sprite_hit_tests_2005.10.05/09.timing_basics.nes (1500 frames; ours: frames 1500 cycles 44668382)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1461 of 1500 frames match the core's RAM within 3 frames; first unmatched: 22; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1448 of 1500 frames match the core's RAM within 3 frames; first unmatched: 23; bytes differing in the last frame at every offset: none
+== sprite_hit_tests_2005.10.05/10.timing_order.nes (1500 frames; ours: frames 1500 cycles 44668382)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1485 of 1500 frames match the core's RAM within 3 frames; first unmatched: 20; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1468 of 1500 frames match the core's RAM within 3 frames; first unmatched: 19; bytes differing in the last frame at every offset: none
+== sprite_hit_tests_2005.10.05/11.edge_timing.nes (1500 frames; ours: frames 1500 cycles 44668383)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1458 of 1500 frames match the core's RAM within 3 frames; first unmatched: 25; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1472 of 1500 frames match the core's RAM within 3 frames; first unmatched: 28; bytes differing in the last frame at every offset: none
+== sprite_overflow_tests/1.Basics.nes (1500 frames; ours: frames 1500 cycles 44668373)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1498 of 1500 frames match the core's RAM within 3 frames; first unmatched: 5; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== sprite_overflow_tests/2.Details.nes (1500 frames; ours: frames 1500 cycles 44668374)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1499 of 1500 frames match the core's RAM within 3 frames; first unmatched: 30; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== sprite_overflow_tests/3.Timing.nes (1500 frames; ours: frames 1500 cycles 44668384)
+mesen: frames 1500; pictures of the last 8 frames at offset +2: 8 of them differ, 1096 pixels in all; last frame 137 pixels differ, 2 colours
+    RAM: 43 of 1500 frames match the core's RAM within 3 frames; first unmatched: 14; bytes differing in the last frame at every offset: $000=87/80 $0F8=0C/01 $1EE=9D/00 $1EF=E5/00 $1F0=20/00 $1F1=67/00 $1F2=E3/9D $1F3=01/E5 $1F4=01/20 $1F5=79/67 $1F6=E5/E3 $1F8=EC/01
+nestopia: frames 1500; pictures of the last 8 frames at offset +2: 8 of them differ, 1096 pixels in all; last frame 137 pixels differ, 2 colours
+    RAM: 65 of 1500 frames match the core's RAM within 3 frames; first unmatched: 13; bytes differing in the last frame at every offset: $000=87/80 $0F8=0C/01 $1EE=9D/00 $1EF=E5/00 $1F0=20/00 $1F1=67/00 $1F2=E3/9D $1F3=01/E5 $1F4=01/20 $1F5=79/67 $1F6=E5/E3 $1F8=EC/01
+== sprite_overflow_tests/4.Obscure.nes (1500 frames; ours: frames 1500 cycles 44668372)
+mesen: frames 1500; pictures of the last 8 frames at offset +2: 8 of them differ, 944 pixels in all; last frame 118 pixels differ, 2 colours
+    RAM: 5 of 1500 frames match the core's RAM within 3 frames; first unmatched: 5; bytes differing in the last frame at every offset: $000=87/80 $0F8=02/01 $1EE=9D/00 $1EF=E5/00 $1F0=20/00 $1F1=67/00 $1F2=E3/9D $1F3=01/E5 $1F4=01/20 $1F5=79/67 $1F6=E5/E3 $1F8=EC/01
+nestopia: frames 1500; pictures of the last 8 frames at offset +2: 8 of them differ, 944 pixels in all; last frame 118 pixels differ, 2 colours
+    RAM: 5 of 1500 frames match the core's RAM within 3 frames; first unmatched: 5; bytes differing in the last frame at every offset: $000=87/80 $0F8=02/01 $1EE=9D/00 $1EF=E5/00 $1F0=20/00 $1F1=67/00 $1F2=E3/9D $1F3=01/E5 $1F4=01/20 $1F5=79/67 $1F6=E5/E3 $1F8=EC/01
+== sprite_overflow_tests/5.Emulator.nes (1500 frames; ours: frames 1500 cycles 44668371)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1497 of 1500 frames match the core's RAM within 3 frames; first unmatched: 4; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== vbl_nmi_timing/1.frame_basics.nes (1500 frames; ours: frames 1500 cycles 44668387)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1499 of 1500 frames match the core's RAM within 3 frames; first unmatched: 181; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1500 of 1500 frames match the core's RAM within 3 frames; first unmatched: none; bytes differing in the last frame at every offset: none
+== vbl_nmi_timing/2.vbl_timing.nes (1500 frames; ours: frames 1500 cycles 44668397)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1422 of 1500 frames match the core's RAM within 3 frames; first unmatched: 22; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1436 of 1500 frames match the core's RAM within 3 frames; first unmatched: 26; bytes differing in the last frame at every offset: none
+== vbl_nmi_timing/3.even_odd_frames.nes (1500 frames; ours: frames 1500 cycles 44668385)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1415 of 1500 frames match the core's RAM within 3 frames; first unmatched: 16; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1415 of 1500 frames match the core's RAM within 3 frames; first unmatched: 16; bytes differing in the last frame at every offset: none
+== vbl_nmi_timing/4.vbl_clear_timing.nes (1500 frames; ours: frames 1500 cycles 44668392)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1430 of 1500 frames match the core's RAM within 3 frames; first unmatched: 16; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1430 of 1500 frames match the core's RAM within 3 frames; first unmatched: 16; bytes differing in the last frame at every offset: none
+== vbl_nmi_timing/5.nmi_suppression.nes (1500 frames; ours: frames 1500 cycles 44668400)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1403 of 1500 frames match the core's RAM within 3 frames; first unmatched: 22; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1422 of 1500 frames match the core's RAM within 3 frames; first unmatched: 26; bytes differing in the last frame at every offset: none
+== vbl_nmi_timing/6.nmi_disable.nes (1500 frames; ours: frames 1500 cycles 44668389)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1431 of 1500 frames match the core's RAM within 3 frames; first unmatched: 22; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1443 of 1500 frames match the core's RAM within 3 frames; first unmatched: 26; bytes differing in the last frame at every offset: none
+== vbl_nmi_timing/7.nmi_timing.nes (1500 frames; ours: frames 1500 cycles 44668390)
+mesen: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1425 of 1500 frames match the core's RAM within 3 frames; first unmatched: 19; bytes differing in the last frame at every offset: none
+nestopia: frames 1500; pictures of the last 10 frames at offset -2: 0 of them differ, 0 pixels in all; last frame 0 pixels differ, 2 colours
+    RAM: 1437 of 1500 frames match the core's RAM within 3 frames; first unmatched: 23; bytes differing in the last frame at every offset: none

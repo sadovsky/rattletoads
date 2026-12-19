@@ -1,0 +1,10 @@
+# Replay certificate (spec/specs/Replay.antt, valid). maze.nes is not committed: python3 homebrew/maze/build.py
+# rebuilds it (deterministic; the sha256 below checks it). Maze is won (RAM $0004 = 1) after 1216 frames
+# from power-on. Check with: tools/verify-cert.sh homebrew/maze/maze.cert
+rom maze.nes
+sha256 71f1ea641671160df68d4974874c5497b7e9ecf0cd0d536739516426516e1f59
+pads maze.pads
+pads_sha256 046c6f00b765f5fd0eb8bbf806280887acf947f789872199f3564c97b302b2cf
+frames 1216
+address 0004
+value 01

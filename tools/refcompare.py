@@ -173,7 +173,7 @@ def main():
     for k in range(a.frames):
         core.lib.retro_run()
         ref_ram.append(masked(bytes(core.ram[:RAM])) if core.ram else None)
-        if k >= a.frames - a.tail - 2:
+        if n - a.tail - 2 <= k <= n + 2:        # around our last frames (our run may stop early)
             ref_pic[k] = core.frame()
     # Pictures: our last `tail` frames against the core's at offsets -2..2.
     best = None
@@ -185,6 +185,9 @@ def main():
         score = sum(r[0] for r in results)
         if best is None or score < best[0]:
             best = (score, d, ks, results)
+    if best is None:
+        print("frames %d: no frames to compare" % n)
+        return 1
     score, d, ks, results = best
     bad, shared, colour = results[-1]
     print("frames %d; pictures of the last %d frames at offset %+d: %d of them differ, %d pixels in all; "

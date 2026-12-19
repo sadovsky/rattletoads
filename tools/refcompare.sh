@@ -26,9 +26,9 @@ for r in $(awk '{print $2}' tools/blargg.sha256 tools/blargg-screen.sha256 | gre
   fi
   echo "== $r ($n frames; ours: $(cat "$tmp/ours.txt"))"
   for c in mesen nestopia; do
-    out=$(python3 -I tools/refcompare.py "$cores/${c}_libretro.so" "$rom" "$n" "$tmp/ours.bin" 2>&1 | tail -2)
+    out=$(python3 -I tools/refcompare.py "$cores/${c}_libretro.so" "$rom" "$n" "$tmp/ours.bin" 2>&1 | tail -2) || true
     if grep -q 'every offset: \$200=[0-9A-F/]*$' <<< "$out"; then
-      out=$(python3 -I tools/refcompare.py "$cores/${c}_libretro.so" "$rom" "$n" "$tmp/ours.bin" --ignore 200 2>&1 | tail -2)
+      out=$(python3 -I tools/refcompare.py "$cores/${c}_libretro.so" "$rom" "$n" "$tmp/ours.bin" --ignore 200 2>&1 | tail -2) || true
     fi
     echo "$c: $out" | sed '2s/^/    /'
   done

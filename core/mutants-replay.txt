@@ -1,0 +1,16 @@
+# Deliberately broken variants of core/src/replay.rt. Each must be refused by `bazel build //core:nes`.
+file: core/src/replay.rt
+target: //core:nes
+
+boundary-240|s/if visible \&\& s >= 241/if visible \&\& s >= 240/
+no-visible-check|s/if visible \&\& s >= 241/if s >= 241/
+start-visible-flipped|s/let start = scanline_of(memory) < 241;/let start = scanline_of(memory) >= 241;/
+pad-not-set|s/^    set_pad(memory, pad);$//
+pad-sets-pad2|s/Memory::Nes(nes) => nes.pad1 = pad,/Memory::Nes(nes) => nes.pad2 = pad,/
+past-end-reads-1|/fn pad_at/,/^}/ s/else { 0 }/else { 1 }/
+ram-mask-1024|s/address % 2048/address % 1024/
+verify-ignores-value|s/ram_byte(\&memory, address) == value/true/
+skips-a-frame|s/        k += 1;/        k += 2;/
+fuel-30001|s/let mut fuel: u64 = 30000;/let mut fuel: u64 = 30001;/
+boot-pad2-pressed|/fn boot/,/^}/ s/pad2: 0/pad2: 1/
+flat-scanline-241|/fn scanline_of/,/^}/ s/Memory::Flat(_) => 0,/Memory::Flat(_) => 241,/

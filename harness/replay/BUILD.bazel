@@ -1,0 +1,12 @@
+# Checks a replay certificate with the proved verifier `verify` (core/src/replay.rt). I/O glue only.
+
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "nes_replay",
+    proved = False,
+    deps = [
+        "//core:nes",
+        "@rattle//library/std",
+    ],
+)

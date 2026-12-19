@@ -1,0 +1,42 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `replay-scanline_of` has goals that its tactic doesn't prove
+  --> core/src/replay.rt:24:1
+   |
+24 | fn scanline_of(memory: &Memory) -> u16
+   | ^
+      this-call : ThisCall
+      args : { memory : RefValue Memory-Value; }
+      match-memory : { value : ℕ; branch :
+      | inl way
+        in-Flat : { field-0 : List ℕ; is : args.memory.now ≡ Memory-make-Flat in-Flat.field-0; }
+        value-is : match-memory.value ≡ 241
+      | inr way
+        in-Nes : { field-0 : bus-Bus-Value; is : args.memory.now ≡ Memory-make-Nes in-Nes.field-0; }
+        fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; is : in-Nes.field-0 ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page; }
+        ranges-fields_of-nes : { nes-ram-length : length fields_of-nes.ram ≡ 2048; nes-ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.ram; nes-prg_ram-length : length fields_of-nes.prg_ram ≡ 8192; nes-prg_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.prg_ram; nes-apu-length : length fields_of-nes.apu ≡ 24; nes-apu-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.apu; nes-pad1 : fields_of-nes.pad1 < (2 ^ 8); nes-pad2 : fields_of-nes.pad2 < (2 ^ 8); nes-shift1 : fields_of-nes.shift1 < (2 ^ 8); nes-shift2 : fields_of-nes.shift2 < (2 ^ 8); nes-dma_page : fields_of-nes.dma_page < (2 ^ 8); }
+        fields_of-nes-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : fields_of-nes.ppu ≡ ppu-Ppu-make-Ppu fields_of-nes-ppu.ctrl fields_of-nes-ppu.mask fields_of-nes-ppu.status fields_of-nes-ppu.oam_addr fields_of-nes-ppu.oam fields_of-nes-ppu.v fields_of-nes-ppu.t fields_of-nes-ppu.x fields_of-nes-ppu.w fields_of-nes-ppu.buffer fields_of-nes-ppu.latch fields_of-nes-ppu.vram fields_of-nes-ppu.palette fields_of-nes-ppu.chr_ram fields_of-nes-ppu.scanline fields_of-nes-ppu.dot fields_of-nes-ppu.odd fields_of-nes-ppu.nmi_line fields_of-nes-ppu.nmi_pending fields_of-nes-ppu.suppress fields_of-nes-ppu.frame fields_of-nes-ppu.hit_dot fields_of-nes-ppu.overflow_dot; }
+        ranges-fields_of-nes-ppu : { nes-ppu-ctrl : fields_of-nes-ppu.ctrl < (2 ^ 8); nes-ppu-mask : fields_of-nes-ppu.mask < (2 ^ 8); nes-ppu-status : fields_of-nes-ppu.status < (2 ^ 8); nes-ppu-oam_addr : fields_of-nes-ppu.oam_addr < (2 ^ 8); nes-ppu-oam-length : length fields_of-nes-ppu.oam ≡ 256; nes-ppu-oam-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-ppu.oam; nes-ppu-v : fields_of-nes-ppu.v < (2 ^ 16); nes-ppu-t : fields_of-nes-ppu.t < (2 ^ 16); nes-ppu-x : fields_of-nes-ppu.x < (2 ^ 8); nes-ppu-buffer : fields_of-nes-ppu.buffer < (2 ^ 8); nes-ppu-latch : fields_of-nes-ppu.latch < (2 ^ 8); nes-ppu-vram-length : length fields_of-nes-ppu.vram ≡ 2048; nes-ppu-vram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-ppu.vram; nes-ppu-palette-length : length fields_of-nes-ppu.palette ≡ 32; nes-ppu-palette-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-ppu.palette; nes-ppu-chr_ram-length : length fields_of-nes-ppu.chr_ram ≡ 8192; nes-ppu-chr_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-ppu.chr_ram; nes-ppu-scanline : fields_of-nes-ppu.scanline < (2 ^ 16); nes-ppu-dot : fields_of-nes-ppu.dot < (2 ^ 16); nes-ppu-frame-length : length fields_of-nes-ppu.frame ≡ 61440; nes-ppu-frame-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-ppu.frame; nes-ppu-hit_dot : fields_of-nes-ppu.hit_dot < (2 ^ 16); nes-ppu-overflow_dot : fields_of-nes-ppu.overflow_dot < (2 ^ 16); }
+        invariant_of-nes-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-nes-ppu.ctrl fields_of-nes-ppu.mask fields_of-nes-ppu.status fields_of-nes-ppu.oam_addr fields_of-nes-ppu.oam fields_of-nes-ppu.v fields_of-nes-ppu.t fields_of-nes-ppu.x fields_of-nes-ppu.w fields_of-nes-ppu.buffer fields_of-nes-ppu.latch fields_of-nes-ppu.vram fields_of-nes-ppu.palette fields_of-nes-ppu.chr_ram fields_of-nes-ppu.scanline fields_of-nes-ppu.dot fields_of-nes-ppu.odd fields_of-nes-ppu.nmi_line fields_of-nes-ppu.nmi_pending fields_of-nes-ppu.suppress fields_of-nes-ppu.frame fields_of-nes-ppu.hit_dot fields_of-nes-ppu.overflow_dot
+        value-is : match-memory.value ≡ fields_of-nes-ppu.scanline
+      }
+      ranges-match-memory : { value : match-memory.value < (2 ^ 16); }
+    goal returns, line 30 : ⟦result ≡ replay.scanline_of memory.now⟧ where memory = args.memory, result = match-memory.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.replay-scanline_of-ensures-as-written {𝓁} record {} known.this-call known.args.memory known.match-memory.value`
+      -- at `Rattle.hardware.specs.Replay.scanline_of known.args.memory.now` = `0`, `known.match-memory.value` = `241`, `known.args.memory.now` = `Rattle.hardware.specs.Cpu.flat std.List.[]`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use replay-scanline_of-returns-goal
+      pub replay-scanline_of-returns {𝓁} : replay-scanline_of-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      replay-scanline_of-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.540s, Critical Path: 11.22s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully
