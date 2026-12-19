@@ -26,7 +26,7 @@
 -- read gives button A; otherwise it gives bit 0 of the shift register, and the read shifts it right,
 -- filling with 1s (standard controllers read 1 after eight reads).
 
-from RattleGenerated.Prelude use Bool, List, cond, eqb, false, ltb, true, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌
+from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, ltb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌++◌
 from native.List use get_or, set
 from Rattle.hardware.specs.Cartridge use Cartridge, prg_byte
 from Rattle.hardware.specs.Ppu use Ppu, register_read, register_touch, register_write
@@ -44,6 +44,8 @@ pub record Bus : Type 0 where
   pub strobe : Bool
   pub dma_pending : Bool
   pub dma_page : ℕ
+  pub logging : Bool
+  pub log : List ℕ
 
 abbrev pub pad_bit : Bool → ℕ → ℕ → ℕ
 pad_bit strobe pad shift = cond strobe (pad % 2) (shift % 2)
@@ -63,13 +65,28 @@ bus_read bus a =
 abbrev pub shifted_in : ℕ → ℕ
 shifted_in shift = shift / 2 + 128
 
-abbrev pub bus_touch : Bus → ℕ → Bus
-bus_touch bus a =
+-- The access log (Phase 3 bus trace, review queue BL1). While `logging` is set, every touch (a data
+-- read with its side effect, dummy reads included) and every write appends one entry, before its
+-- effect: ((scanline * 341 + dot) * 2 + kind) * 2^24 + address * 256 + value, where the position is
+-- the PPU's at the access, kind is 0 for a read and 1 for a write, and value is the byte read (before
+-- the side effect) or written. Reads without side effects (opcode, operand and pointer fetches, stack
+-- pulls) are not bus events in this model (M1) and are not logged. With `logging` clear nothing changes.
+abbrev pub entry : Bus → ℕ → ℕ → ℕ → ℕ
+entry bus kind a v = ((bus.ppu.scanline * 341 + bus.ppu.dot) * 2 + kind) * 16777216 + a * 256 + v
+
+abbrev pub logged : Bus → ℕ → ℕ → ℕ → Bus
+logged bus kind a v = cond bus.logging (record bus { log = bus.log ++ [ entry bus kind a v ] }) bus
+
+abbrev pub touch_effect : Bus → ℕ → Bus
+touch_effect bus a =
   cond (ltb a 8192) bus
   (cond (ltb a 16384) (record bus { ppu = register_touch bus.ppu bus.cart (a % 8) })
   (cond (eqb a 16406) (cond bus.strobe bus (record bus { shift1 = shifted_in bus.shift1 }))
   (cond (eqb a 16407) (cond bus.strobe bus (record bus { shift2 = shifted_in bus.shift2 }))
   bus)))
+
+abbrev pub bus_touch : Bus → ℕ → Bus
+bus_touch bus a = touch_effect (logged bus 0 a (bus_read bus a)) a
 
 -- A write of $4016: the strobe takes bit 0; while it is or was high, the shift registers load.
 abbrev pub strobe_write : Bus → ℕ → Bus
@@ -79,8 +96,8 @@ strobe_write bus v = record bus {
   shift2 = cond (bus.strobe || eqb (v % 2) 1) bus.pad2 bus.shift2 }
 
 -- A write, at an address below 65536.
-abbrev pub bus_write : Bus → ℕ → ℕ → Bus
-bus_write bus a v =
+abbrev pub write_effect : Bus → ℕ → ℕ → Bus
+write_effect bus a v =
   cond (ltb a 8192) (record bus { ram = set bus.ram (a % 2048) v })
   (cond (ltb a 16384) (record bus { ppu = register_write bus.ppu bus.cart (a % 8) v })
   (cond (eqb a 16406) (strobe_write bus v)
@@ -89,3 +106,6 @@ bus_write bus a v =
   (cond (ltb a 24576) bus
   (cond (ltb a 32768) (record bus { prg_ram = set bus.prg_ram (a - 24576) v })
   bus))))))
+
+abbrev pub bus_write : Bus → ℕ → ℕ → Bus
+bus_write bus a v = write_effect (logged bus 1 a v) a v

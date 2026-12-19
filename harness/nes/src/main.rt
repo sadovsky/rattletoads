@@ -1,4 +1,4 @@
-//! `nes_trace ROM STEPS [PAD1 [PPU_STATUS]]` loads an iNES image with the proved parser (printing the rejection if
+//! `nes_trace ROM STEPS [PAD1 [PPU_STATUS [log]]]` loads an iNES image with the proved parser (printing the rejection if
 //! it is refused), powers on with `power_on`, and runs at most STEPS system steps with `tick` (an
 //! instruction with its PPU dots, OAM DMA and NMI entry) on the NES bus, the controller 1 buttons held at PAD1 (decimal, bit 0 A ... bit 7 Right; default 0). The
 //! PPU starts with status PPU_STATUS (decimal; default 0; 128 = vblank set).
@@ -9,6 +9,9 @@
 //!   `P CTRL MASK STATUS OAMADDR V T X W SCANLINE DOT` (hex; W is 0 or 1; scanline and dot decimal)
 //! and for each APU register whose stored value changed:
 //!   `W ADDR VALUE`                          (hex; a write of the value already stored is not seen)
+//! with `log` as the fifth argument, the proved bus access log (Bus.antt `log`) is on, and after
+//! each instruction its new entries are printed in order:
+//!   `B R|W ADDR VALUE SCANLINE DOT`          (hex address and value; the PPU position at the access)
 //! and at the end:
 //!   `STOP limit|unknown-opcode N`           N instructions executed
 //!   `RAM` and 128 lines of 16 bytes         the 2 KiB of RAM
@@ -72,11 +75,13 @@ fn main() -> ExitCode {
     let bus = Bus {
         ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu, apu: [0u8; 24],
         pad1, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0,
+        logging: words.len() > 4 && words[4] == "log", log: Vec::new(),
     };
     let (mut cpu, mut memory) = power_on(Memory::Nes(bus));
     let mut out = String::new();
     let mut count: u64 = 0;
     let mut reason = "limit";
+    let mut shown: usize = 0;
     while count < limit {
         line(&mut out, &cpu);
         let before = registers(&memory);
@@ -118,6 +123,18 @@ fn main() -> ExitCode {
                 out.push('\n');
             }
             k += 1;
+        }
+        if let Memory::Nes(bus) = &memory {
+            while shown < bus.log.len() {
+                let e = bus.log[shown];
+                let position = e / 33554432;
+                out.push_str(if (e / 16777216) % 2 == 1 { "B W " } else { "B R " });
+                hex(&mut out, (e / 256) % 65536, 4);
+                out.push(' ');
+                hex(&mut out, e % 256, 2);
+                out.push_str(&format!(" {} {}\n", position / 341, position % 341));
+                shown += 1;
+            }
         }
         count += 1;
     }

@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Runs several mutant lists at once, each worker in its own copy of the working tree, so no two runs
+# ever edit the same sources. Unproved tooling.
+#   tools/mutants-parallel.sh OUTDIR LIST... [-- bazel options]     (PAR workers, default 3)
+# Each worker tree is ~/.cache/rattletoads-mut/wK: an rsync of this working tree (uncommitted edits
+# included; no .git, bazel-*, fixtures or results), third_party linked back to ours, its own Bazel
+# output base and the shared disk cache ~/.cache/rattletoads-mut/disk. The lists are dealt to the
+# workers largest first (by mutant count); each worker runs tools/mutants.sh on its lists one after the
+# other. OUTDIR gets LIST-NAME.txt (mutants.sh's output) and, per mutant, NAME.log under OUTDIR/logs.
+# Exit status 0 only if every list's run exits 0 (every mutant refused). The worker trees are checked
+# afterwards to be identical to ours again (mutants.sh restores each file it edits).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+here=$PWD
+out=$(realpath -m "$1"); shift
+lists=(); while [ $# -gt 0 ] && [ "$1" != "--" ]; do lists+=("$(realpath "$1")"); shift; done
+[ "${1:-}" = "--" ] && shift
+par=${PAR:-3}
+base=$HOME/.cache/rattletoads-mut
+mkdir -p "$out/logs" "$base/disk"
+sync_tree() {
+  local w=$1
+  mkdir -p "$w"
+  rsync -a --delete --exclude=/.git --exclude='/bazel-*' --exclude=/third_party --exclude=/fixtures \
+    --exclude=/results --exclude=/.bazelrc --exclude='/*.log' "$here/" "$w/"
+  ln -sfn "$here/third_party" "$w/third_party"
+  printf 'startup --output_base=%s\nbuild --disk_cache=%s\n' "$w.ob" "$base/disk" > "$w/.bazelrc"
+}
+# Deal the lists, largest first, to the worker with the fewest mutants so far.
+declare -a load share
+for ((k = 0; k < par; k++)); do load[k]=0; share[k]=""; done
+while read -r n f; do
+  best=0; for ((k = 1; k < par; k++)); do [ "${load[k]}" -lt "${load[best]}" ] && best=$k; done
+  load[best]=$(( load[best] + n )); share[best]+="$f "
+done < <(for f in "${lists[@]}"; do echo "$(grep -c '|' "$f") $f"; done | sort -rn)
+start=$(date +%s)
+pids=()
+for ((k = 0; k < par; k++)); do
+  [ -z "${share[k]}" ] && continue
+  w=$base/w$k
+  sync_tree "$w"
+  (
+    cd "$w"
+    status=0
+    for f in ${share[k]}; do
+      rel=${f#"$here"/}
+      name=$(basename "$f" .txt)
+      MUTANT_LOGS="$out/logs" tools/mutants.sh "$rel" "$@" > "$out/$name.txt" 2>&1 || status=1
+      echo "worker $k: $name done ($(grep -c refused "$out/$name.txt") refused) at $(date -u +%T)"
+    done
+    bazel shutdown >/dev/null 2>&1 || true
+    exit $status
+  ) &
+  pids+=($!)
+done
+fail=0
+for p in "${pids[@]}"; do wait "$p" || fail=1; done
+for ((k = 0; k < par; k++)); do
+  [ -z "${share[k]}" ] && continue
+  if ! diff -rq --exclude=.bazelrc --exclude='bazel-*' --exclude=third_party --exclude=.git --exclude=fixtures \
+       --exclude=results --exclude='*.log' "$here" "$base/w$k" >/dev/null 2>&1; then
+    echo "warning: worker tree w$k differs from ours after the run"; fail=1
+  fi
+done
+echo "all lists: $(cat "$out"/*.txt | grep -c refused) refused, $(cat "$out"/*.txt | grep -c ACCEPTED) accepted, $(( $(date +%s) - start )) s with $par workers"
+exit $fail

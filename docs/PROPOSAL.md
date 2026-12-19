@@ -102,10 +102,11 @@ Exit criterion: all documented encodings verified against the specification, wit
 - [x] Introduce explicit PPU/APU abstractions and mark their assumptions. (`spec/specs/Bus.antt`,
       review queue.)
 - [x] Implement deterministic execution with bounded step counts. (`run`, proved.)
-- [ ] Export register, memory and bus traces for comparison. (Partly: `harness/nes` exports CPU state
-      per instruction, PPU/APU register writes that change the stored value, and RAM. A full bus
-      trace, with every access in order, is not there; by decision it waits for Phase 3's cycle-level
-      bus.)
+- [x] Export register, memory and bus traces for comparison. (`harness/nes` exports CPU state per
+      instruction, PPU/APU register changes and RAM. Since Phase 3, with `log` it also exports the
+      proved bus access log, BL1: every data read and every write in order, with its PPU position.
+      Opcode, operand and stack-pull fetches are not bus events in the model, so they are absent;
+      `results/phase3/buslog/buslog.md`.)
 
 Exit criterion: execute a small redistributable NROM test ROM with reproducible state transitions. Do not claim full NES compatibility.
 
@@ -117,11 +118,11 @@ Exit criterion: execute a small redistributable NROM test ROM with reproducible 
       time, overflow without the hardware search bug.)
 - [x] Model CPU/PPU synchronization, NMI timing and OAM DMA. (Proved; `Timing.antt`, `timing.rt`;
       each instruction's data access placed at its last base cycle.)
-- [ ] Add cycle-level bus traces and targeted timing tests. (Partly: targeted timing tests yes, many
-      blargg PPU/timing ROMs pass. No exported cycle-level bus trace: each instruction's data access
-      is placed on its cycle, and the dummy reads of indexed accesses and the read-modify-write
-      double write happen in order inside the proved step, but nothing records the accesses for
-      export.)
+- [x] Add cycle-level bus traces and targeted timing tests. (Targeted timing tests: many blargg
+      PPU/timing ROMs pass. Bus trace: the proved access log, BL1. Each modelled access is stamped with
+      the PPU position at which `tick` places it. It is not a full per-cycle 6502 trace: there are no
+      opcode, operand or pointer fetches, no OAM DMA reads and no CPU cycle field. Could not be
+      compared with Mesen: its libretro core exposes no trace. `results/phase3/buslog/buslog.md`.)
 - [x] Expose frame buffers through a minimal host interface. (Unproved glue: `blargg_run ROM LIMIT
       FRAME.ppm` writes the proved frame buffer; no window or input loop.)
 

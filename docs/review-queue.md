@@ -152,6 +152,12 @@ Choices in it that need review:
 | R-E | No sprites on line 0 follows from the Y + 1 rule; the pre-render line does no sprite work. | As hardware. |
 | R-F | CHR RAM power-on contents are zero (hardware: unspecified). | Deterministic runs; test ROMs load CHR before use. |
 
+### Bus access log (`Bus.antt`, Phase 3 trace box, proposed 2026-12-19 17:58 UTC, before code was built on it)
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| BL1 | `Bus.antt`, `Replay.antt` | `logging`, `log`, `entry`, `logged`; `bus_touch` = `touch_effect` after `logged`, `bus_write` = `write_effect` after `logged` | Agent decision, awaiting review. Two new Bus fields. While `logging` is set, every touch and every write appends ((scanline·341 + dot)·2 + kind)·2^24 + address·256 + value to `log`, before its effect (value: the byte read, before the side effect, or the byte written). **With `logging` clear every definition means exactly what it did** (`logged` is the identity, `touch_effect` and `write_effect` are the old bodies, renamed); with it set, only `log` differs. Replay's start state has `logging = false`, `log = []`. What the log is **not**: a full cycle-by-cycle bus trace. Opcode, operand, pointer and stack-pull reads are not bus events in this model (M1) and are absent, and only the PPU position stamps an entry (the CPU cycle count is not in the memory model). | NESdev "CPU memory map" (the accesses), Timing.antt (the PPU position at each access) | — |
+
 ### Replay certificates (`Replay.antt`, Phase 4, proposed 2026-12-19, before it was built on)
 
 What it adds: what a replay certificate means. `valid rom trace n address value` is true when `parse`

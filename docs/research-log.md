@@ -341,3 +341,26 @@
 - The render mutant rerun found one **equivalent mutant**: stopping the search at entry 63 is still
   correct. It was replaced, and recorded as such rather than as a weak contract.
 - Proof checking time unchanged at about 12.7 s.
+
+## 2026-12-19 — Bus access log (the open Phase 2/3 trace box), and parallel mutant runs
+
+- Spec first (BL1, queued before code):
+  - Two Bus fields: `logging` and `log`. `bus_touch` and `bus_write` append an entry, before their
+    effect, while logging is on: PPU position, kind, address, value.
+  - With logging off every definition means what it did; with it on, only `log` differs.
+- Proved on the first build with no new proof lines, about 10 min against a 90-minute box. The new
+  fields are never read by the other definitions.
+- The export (`nes_trace … log`) is deterministic. With the log lines removed, its output is identical
+  to a run with logging off.
+- All reference results are unchanged: nestest, Dormann, 22 blargg $6000 ROMs with the same instruction
+  counts, 27 screen PNGs, the Maze certificate.
+- Limits, stated where the boxes are ticked: it logs the accesses the model has, not every 6502 cycle
+  (no opcode or operand fetches, no DMA reads, no CPU cycle field).
+- Mesen's libretro core exposes no trace interface, so the access order was not compared with it.
+- Mutant reruns:
+  - `tools/mutants-parallel.sh` runs lists in parallel, each worker in its own rsync'd copy of the tree
+    with its own Bazel output base and a shared disk cache.
+  - A fresh copy builds cold in 391 s, mostly re-checking Rattle's libraries; later copies fill from
+    the disk cache.
+  - From now on: during an increment, only the changed files' lists are rerun; the full rerun happens
+    at each phase exit and before any report with a total.

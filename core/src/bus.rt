@@ -19,11 +19,13 @@ pub struct Bus {
     pub strobe: bool,
     pub dma_pending: bool,
     pub dma_page: u8,
+    pub logging: bool,
+    pub log: Vec<u64>,
 }
 
 impl Model for Bus {
     ghost Value = { bus.Bus };
-    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page } };
+    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log } };
 }
 
 #[total]
@@ -55,11 +57,35 @@ pub fn bus_read(nes: &Bus, a: u16) -> u8
     }
 }
 
-/// The side effect of a read: a controller port shifts unless the strobe is high.
+/// The access log entry (spec `entry`).
+#[total]
+fn entry(nes: &Bus, kind: u64, a: u16, v: u8) -> u64
+    requires { kind < 2 }
+    ensures { result ≡ bus.entry nes.now kind a v }
+{
+    ((nes.ppu.scanline as u64 * 341 + nes.ppu.dot as u64) * 2 + kind) * 16777216 + a as u64 * 256 + v as u64
+}
+
+/// Appends an access to the log while logging is on.
+#[total]
+fn logged(nes: &mut Bus, kind: u64, a: u16, v: u8)
+    requires { kind < 2 }
+    ensures { nes.new ≡ bus.logged nes.old kind a v }
+{
+    if nes.logging {
+        let e = entry(nes, kind, a, v);
+        nes.log.push(e);
+    }
+}
+
+/// A read's access: logged (with the byte read), then its side effect: a controller port shifts
+/// unless the strobe is high.
 #[total]
 pub fn bus_touch(nes: &mut Bus, a: u16)
     ensures { nes.new ≡ bus.bus_touch nes.old a }
 {
+    let v = bus_read(nes, a);
+    logged(nes, 0, a, v);
     if a >= 0x2000 && a < 0x4000 {
         register_touch(&mut nes.ppu, &nes.cart, a % 8);
     } else if a == 0x4016 && !nes.strobe {
@@ -74,6 +100,7 @@ pub fn bus_touch(nes: &mut Bus, a: u16)
 pub fn bus_write(nes: &mut Bus, a: u16, v: u8)
     ensures { nes.new ≡ bus.bus_write nes.old a v }
 {
+    logged(nes, 1, a, v);
     if a < 0x2000 {
         nes.ram[(a % 2048) as usize] = v;
     } else if a < 0x4000 {
