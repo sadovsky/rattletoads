@@ -11,7 +11,7 @@
 
 from RattleGenerated.Prelude use Bool, List, cond, eqb, leb, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
 from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, finish, machine, touch, with_zn, write
-from Rattle.hardware.specs.Modes use Mode, address, fetch, modify_cycles, size
+from Rattle.hardware.specs.Modes use Mode, address, dummied, fetch, modify_cycles, size
 
 pub data Shift : Type 0 where
   shift_left : Shift
@@ -36,11 +36,15 @@ abbrev pub shift_a : Shift → Cpu → Cpu
 shift_a kind cpu = finish (with_zn (record cpu { a = shifted kind cpu.c cpu.a; c = carried kind cpu.a })
   (shifted kind cpu.c cpu.a)) 1 2
 
--- A change of the byte at the operand's address, whose new value and flags `change` gives.
+-- A change of the byte at the operand's address, whose new value and flags `change` gives. The
+-- byte is read (after the extra read of abs,X), written back unchanged, then written with the new
+-- value (the double write of read-modify-write instructions).
 abbrev pub modify : (Cpu → ℕ → Cpu) → (Cpu → ℕ → ℕ) → Mode → Cpu → Memory → Machine
 modify flags change mode cpu memory = machine
   (finish (flags cpu (fetch mode cpu memory)) (size mode) (modify_cycles mode))
-  (write (touch memory (address mode cpu memory)) (address mode cpu memory) (change cpu (fetch mode cpu memory)))
+  (write (write (touch (dummied mode cpu memory) (address mode cpu memory)) (address mode cpu memory)
+      (fetch mode cpu memory))
+    (address mode cpu memory) (change cpu (fetch mode cpu memory)))
 
 abbrev pub shift_m : Shift → Mode → Cpu → Memory → Machine
 shift_m kind = modify

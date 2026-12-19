@@ -160,6 +160,27 @@ Choices in it that need review:
 | R4 | `Cartridge.antt` | `chr_byte` | CHR offset o reads ROM byte 16 + PRG size + o. | [NESdev] iNES | T |
 | R5 | `Cartridge.antt`, `Ppu.antt` | `parse`, `pattern_byte`, `vram_read`, `vram_write` | **Changed 2026-12-19 (Phase 3 increment 4), awaiting human review.** CHR units = 0 is accepted (the file then has no CHR data; length 16 + 16384·PRG) and means 8 KiB of CHR RAM at PPU $0000-$1FFF, held in the PPU, zero at power-on, read and written through $2007 and read by rendering. Replaces R1's "CHR units ≠ 1" rejection by "CHR units not 0 or 1", and P5's "writes do nothing" for CHR RAM carts. | [NESdev] iNES ("Size of CHR ROM in 8 KB units (value 0 means the board uses CHR RAM)"); NROM ("Most emulators support CHR RAM" on NROM though no licensed board had it); PPU memory map || test `chr_ram` ($2007 write and buffered read back), `ines_headers`; 27 blargg ROMs that need CHR RAM now run (`results/phase3/blargg-screen.md`) |
 
+### Dummy accesses (`Modes.antt`, `Decode.antt`, `Store.antt`, `Modify.antt`; proposed 2026-12-19, Phase 3)
+
+What it changes: the memory side of every read instruction, every store and every read-modify-write
+on the NES bus (flat memory has no side effects, so nestest/Dormann semantics are unchanged). The CPU
+side (registers, flags, cycles) is unchanged. Needed for instr_misc 03-dummy_reads and for a correct
+bus-access order with PPU registers and controllers.
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| D1 | `Modes.antt`, `Decode.antt` | `dummy_address`, `read_touch` | A read in abs,X, abs,Y or (zp),Y that crosses a page first reads at the uncorrected address (right address − $100), then at the right one. | [NESdev] CPU addressing modes / 6502_cpu.txt cycle tables ("read from effective address, high byte invalid; fix the high byte"); instr_misc readme | — |
+| D2 | `Store.antt` | `store`, `dummied` | A store in abs,X, abs,Y or (zp),Y always reads first: at right address − $100 when indexing carried, else at the right address. | [NESdev] 6502_cpu.txt ("read from effective address" before the write, page boundary fixed or not) | — |
+| D3 | `Modify.antt` | `modify` | A read-modify-write (ASL, LSR, ROL, ROR, INC, DEC) reads the byte (abs,X first doing the extra read as D2), writes the old value back, then writes the new one. | [NESdev] 6502_cpu.txt (read-modify-write: "write the value back to effective address, and do the operation on it; write the new value"); CPU unofficial / "Visual6502" double write | — |
+
+Choices in it that need review:
+
+| # | Choice | Reason |
+|---|---|---|
+| D-A | The extra read and the real access happen at the same PPU time (the instruction's data access point, T-A), not one CPU cycle (3 dots) apart; likewise the two writes of a read-modify-write. | Keeps the per-instruction system step; only ordering, not spacing, is modeled. |
+| D-B | The value an instruction reads comes from memory as it was before the extra read; only the side effects are ordered. They differ only when both addresses are side-effecting registers (e.g. $2002 then a mirror of $2002 in one instruction). | Keeps the CPU side of all Phase 1-2 proofs unchanged. |
+| D-C | Other dummy accesses are not modeled: (zp,X)'s read of the unindexed zero-page address, zp,X / zp,Y's read before indexing, implied and stack instructions' reads of the next byte or the stack, branch and JMP dummy fetches. | On NROM those reads hit RAM or ROM, which have no read side effects, except code running from I/O space (cpu_exec_space), out of scope. |
+
 ### Addressing modes
 
 | # | File | Item | Claim | Source | Evidence |

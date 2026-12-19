@@ -8,8 +8,8 @@
 -- - Immediate reads the byte after the opcode, so its "address" is PC + 1.
 -- Indirect JMP and relative branches are not here; they come with those instructions.
 
-from RattleGenerated.Prelude use Bool, List, cond, false, leb, ℕ, ◌%◌, ◌*◌, ◌+◌
-from Rattle.hardware.specs.Cpu use Cpu, Memory, byte_at, operand
+from RattleGenerated.Prelude use Bool, List, cond, false, leb, true, ℕ, ◌%◌, ◌*◌, ◌+◌
+from Rattle.hardware.specs.Cpu use Cpu, Memory, byte_at, operand, touch
 
 pub data Mode : Type 0 where
   immediate : Mode
@@ -111,3 +111,34 @@ modify_cycles absolute_x = 7
 modify_cycles absolute_y = 7
 modify_cycles indirect_x = 8
 modify_cycles indirect_y = 8
+
+-- Dummy reads (Phase 3, AWAITING HUMAN REVIEW: review queue D1-D3, D-A, D-B). An indexed access
+-- (abs,X, abs,Y, (zp),Y) first reads at the base's high byte with the indexed low byte, then, if that
+-- was the wrong page, reads again at the right address: reads do the extra read only when they cross a
+-- page, stores and read-modify-writes always (then at the right address when there is no cross).
+-- The extra read's address: the right one less $100 when indexing carried, else the right one.
+abbrev pub dummy_address : Mode → Cpu → Memory → ℕ
+dummy_address mode cpu memory =
+  cond (crosses mode cpu memory) ((address mode cpu memory + 65280) % 65536) (address mode cpu memory)
+
+abbrev pub indexed : Mode → Bool
+indexed immediate = false
+indexed zero_page = false
+indexed zero_page_x = false
+indexed zero_page_y = false
+indexed absolute = false
+indexed absolute_x = true
+indexed absolute_y = true
+indexed indirect_x = false
+indexed indirect_y = true
+
+-- The side effects of an instruction that reads its operand: the extra read on a page cross, then
+-- the read itself.
+abbrev pub read_touch : Mode → Cpu → Memory → Memory
+read_touch mode cpu memory =
+  touch (cond (crosses mode cpu memory) (touch memory (dummy_address mode cpu memory)) memory)
+    (address mode cpu memory)
+
+-- The extra read of a store or read-modify-write in an indexed mode.
+abbrev pub dummied : Mode → Cpu → Memory → Memory
+dummied mode cpu memory = cond (indexed mode) (touch memory (dummy_address mode cpu memory)) memory
