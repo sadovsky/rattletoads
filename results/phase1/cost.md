@@ -9,7 +9,8 @@ builds that refused the code; `attempts.md` has each one.
 | State, flags, transfers (6 opcodes) | about 10 min (09:21 to 09:31 UTC, alongside the recheck) | 6 s | 2 (syntax, import path) | 0 | 8 of 8 |
 | Read addressing modes, LDA LDX LDY (18 opcodes) | about 10 min (09:31 to 09:41 UTC) | 4 s | 1 (`get_or` vs `get_elem?`: switched the default tactic to `with_elements`) | 0 | 11 of 11 |
 | Decode table and 256-arm step for the 24 opcodes, run-time test | about 8 min (09:32 to 09:40 UTC) | 7 s (step proved in the 9-action build) | 3 (generator passed an extra argument; `[]` import; test needed the cycle bound) | 0 | 5 of 5 |
-| Stores STA STX STY (13 opcodes); step now over CPU and memory | about 9 min (09:46 to 09:55 UTC) | 8 s | 0 | 0 | 7 of 7 |
+| Stores STA STX STY (13 opcodes); step now over CPU and memory | about 7 min (09:46 to 09:53 UTC) | 8 s | 0 | 0 | 7 of 7 |
+| ADC, SBC (16 opcodes) | about 10 min (09:53 to 10:03 UTC) | 6 s | 2 (the overflow goal, answered by hand; a missing import) | 14 | 7 of 7 |
 
 The 256-arm `match` proved in seconds with the default tactic once each arm ends in `return`, so the
 dispatch-size risk noted in docs/toolchain.md has not appeared at this size.

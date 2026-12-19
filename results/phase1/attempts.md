@@ -10,3 +10,5 @@ Each failed `bazel build` of the CPU family, what it said, and what fixed it. Ti
 | 4 | 09:35 | //core:nes (step) | refused before proving | The generated match passed `memory` to the transfers, which take only `cpu`. Fixed the generator. |
 | 5 | 09:36 | //spec:hardware (decode table) | refused | `[]` and `∷` not imported for the list literal. Added them to the import. |
 | 6 | 09:38 | //core:nes_test | open goal | The test must prove `step`'s `cycles < 2^63` before each call. Gave `reset` the ensures `result.cycles ≡ 0` and `check` the ensures `condition ≡ true`, so each check carries the cycle count to the next call. |
+| 7 | 09:58 | //core:nes (ADC/SBC) | one open goal | `arith-overflow-returns`: the bit trick for V against the spec's sign rule, expected. Everything else closed by the tactic. Wrote a proof (bit 7 of a byte is `leb 128`, then `bit_and-two-pow`, `test_bit-bit_and`, `test_bit-bit_xor`). |
+| 8 | 09:59 | //core:nes | refused | `bit_and`, `bit_xor` not imported into the proof. |

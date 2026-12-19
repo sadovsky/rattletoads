@@ -18,7 +18,7 @@ SPEC = ROOT / "spec" / "specs" / "Decode.antt"
 IMPL = ROOT / "core" / "src" / "step.rt"
 
 # The mnemonics that the spec defines, and the modes that the CSV names.
-SUPPORTED = {"LDA", "LDX", "LDY", "TAX", "TAY", "TXA", "TYA", "TSX", "TXS", "STA", "STX", "STY"}
+SUPPORTED = {"LDA", "LDX", "LDY", "TAX", "TAY", "TXA", "TYA", "TSX", "TXS", "STA", "STX", "STY", "ADC", "SBC"}
 MODES = {"imm": "immediate", "zp": "zero_page", "zpx": "zero_page_x", "zpy": "zero_page_y",
          "abs": "absolute", "abx": "absolute_x", "aby": "absolute_y", "izx": "indirect_x",
          "izy": "indirect_y"}

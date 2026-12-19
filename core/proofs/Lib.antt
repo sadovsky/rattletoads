@@ -2,3 +2,22 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+
+from RattleGenerated.Prelude use bit_and, bit_xor, leb, ℕ, ◌<◌, ◌^◌, ◌≡◌
+from native.Bits use bit_and-two-pow, test_bit, test_bit-bit_and, test_bit-bit_xor, test_bit_def
+from Rattle.nes.crate.needs use arith-overflow-returns-goal
+
+-- Bit 7 of a byte is set exactly when the byte is at least 128.
+pub bit7 : (x : ℕ) → x < 2 ^ 8 → test_bit x 7 ≡ leb 128 x
+bit7 x small = rw (test_bit_def x 7) grind
+
+-- The bit trick ((a ^ r) & (m ^ r) & 0x80) != 0 is the spec's sign rule for signed overflow.
+pub arith-overflow-returns {𝓁} : arith-overflow-returns-goal {𝓁}
+arith-overflow-returns known = grind_qf (
+    bit_and-two-pow 7 (bit_and (bit_xor known.args.a known.args.r) (bit_xor known.args.m known.args.r)),
+    test_bit-bit_and (bit_xor known.args.a known.args.r) (bit_xor known.args.m known.args.r) 7,
+    test_bit-bit_xor known.args.a known.args.r 7,
+    test_bit-bit_xor known.args.m known.args.r 7,
+    bit7 known.args.a known.ranges.a,
+    bit7 known.args.m known.ranges.m,
+    bit7 known.args.r known.ranges.r)

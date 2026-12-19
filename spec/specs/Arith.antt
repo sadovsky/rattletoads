@@ -1,0 +1,33 @@
+-- ADC and SBC in binary mode. The 2A03 has no decimal mode: D can be set but changes nothing.
+-- AWAITING HUMAN REVIEW (docs/review-queue.md).
+--
+-- ADC: sum = A + M + C. A gets sum mod 256, C = (sum ≥ 256), Z and N from the new A, and V is set when
+-- A and M have the same sign (bit 7) and the result's sign differs from theirs: signed overflow.
+-- SBC is ADC of the operand's ones' complement, 255 - M, so C ends as "no borrow". This is the 6502's
+-- documented binary SBC (A - M - (1 - C)).
+
+from RattleGenerated.Prelude use Bool, List, cond, leb, not, ℕ, ◌%◌, ◌&&◌, ◌+◌, ◌-◌
+from Rattle.hardware.specs.Cpu use Cpu, finish, negative_of, with_zn
+from Rattle.hardware.specs.Modes use Mode, fetch, read_taken, size
+
+abbrev pub sum_of : Cpu → ℕ → ℕ
+sum_of cpu value = cpu.a + value + cond cpu.c 1 0
+
+-- Signed overflow of a + m giving r (all bytes).
+abbrev pub overflow_of : ℕ → ℕ → ℕ → Bool
+overflow_of a m r =
+  cond (negative_of a) (negative_of m && not (negative_of r)) (not (negative_of m) && negative_of r)
+
+abbrev pub add_with_carry : Cpu → ℕ → Cpu
+add_with_carry cpu value = with_zn (record cpu {
+    a = sum_of cpu value % 256;
+    c = leb 256 (sum_of cpu value);
+    v = overflow_of cpu.a value (sum_of cpu value % 256)
+  }) (sum_of cpu value % 256)
+
+abbrev pub adc : Mode → Cpu → List ℕ → Cpu
+adc mode cpu memory = finish (add_with_carry cpu (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)
+
+abbrev pub sbc : Mode → Cpu → List ℕ → Cpu
+sbc mode cpu memory =
+  finish (add_with_carry cpu (255 - fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)

@@ -1,0 +1,11 @@
+# Deliberately broken variants of core/src/arith.rt. Each must be refused by `bazel build //core:nes`.
+file: core/src/arith.rt
+target: //core:nes
+
+overflow-wrong-bit|/fn overflow/,/^}/ s/& 0x80) != 0/\& 0x40) != 0/
+overflow-a-xor-m|/fn overflow/,/^}/ s/((a ^ r) \& (m ^ r)/((a ^ m) \& (m ^ r)/
+carry-threshold|/fn add_with_carry/,/^}/ s/cpu.c = sum >= 256;/cpu.c = sum > 256;/
+carry-ignored|/fn add_with_carry/,/^}/ s/(if cpu.c { 1 } else { 0 })/0/
+sbc-without-complement|/pub fn sbc_zp/,/^}/ s/add_with_carry(cpu, 255 - value);/add_with_carry(cpu, value);/
+adc-izy-wrong-fetch|/pub fn adc_izy/,/^}/ s/fetch_izy(cpu, memory)/fetch_izx(cpu, memory)/
+adc-abx-size|/pub fn adc_abx/,/^}/ s/finish(cpu, 3, taken);/finish(cpu, 2, taken);/

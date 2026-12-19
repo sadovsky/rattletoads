@@ -29,6 +29,8 @@ while IFS= read -r line; do
     echo "$name: ACCEPTED, so a contract is too weak"; failed=1
   elif grep -q "has goals that its tactic doesn't prove" <<< "$output"; then
     echo "$name: refused with open goals"
+  elif grep -q "Checking the theorem of .* failed" <<< "$output"; then
+    echo "$name: refused by a handwritten proof"
   else
     echo "$name: the build failed for another reason"; echo "$output" | tail -20; failed=1
   fi

@@ -7,4 +7,5 @@ pub mod Transfer
 pub mod Modes
 pub mod Load
 pub mod Store
+pub mod Arith
 pub mod Decode

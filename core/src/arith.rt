@@ -1,0 +1,188 @@
+// ADC and SBC. The overflow flag is computed with the usual bit trick, and proved equal to the spec's
+// sign rule.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Modes as modes };
+ghost { use Rattle.hardware.specs.Arith as arith };
+
+/// Signed overflow of a + m = r: the operands agree in sign and the result does not.
+#[total]
+fn overflow(a: u8, m: u8, r: u8) -> bool
+    ensures { result ≡ arith.overflow_of a m r }
+{
+    ((a ^ r) & (m ^ r) & 0x80) != 0
+}
+
+#[total]
+fn add_with_carry(cpu: &mut Cpu, value: u8)
+    ensures { cpu.new ≡ arith.add_with_carry cpu.old value }
+{
+    let sum = (cpu.a as u16) + (value as u16) + (if cpu.c { 1 } else { 0 });
+    let r = (sum % 256) as u8;
+    cpu.v = overflow(cpu.a, value, r);
+    cpu.c = sum >= 256;
+    cpu.a = r;
+    set_zn(cpu, r);
+}
+
+#[total]
+pub fn adc_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.adc modes.immediate cpu.old memory.now }
+{
+    let (value, taken) = fetch_imm(cpu, memory);
+    add_with_carry(cpu, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn adc_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.adc modes.zero_page cpu.old memory.now }
+{
+    let (value, taken) = fetch_zp(cpu, memory);
+    add_with_carry(cpu, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn adc_zpx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.adc modes.zero_page_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_zpx(cpu, memory);
+    add_with_carry(cpu, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn adc_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.adc modes.absolute cpu.old memory.now }
+{
+    let (value, taken) = fetch_abs(cpu, memory);
+    add_with_carry(cpu, value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn adc_abx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.adc modes.absolute_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_abx(cpu, memory);
+    add_with_carry(cpu, value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn adc_aby(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.adc modes.absolute_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_aby(cpu, memory);
+    add_with_carry(cpu, value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn adc_izx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.adc modes.indirect_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_izx(cpu, memory);
+    add_with_carry(cpu, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn adc_izy(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.adc modes.indirect_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_izy(cpu, memory);
+    add_with_carry(cpu, value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn sbc_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.sbc modes.immediate cpu.old memory.now }
+{
+    let (value, taken) = fetch_imm(cpu, memory);
+    add_with_carry(cpu, 255 - value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn sbc_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.sbc modes.zero_page cpu.old memory.now }
+{
+    let (value, taken) = fetch_zp(cpu, memory);
+    add_with_carry(cpu, 255 - value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn sbc_zpx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.sbc modes.zero_page_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_zpx(cpu, memory);
+    add_with_carry(cpu, 255 - value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn sbc_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.sbc modes.absolute cpu.old memory.now }
+{
+    let (value, taken) = fetch_abs(cpu, memory);
+    add_with_carry(cpu, 255 - value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn sbc_abx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.sbc modes.absolute_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_abx(cpu, memory);
+    add_with_carry(cpu, 255 - value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn sbc_aby(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.sbc modes.absolute_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_aby(cpu, memory);
+    add_with_carry(cpu, 255 - value);
+    finish(cpu, 3, taken);
+}
+
+#[total]
+pub fn sbc_izx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.sbc modes.indirect_x cpu.old memory.now }
+{
+    let (value, taken) = fetch_izx(cpu, memory);
+    add_with_carry(cpu, 255 - value);
+    finish(cpu, 2, taken);
+}
+
+#[total]
+pub fn sbc_izy(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ arith.sbc modes.indirect_y cpu.old memory.now }
+{
+    let (value, taken) = fetch_izy(cpu, memory);
+    add_with_carry(cpu, 255 - value);
+    finish(cpu, 2, taken);
+}

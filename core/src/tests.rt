@@ -76,3 +76,37 @@ fn stores() {
     check(memory[0x030C] == 0x42);
     check(cpu.pc == 15 && cpu.cycles == 2 + 2 + 5 + 3 + 2 + 3 + 6);
 }
+
+/// Runs ADC or SBC (opcode `op`, immediate) on A = a with carry c and operand m.
+fn arith(op: u8, a: u8, m: u8, c: bool) -> Cpu {
+    let mut memory = [0u8; 65536];
+    memory[0] = op;
+    memory[1] = m;
+    let mut cpu = reset();
+    cpu.a = a;
+    cpu.c = c;
+    check(step(&mut cpu, &mut memory));
+    cpu
+}
+
+#[test]
+fn adds_and_subtracts() {
+    // ADC #$50 to $50: $A0, signed overflow, no carry.
+    let r = arith(0x69, 0x50, 0x50, false);
+    check(r.a == 0xA0 && r.v && !r.c && r.n && !r.z);
+    // ADC #$01 to $FF: 0 with carry, no overflow.
+    let r = arith(0x69, 0xFF, 0x01, false);
+    check(r.a == 0 && r.c && !r.v && r.z);
+    // ADC with carry in: $10 + $20 + 1.
+    let r = arith(0x69, 0x10, 0x20, true);
+    check(r.a == 0x31 && !r.c);
+    // SBC #$F0 from $50 (C set, no borrow in): $60, borrow out, no overflow.
+    let r = arith(0xE9, 0x50, 0xF0, true);
+    check(r.a == 0x60 && !r.c && !r.v);
+    // SBC #$70 from $D0: $60, no borrow, signed overflow.
+    let r = arith(0xE9, 0xD0, 0x70, true);
+    check(r.a == 0x60 && r.c && r.v);
+    // SBC #$01 from $00 with C clear (borrow in): $FE.
+    let r = arith(0xE9, 0x00, 0x01, false);
+    check(r.a == 0xFE && !r.c && r.n);
+}

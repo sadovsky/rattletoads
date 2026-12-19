@@ -8,6 +8,8 @@ use core::marker::Model;
 mod step;
 mod store;
 pub use store::*;
+mod arith;
+pub use arith::*;
 #[cfg(test)]
 mod tests;
 pub use step::step;
@@ -444,4 +446,96 @@ pub fn ldy_abx(cpu: &mut Cpu, memory: &Memory)
     let (address, crossed) = absolute_indexed(cpu, memory, cpu.x);
     let value = read(memory, address);
     load_y(cpu, value, 3, plus_cross(4, crossed));
+}
+
+// Operand reads: the byte that a read instruction uses in each mode, and the cycles it takes.
+
+#[total]
+fn fetch_imm(cpu: &Cpu, memory: &Memory) -> (u8, u64)
+    ensures value { result.0 ≡ modes.fetch modes.immediate cpu.now memory.now }
+    ensures taken { result.1 ≡ modes.read_taken modes.immediate cpu.now memory.now }
+    ensures small { result.1 < 7 }
+{
+    let address = immediate(cpu, memory);
+    (read(memory, address), 2)
+}
+
+#[total]
+fn fetch_zp(cpu: &Cpu, memory: &Memory) -> (u8, u64)
+    ensures value { result.0 ≡ modes.fetch modes.zero_page cpu.now memory.now }
+    ensures taken { result.1 ≡ modes.read_taken modes.zero_page cpu.now memory.now }
+    ensures small { result.1 < 7 }
+{
+    let address = zero_page(cpu, memory);
+    (read(memory, address), 3)
+}
+
+#[total]
+fn fetch_zpx(cpu: &Cpu, memory: &Memory) -> (u8, u64)
+    ensures value { result.0 ≡ modes.fetch modes.zero_page_x cpu.now memory.now }
+    ensures taken { result.1 ≡ modes.read_taken modes.zero_page_x cpu.now memory.now }
+    ensures small { result.1 < 7 }
+{
+    let address = zero_page_x(cpu, memory);
+    (read(memory, address), 4)
+}
+
+#[total]
+fn fetch_zpy(cpu: &Cpu, memory: &Memory) -> (u8, u64)
+    ensures value { result.0 ≡ modes.fetch modes.zero_page_y cpu.now memory.now }
+    ensures taken { result.1 ≡ modes.read_taken modes.zero_page_y cpu.now memory.now }
+    ensures small { result.1 < 7 }
+{
+    let address = zero_page_y(cpu, memory);
+    (read(memory, address), 4)
+}
+
+#[total]
+fn fetch_abs(cpu: &Cpu, memory: &Memory) -> (u8, u64)
+    ensures value { result.0 ≡ modes.fetch modes.absolute cpu.now memory.now }
+    ensures taken { result.1 ≡ modes.read_taken modes.absolute cpu.now memory.now }
+    ensures small { result.1 < 7 }
+{
+    let address = absolute(cpu, memory);
+    (read(memory, address), 4)
+}
+
+#[total]
+fn fetch_abx(cpu: &Cpu, memory: &Memory) -> (u8, u64)
+    ensures value { result.0 ≡ modes.fetch modes.absolute_x cpu.now memory.now }
+    ensures taken { result.1 ≡ modes.read_taken modes.absolute_x cpu.now memory.now }
+    ensures small { result.1 < 7 }
+{
+    let (address, crossed) = absolute_indexed(cpu, memory, cpu.x);
+    (read(memory, address), plus_cross(4, crossed))
+}
+
+#[total]
+fn fetch_aby(cpu: &Cpu, memory: &Memory) -> (u8, u64)
+    ensures value { result.0 ≡ modes.fetch modes.absolute_y cpu.now memory.now }
+    ensures taken { result.1 ≡ modes.read_taken modes.absolute_y cpu.now memory.now }
+    ensures small { result.1 < 7 }
+{
+    let (address, crossed) = absolute_indexed(cpu, memory, cpu.y);
+    (read(memory, address), plus_cross(4, crossed))
+}
+
+#[total]
+fn fetch_izx(cpu: &Cpu, memory: &Memory) -> (u8, u64)
+    ensures value { result.0 ≡ modes.fetch modes.indirect_x cpu.now memory.now }
+    ensures taken { result.1 ≡ modes.read_taken modes.indirect_x cpu.now memory.now }
+    ensures small { result.1 < 7 }
+{
+    let address = indirect_x(cpu, memory);
+    (read(memory, address), 6)
+}
+
+#[total]
+fn fetch_izy(cpu: &Cpu, memory: &Memory) -> (u8, u64)
+    ensures value { result.0 ≡ modes.fetch modes.indirect_y cpu.now memory.now }
+    ensures taken { result.1 ≡ modes.read_taken modes.indirect_y cpu.now memory.now }
+    ensures small { result.1 < 7 }
+{
+    let (address, crossed) = indirect_y(cpu, memory);
+    (read(memory, address), plus_cross(5, crossed))
 }
