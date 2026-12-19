@@ -11,3 +11,6 @@ touch-fills-zeros|/pub fn bus_touch/,/^}/ s/nes.shift1 = nes.shift1 \/ 2 + 128;/
 rom-writable|/pub fn bus_write/,/^}/ s/} else if a < 0x4018 {/} else if a < 0xFFFF {/
 strobe-no-reload|/pub fn bus_write/,/^}/ s/if nes.strobe || high {/if high {/
 ram-write-unmirrored|/pub fn bus_write/,/^}/ s/nes.ram\[(a % 2048) as usize\] = v;/nes.ram[(a % 2047) as usize] = v;/
+prg-ram-read-offset|/pub fn bus_read/,/^}/ s/nes.prg_ram\[(a - 0x6000) as usize\]/nes.prg_ram[(a - 0x6001) as usize]/
+prg-ram-read-only|/pub fn bus_write/,/^}/ s/nes.prg_ram\[(a - 0x6000) as usize\] = v;//
+prg-ram-from-5000|/pub fn bus_read/,/^}/ s/} else if a < 0x6000 {/} else if a < 0x5000 {/

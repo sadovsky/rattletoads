@@ -92,7 +92,8 @@ Exit criterion: all documented encodings verified against the specification, wit
 - [x] Implement deterministic execution with bounded step counts. (`run`, proved.)
 - [ ] Export register, memory and bus traces for comparison. (Partly: `harness/nes` exports CPU state
       per instruction, PPU/APU register writes that change the stored value, and RAM. A full bus
-      trace, with every access in order, is not there; it fits Phase 3's cycle-level bus.)
+      trace, with every access in order, is not there; by decision it waits for Phase 3's cycle-level
+      bus.)
 
 Exit criterion: execute a small redistributable NROM test ROM with reproducible state transitions. Do not claim full NES compatibility.
 

@@ -5,7 +5,9 @@
 --   $2000-$3FFF  PPU registers, eight mirrored every 8 bytes
 --   $4000-$4017  APU and I/O registers; $4016 is the controller strobe (write) and port 1 (read),
 --                $4017 is port 2 (read)
---   $4018-$7FFF  nothing on an NROM board: reads give 0, writes do nothing
+--   $4018-$5FFF  nothing on an NROM board: reads give 0, writes do nothing
+--   $6000-$7FFF  8 KiB PRG RAM (present on some NROM boards, e.g. Family BASIC, and assumed by test
+--                ROMs that report there); always mapped here, whatever the header says
 --   $8000-$FFFF  PRG ROM (16 KiB images mirrored); writes do nothing
 --
 -- Marked abstractions, to be replaced in Phase 3:
@@ -28,6 +30,7 @@ from Rattle.hardware.specs.Cartridge use Cartridge, prg_byte
 
 pub record Bus : Type 0 where
   pub ram : List ℕ
+  pub prg_ram : List ℕ
   pub cart : Cartridge
   pub ppu : List ℕ
   pub apu : List ℕ
@@ -48,8 +51,9 @@ bus_read bus a =
   (cond (ltb a 16384) (cond (eqb (a % 8) 2) bus.ppu_status 0)
   (cond (eqb a 16406) (64 + pad_bit bus.strobe bus.pad1 bus.shift1)
   (cond (eqb a 16407) (64 + pad_bit bus.strobe bus.pad2 bus.shift2)
-  (cond (ltb a 32768) 0
-  (prg_byte bus.cart (a - 32768))))))
+  (cond (ltb a 24576) 0
+  (cond (ltb a 32768) (get_or bus.prg_ram (a - 24576) 0)
+  (prg_byte bus.cart (a - 32768)))))))
 
 -- The side effect of a read: only the controller ports have one.
 abbrev pub shifted_in : ℕ → ℕ
@@ -75,4 +79,6 @@ bus_write bus a v =
   (cond (ltb a 16384) (record bus { ppu = set bus.ppu (a % 8) v })
   (cond (eqb a 16406) (strobe_write bus v)
   (cond (ltb a 16408) (record bus { apu = set bus.apu (a - 16384) v })
-  bus)))
+  (cond (ltb a 24576) bus
+  (cond (ltb a 32768) (record bus { prg_ram = set bus.prg_ram (a - 24576) v })
+  bus)))))

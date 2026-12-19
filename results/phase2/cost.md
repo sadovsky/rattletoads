@@ -13,3 +13,4 @@ Same columns as `results/phase1/cost.md`. Failed attempts are in `attempts.md`.
 **Phase 2 so far** (10:33 to 11:24 UTC, 2026-12-19): about 51 minutes of wall clock; 8 refused builds
 (`attempts.md`) plus 6 stale mutant edits; 13 handwritten lines (one loop invariant); 27 new mutants
 (9 cartridge, 9 bus, 3 touch in the step and modify lists, 6 system), all refused; 108 in all.
+| PRG RAM at $6000-$7FFF | about 3 min (11:37 to 11:40 UTC) | 8 s | 0 | 0 | 3 of 3 |

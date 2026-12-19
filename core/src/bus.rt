@@ -8,6 +8,7 @@ ghost { use Rattle.hardware.specs.Bus as bus };
 #[derive(Drop)]
 pub struct Bus {
     pub ram: [u8; 2048],
+    pub prg_ram: [u8; 8192],
     pub cart: Cartridge,
     pub ppu: [u8; 8],
     pub apu: [u8; 24],
@@ -21,7 +22,7 @@ pub struct Bus {
 
 impl Model for Bus {
     ghost Value = { bus.Bus };
-    ghost Bus = { λ ram cart ppu apu ppu_status pad1 pad2 shift1 shift2 strobe. record { ram = ram; cart = cart; ppu = ppu; apu = apu; ppu_status = ppu_status; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe } };
+    ghost Bus = { λ ram prg_ram cart ppu apu ppu_status pad1 pad2 shift1 shift2 strobe. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; ppu_status = ppu_status; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe } };
 }
 
 #[total]
@@ -44,8 +45,10 @@ pub fn bus_read(nes: &Bus, a: u16) -> u8
         64 + pad_bit(nes.strobe, nes.pad1, nes.shift1)
     } else if a == 0x4017 {
         64 + pad_bit(nes.strobe, nes.pad2, nes.shift2)
-    } else if a < 0x8000 {
+    } else if a < 0x6000 {
         0
+    } else if a < 0x8000 {
+        nes.prg_ram[(a - 0x6000) as usize]
     } else {
         prg_byte(&nes.cart, a - 0x8000)
     }
@@ -81,5 +84,7 @@ pub fn bus_write(nes: &mut Bus, a: u16, v: u8)
         nes.strobe = high;
     } else if a < 0x4018 {
         nes.apu[(a - 0x4000) as usize] = v;
+    } else if a >= 0x6000 && a < 0x8000 {
+        nes.prg_ram[(a - 0x6000) as usize] = v;
     }
 }

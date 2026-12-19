@@ -382,6 +382,7 @@ fn nes_bus() -> Memory {
     match parse(rom) {
         Ok(cart) => Memory::Nes(Bus {
             ram: [0u8; 2048],
+            prg_ram: [0u8; 8192],
             cart,
             ppu: [0u8; 8],
             apu: [0u8; 24],
@@ -405,7 +406,9 @@ fn nes_bus_map() {
     write(&mut memory, 0x8000, 0x00); // ROM ignores writes
     check(read(&memory, 0x8000) == 0xA9);
     check(read(&memory, 0x2002) == 0x80 && read(&memory, 0x3FFA) == 0x80 && read(&memory, 0x2000) == 0);
-    check(read(&memory, 0x6000) == 0);
+    check(read(&memory, 0x5FFF) == 0);
+    write(&mut memory, 0x7FFF, 0x42); // PRG RAM
+    check(read(&memory, 0x7FFF) == 0x42 && read(&memory, 0x6000) == 0);
 }
 
 #[test]

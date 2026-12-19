@@ -67,7 +67,7 @@ fn main() -> ExitCode {
         }
     };
     let bus = Bus {
-        ram: [0u8; 2048], cart, ppu: [0u8; 8], apu: [0u8; 24], ppu_status,
+        ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: [0u8; 8], apu: [0u8; 24], ppu_status,
         pad1, pad2: 0, shift1: 0, shift2: 0, strobe: false,
     };
     let (mut cpu, mut memory) = power_on(Memory::Nes(bus));
