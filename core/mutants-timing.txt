@@ -19,7 +19,7 @@ access-at-last-cycle-end|/pub fn tick/,/^}/ s/let k = if base > 0 { base - 1 } e
 nmi-sampled-late|/pub fn tick/,/^}/ s/with_nmi(pending, cpu, memory);/let late = pending_of(memory); with_nmi(late, cpu, memory);/
 nmi-not-cleared|/fn with_nmi/,/^}/ s/Memory::Nes(nes) => nes.ppu.nmi_pending = false,/Memory::Nes(_) => {}/
 two-dots-per-cycle|/pub fn tick/,/^}/ s/advance(memory, 3 \* rest);/advance(memory, 2 * rest);/
-brk-6-cycles|/BEGIN GENERATED CYCLES/,/END GENERATED CYCLES/ s/0x00 | 0x1E | 0x3E | 0x5E | 0x7E | 0xDE | 0xFE => 7,/0x1E | 0x3E | 0x5E | 0x7E | 0xDE | 0xFE => 7, 0x00 => 6,/
+brk-6-cycles|/BEGIN GENERATED CYCLES/,/END GENERATED CYCLES/ s/0x00 | 0x1B | 0x1E |/0x1B | 0x1E |/; /BEGIN GENERATED CYCLES/,/END GENERATED CYCLES/ s/0xFF => 7,/0xFF => 7, 0x00 => 6,/
 hit-not-set|/fn status_after/,/^}/ s/let status = if ppu.scanline < 240 \&\& ppu.hit_dot != 0 \&\& ppu.dot == ppu.hit_dot {/let status = if false {/
 scroll-when-off|/fn dot_core/,/^}/ s/if ppu.mask \/ 8 % 4 != 0 \&\& (ppu.scanline < 240/if (ppu.scanline < 240/
 line-not-drawn|/fn rendered/,/^}/ s/render_line(ppu, image);//

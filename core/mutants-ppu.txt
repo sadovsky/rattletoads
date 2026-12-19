@@ -23,3 +23,6 @@ chr-ram-write-ignored|/pub fn vram_write/,/^}/ s/ppu.chr_ram\[a as usize\] = val
 chr-ram-not-read|/pub fn pattern_byte/,/^}/ s/if image.chr_ram { ppu.chr_ram\[a as usize\] }/if false { ppu.chr_ram[a as usize] }/
 power-on-dot-27|/pub fn ppu_power_on/,/^}/ s/scanline: 0, dot: 28,/scanline: 0, dot: 27,/
 power-on-dot-0-before-rp8|/pub fn ppu_power_on/,/^}/ s/scanline: 0, dot: 28,/scanline: 0, dot: 0,/
+power-on-palette-zero|/pub fn ppu_power_on/,/^}/ s/palette: \[0x09, 0x01.*0x2C, 0x08\]/palette: [0u8; 32]/
+power-on-palette-entry0|/pub fn ppu_power_on/,/^}/ s/palette: \[0x09, /palette: [0x0F, /
+power-on-palette-last|/pub fn ppu_power_on/,/^}/ s/0x2C, 0x08\]/0x2C, 0x09]/

@@ -75,3 +75,11 @@ frame boundary (scanline 241). Since RP8 the PPU starts at dot 28 and frames end
 match Mesen frame by frame (user decision; `power-on-fit.md`). Maze's certificate was rechecked under
 the new definitions: VALID, still first true at frame 1,216, and all tamper tests unchanged
 (`rp8/replay-checks.txt`).
+
+## Start-state change, 2026-12-19 23:20 UTC: power-on palette (TG2b)
+
+User decision: the 32 palette bytes at power-on are Mesen2's table (`paletteRamBootValues`) instead of
+zero (review queue TG2b; hardware leaves them unspecified). Every certificate in this folder was issued
+with a zero palette. Both were rechecked on the new start state: Maze VALID at 1,216 frames, Thwaite
+VALID at 3,428, the same earliest frame counts, every tampered variant as before
+(`results/phase6/tg2/replay-checks.txt`). Neither game reads the palette back, so RAM is unchanged.

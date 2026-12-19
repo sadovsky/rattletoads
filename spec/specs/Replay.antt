@@ -7,8 +7,9 @@
 --
 -- * Start (`boot`): power-on (System.antt) with CPU RAM, PRG RAM and the APU registers zero, both pads
 --   released, the strobe low, no DMA pending, and the PPU at power-up as P-D (every field zero: frame
---   buffer, OAM, VRAM, palette, CHR RAM, scanline 0) except the dot, 28 (RP8: fitted so that CPU RAM
---   equals Mesen's frame by frame from frame 0; user decision 2026-12-19). Real RAM at power-on is not
+--   buffer, OAM, VRAM, CHR RAM, scanline 0) except the dot, 28 (RP8: fitted so that CPU RAM
+--   equals Mesen's frame by frame from frame 0; user decision 2026-12-19), and palette RAM, which holds
+--   Mesen2's power-on table (TG2b, user decision 2026-12-19; hardware leaves it unspecified). Real RAM at power-on is not
 --   zero; a certificate is valid for this start state only.
 -- * Frames: a frame boundary is the first instruction boundary at which the PPU's scanline is 240 or
 --   more (the picture is finished) when at the previous boundary it was below 240 (RP8: where Mesen
@@ -23,7 +24,7 @@
 --   reaches vblank needs well under 30,000 instructions; the fuel only makes the definition total.
 -- * Predicate: the CPU RAM byte at an address (taken mod 2048) equals a value.
 
-from RattleGenerated.Prelude use Bool, List, [], None, Option, Some, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌&&◌
+from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, None, Option, Some, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌&&◌
 from native.List use get_or, replicate
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Cpu use Machine, Memory, flat, machine, nes
@@ -33,10 +34,15 @@ from Rattle.hardware.specs.Cartridge use Cartridge, Parsed, accepted, parse, rej
 from Rattle.hardware.specs.System use power_on
 from Rattle.hardware.specs.Timing use tick
 
+-- Palette RAM at power-on (TG2b, user decision 2026-12-19: match the reference cores; fitted to an
+-- emulator, hardware leaves it unspecified): Mesen2's table (`NesPpu.cpp`, `paletteRamBootValues`).
+abbrev pub power_on_palette : List ℕ
+power_on_palette = [ 9, 1, 0, 1, 0, 2, 2, 13, 8, 16, 8, 36, 0, 0, 4, 44, 9, 1, 52, 3, 0, 4, 0, 20, 8, 58, 0, 2, 0, 32, 44, 8 ]
+
 abbrev pub ppu_start : Ppu
 ppu_start = record {
   ctrl = 0; mask = 0; status = 0; oam_addr = 0; oam = replicate 256 0; v = 0; t = 0; x = 0; w = false;
-  buffer = 0; latch = 0; vram = replicate 2048 0; palette = replicate 32 0; chr_ram = replicate 8192 0;
+  buffer = 0; latch = 0; vram = replicate 2048 0; palette = power_on_palette; chr_ram = replicate 8192 0;
   scanline = 0; dot = 28; odd = false; nmi_line = false; nmi_pending = false; suppress = false;
   frame = replicate 61440 0; hit_dot = 0; overflow_dot = 0 }
 

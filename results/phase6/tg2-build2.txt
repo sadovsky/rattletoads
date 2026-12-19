@@ -1,0 +1,28 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+[2 / 9] Checking the contracts of //spec:hardware; 1s linux-sandbox
+ERROR: /home/sadovsky/code/rattletoads/spec/BUILD.bazel:5:15: Checking the contracts of //spec:hardware failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //spec:hardware) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name hardware --library-crates core,os,access,global,alloc,heap,std --output bazel-out/k8-fastbuild/bin/spec/hardware.contracts ... (remaining 150 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `◌∷◌` is not in scope: add `from RattleGenerated.Prelude use ◌∷◌`, or add `◌∷◌` to a list of names from `RattleGenerated.Prelude` that is there (module `RattleGenerated.Prelude`, which a `use` line of this file names, has it, but no line brings it in) (note: `[ a, b ]` stands for `a ∷ b ∷ []`)
+  --> spec/specs/Replay.antt:40:122
+   |
+40 | power_on_palette = [ 9, 1, 0, 1, 0, 2, 2, 13, 8, 16, 8, 36, 0, 0, 4, 44, 9, 1, 52, 3, 0, 4, 0, 20, 8, 58, 0, 2, 0, 32, 44, 8 ]
+   |                                                                                                                          ^
+
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /home/sadovsky/code/rattletoads/core/BUILD.bazel:4:15 Checking the typing of //core:nes failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //spec:hardware) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name hardware --library-crates core,os,access,global,alloc,heap,std --output bazel-out/k8-fastbuild/bin/spec/hardware.contracts ... (remaining 150 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+INFO: Elapsed time: 7.053s, Critical Path: 3.64s
+INFO: 2 processes: 1 action cache hit, 2 internal.
+ERROR: Build did NOT complete successfully
