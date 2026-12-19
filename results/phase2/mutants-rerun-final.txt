@@ -1,0 +1,122 @@
+== core/mutants-arith.txt
+overflow-wrong-bit: refused by a handwritten proof
+overflow-a-xor-m: refused by a handwritten proof
+carry-threshold: refused with open goals
+carry-ignored: refused with open goals
+sbc-without-complement: refused with open goals
+adc-izy-wrong-fetch: refused with open goals
+adc-abx-size: refused with open goals
+== core/mutants-bus.txt
+ram-mirror-4k: refused with open goals
+ppu-status-wrong-register: refused with open goals
+pad-no-open-bus: refused with open goals
+port2-reads-pad1: refused with open goals
+touch-shifts-with-strobe: refused with open goals
+touch-fills-zeros: refused with open goals
+rom-writable: refused with open goals
+strobe-no-reload: refused with open goals
+ram-write-unmirrored: refused with open goals
+== core/mutants-cartridge.txt
+accepts-short: refused with open goals
+magic-unchecked-byte3: refused with open goals
+nes2-wrong-bits: refused with open goals
+accepts-trainer: refused with open goals
+mapper-low-only: refused with open goals
+accepts-prg-3: refused with open goals
+length-without-chr: refused with open goals
+mirroring-flipped: refused with open goals
+wrong-reason: refused with open goals
+== core/mutants-compare.txt
+compare-carry-strict: refused with open goals
+compare-adds: refused with open goals
+cpx-compares-a: refused with open goals
+cmp-izy-wrong-fetch: refused with open goals
+== core/mutants-flow.txt
+sei-clears: refused with open goals
+branch-unsigned: refused with open goals
+branch-no-page-cycle: refused with open goals
+branch-from-opcode: refused with open goals
+bne-on-z: refused with open goals
+jmp-ind-no-page-wrap: refused with open goals
+jmp-abs-cycles: refused with open goals
+== core/mutants-interrupts.txt
+nmi-pushes-b: refused with open goals
+nmi-irq-vector: refused with open goals
+irq-ignores-i: refused with open goals
+reset-writes-nothing-but-s-by-2: refused with open goals
+reset-keeps-i: refused with open goals
+== core/mutants-logic.txt
+and-is-or: refused with open goals
+eor-is-and: refused with open goals
+bit-v-mask: refused by a handwritten proof
+bit-z-inverted: refused by a handwritten proof
+bit-changes-a: refused by a handwritten proof
+ora-no-flags: refused with open goals
+== core/mutants-modify.txt
+asl-carry-bit0: refused by a handwritten proof
+lsr-is-asl: refused with open goals
+rol-ignores-carry: refused by a handwritten proof
+ror-carry-into-bit6: refused by a handwritten proof
+asl-acc-no-carry: refused with open goals
+inc-abx-cycles: refused with open goals
+dec-no-write: refused with open goals
+ror-zpx-writes-a: refused with open goals
+dey-decrements-x: refused with open goals
+rmw-skips-touch: refused with open goals
+== core/mutants-stack.txt
+push-then-write: refused with open goals
+pull-before-move: refused with open goals
+php-without-b: refused with open goals
+status-no-bit5: refused with open goals
+plp-takes-b: refused with open goals
+jsr-pushes-pc-plus-3: refused with open goals
+jsr-low-first: refused with open goals
+rts-no-plus-one: refused with open goals
+brk-no-i: refused with open goals
+brk-wrong-vector: refused with open goals
+rti-plus-one: refused with open goals
+pla-no-flags: refused with open goals
+== core/mutants-step.txt
+a9-wrong-mode: refused with open goals
+aa-is-tay: refused with open goals
+undefined-claims-known: refused with open goals
+defined-claims-unknown: refused with open goals
+unknown-changes-cpu: refused with open goals
+unknown-writes-memory: refused with open goals
+read-skips-touch: refused with open goals
+touch-wrong-address: refused with open goals
+== core/mutants-store.txt
+put-off-by-one: refused with open goals
+put-sets-flags: refused with open goals
+sta-abx-cycles: refused with open goals
+stx-zpy-wrong-index: refused with open goals
+sty-writes-a: refused with open goals
+sta-izy-as-izx: refused with open goals
+== core/mutants-system.txt
+power-on-s: refused with open goals
+power-on-nmi-vector: refused with open goals
+power-on-cycles: refused with open goals
+run-one-extra: refused with open goals
+run-stop-not-reported: refused with open goals
+run-counts-failed-step: refused with open goals
+== core/mutants.txt
+tax-wrong-source: refused with open goals
+tay-wrong-target: refused with open goals
+txa-no-flags: refused with open goals
+tya-pc: refused with open goals
+tsx-cycles: refused with open goals
+txs-sets-flags: refused with open goals
+zn-negative-bound: refused with open goals
+finish-pc-unwrapped: refused with open goals
+pointer-high-no-wrap: refused with open goals
+zpx-no-wrap: refused with open goals
+word-swapped: refused with open goals
+cross-threshold: refused with open goals
+izy-cross-from-high: refused with open goals
+lda-izy-cycles: refused with open goals
+ldx-aby-wrong-index: refused with open goals
+ldy-zpx-size: refused with open goals
+lda-abs-wrong-register: refused with open goals
+ldx-imm-cycles: refused with open goals
+lda-abx-ignores-cross: refused with open goals
+ALLDONE

@@ -168,7 +168,7 @@ flowchart LR
 |---|---|
 | 0. Toolchain feasibility | Compiler bootstrapped (4 h 43 min, largest process 7.3 GiB, on 16 shared cores). Probe crate **proved** by `bazel build //phase0`; broken variants are refused. Upstream's `cat` rechecked with AnTT alone. |
 | 1. Verified 2A03 CPU | All 151 documented opcodes, with decode and step: **proved** (a few short handwritten proofs for bit tricks), 81 mutants refused (all rerun on the final code), run-time tests pass. Differential checks: nestest.log, all 5,004 states agree; Dormann functional test, all binary tests pass (decimal tests do not apply). Undocumented opcodes out of scope for now. 68 min wall clock, 62 handwritten proof lines. NMI, IRQ and reset entries proved too. Spec awaiting human review. |
-| 2. Headless NES, NROM | iNES parsing with explicit rejection, the memory model change (flat or NES bus, read side effects by `touch`), the NROM bus with RAM mirroring and controllers, PPU/APU marked abstractions, power-on and bounded `run`: **proved**, 120 mutants refused. nestest agrees on the NES bus (ROM via the proved parser); traces are reproducible. Left: a full bus access trace. |
+| 2. Headless NES, NROM | iNES parsing with explicit rejection, the memory model change (flat or NES bus, read side effects by `touch`), the NROM bus with RAM mirroring and controllers, PPU/APU marked abstractions, power-on and bounded `run`: **proved**, 27 new mutants refused (108 in all). nestest agrees on the NES bus (ROM via the proved parser); traces are reproducible. Left: a full bus access trace. |
 | 3–5 | Not started. |
 
 ## What is here

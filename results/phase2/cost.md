@@ -11,6 +11,5 @@ Same columns as `results/phase1/cost.md`. Failed attempts are in `attempts.md`.
 | Trace export harness (`harness/nes`): CPU state per instruction, register writes, RAM dump; determinism check | about -1 min (11:20 to 11:19 UTC) | 1 s | 0 | — | — (unproved glue) |
 
 **Phase 2 so far** (10:33 to 11:24 UTC, 2026-12-19): about 51 minutes of wall clock; 8 refused builds
-(`attempts.md`) plus 6 stale mutant edits; 13 handwritten lines (one loop invariant); 30 new mutants
-(9 cartridge, 9 bus, 3 touch, 6 system, 3 more in the step and modify lists), all refused, and the 90
-earlier ones refused again after the memory model change.
+(`attempts.md`) plus 6 stale mutant edits; 13 handwritten lines (one loop invariant); 27 new mutants
+(9 cartridge, 9 bus, 3 touch in the step and modify lists, 6 system), all refused; 108 in all.
