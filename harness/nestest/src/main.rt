@@ -56,7 +56,7 @@ fn main() -> ExitCode {
         match parse(rom) {
             Ok(cart) => Memory::Nes(Bus {
                 ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
-                pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false,
+                pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0,
             }),
             Err(_) => {
                 fail("error: the iNES parser rejected the ROM");

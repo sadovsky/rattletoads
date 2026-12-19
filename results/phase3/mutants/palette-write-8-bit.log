@@ -2,9 +2,9 @@ INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
 ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `ppu-vram_write` has goals that its tactic doesn't prove
-  --> core/src/ppu.rt:83:1
+  --> core/src/ppu.rt:91:1
    |
-83 | pub fn vram_write(ppu: &mut Ppu, image: &Cartridge, a: u16, value: u8)
+91 | pub fn vram_write(ppu: &mut Ppu, image: &Cartridge, a: u16, value: u8)
    | ^
       this-call : ThisCall
       args : { ppu : MutValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; a : ℕ; value : ℕ; }
@@ -13,8 +13,9 @@ error: `ppu-vram_write` has goals that its tactic doesn't prove
       target-width : address_space target ≡ 2 ^ usize_bits
       wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
       ranges : { a : args.a < (2 ^ 16); value : args.value < (2 ^ 8); }
-      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette; }
-      ranges-fields_of-ppu : { ppu-ctrl : fields_of-ppu.ctrl < (2 ^ 8); ppu-mask : fields_of-ppu.mask < (2 ^ 8); ppu-status : fields_of-ppu.status < (2 ^ 8); ppu-oam_addr : fields_of-ppu.oam_addr < (2 ^ 8); ppu-oam-length : length fields_of-ppu.oam ≡ 256; ppu-oam-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.oam; ppu-v : fields_of-ppu.v < (2 ^ 16); ppu-t : fields_of-ppu.t < (2 ^ 16); ppu-x : fields_of-ppu.x < (2 ^ 8); ppu-buffer : fields_of-ppu.buffer < (2 ^ 8); ppu-latch : fields_of-ppu.latch < (2 ^ 8); ppu-vram-length : length fields_of-ppu.vram ≡ 2048; ppu-vram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.vram; ppu-palette-length : length fields_of-ppu.palette ≡ 32; ppu-palette-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.palette; }
+      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress; }
+      ranges-fields_of-ppu : { ppu-ctrl : fields_of-ppu.ctrl < (2 ^ 8); ppu-mask : fields_of-ppu.mask < (2 ^ 8); ppu-status : fields_of-ppu.status < (2 ^ 8); ppu-oam_addr : fields_of-ppu.oam_addr < (2 ^ 8); ppu-oam-length : length fields_of-ppu.oam ≡ 256; ppu-oam-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.oam; ppu-v : fields_of-ppu.v < (2 ^ 16); ppu-t : fields_of-ppu.t < (2 ^ 16); ppu-x : fields_of-ppu.x < (2 ^ 8); ppu-buffer : fields_of-ppu.buffer < (2 ^ 8); ppu-latch : fields_of-ppu.latch < (2 ^ 8); ppu-vram-length : length fields_of-ppu.vram ≡ 2048; ppu-vram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.vram; ppu-palette-length : length fields_of-ppu.palette ≡ 32; ppu-palette-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.palette; ppu-scanline : fields_of-ppu.scanline < (2 ^ 16); ppu-dot : fields_of-ppu.dot < (2 ^ 16); }
+      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress
       if-a-lt8192 : { is : 8192 ≤ args.a; }
       if-a-lt16128 : { is : args.a < 16128; }
       nametable_index : { result : ℕ; ensures : { value : ⟦result ≡ video.nametable_index image.now a × result < 2048⟧ where image = args.image, a = args.a, result = nametable_index.result; }; range : nametable_index.result < (address_space target); }
@@ -48,8 +49,8 @@ error: `ppu-vram_write` has goals that its tactic doesn't prove
         ppu-palette-is : if-a-lt8192.ppu-palette ≡ if-a-lt16128.ppu-palette
       }
       ranges-if-a-lt8192 : { ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; }
-      end-ppu : args.ppu.new ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch if-a-lt8192.ppu-vram if-a-lt8192.ppu-palette
-    goal returns, line 92 : ⟦ppu.new ≡ video.vram_write ppu.old image.now a value⟧ where ppu = args.ppu, image = args.image, a = args.a, value = args.value
+      end-ppu : args.ppu.new ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch if-a-lt8192.ppu-vram if-a-lt8192.ppu-palette fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress
+    goal returns, line 100 : ⟦ppu.new ≡ video.vram_write ppu.old image.now a value⟧ where ppu = args.ppu, image = args.image, a = args.a, value = args.value
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -61,6 +62,6 @@ error: `ppu-vram_write` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 8.941s, Critical Path: 8.67s
+INFO: Elapsed time: 10.501s, Critical Path: 10.23s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

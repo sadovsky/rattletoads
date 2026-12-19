@@ -3,7 +3,7 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
 
-from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, eqb, inl, inr, leb, not, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≡◌
+from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, eqb, inl, inr, leb, not, refl, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≡◌
 from native.Bits use
     bit_and-one, bit_and-two-pow, bit_and-zero, bit_or-add-bit_and, bit_or-zero, test_bit, test_bit-bit_and,
     test_bit-bit_xor, test_bit_def
@@ -11,7 +11,12 @@ from Rattle.nes.crate.needs use
     arith-overflow-returns-goal, logic-test_bits-returns-goal, modify-asl_value-returns-clause-out-goal,
     modify-lsr_value-returns-clause-out-goal, modify-rol_value-returns-clause-byte-goal,
     modify-ror_value-returns-clause-byte-goal, modify-rol_value-returns-clause-out-goal,
-    modify-ror_value-returns-clause-out-goal
+    modify-ror_value-returns-clause-out-goal, timing-dots-loop-done-init-goal,
+    timing-dots-loop-done-preserved-goal, timing-dma_copy-loop-i-init-goal, timing-dma_copy-loop-i-preserved-goal
+from Prim.Native.Nat use suc
+from Rattle.hardware.specs.Ppu use Ppu
+from Rattle.hardware.specs.Bus use Bus
+from Rattle.hardware.specs.Timing use dot_step, dots, dma_byte, dma_copy
 
 -- Bit 7 of a byte is set exactly when the byte is at least 128.
 pub bit7 : (x : ℕ) → x < 2 ^ 8 → test_bit x 7 ≡ leb 128 x
@@ -88,3 +93,33 @@ modify-rol_value-returns-clause-out known = grind_qf (mask7 known.args.value kno
 
 pub modify-ror_value-returns-clause-out {𝓁} : modify-ror_value-returns-clause-out-goal {𝓁}
 modify-ror_value-returns-clause-out known = grind_qf (mask0 known.args.value)
+
+-- `dots` and `dma_copy` are unfoldable (so that a tactic never unrolls them over a concrete count);
+-- their two defining equations, for the loops that compute them.
+pub dots-zero : (p : Ppu) → dots 0 p ≡ p
+unfolding dots
+dots-zero p = refl
+
+pub dots-suc : (n : ℕ) → (p : Ppu) → dots (suc n) p ≡ dot_step (dots n p)
+unfolding dots
+dots-suc n p = refl
+
+pub dma_copy-zero : (b : Bus) → dma_copy 0 b ≡ b
+unfolding dma_copy
+dma_copy-zero b = refl
+
+pub dma_copy-suc : (n : ℕ) → (b : Bus) → dma_copy (suc n) b ≡ dma_byte (dma_copy n b) n
+unfolding dma_copy
+dma_copy-suc n b = refl
+
+pub timing-dots-loop-done-init {𝓁} : timing-dots-loop-done-init-goal {𝓁}
+timing-dots-loop-done-init known = grind_qf (dots-zero known.args.ppu.old)
+
+pub timing-dots-loop-done-preserved {𝓁} : timing-dots-loop-done-preserved-goal {𝓁}
+timing-dots-loop-done-preserved known = grind_qf (dots-suc known.loop-done.done known.args.ppu.old)
+
+pub timing-dma_copy-loop-i-init {𝓁} : timing-dma_copy-loop-i-init-goal {𝓁}
+timing-dma_copy-loop-i-init known = grind_qf (dma_copy-zero known.args.nes.old)
+
+pub timing-dma_copy-loop-i-preserved {𝓁} : timing-dma_copy-loop-i-preserved-goal {𝓁}
+timing-dma_copy-loop-i-preserved known = grind_qf (dma_copy-suc known.loop-i.i known.args.nes.old)

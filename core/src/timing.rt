@@ -1,0 +1,173 @@
+// System timing (spec/specs/Timing.antt): PPU dots, vblank, NMI, OAM DMA, and the system step.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Timing as timing };
+ghost { use Rattle.hardware.specs.Cpu as hw };
+
+/// The base cycle count of an opcode (0 for one `step` does not define).
+#[total]
+pub fn base_cycles(op: u8) -> u8
+    ensures { result ≡ timing.base_of op }
+{
+    match op {
+        // BEGIN GENERATED CYCLES by tools/gen_decode.py from spec/opcodes.csv.
+        0x09 | 0x0A | 0x10 | 0x18 | 0x29 | 0x2A | 0x30 | 0x38 | 0x49 | 0x4A | 0x50 | 0x58 | 0x69 | 0x6A | 0x70 | 0x78 | 0x88 | 0x8A | 0x90 | 0x98 | 0x9A | 0xA0 | 0xA2 | 0xA8 | 0xA9 | 0xAA | 0xB0 | 0xB8 | 0xBA | 0xC0 | 0xC8 | 0xC9 | 0xCA | 0xD0 | 0xD8 | 0xE0 | 0xE8 | 0xE9 | 0xEA | 0xF0 | 0xF8 => 2,
+        0x05 | 0x08 | 0x24 | 0x25 | 0x45 | 0x48 | 0x4C | 0x65 | 0x84 | 0x85 | 0x86 | 0xA4 | 0xA5 | 0xA6 | 0xC4 | 0xC5 | 0xE4 | 0xE5 => 3,
+        0x0D | 0x15 | 0x19 | 0x1D | 0x28 | 0x2C | 0x2D | 0x35 | 0x39 | 0x3D | 0x4D | 0x55 | 0x59 | 0x5D | 0x68 | 0x6D | 0x75 | 0x79 | 0x7D | 0x8C | 0x8D | 0x8E | 0x94 | 0x95 | 0x96 | 0xAC | 0xAD | 0xAE | 0xB4 | 0xB5 | 0xB6 | 0xB9 | 0xBC | 0xBD | 0xBE | 0xCC | 0xCD | 0xD5 | 0xD9 | 0xDD | 0xEC | 0xED | 0xF5 | 0xF9 | 0xFD => 4,
+        0x06 | 0x11 | 0x26 | 0x31 | 0x46 | 0x51 | 0x66 | 0x6C | 0x71 | 0x99 | 0x9D | 0xB1 | 0xC6 | 0xD1 | 0xE6 | 0xF1 => 5,
+        0x01 | 0x0E | 0x16 | 0x20 | 0x21 | 0x2E | 0x36 | 0x40 | 0x41 | 0x4E | 0x56 | 0x60 | 0x61 | 0x6E | 0x76 | 0x81 | 0x91 | 0xA1 | 0xC1 | 0xCE | 0xD6 | 0xE1 | 0xEE | 0xF6 => 6,
+        0x00 | 0x1E | 0x3E | 0x5E | 0x7E | 0xDE | 0xFE => 7,
+        _ => 0,
+        // END GENERATED CYCLES
+    }
+}
+
+/// One PPU dot.
+#[total]
+pub fn dot_step(ppu: &mut Ppu)
+    ensures { ppu.new ≡ timing.dot_step ppu.old }
+{
+    let vblank_dot = ppu.scanline == 241 && ppu.dot == 1;
+    let status = if vblank_dot && !ppu.suppress {
+        ppu.status % 128 + 128
+    } else if ppu.scanline == 261 && ppu.dot == 1 {
+        ppu.status % 32
+    } else {
+        ppu.status
+    };
+    let line = status / 128 == 1 && ppu.ctrl / 128 == 1 && !(ppu.scanline == 241 && ppu.dot < 3);
+    let skip = ppu.scanline == 261 && ppu.dot == 339 && ppu.odd && ppu.mask / 8 % 4 != 0;
+    let wrap = ppu.dot == 340 || skip;
+    ppu.odd = if ppu.scanline == 261 && wrap { !ppu.odd } else { ppu.odd };
+    ppu.nmi_pending = ppu.nmi_pending || (line && !ppu.nmi_line);
+    ppu.nmi_line = line;
+    ppu.suppress = ppu.suppress && !vblank_dot;
+    ppu.status = status;
+    if wrap {
+        ppu.scanline = (ppu.scanline + 1) % 262;
+        ppu.dot = 0;
+    } else {
+        ppu.dot = ppu.dot + 1;
+    }
+}
+
+/// `n` PPU dots.
+#[total]
+pub fn dots(ppu: &mut Ppu, n: u64)
+    ensures { ppu.new ≡ timing.dots n ppu.old }
+{
+    let mut done: u64 = 0;
+    while done < n {
+        dot_step(ppu);
+        done += 1;
+    }
+}
+
+/// The PPU of NES memory runs `n` dots; flat memory has none.
+#[total]
+pub fn advance(memory: &mut Memory, n: u64)
+    ensures { memory.new ≡ timing.advance n memory.old }
+{
+    match memory {
+        Memory::Flat(_) => {}
+        Memory::Nes(nes) => dots(&mut nes.ppu, n),
+    }
+}
+
+#[total]
+fn pending_of(memory: &Memory) -> bool
+    ensures { result ≡ timing.pending_of memory.now }
+{
+    match memory {
+        Memory::Flat(_) => false,
+        Memory::Nes(nes) => nes.ppu.nmi_pending,
+    }
+}
+
+/// One byte of OAM DMA.
+#[total]
+fn dma_byte(nes: &mut Bus, i: u16)
+    requires { i < 256 }
+    ensures { nes.new ≡ timing.dma_byte nes.old i }
+{
+    let value = bus_read(nes, nes.dma_page as u16 * 256 + i);
+    nes.ppu.oam[((nes.ppu.oam_addr as u16 + i) % 256) as usize] = value;
+}
+
+/// The first `n` bytes of OAM DMA (256 in all).
+#[total]
+fn dma_copy(nes: &mut Bus, n: u16)
+    requires { n ≤ 256 }
+    ensures { nes.new ≡ timing.dma_copy n nes.old }
+{
+    let mut i: u16 = 0;
+    while i < n {
+        dma_byte(nes, i);
+        i += 1;
+    }
+}
+
+/// Step 5 of `tick`: OAM DMA if the instruction wrote $4014.
+#[total]
+fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 - 1024 }
+    ensures { hw.machine cpu.new memory.new ≡ timing.with_dma (hw.machine cpu.old memory.old) }
+    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 514 }
+{
+    match memory {
+        Memory::Flat(_) => {}
+        Memory::Nes(nes) => {
+            if nes.dma_pending {
+                let cost = 513 + cpu.cycles % 2;
+                dma_copy(nes, 256);
+                nes.dma_pending = false;
+                dots(&mut nes.ppu, 3 * cost);
+                cpu.cycles = cpu.cycles + cost;
+            }
+        }
+    }
+}
+
+/// Step 6 of `tick`: the NMI entry, if an edge was sampled.
+#[total]
+fn with_nmi(pending: bool, cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 - 1024 }
+    ensures { hw.machine cpu.new memory.new ≡ timing.with_nmi pending (hw.machine cpu.old memory.old) }
+    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 7 }
+{
+    if pending {
+        match memory {
+            Memory::Flat(_) => {}
+            Memory::Nes(nes) => nes.ppu.nmi_pending = false,
+        }
+        nmi(cpu, memory);
+        advance(memory, 21);
+    }
+}
+
+/// One system step (spec `tick`): the PPU to the instruction's data access, the instruction, the rest
+/// of its cycles, OAM DMA, then an NMI sampled at the access. Returns false at an opcode `step` does
+/// not define; the PPU has then run to the access point and nothing else has changed.
+#[total]
+pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
+    requires { cpu.old.cycles < 2 ^ 62 }
+    ensures known { result ≡ true → timing.tick (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new) }
+    ensures unknown { result ≡ false → timing.tick (hw.machine cpu.old memory.old) ≡ None }
+    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 528 }
+{
+    let start = cpu.cycles;
+    let base = base_cycles(read(memory, cpu.pc)) as u64;
+    let k = if base > 0 { base - 1 } else { 0 };
+    advance(memory, 3 * k);
+    let pending = pending_of(memory);
+    if !step(cpu, memory) {
+        return false;
+    }
+    let mark = start + k;
+    let rest = if cpu.cycles > mark { cpu.cycles - mark } else { 0 };
+    advance(memory, 3 * rest);
+    with_dma(cpu, memory);
+    with_nmi(pending, cpu, memory);
+    true
+}

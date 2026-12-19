@@ -2,16 +2,15 @@
 //! hold DE B0 61 once the test has started, $6000 is $80 while it runs, $81 if it asks for a reset (the
 //! runner then takes the proved reset entry, at most three times), and
 //! the result code when done, 0 meaning passed; $6004 on holds the text it printed). The ROM is
-//! parsed with the proved parser, started with `power_on` and run with the proved `run` in chunks of
-//! 100 instructions on the NES bus. Until the PPU timing of Phase 3 increment 2, the runner sets the
-//! PPU's vblank flag once every 29,781 CPU cycles (about one NTSC frame), an unproved stand-in
-//! (review queue P-E).
+//! parsed with the proved parser, started with `power_on` and run with the proved system step `tick`
+//! (instruction, PPU dots, OAM DMA, NMI) on the NES bus, checking $6000 every 100 steps. The Reset
+//! button resets the CPU only (the PPU's reset is not modeled).
 //! Prints one line `RESULT passed|failed CODE|reset-requested|unknown-opcode XX at PPPP|limit|rejected`
 //! with the instruction count, then the text.
 
 #![targets("x86_64-linux")]
 
-use nes::{parse, power_on, ppu_power_on, read, reset, run, Bus, Memory};
+use nes::{parse, power_on, ppu_power_on, read, reset, tick, Bus, Memory};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -51,26 +50,27 @@ fn main() -> ExitCode {
     };
     let bus = Bus {
         ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
-        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false,
+        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0,
     };
     let (mut cpu, mut memory) = power_on(Memory::Nes(bus));
     let mut total: u64 = 0;
     let mut result = String::from("limit");
     let mut resets = 0;
-    let mut next_frame: u64 = 29781;
     let mut requested_at: u64 = 0;
     while total < limit {
-        if cpu.cycles >= 1 << 62 {
+        if cpu.cycles >= 1 << 61 {
             break;
         }
-        let (done, stopped) = run(&mut cpu, &mut memory, 100);
-        total += done;
-        if cpu.cycles >= next_frame {
-            next_frame += 29781;
-            if let Memory::Nes(bus) = &mut memory {
-                bus.ppu.status = bus.ppu.status % 128 + 128;
+        let mut stopped = false;
+        let mut n = 0;
+        while n < 100 {
+            if !tick(&mut cpu, &mut memory) {
+                stopped = true;
+                break;
             }
+            n += 1;
         }
+        total += n;
         if stopped {
             result = format!("unknown-opcode {:02X} at {:04X}", read(&memory, cpu.pc), cpu.pc);
             break;

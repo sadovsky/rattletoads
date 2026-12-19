@@ -95,15 +95,15 @@ What it replaces: Phase 2's `run` stepped bare instructions with no PPU time and
 
 | # | File | Item | Claim | Source | Evidence |
 |---|---|---|---|---|---|
-| T1 | `Timing.antt` | `dot_step` | A frame is 262 scanlines of 341 dots (0-340); the position wraps 340 → next line, 261 → 0. | [NESdev] PPU frame timing; PPU rendering | — |
-| T2 | `Timing.antt` | `status_after` | Vblank is set at dot 1 of scanline 241; vblank, sprite 0 hit and overflow are cleared at dot 1 of scanline 261. | [NESdev] PPU frame timing; PPU registers | — |
-| T3 | `Timing.antt` | `dot_step` (odd) | With rendering on (mask bit 3 or 4) an odd frame skips dot 340 of scanline 261 (339 → (0, 0)); the parity flips at each new frame. | [NESdev] PPU frame timing ("odd frames") | — |
-| T4 | `Timing.antt` | `dot_step` (NMI) | The NMI output is vblank AND ctrl bit 7, recomputed every dot; a rising edge makes an NMI pending. So setting ctrl bit 7 during vblank raises one (at the next dot). | [NESdev] NMI; PPU registers | — |
-| T5 | `Ppu.antt` | `register_touch` r=2 (timing) | A $2002 read when the next dot is (241, 1) reads vblank clear and stops it being set this frame (so no NMI); when the next dot is (241, 2) or (241, 3) it reads set and cancels the pending NMI. | [NESdev] PPU frame timing ("reading $2002 near vblank") | — |
-| T6 | `Timing.antt` | `tick`, `access_cycles` | The instruction's data access happens after (base cycles − 1) CPU cycles, i.e. 3·that dots; base cycles from `spec/opcodes.csv`. | [6502] cycle tables (data access on the last cycle) | — |
-| T7 | `Timing.antt` | `tick` (NMI) | An NMI pending when the access point is reached is taken after the instruction (7 cycles, the `nmi` entry); one raised later is taken after the next instruction. | [NESdev] CPU interrupts ("polled before the last cycle") | — |
-| T8 | `Timing.antt` | `finished` | After the instruction the PPU runs 3 dots per remaining cycle (3 dots per CPU cycle, NTSC). | [NESdev] Cycle reference chart | — |
-| T9 | `Bus.antt`, `Timing.antt` | `bus_write` $4014, `with_dma`, `dma_copy` | A $4014 write requests OAM DMA from page value·256; after the instruction the 256 bytes go to OAM from oam_addr on (wrapping), taking 513 cycles, 514 if the cycle count is then odd. | [NESdev] PPU OAM ("OAM DMA"), DMA | — |
+| T1 | `Timing.antt` | `dot_step` | A frame is 262 scanlines of 341 dots (0-340); the position wraps 340 → next line, 261 → 0. | [NESdev] PPU frame timing; PPU rendering | M timing (frame-263-lines), T, B ppu_vbl_nmi 01 |
+| T2 | `Timing.antt` | `status_after` | Vblank is set at dot 1 of scanline 241; vblank, sprite 0 hit and overflow are cleared at dot 1 of scanline 261. | [NESdev] PPU frame timing; PPU registers | M timing, T vblank_wait, B ppu_vbl_nmi 02, 03 (to one PPU clock) |
+| T3 | `Timing.antt` | `dot_step`, `skip_now` (odd) | With rendering on (mask bit 3 or 4) an odd frame skips dot 340 of scanline 261 (339 → (0, 0)); the parity flips at each new frame. | [NESdev] PPU frame timing ("odd frames") | M timing, B ppu_vbl_nmi 09 passes; **10-even_odd_timing fails #3** ("clock skipped too late relative to enabling BG"): possible defect, open (see T-G) |
+| T4 | `Timing.antt` | `nmi_output`, `dot_step` (NMI) | The NMI output is vblank AND ctrl bit 7, recomputed every dot, **except that it stays low during the first two dots of vblank ((241, 1) and (241, 2))**; a rising edge makes an NMI pending. So setting ctrl bit 7 later in vblank raises one at the next dot, and a $2002 read or NMI disable within the two dots prevents it. | [NESdev] NMI; PPU registers. **The two-dot lag is from blargg's ppu_vbl_nmi readme tables (05, 06, 08), measured on hardware, not from a NESdev statement** | M timing (nmi-no-lag, nmi-level-not-edge), T nmi_each_frame, B ppu_vbl_nmi 04-08 pass |
+| T5 | `Ppu.antt` | `register_touch` r=2, `before_vblank` | A $2002 read when the next dot is (241, 1) reads vblank clear and stops it being set this frame (so no NMI). (A read in the next two dots reads it set and, by T4, prevents the NMI.) | [NESdev] PPU frame timing ("reading $2002 near vblank") | M timing (suppress-ignored), M ppu (suppress-on-any-read), T vblank_wait, B ppu_vbl_nmi 02, 06 pass |
+| T6 | `Timing.antt` | `tick`, `access_cycles` | The instruction's data access happens after (base cycles − 1) CPU cycles, i.e. 3·that dots; base cycles from `spec/opcodes.csv`. | [6502] cycle tables (data access on the last cycle) | M timing (access-at-last-cycle-end, brk-6-cycles), B ppu_vbl_nmi 02-08 |
+| T7 | `Timing.antt` | `tick` (NMI) | An NMI pending when the access point is reached is taken after the instruction (7 cycles, the `nmi` entry); one raised later is taken after the next instruction. | [NESdev] CPU interrupts ("polled before the last cycle") | M timing (nmi-sampled-late, nmi-not-cleared), T nmi_each_frame, B ppu_vbl_nmi 05 |
+| T8 | `Timing.antt` | `finished` | After the instruction the PPU runs 3 dots per remaining cycle (3 dots per CPU cycle, NTSC). | [NESdev] Cycle reference chart | M timing (two-dots-per-cycle), T |
+| T9 | `Bus.antt`, `Timing.antt` | `bus_write` $4014, `with_dma`, `dma_copy` | A $4014 write requests OAM DMA from page value·256; after the instruction the 256 bytes go to OAM from oam_addr on (wrapping), taking 513 cycles, 514 if the cycle count is then odd. | [NESdev] PPU OAM ("OAM DMA"), DMA | M timing, M bus, T oam_dma |
 
 Choices in it that need review:
 
@@ -114,7 +114,10 @@ Choices in it that need review:
 | T-C | The CPU/PPU alignment is fixed: an access happens on a dot boundary 3·k dots after power-on, and the PPU starts at (0, 0) of an even frame at power-on. Real consoles start in one of several alignments. | Determinism; blargg says some tests fail on some alignments. |
 | T-D | The cycle parity for DMA is the parity of the CPU's cycle count (7 at power-on). | Which parity a console has is also an alignment. |
 | T-E | DMA reads go through the side-effect-free bus read (reading registers by DMA has no effect); DMA does not delay a pending NMI. | Simplicity; DMC DMA and the APU are out of scope. |
-| T-F | No IRQ source exists (no APU frame counter, no mapper IRQ). | Out of scope unless a test needs it. |
+| T-F | No IRQ source exists (no APU frame counter, no mapper IRQ). | Out of scope unless a test needs it; cpu_interrupts_v2 3-4 and 1-cli_latency need APU IRQs. |
+| T-G | The odd-frame skip is decided by the rendering bits at the single dot (261, 339). blargg's ppu_vbl_nmi 10 shows hardware differs near that dot (enabling BG one PPU clock apart gives the same result on hardware, disabling does not); moving the check one dot later did not change the result. Left open: no documentation found that says what the hardware does. | Possible spec defect, logged in `results/phase3/blargg.md`. |
+| T-H | NMI does not hijack BRK or IRQ vectoring (an NMI during BRK's cycles waits for the next instruction boundary). | cpu_interrupts_v2 2-nmi_and_brk matches its table until the hijack rows. |
+| T-I | The Reset button resets the CPU only; the PPU's reset ($2000/$2001 cleared, writes ignored for a frame) is not modeled. | The cpu_reset ROMs pass without it. |
 
 ### Cartridge (iNES)
 

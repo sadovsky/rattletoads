@@ -1,13 +1,12 @@
 //! `nes_trace ROM STEPS [PAD1 [PPU_STATUS]]` loads an iNES image with the proved parser (printing the rejection if
-//! it is refused), powers on with `power_on`, and runs at most STEPS instructions with `step` on the
-//! NES bus, the controller 1 buttons held at PAD1 (decimal, bit 0 A ... bit 7 Right; default 0). The
-//! PPU starts with status PPU_STATUS (decimal; default 0; 128 = vblank set). Nothing sets vblank again
-//! until the PPU timing of Phase 3 increment 2, so code that waits for it a second time waits forever.
+//! it is refused), powers on with `power_on`, and runs at most STEPS system steps with `tick` (an
+//! instruction with its PPU dots, OAM DMA and NMI entry) on the NES bus, the controller 1 buttons held at PAD1 (decimal, bit 0 A ... bit 7 Right; default 0). The
+//! PPU starts with status PPU_STATUS (decimal; default 0; 128 = vblank set).
 //!
 //! Trace format, one line per instruction, before it runs:
 //!   `C PC A X Y P SP CYC`                  CPU state (hex, cycles decimal), P with bit 5 set
 //! after it, when the PPU's register state changed:
-//!   `P CTRL MASK STATUS OAMADDR V T X W`    (hex; W is 0 or 1)
+//!   `P CTRL MASK STATUS OAMADDR V T X W SCANLINE DOT` (hex; W is 0 or 1; scanline and dot decimal)
 //! and for each APU register whose stored value changed:
 //!   `W ADDR VALUE`                          (hex; a write of the value already stored is not seen)
 //! and at the end:
@@ -16,7 +15,7 @@
 
 #![targets("x86_64-linux")]
 
-use nes::{parse, power_on, ppu_power_on, step, Bus, Cpu, Memory, Rejection};
+use nes::{parse, power_on, ppu_power_on, tick, Bus, Cpu, Memory, Rejection};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -72,7 +71,7 @@ fn main() -> ExitCode {
     ppu.status = ppu_status;
     let bus = Bus {
         ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu, apu: [0u8; 24],
-        pad1, pad2: 0, shift1: 0, shift2: 0, strobe: false,
+        pad1, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0,
     };
     let (mut cpu, mut memory) = power_on(Memory::Nes(bus));
     let mut out = String::new();
@@ -81,7 +80,7 @@ fn main() -> ExitCode {
     while count < limit {
         line(&mut out, &cpu);
         let before = registers(&memory);
-        if cpu.cycles >= 1 << 62 || !step(&mut cpu, &mut memory) {
+        if cpu.cycles >= 1 << 61 || !tick(&mut cpu, &mut memory) {
             reason = "unknown-opcode";
             break;
         }
@@ -103,6 +102,9 @@ fn main() -> ExitCode {
                 out.push(' ');
                 hex(&mut out, values[f], widths[f]);
                 f += 1;
+            }
+            if let Memory::Nes(bus) = &memory {
+                out.push_str(&format!(" {} {}", bus.ppu.scanline, bus.ppu.dot));
             }
             out.push('\n');
         }

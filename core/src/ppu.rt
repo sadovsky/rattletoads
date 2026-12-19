@@ -20,11 +20,18 @@ pub struct Ppu {
     pub latch: u8,
     pub vram: [u8; 2048],
     pub palette: [u8; 32],
+    pub scanline: u16,
+    pub dot: u16,
+    pub odd: bool,
+    pub nmi_line: bool,
+    pub nmi_pending: bool,
+    pub suppress: bool,
+    ghost placed: { scanline < 262 × dot < 341 },
 }
 
 impl Model for Ppu {
     ghost Value = { video.Ppu };
-    ghost Ppu = { λ ctrl mask status oam_addr oam v t x w buffer latch vram palette. record { ctrl = ctrl; mask = mask; status = status; oam_addr = oam_addr; oam = oam; v = v; t = t; x = x; w = w; buffer = buffer; latch = latch; vram = vram; palette = palette } };
+    ghost Ppu = { λ ctrl mask status oam_addr oam v t x w buffer latch vram palette scanline dot odd nmi_line nmi_pending suppress. record { ctrl = ctrl; mask = mask; status = status; oam_addr = oam_addr; oam = oam; v = v; t = t; x = x; w = w; buffer = buffer; latch = latch; vram = vram; palette = palette; scanline = scanline; dot = dot; odd = odd; nmi_line = nmi_line; nmi_pending = nmi_pending; suppress = suppress } };
 }
 
 /// The PPU at power-up, as the spec's choice P-D: everything zero.
@@ -33,6 +40,7 @@ pub fn ppu_power_on() -> Ppu {
     Ppu {
         ctrl: 0, mask: 0, status: 0, oam_addr: 0, oam: [0u8; 256], v: 0, t: 0, x: 0, w: false,
         buffer: 0, latch: 0, vram: [0u8; 2048], palette: [0u8; 32],
+        scanline: 0, dot: 0, odd: false, nmi_line: false, nmi_pending: false, suppress: false,
     }
 }
 
@@ -134,6 +142,7 @@ pub fn register_touch(ppu: &mut Ppu, image: &Cartridge, r: u16)
     if r == 2 {
         ppu.status = ppu.status % 128;
         ppu.w = false;
+        ppu.suppress = ppu.scanline == 241 && ppu.dot == 1;
     } else if r == 7 {
         let a = ppu.v % 16384;
         let next = if a < 16128 { vram_read(ppu, image, a) } else { vram_read(ppu, image, a - 4096) };

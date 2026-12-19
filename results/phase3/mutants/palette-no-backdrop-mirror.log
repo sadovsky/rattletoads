@@ -2,9 +2,9 @@ INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
 ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `ppu-palette_index` has goals that its tactic doesn't prove
-  --> core/src/ppu.rt:60:1
+  --> core/src/ppu.rt:68:1
    |
-60 | fn palette_index(a: u16) -> usize
+68 | fn palette_index(a: u16) -> usize
    | ^
       this-call : ThisCall
       args : { a : ℕ; }
@@ -22,7 +22,7 @@ error: `ppu-palette_index` has goals that its tactic doesn't prove
       | inr way
         if-a-eq0 : { is : ¬ (args.a % 4 ≡ 0); }
       }
-    goal returns, line 63 : ⟦result ≡ video.palette_index a × result < 32⟧ where a = args.a, result = args.a % 32
+    goal returns, line 71 : ⟦result ≡ video.palette_index a × result < 32⟧ where a = args.a, result = args.a % 32
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -34,6 +34,6 @@ error: `ppu-palette_index` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 8.822s, Critical Path: 8.53s
+INFO: Elapsed time: 10.062s, Critical Path: 9.79s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

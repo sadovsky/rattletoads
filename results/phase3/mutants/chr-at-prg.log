@@ -31,6 +31,6 @@ error: `cartridge-chr_byte` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 8.756s, Critical Path: 8.45s
+INFO: Elapsed time: 10.202s, Critical Path: 9.95s
 INFO: 8 processes: 3 internal, 5 linux-sandbox.
 ERROR: Build did NOT complete successfully

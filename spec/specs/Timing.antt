@@ -23,8 +23,12 @@
 --
 -- A PPU frame is 262 scanlines of 341 dots. Vblank is set at dot 1 of scanline 241 and cleared,
 -- with sprite 0 hit and overflow, at dot 1 of scanline 261 (the pre-render line). With rendering on
--- (mask bit 3 or 4), an odd frame skips the last dot of the pre-render line. The NMI output is
--- vblank and ctrl bit 7; its rising edge (seen at each dot) makes an NMI pending.
+-- (mask bit 3 or 4), an odd frame jumps from dot 339 of the pre-render line to (0, 0), one dot short
+-- (NESdev "PPU frame timing"). The NMI output is
+-- vblank and ctrl bit 7, recomputed every dot, but it rises only from dot 3 of scanline 241, two dots
+-- after the flag; its rising edge makes an NMI pending. So a $2002 read or an NMI disable within those
+-- two dots prevents the NMI, while enabling NMI later in vblank raises one at the next dot. The two-dot
+-- lag is taken from blargg's ppu_vbl_nmi tests (05, 06, 08), not from a NESdev statement.
 
 from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], ◌∷◌, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, set
@@ -49,21 +53,28 @@ status_after ppu =
   (cond (eqb ppu.scanline 261 && eqb ppu.dot 1) (ppu.status % 32)
   ppu.status)
 
+-- The NMI output at the dot being run: vblank and ctrl bit 7, except during the first two dots of
+-- vblank ((241, 1) and (241, 2)), when it is still low.
+abbrev pub nmi_output : Ppu → Bool
+nmi_output ppu = vblank_of (status_after ppu) && eqb (ppu.ctrl / 128) 1
+  && not (eqb ppu.scanline 241 && ltb ppu.dot 3)
+
+-- The odd-frame skip: at dot 339 of the pre-render line, with rendering on, in an odd frame.
+abbrev pub skip_now : Ppu → Bool
+skip_now ppu = eqb ppu.scanline 261 && eqb ppu.dot 339 && ppu.odd && rendering ppu
+
 -- One PPU dot: flags, the NMI edge, then the position moves on.
 abbrev pub dot_step : Ppu → Ppu
 dot_step ppu = record ppu {
   status = status_after ppu;
   suppress = ppu.suppress && not (eqb ppu.scanline 241 && eqb ppu.dot 1);
-  nmi_line = vblank_of (status_after ppu) && eqb (ppu.ctrl / 128) 1;
-  nmi_pending = ppu.nmi_pending || (vblank_of (status_after ppu) && eqb (ppu.ctrl / 128) 1 && not ppu.nmi_line);
-  scanline = cond (eqb ppu.dot 340 || (eqb ppu.scanline 261 && eqb ppu.dot 339 && ppu.odd && rendering ppu))
-               ((ppu.scanline + 1) % 262) ppu.scanline;
-  dot = cond (eqb ppu.dot 340 || (eqb ppu.scanline 261 && eqb ppu.dot 339 && ppu.odd && rendering ppu))
-          0 (ppu.dot + 1);
-  odd = cond (eqb ppu.scanline 261 && (eqb ppu.dot 340 || (eqb ppu.dot 339 && ppu.odd && rendering ppu)))
-          (not ppu.odd) ppu.odd }
+  nmi_line = nmi_output ppu;
+  nmi_pending = ppu.nmi_pending || (nmi_output ppu && not ppu.nmi_line);
+  scanline = cond (eqb ppu.dot 340 || skip_now ppu) ((ppu.scanline + 1) % 262) ppu.scanline;
+  dot = cond (eqb ppu.dot 340 || skip_now ppu) 0 (ppu.dot + 1);
+  odd = cond (eqb ppu.scanline 261 && (eqb ppu.dot 340 || skip_now ppu)) (not ppu.odd) ppu.odd }
 
-abbrev pub dots : ℕ → Ppu → Ppu
+unfoldable pub dots : ℕ → Ppu → Ppu
 dots zero ppu = ppu
 dots (suc n) ppu = dot_step (dots n ppu)
 
@@ -85,7 +96,7 @@ abbrev pub dma_byte : Bus → ℕ → Bus
 dma_byte bus i = record bus { ppu = record bus.ppu {
   oam = set bus.ppu.oam ((bus.ppu.oam_addr + i) % 256) (bus_read bus (bus.dma_page * 256 + i)) } }
 
-abbrev pub dma_copy : ℕ → Bus → Bus
+unfoldable pub dma_copy : ℕ → Bus → Bus
 dma_copy zero bus = bus
 dma_copy (suc n) bus = dma_byte (dma_copy n bus) n
 
@@ -133,9 +144,12 @@ base_cycles = [
   ]
 -- END GENERATED CYCLES
 
+abbrev pub base_of : ℕ → ℕ
+base_of opcode = get_or base_cycles opcode 0
+
 -- The cycles before the instruction's data access: its base cycles less 1.
 abbrev pub access_cycles : Cpu → Memory → ℕ
-access_cycles cpu memory = get_or base_cycles (byte_at memory cpu.pc) 0 - 1
+access_cycles cpu memory = base_of (byte_at memory cpu.pc) - 1
 
 -- Steps 4-6, once the instruction has run from a CPU at `start` cycles.
 abbrev pub finished : ℕ → Bool → Machine → Machine

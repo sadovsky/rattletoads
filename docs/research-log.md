@@ -207,3 +207,26 @@
   opcode ($0F), so they are out of scope.
 - Until increment 2, the blargg runner sets vblank once every 29,781 CPU cycles as an unproved
   stand-in (review queue P-E).
+
+## 2026-12-19 — Phase 3 increment 2: system timing
+
+- The spec came first again: `Timing.antt` and the review queue T1-T9 and T-A..T-F, all before the
+  implementation. The system step `tick` keeps the Phases 1-2 `step` unchanged. It runs the PPU up to
+  the instruction's data access, placed after (base cycles − 1) CPU cycles from a table generated
+  from `opcodes.csv`. Then it runs the instruction and the rest of its cycles, then OAM DMA, then an
+  NMI sampled at the access. This is the smallest change that gives per-bus-cycle placement of PPU
+  register accesses. Page-cross and branch cycles come after the access (T-A).
+- Proof: every function is proved. `dots` and `dma_copy` had to be `unfoldable`, because the tactic
+  unrolled them over concrete counts. Their loops need two invariants, four defining-equation
+  lemmas and four one-line answers: 39 handwritten lines. `dot_step`'s counters needed a struct
+  invariant (scanline < 262, dot < 341).
+- blargg ppu_vbl_nmi: on the first run 6 of 10 passed, including vblank set and clear timing to a
+  single PPU clock. 05, 06 and 08 showed the NMI 2 PPU clocks early against the readme's tables. The
+  final rule is that the NMI output stays low for the first two dots of vblank. It comes from those
+  tables, not from NESdev, and is marked so in the review queue (T4). With it, 9 of 10 pass.
+  10-even_odd_timing still fails #3. The odd-frame skip is decided at one dot, and the test shows
+  hardware is asymmetric around that dot. Logged as a possible defect (T-G), not patched.
+- A compiled test met the $2002 race: a `BIT $2002; BPL` loop whose read landed exactly on the dot
+  before vblank missed that frame, as on hardware. The test now checks both phases.
+- Kept passing: Phase 1/2 proofs, nestest flat and bus, Dormann, and the 12 earlier blargg ROMs (21
+  pass now).

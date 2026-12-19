@@ -1,0 +1,180 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `bus-bus_write` has goals that its tactic doesn't prove
+  --> core/src/bus.rt:74:1
+   |
+74 | pub fn bus_write(nes: &mut Bus, a: u16, v: u8)
+   | ^
+      this-call : ThisCall
+      args : { nes : MutValue bus-Bus-Value; a : ℕ; v : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { a : args.a < (2 ^ 16); v : args.v < (2 ^ 8); }
+      fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; is : args.nes.old ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page; }
+      ranges-fields_of-nes : { nes-ram-length : length fields_of-nes.ram ≡ 2048; nes-ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.ram; nes-prg_ram-length : length fields_of-nes.prg_ram ≡ 8192; nes-prg_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.prg_ram; nes-apu-length : length fields_of-nes.apu ≡ 24; nes-apu-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.apu; nes-pad1 : fields_of-nes.pad1 < (2 ^ 8); nes-pad2 : fields_of-nes.pad2 < (2 ^ 8); nes-shift1 : fields_of-nes.shift1 < (2 ^ 8); nes-shift2 : fields_of-nes.shift2 < (2 ^ 8); nes-dma_page : fields_of-nes.dma_page < (2 ^ 8); }
+      if-a-lt8192 : { is : args.a < 8192; }
+      -- no longer known: if-a-lt8192
+      if-a-lt8192 : { is : 8192 ≤ args.a; }
+      if-a-lt16384 : { is : 16384 ≤ args.a; }
+      if-a-eq16406 : { is : ¬ (args.a ≡ 16406); }
+      if-a-eq16404 : { is : ¬ (args.a ≡ 16404); }
+      if-a-lt16408 : { is : args.a < 16408; }
+      -- no longer known: if-a-lt16408
+      if-a-lt16408 : { is : 16408 ≤ args.a; }
+      if-a-ge24576 : { is : 24576 ≤ args.a; }
+      if-a-lt32768 : { is : args.a < 32768; }
+      -- no longer known: if-a-lt8192, if-a-lt16384, if-a-eq16406, if-a-eq16404, if-a-lt16408, if-a-ge24576, if-a-lt32768
+      if-a-lt8192 : { nes-ram : List ℕ; nes-prg_ram : List ℕ; nes-ppu : ppu-Ppu-Value; nes-apu : List ℕ; nes-shift1 : ℕ; nes-shift2 : ℕ; nes-strobe : Bool; nes-dma_pending : Bool; nes-dma_page : ℕ; branch :
+      | inl way
+        if-a-lt8192 : { is : args.a < 8192; }
+        element-nes-ram : { value : ℕ; is : get_elem? fields_of-nes.ram (args.a % 2048) ≡ Some element-nes-ram.value; }
+        nes-ram-is : if-a-lt8192.nes-ram ≡ set fields_of-nes.ram (args.a % 2048) args.v
+        nes-prg_ram-is : if-a-lt8192.nes-prg_ram ≡ fields_of-nes.prg_ram
+        nes-ppu-is : if-a-lt8192.nes-ppu ≡ fields_of-nes.ppu
+        nes-apu-is : if-a-lt8192.nes-apu ≡ fields_of-nes.apu
+        nes-shift1-is : if-a-lt8192.nes-shift1 ≡ fields_of-nes.shift1
+        nes-shift2-is : if-a-lt8192.nes-shift2 ≡ fields_of-nes.shift2
+        nes-strobe-is : if-a-lt8192.nes-strobe ≡ fields_of-nes.strobe
+        nes-dma_pending-is : if-a-lt8192.nes-dma_pending ≡ fields_of-nes.dma_pending
+        nes-dma_page-is : if-a-lt8192.nes-dma_page ≡ fields_of-nes.dma_page
+      | inr way
+        if-a-lt8192 : { is : 8192 ≤ args.a; }
+        if-a-lt16384 : { nes-prg_ram : List ℕ; nes-ppu : ppu-Ppu-Value; nes-apu : List ℕ; nes-shift1 : ℕ; nes-shift2 : ℕ; nes-strobe : Bool; nes-dma_pending : Bool; nes-dma_page : ℕ; branch :
+        | inl way
+          if-a-lt16384 : { is : args.a < 16384; }
+          borrow-register_write : { new : ppu-Ppu-Value; }
+          register_write : { result : ⊤; ensures : { value : ⟦ppu.new ≡ video.register_write ppu.old image.now r value⟧ where ppu = { old = fields_of-nes.ppu; new = borrow-register_write.new; }, image = { now = fields_of-nes.cart; }, r = args.a % 8, value = args.v; }; }
+          nes-prg_ram-is : if-a-lt16384.nes-prg_ram ≡ fields_of-nes.prg_ram
+          nes-ppu-is : if-a-lt16384.nes-ppu ≡ borrow-register_write.new
+          nes-apu-is : if-a-lt16384.nes-apu ≡ fields_of-nes.apu
+          nes-shift1-is : if-a-lt16384.nes-shift1 ≡ fields_of-nes.shift1
+          nes-shift2-is : if-a-lt16384.nes-shift2 ≡ fields_of-nes.shift2
+          nes-strobe-is : if-a-lt16384.nes-strobe ≡ fields_of-nes.strobe
+          nes-dma_pending-is : if-a-lt16384.nes-dma_pending ≡ fields_of-nes.dma_pending
+          nes-dma_page-is : if-a-lt16384.nes-dma_page ≡ fields_of-nes.dma_page
+        | inr way
+          if-a-lt16384 : { is : 16384 ≤ args.a; }
+          if-a-eq16406 : { nes-prg_ram : List ℕ; nes-apu : List ℕ; nes-shift1 : ℕ; nes-shift2 : ℕ; nes-strobe : Bool; nes-dma_pending : Bool; nes-dma_page : ℕ; branch :
+          | inl way
+            if-a-eq16406 : { is : args.a ≡ 16406; }
+            high : { result : Bool; is : high.result ≡ eqb (args.v % 2) 1; }
+            after-if-strobe : { nes-shift1 : ℕ; nes-shift2 : ℕ; branch :
+            | inl way
+              after-if-strobe-then-a-eq16406 : { branch :
+              | inl way
+                if-strobe : { is : fields_of-nes.strobe ≡ true; }
+              | inr way
+                if-strobe : { is : fields_of-nes.strobe ≡ false; }
+                if-high : { is : high.result ≡ true; }
+              }
+              nes-shift1-is : after-if-strobe.nes-shift1 ≡ fields_of-nes.pad1
+              nes-shift2-is : after-if-strobe.nes-shift2 ≡ fields_of-nes.pad2
+            | inr way
+              if-strobe : { is : fields_of-nes.strobe ≡ false; }
+              if-high : { is : high.result ≡ false; }
+              nes-shift1-is : after-if-strobe.nes-shift1 ≡ fields_of-nes.shift1
+              nes-shift2-is : after-if-strobe.nes-shift2 ≡ fields_of-nes.shift2
+            }
+            ranges-after-if-strobe : { nes-shift1; nes-shift2; }
+            nes-prg_ram-is : if-a-eq16406.nes-prg_ram ≡ fields_of-nes.prg_ram
+            nes-apu-is : if-a-eq16406.nes-apu ≡ fields_of-nes.apu
+            nes-shift1-is : if-a-eq16406.nes-shift1 ≡ after-if-strobe.nes-shift1
+            nes-shift2-is : if-a-eq16406.nes-shift2 ≡ after-if-strobe.nes-shift2
+            nes-strobe-is : if-a-eq16406.nes-strobe ≡ high.result
+            nes-dma_pending-is : if-a-eq16406.nes-dma_pending ≡ fields_of-nes.dma_pending
+            nes-dma_page-is : if-a-eq16406.nes-dma_page ≡ fields_of-nes.dma_page
+          | inr way
+            if-a-eq16406 : { is : ¬ (args.a ≡ 16406); }
+            if-a-eq16404 : { nes-prg_ram : List ℕ; nes-apu : List ℕ; nes-dma_pending : Bool; nes-dma_page : ℕ; branch :
+            | inl way
+              if-a-eq16404 : { is : args.a ≡ 16404; }
+              element-nes-apu : { value : ℕ; is : get_elem? fields_of-nes.apu 20 ≡ Some element-nes-apu.value; }
+              nes-prg_ram-is : if-a-eq16404.nes-prg_ram ≡ fields_of-nes.prg_ram
+              nes-apu-is : if-a-eq16404.nes-apu ≡ set fields_of-nes.apu 20 args.v
+              nes-dma_pending-is : if-a-eq16404.nes-dma_pending ≡ true
+              nes-dma_page-is : if-a-eq16404.nes-dma_page ≡ args.v / 2
+            | inr way
+              if-a-eq16404 : { is : ¬ (args.a ≡ 16404); }
+              if-a-lt16408 : { nes-prg_ram : List ℕ; nes-apu : List ℕ; branch :
+              | inl way
+                if-a-lt16408 : { is : args.a < 16408; }
+                element-nes-apu : { value : ℕ; is : get_elem? fields_of-nes.apu (args.a - 16384) ≡ Some element-nes-apu.value; }
+                nes-prg_ram-is : if-a-lt16408.nes-prg_ram ≡ fields_of-nes.prg_ram
+                nes-apu-is : if-a-lt16408.nes-apu ≡ set fields_of-nes.apu (args.a - 16384) args.v
+              | inr way
+                if-a-lt16408 : { is : 16408 ≤ args.a; }
+                after-if-a-ge24576 : { nes-prg_ram : List ℕ; branch :
+                | inl way
+                  if-a-ge24576 : { is : 24576 ≤ args.a; }
+                  if-a-lt32768 : { is : args.a < 32768; }
+                  element-nes-prg_ram : { value : ℕ; is : get_elem? fields_of-nes.prg_ram (args.a - 24576) ≡ Some element-nes-prg_ram.value; }
+                  nes-prg_ram-is : after-if-a-ge24576.nes-prg_ram ≡ set fields_of-nes.prg_ram (args.a - 24576) args.v
+                | inr way
+                  not-then-a-ge24576 : { branch :
+                  | inl way
+                    if-a-ge24576 : { is : args.a < 24576; }
+                  | inr way
+                    if-a-ge24576 : { is : 24576 ≤ args.a; }
+                    if-a-lt32768 : { is : 32768 ≤ args.a; }
+                  }
+                  nes-prg_ram-is : after-if-a-ge24576.nes-prg_ram ≡ fields_of-nes.prg_ram
+                }
+                ranges-after-if-a-ge24576 : { nes-prg_ram-length; nes-prg_ram-items; }
+                nes-prg_ram-is : if-a-lt16408.nes-prg_ram ≡ after-if-a-ge24576.nes-prg_ram
+                nes-apu-is : if-a-lt16408.nes-apu ≡ fields_of-nes.apu
+              }
+              ranges-if-a-lt16408 : { nes-prg_ram-length; nes-prg_ram-items; nes-apu-length; nes-apu-items; }
+              nes-prg_ram-is : if-a-eq16404.nes-prg_ram ≡ if-a-lt16408.nes-prg_ram
+              nes-apu-is : if-a-eq16404.nes-apu ≡ if-a-lt16408.nes-apu
+              nes-dma_pending-is : if-a-eq16404.nes-dma_pending ≡ fields_of-nes.dma_pending
+              nes-dma_page-is : if-a-eq16404.nes-dma_page ≡ fields_of-nes.dma_page
+            }
+            ranges-if-a-eq16404 : { nes-prg_ram-length; nes-prg_ram-items; nes-apu-length; nes-apu-items; nes-dma_page; }
+            nes-prg_ram-is : if-a-eq16406.nes-prg_ram ≡ if-a-eq16404.nes-prg_ram
+            nes-apu-is : if-a-eq16406.nes-apu ≡ if-a-eq16404.nes-apu
+            nes-shift1-is : if-a-eq16406.nes-shift1 ≡ fields_of-nes.shift1
+            nes-shift2-is : if-a-eq16406.nes-shift2 ≡ fields_of-nes.shift2
+            nes-strobe-is : if-a-eq16406.nes-strobe ≡ fields_of-nes.strobe
+            nes-dma_pending-is : if-a-eq16406.nes-dma_pending ≡ if-a-eq16404.nes-dma_pending
+            nes-dma_page-is : if-a-eq16406.nes-dma_page ≡ if-a-eq16404.nes-dma_page
+          }
+          ranges-if-a-eq16406 : { nes-prg_ram-length; nes-prg_ram-items; nes-apu-length; nes-apu-items; nes-shift1; nes-shift2; nes-dma_page; }
+          nes-prg_ram-is : if-a-lt16384.nes-prg_ram ≡ if-a-eq16406.nes-prg_ram
+          nes-ppu-is : if-a-lt16384.nes-ppu ≡ fields_of-nes.ppu
+          nes-apu-is : if-a-lt16384.nes-apu ≡ if-a-eq16406.nes-apu
+          nes-shift1-is : if-a-lt16384.nes-shift1 ≡ if-a-eq16406.nes-shift1
+          nes-shift2-is : if-a-lt16384.nes-shift2 ≡ if-a-eq16406.nes-shift2
+          nes-strobe-is : if-a-lt16384.nes-strobe ≡ if-a-eq16406.nes-strobe
+          nes-dma_pending-is : if-a-lt16384.nes-dma_pending ≡ if-a-eq16406.nes-dma_pending
+          nes-dma_page-is : if-a-lt16384.nes-dma_page ≡ if-a-eq16406.nes-dma_page
+        }
+        ranges-if-a-lt16384 : { nes-prg_ram-length; nes-prg_ram-items; nes-apu-length; nes-apu-items; nes-shift1; nes-shift2; nes-dma_page; }
+        nes-ram-is : if-a-lt8192.nes-ram ≡ fields_of-nes.ram
+        nes-prg_ram-is : if-a-lt8192.nes-prg_ram ≡ if-a-lt16384.nes-prg_ram
+        nes-ppu-is : if-a-lt8192.nes-ppu ≡ if-a-lt16384.nes-ppu
+        nes-apu-is : if-a-lt8192.nes-apu ≡ if-a-lt16384.nes-apu
+        nes-shift1-is : if-a-lt8192.nes-shift1 ≡ if-a-lt16384.nes-shift1
+        nes-shift2-is : if-a-lt8192.nes-shift2 ≡ if-a-lt16384.nes-shift2
+        nes-strobe-is : if-a-lt8192.nes-strobe ≡ if-a-lt16384.nes-strobe
+        nes-dma_pending-is : if-a-lt8192.nes-dma_pending ≡ if-a-lt16384.nes-dma_pending
+        nes-dma_page-is : if-a-lt8192.nes-dma_page ≡ if-a-lt16384.nes-dma_page
+      }
+      ranges-if-a-lt8192 : { nes-ram-length; nes-ram-items; nes-prg_ram-length; nes-prg_ram-items; nes-apu-length; nes-apu-items; nes-shift1; nes-shift2; nes-dma_page; }
+      end-nes : args.nes.new ≡ bus-Bus-make-Bus if-a-lt8192.nes-ram if-a-lt8192.nes-prg_ram fields_of-nes.cart if-a-lt8192.nes-ppu if-a-lt8192.nes-apu fields_of-nes.pad1 fields_of-nes.pad2 if-a-lt8192.nes-shift1 if-a-lt8192.nes-shift2 if-a-lt8192.nes-strobe if-a-lt8192.nes-dma_pending if-a-lt8192.nes-dma_page
+    goal returns, line 96 : ⟦nes.new ≡ bus.bus_write nes.old a v⟧ where nes = args.nes, a = args.a, v = args.v
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use bus-bus_write-returns-goal
+      pub bus-bus_write-returns {𝓁} : bus-bus_write-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      bus-bus_write-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 10.387s, Critical Path: 10.11s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

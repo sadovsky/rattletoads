@@ -9,3 +9,21 @@ not stamped when they happened. The increment ran from 12:56:53 to about 13:07 U
 | 2 | about 13:00 (not logged) | //core:nes (`register_read`) | open goal `overflow_add` | The palette byte plus the latch's bits 7-6 could exceed 255, since nothing says the `u8` array holds 6-bit entries. The spec now reads the palette byte mod 64 (writes already store mod 64, so the meaning is the same); spec comment and review line P15 say "6 bits". |
 | 3 | about 13:02 (not logged) | //core:nes_test `ppu_registers` | test failed | My expected $2002 value forgot the latch's bits 4-0 (the $2006 write had set the latch to $3F): $9F, not $80. Test fixed; not a spec defect. |
 | 4 | about 13:04 (not logged) | //harness/nes | compile error | `hex` takes a `u32` width; the new widths array was `usize`. |
+
+## Increment 2: system timing (13:15 to about 13:45 UTC; times not logged per attempt)
+
+| # | Target | Result | Cause and fix |
+|---|---|---|---|
+| 5 | //spec | refused | The generated `base_cycles` list needs `[]` and `◌∷◌` imported. |
+| 6 | //core:nes | compile error | Tests and harnesses built `Bus` without the new `dma_pending`/`dma_page`. |
+| 7 | //core:nes | compile error | A contract named `get_or`, which no core file imports; added the spec helper `base_of`. |
+| 8 | //core:nes | open goals | The two loops (`dots`, `dma_copy`) need invariants (expected); `dot_step` had `u16` overflow goals on `dot + 1`, `scanline + 1`: added the struct invariant `placed` (scanline < 262, dot < 341). |
+| 9 | //core:nes | open goals | `dma_copy`'s `returns` and `with_dma` did not close: with a literal count the tactic unrolls `dma_copy 256` and `dots 1539`. Made `dots` and `dma_copy` `unfoldable` and gave `dma_copy` a count parameter. |
+| 10 | //core:nes | open goals | With `unfoldable`, the loops' init and preserved goals need the defining equations: 4 lemmas (`unfolding`, `refl`) and 4 one-line answers. |
+| 11 | //core:nes | compile error | `refl` not imported. |
+| 12 | //core:nes | type error | `dots (n + 1)` is not definitionally `dot_step (dots n)`; stated the lemmas with `suc n`, which `grind_qf` matches against `done + 1`. |
+| 13 | //core:nes_test | open goals | A test helper wrote into a `Vec` in a loop and lost its length; the test code now goes in RAM, with only the vectors in ROM. |
+| 14 | //core:nes_test | test failed | `vblank_wait` expected the first vblank, but its read landed exactly on the dot before vblank, which suppresses it (the race NESdev describes); the test now checks that case and a phase-shifted one. Not a spec defect. |
+| 15 | //core:nes_test | open goals | The new helper's loop lost a bound; it takes a bool instead. |
+| 16 | blargg ppu_vbl_nmi 05, 06, 08 | failed | NMI came 2 PPU clocks early against the readme's tables. First tried "the NMI output must be high 3 dots in a row": 05, 06, 08 passed but 07 broke (an NMI enabled near the end of vblank must still fire). Final rule: the NMI output stays low during the first two dots of vblank (T4); all four pass. The $2002 "cancel pending" rule became unnecessary and was removed. Taken from test evidence; flagged in the review queue. |
+| 17 | blargg ppu_vbl_nmi 10 | failed #3 | Moved the odd-frame skip decision one dot later (end of the pre-render line, skipping (0, 0)); no change in the output, so reverted to NESdev's literal rule. Left open (T-G). |

@@ -15,3 +15,5 @@ prg-ram-read-offset|/pub fn bus_read/,/^}/ s/nes.prg_ram\[(a - 0x6000) as usize\
 prg-ram-read-only|/pub fn bus_write/,/^}/ s/nes.prg_ram\[(a - 0x6000) as usize\] = v;//
 prg-ram-from-5000|/pub fn bus_read/,/^}/ s/} else if a < 0x6000 {/} else if a < 0x5000 {/
 ppu-read-no-side-effect|/pub fn bus_touch/,/^}/ s/register_touch(\&mut nes.ppu, \&nes.cart, a % 8);//
+dma-not-requested|/pub fn bus_write/,/^}/ s/nes.dma_pending = true;//
+dma-wrong-page|/pub fn bus_write/,/^}/ s/nes.dma_page = v;/nes.dma_page = v \/ 2;/

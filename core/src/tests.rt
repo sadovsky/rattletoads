@@ -392,7 +392,7 @@ fn nes_bus() -> Memory {
             pad2: 0,
             shift1: 0,
             shift2: 0,
-            strobe: false,
+            strobe: false, dma_pending: false, dma_page: 0,
         }),
         Err(_) => Memory::Flat([0u8; 65536]),
     }
@@ -517,4 +517,106 @@ fn ppu_registers() {
     write(&mut memory, 0x2001, 0x5A);
     check(load(&mut memory, 0x2000) == 0x5A && load(&mut memory, 0x3FFD) == 0x5A);
     check(load(&mut memory, 0x2002) == 0x1A);
+}
+
+/// An NES bus whose reset vector is $0200 and NMI vector $0210, with `code` written to RAM at $0200;
+/// the PPU starts at power-up state.
+fn nes_program(code: [u8; 24]) -> Memory {
+    let mut rom = image(1, 1, 0, 0, 16 + 16384 + 8192);
+    rom[16 + 0x3FFA] = 0x10; // NMI vector $0210
+    rom[16 + 0x3FFB] = 0x02;
+    rom[16 + 0x3FFC] = 0x00; // reset vector $0200
+    rom[16 + 0x3FFD] = 0x02;
+    let mut memory = match parse(rom) {
+        Ok(cart) => Memory::Nes(Bus {
+            ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
+            pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0,
+        }),
+        Err(_) => Memory::Flat([0u8; 65536]),
+    };
+    let mut k: u16 = 0;
+    while k < 24 {
+        write(&mut memory, 0x200 + k, code[k as usize]);
+        k += 1;
+    }
+    memory
+}
+
+/// Runs `tick` until the cycle count reaches `until` or an opcode stops it; true if it stopped.
+fn ticks(cpu: &mut Cpu, memory: &mut Memory, until: u64) -> bool {
+    while cpu.cycles < until {
+        check(cpu.cycles < 1 << 40);
+        if !tick(cpu, memory) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Runs `BIT $2002; BPL` (at $0200, after a NOP if `nop`) until it sees vblank; returns the cycles.
+fn vblank_loop(nop: bool) -> u64 {
+    let mut code = [0u8; 24];
+    let k: usize = if nop { 1 } else { 0 };
+    code[0] = 0xEA;
+    code[k] = 0x2C; code[k + 1] = 0x02; code[k + 2] = 0x20; code[k + 3] = 0x10; code[k + 4] = 0xFB;
+    code[k + 5] = 0x02;
+    let (mut cpu, mut memory) = power_on(nes_program(code));
+    check(ticks(&mut cpu, &mut memory, 100_000));
+    match &memory {
+        Memory::Nes(bus) => check(bus.ppu.scanline == 241 && bus.ppu.status / 128 == 0),
+        Memory::Flat(_) => check(false),
+    }
+    cpu.cycles
+}
+
+#[test]
+fn vblank_wait() {
+    // Vblank is set at dot 241 * 341 + 1 = 82,182 (cycle 7 + 27,394) and a frame later at 171,524
+    // (cycle 7 + 57,174.7). One pass of the loop is 21 dots and its read comes 9 dots in, so without
+    // a NOP a read falls exactly on 82,173 = 21 * 3913 + 9 - 9: the dot before vblank. That read
+    // stops the flag for this frame, and the loop waits for the next one (the race NESdev describes).
+    let missed = vblank_loop(false);
+    check(missed > 57_181 && missed < 57_181 + 16);
+    // One NOP shifts the reads by 6 dots; the first vblank is seen.
+    let seen = vblank_loop(true);
+    check(seen > 27_401 && seen < 27_401 + 16);
+}
+
+#[test]
+fn nmi_each_frame() {
+    // $0200: LDA #$80; STA $2000; JMP $0205.  $0210 (NMI): INX; RTI.
+    let mut code = [0u8; 24];
+    code[0] = 0xA9; code[1] = 0x80; code[2] = 0x8D; code[3] = 0x00; code[4] = 0x20;
+    code[5] = 0x4C; code[6] = 0x05; code[7] = 0x02;
+    code[16] = 0xE8; code[17] = 0x40;
+    let (mut cpu, mut memory) = power_on(nes_program(code));
+    check(!ticks(&mut cpu, &mut memory, 27_390));
+    check(cpu.x == 0);
+    check(!ticks(&mut cpu, &mut memory, 27_420));
+    check(cpu.x == 1); // the first NMI, at the first vblank
+    // A frame is 262 * 341 dots = 29,780 2/3 cycles (rendering is off, so no odd-frame skip).
+    check(!ticks(&mut cpu, &mut memory, 27_390 + 29_781));
+    check(cpu.x == 1);
+    check(!ticks(&mut cpu, &mut memory, 27_420 + 29_781));
+    check(cpu.x == 2);
+}
+
+#[test]
+fn oam_dma() {
+    // $0200: LDA #$03; STA $4014; then $02 stops (DMA from page 3).
+    let mut code = [0u8; 24];
+    code[0] = 0xA9; code[1] = 0x03; code[2] = 0x8D; code[3] = 0x14; code[4] = 0x40; code[5] = 0x02;
+    let (mut cpu, mut memory) = power_on(nes_program(code));
+    let mut a: u16 = 0;
+    while a < 256 {
+        write(&mut memory, 0x300 + a, (255 - a) as u8);
+        a += 1;
+    }
+    check(ticks(&mut cpu, &mut memory, 10_000));
+    // 7 (reset) + 2 (LDA) + 4 (STA) = 13, odd, so the DMA takes 514 cycles.
+    check(cpu.cycles == 13 + 514 && cpu.pc == 0x0205);
+    match &memory {
+        Memory::Nes(bus) => check(bus.ppu.oam[0] == 255 && bus.ppu.oam[255] == 0 && !bus.dma_pending),
+        Memory::Flat(_) => check(false),
+    }
 }

@@ -3,9 +3,10 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌^◌, ◌<◌, ◌≤◌
 from std.Path use ◌≡◌
-from Rattle.nes.crate.given use system-run-given
+from Rattle.nes.crate.given use system-run-given, timing-dots-given, timing-dma_copy-given
 from Rattle.hardware.specs.Cpu use machine
 from Rattle.hardware.specs.System use run, shifted
+from Rattle.hardware.specs.Timing use dots, dma_copy
 
 -- `run`'s loop: the whole run is the part done so far followed by the run of what is left, and the
 -- cycle counter stays far enough below 2^63 for the steps that are left.
@@ -17,4 +18,18 @@ system-run = record {
     × (now.done ≤ now.limit)
     × (now.cpu.old.cycles + 7 * (now.limit - now.done) < 2 ^ 63);
   loop-done-measure = λ now. now.limit - now.done;
+}
+
+-- `dots`' loop: the PPU so far is the spec's `dots` of the count done.
+abbrev pub timing-dots {𝓁} : timing-dots-given {𝓁, _}
+timing-dots = record {
+  loop-done = λ now. (now.ppu.old ≡ dots now.done now.args.ppu.old) × (now.done ≤ now.n);
+  loop-done-measure = λ now. now.n - now.done;
+}
+
+-- `dma_copy`'s loop: the bus so far is the spec's `dma_copy` of the bytes copied.
+abbrev pub timing-dma_copy {𝓁} : timing-dma_copy-given {𝓁, _}
+timing-dma_copy = record {
+  loop-i = λ now. (now.nes.old ≡ dma_copy now.i now.args.nes.old) × (now.i ≤ now.n);
+  loop-i-measure = λ now. now.n - now.i;
 }
