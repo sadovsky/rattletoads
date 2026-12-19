@@ -1,0 +1,84 @@
+//! `nes_frames ROM FRAMES OUT` runs an NROM image from power-on with no input on the proved system step
+//! `tick` and, at each of the first FRAMES frame boundaries, appends to OUT the frame buffer (61,440
+//! NES colour bytes, row by row) and the 2,048 bytes of CPU RAM. A frame boundary is the first
+//! instruction boundary at which the PPU has reached scanline 241 (the start of vblank) since the last
+//! one. Prints one line with the frame count and CPU cycles. I/O glue only.
+
+#![targets("x86_64-linux")]
+
+use nes::{parse, power_on, ppu_power_on, read, tick, Bus, Memory};
+use std::fs;
+use std::io::{self, Write};
+use std::process::ExitCode;
+
+#[unconfined]
+fn main() -> ExitCode {
+    let Ok(mut arguments) = std::env::try_args() else {
+        fail("error: can't read the arguments as UTF-8");
+        return ExitCode::FAILURE;
+    };
+    arguments.next();
+    let words: Vec<String> = arguments.collect();
+    if words.len() < 3 {
+        fail("usage: nes_frames ROM FRAMES OUT");
+        return ExitCode::FAILURE;
+    }
+    let frames: u64 = match words[1].parse::<u64>() {
+        Ok(n) => n,
+        Err(_) => {
+            fail("error: FRAMES is not a number");
+            return ExitCode::FAILURE;
+        }
+    };
+    let Ok(rom) = fs::read(&words[0]) else {
+        fail("error: can't read the ROM");
+        return ExitCode::FAILURE;
+    };
+    let cart = match parse(rom) {
+        Ok(cart) => cart,
+        Err(_) => {
+            fail("error: rejected by the iNES parser");
+            return ExitCode::FAILURE;
+        }
+    };
+    let bus = Bus {
+        ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
+        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0,
+    };
+    let (mut cpu, mut memory) = power_on(Memory::Nes(bus));
+    let mut out: Vec<u8> = Vec::new();
+    let mut done: u64 = 0;
+    let mut was_visible = true;
+    let mut stopped = false;
+    while done < frames && cpu.cycles < 1 << 61 {
+        if !tick(&mut cpu, &mut memory) {
+            stopped = true;
+            break;
+        }
+        if let Memory::Nes(bus) = &memory {
+            let visible = bus.ppu.scanline < 241;
+            if was_visible && !visible {
+                out.extend_from_slice(&bus.ppu.frame);
+                let mut a: u16 = 0;
+                while a < 2048 {
+                    out.push(read(&memory, a));
+                    a += 1;
+                }
+                done += 1;
+            }
+            was_visible = visible;
+        }
+    }
+    if fs::write(&words[2], &out).is_err() {
+        fail("error: can't write OUT");
+        return ExitCode::FAILURE;
+    }
+    let line = format!("frames {} cycles {}{}\n", done, cpu.cycles, if stopped { " (stopped: unknown opcode)" } else { "" });
+    let _ = io::stdout().write_all(line.as_bytes());
+    ExitCode::SUCCESS
+}
+
+#[unconfined]
+fn fail(text: &str) {
+    let _ = io::stderr().write_all(format!("{text}\n").as_bytes());
+}
