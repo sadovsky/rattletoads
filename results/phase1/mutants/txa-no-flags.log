@@ -2,9 +2,9 @@ INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
 ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `txa` has goals that its tactic doesn't prove
-  --> core/src/lib.rt:76:1
+  --> core/src/lib.rt:78:1
    |
-76 | pub fn txa(cpu: &mut Cpu)
+78 | pub fn txa(cpu: &mut Cpu)
    | ^
       this-call : ThisCall
       args : { cpu : MutValue Cpu-Value; }
@@ -14,7 +14,7 @@ error: `txa` has goals that its tactic doesn't prove
       borrow-finish : { new : Cpu-Value; }
       finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = Cpu-make-Cpu fields_of-cpu.x fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-finish.new; }, size = 1, taken = 2; }; }
       end-cpu : args.cpu.new ≡ borrow-finish.new
-    goal returns, line 82 : ⟦cpu.new ≡ transfer.txa cpu.old⟧ where cpu = args.cpu
+    goal returns, line 84 : ⟦cpu.new ≡ transfer.txa cpu.old⟧ where cpu = args.cpu
       -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
       -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.txa-ensures-as-written {𝓁} record {} known.this-call known.args.cpu record {}`, at `known.args.cpu.old.c`
       -- = `std.Bool.false`, `known.args.cpu.old.i` = `std.Bool.false`, `known.args.cpu.old.d` = `std.Bool.true`, `known.args.cpu.old.v` = `std.Bool.false`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.pc 1) 65536`
@@ -30,6 +30,6 @@ error: `txa` has goals that its tactic doesn't prove
 found 1 error
 Target //core:nes failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 5.538s, Critical Path: 4.82s
+INFO: Elapsed time: 2.933s, Critical Path: 2.68s
 INFO: 8 processes: 2 internal, 6 linux-sandbox.
 ERROR: Build did NOT complete successfully

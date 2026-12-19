@@ -1,0 +1,30 @@
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `ldy_zpx` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:413:1
+    |
+413 | pub fn ldy_zpx(cpu: &mut Cpu, memory: &Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue (List ℕ); }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      ranges : { memory-length : length args.memory.now ≡ 65536; memory-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.memory.now; }
+      zero_page_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = args.memory, result = zero_page_x-address.result; }; range : zero_page_x-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = args.memory, address = zero_page_x-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      load_y : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish (hw.with_zn (record cpu.old { y = value }) value) size taken⟧ where cpu = args.cpu, value = read-value.result, size = 3, taken = 4; }; }
+    goal returns, line 419 : ⟦cpu.new ≡ load.ldy modes.zero_page_x cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use ldy_zpx-returns-goal
+      pub ldy_zpx-returns {𝓁} : ldy_zpx-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      ldy_zpx-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.279s, Critical Path: 3.01s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,19 @@
+-- LDA, LDX and LDY: load the operand into the register and set Z and N from it. The modes that each
+-- has are chosen by the decoder (spec/opcodes.csv): LDA has eight, LDX and LDY five each.
+-- AWAITING HUMAN REVIEW (docs/review-queue.md).
+
+from RattleGenerated.Prelude use List, ℕ
+from Rattle.hardware.specs.Cpu use Cpu, finish, with_zn
+from Rattle.hardware.specs.Modes use Mode, fetch, read_taken, size
+
+abbrev pub lda : Mode → Cpu → List ℕ → Cpu
+lda mode cpu memory = finish (with_zn (record cpu { a = fetch mode cpu memory }) (fetch mode cpu memory))
+  (size mode) (read_taken mode cpu memory)
+
+abbrev pub ldx : Mode → Cpu → List ℕ → Cpu
+ldx mode cpu memory = finish (with_zn (record cpu { x = fetch mode cpu memory }) (fetch mode cpu memory))
+  (size mode) (read_taken mode cpu memory)
+
+abbrev pub ldy : Mode → Cpu → List ℕ → Cpu
+ldy mode cpu memory = finish (with_zn (record cpu { y = fetch mode cpu memory }) (fetch mode cpu memory))
+  (size mode) (read_taken mode cpu memory)

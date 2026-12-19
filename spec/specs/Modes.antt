@@ -1,0 +1,87 @@
+-- The addressing modes that read an operand, as the MCS6500 manual and the NESdev wiki ("CPU
+-- addressing modes") describe them. AWAITING HUMAN REVIEW (docs/review-queue.md).
+--
+-- - Zero page indexing wraps within page 0: (base + X) mod 256.
+-- - The pointer of (zp,X) and (zp),Y is read from page 0, and its high byte comes from (p + 1) mod 256.
+-- - Absolute indexing adds the index to the 16-bit base, mod 65536. A read that crosses a page, that
+--   is whose low byte + index ≥ 256, takes one more cycle; `crosses` says when.
+-- - Immediate reads the byte after the opcode, so its "address" is PC + 1.
+-- Indirect JMP and relative branches are not here; they come with those instructions.
+
+from RattleGenerated.Prelude use Bool, List, cond, false, leb, ℕ, ◌%◌, ◌*◌, ◌+◌
+from Rattle.hardware.specs.Cpu use Cpu, byte_at, operand
+
+pub data Mode : Type 0 where
+  immediate : Mode
+  zero_page : Mode
+  zero_page_x : Mode
+  zero_page_y : Mode
+  absolute : Mode
+  absolute_x : Mode
+  absolute_y : Mode
+  indirect_x : Mode
+  indirect_y : Mode
+
+-- Two bytes, low first, as one 16-bit number.
+abbrev pub word : ℕ → ℕ → ℕ
+word low high = low + 256 * high
+
+-- The 16-bit pointer stored at p in page 0: its high byte wraps to the start of page 0.
+abbrev pub pointer_at : List ℕ → ℕ → ℕ
+pointer_at memory p = word (byte_at memory p) (byte_at memory ((p + 1) % 256))
+
+-- The bytes of an instruction in each mode, with the opcode.
+abbrev pub size : Mode → ℕ
+size immediate = 2
+size zero_page = 2
+size zero_page_x = 2
+size zero_page_y = 2
+size absolute = 3
+size absolute_x = 3
+size absolute_y = 3
+size indirect_x = 2
+size indirect_y = 2
+
+-- The address that the instruction reads.
+abbrev pub address : Mode → Cpu → List ℕ → ℕ
+address immediate cpu memory = (cpu.pc + 1) % 65536
+address zero_page cpu memory = operand cpu memory 1
+address zero_page_x cpu memory = (operand cpu memory 1 + cpu.x) % 256
+address zero_page_y cpu memory = (operand cpu memory 1 + cpu.y) % 256
+address absolute cpu memory = word (operand cpu memory 1) (operand cpu memory 2)
+address absolute_x cpu memory = (word (operand cpu memory 1) (operand cpu memory 2) + cpu.x) % 65536
+address absolute_y cpu memory = (word (operand cpu memory 1) (operand cpu memory 2) + cpu.y) % 65536
+address indirect_x cpu memory = pointer_at memory ((operand cpu memory 1 + cpu.x) % 256)
+address indirect_y cpu memory = (pointer_at memory (operand cpu memory 1) + cpu.y) % 65536
+
+-- Whether indexing carried into the high byte of the address.
+abbrev pub crosses : Mode → Cpu → List ℕ → Bool
+crosses immediate cpu memory = false
+crosses zero_page cpu memory = false
+crosses zero_page_x cpu memory = false
+crosses zero_page_y cpu memory = false
+crosses absolute cpu memory = false
+crosses absolute_x cpu memory = leb 256 (operand cpu memory 1 + cpu.x)
+crosses absolute_y cpu memory = leb 256 (operand cpu memory 1 + cpu.y)
+crosses indirect_x cpu memory = false
+crosses indirect_y cpu memory = leb 256 (byte_at memory (operand cpu memory 1) + cpu.y)
+
+-- The operand that the instruction reads.
+abbrev pub fetch : Mode → Cpu → List ℕ → ℕ
+fetch mode cpu memory = byte_at memory (address mode cpu memory)
+
+-- Cycles of an instruction that only reads its operand (LDA, ADC, CMP, ...), before a page cross.
+abbrev pub read_cycles : Mode → ℕ
+read_cycles immediate = 2
+read_cycles zero_page = 3
+read_cycles zero_page_x = 4
+read_cycles zero_page_y = 4
+read_cycles absolute = 4
+read_cycles absolute_x = 4
+read_cycles absolute_y = 4
+read_cycles indirect_x = 6
+read_cycles indirect_y = 5
+
+-- With the page-cross cycle.
+abbrev pub read_taken : Mode → Cpu → List ℕ → ℕ
+read_taken mode cpu memory = read_cycles mode + cond (crosses mode cpu memory) 1 0

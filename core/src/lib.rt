@@ -8,6 +8,8 @@ use core::marker::Model;
 ghost { from Rattle.hardware.specs.Cpu use Cpu as SpecCpu };
 ghost { use Rattle.hardware.specs.Cpu as hw };
 ghost { use Rattle.hardware.specs.Transfer as transfer };
+ghost { use Rattle.hardware.specs.Modes as modes };
+ghost { use Rattle.hardware.specs.Load as load };
 
 #[derive(Clone, Copy)]
 pub struct Cpu {
@@ -109,4 +111,330 @@ pub fn txs(cpu: &mut Cpu)
 {
     cpu.s = cpu.x;
     finish(cpu, 1, 2);
+}
+
+// Memory and operands.
+
+/// The 64 KiB that the CPU addresses.
+pub type Memory = [u8; 65536];
+
+#[total]
+fn read(memory: &Memory, address: u16) -> u8
+    ensures { result ≡ hw.byte_at memory.now address }
+{
+    memory[address as usize]
+}
+
+/// The k-th byte after the opcode.
+#[total]
+fn operand(cpu: &Cpu, memory: &Memory, k: u16) -> u8
+    ensures { result ≡ hw.operand cpu.now memory.now k }
+{
+    read(memory, cpu.pc.wrapping_add(k))
+}
+
+#[total]
+fn word(low: u8, high: u8) -> u16
+    ensures { result ≡ modes.word low high }
+{
+    (low as u16) + (high as u16) * 256
+}
+
+/// The pointer stored in page 0 at p.
+#[total]
+fn pointer_at(memory: &Memory, p: u8) -> u16
+    ensures { result ≡ modes.pointer_at memory.now p }
+{
+    word(read(memory, p as u16), read(memory, p.wrapping_add(1) as u16))
+}
+
+// Addressing modes: each gives the address that the instruction reads and whether indexing crossed a page.
+
+#[total]
+fn immediate(cpu: &Cpu, memory: &Memory) -> u16
+    ensures { result ≡ modes.address modes.immediate cpu.now memory.now }
+{
+    cpu.pc.wrapping_add(1)
+}
+
+#[total]
+fn zero_page(cpu: &Cpu, memory: &Memory) -> u16
+    ensures { result ≡ modes.address modes.zero_page cpu.now memory.now }
+{
+    operand(cpu, memory, 1) as u16
+}
+
+#[total]
+fn zero_page_x(cpu: &Cpu, memory: &Memory) -> u16
+    ensures { result ≡ modes.address modes.zero_page_x cpu.now memory.now }
+{
+    operand(cpu, memory, 1).wrapping_add(cpu.x) as u16
+}
+
+#[total]
+fn zero_page_y(cpu: &Cpu, memory: &Memory) -> u16
+    ensures { result ≡ modes.address modes.zero_page_y cpu.now memory.now }
+{
+    operand(cpu, memory, 1).wrapping_add(cpu.y) as u16
+}
+
+#[total]
+fn absolute(cpu: &Cpu, memory: &Memory) -> u16
+    ensures { result ≡ modes.address modes.absolute cpu.now memory.now }
+{
+    word(operand(cpu, memory, 1), operand(cpu, memory, 2))
+}
+
+/// Absolute plus an index, with whether the low byte carried.
+#[total]
+fn absolute_indexed(cpu: &Cpu, memory: &Memory, index: u8) -> (u16, bool)
+    ensures address { result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536 }
+    ensures crossed { result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index) }
+{
+    let low = operand(cpu, memory, 1);
+    let base = word(low, operand(cpu, memory, 2));
+    (base.wrapping_add(index as u16), (low as u16) + (index as u16) >= 256)
+}
+
+#[total]
+fn indirect_x(cpu: &Cpu, memory: &Memory) -> u16
+    ensures { result ≡ modes.address modes.indirect_x cpu.now memory.now }
+{
+    pointer_at(memory, operand(cpu, memory, 1).wrapping_add(cpu.x))
+}
+
+/// (zp),Y, with whether adding Y carried.
+#[total]
+fn indirect_y(cpu: &Cpu, memory: &Memory) -> (u16, bool)
+    ensures address { result.0 ≡ modes.address modes.indirect_y cpu.now memory.now }
+    ensures crossed { result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now }
+{
+    let p = operand(cpu, memory, 1);
+    let low = read(memory, p as u16);
+    let base = pointer_at(memory, p);
+    (base.wrapping_add(cpu.y as u16), (low as u16) + (cpu.y as u16) >= 256)
+}
+
+// The loads. Each opcode has its own function, which the decoder will call.
+
+#[total]
+fn load_a(cpu: &mut Cpu, value: u8, size: u16, taken: u64)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    requires { taken < 8 }
+    ensures { cpu.new ≡ hw.finish (hw.with_zn (record cpu.old { a = value }) value) size taken }
+{
+    cpu.a = value;
+    set_zn(cpu, value);
+    finish(cpu, size, taken);
+}
+
+#[total]
+fn load_x(cpu: &mut Cpu, value: u8, size: u16, taken: u64)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    requires { taken < 8 }
+    ensures { cpu.new ≡ hw.finish (hw.with_zn (record cpu.old { x = value }) value) size taken }
+{
+    cpu.x = value;
+    set_zn(cpu, value);
+    finish(cpu, size, taken);
+}
+
+#[total]
+fn load_y(cpu: &mut Cpu, value: u8, size: u16, taken: u64)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    requires { taken < 8 }
+    ensures { cpu.new ≡ hw.finish (hw.with_zn (record cpu.old { y = value }) value) size taken }
+{
+    cpu.y = value;
+    set_zn(cpu, value);
+    finish(cpu, size, taken);
+}
+
+/// One more cycle when indexing crossed a page.
+#[total]
+fn plus_cross(base: u64, crossed: bool) -> u64
+    requires { base < 7 }
+    ensures { result ≡ base + cond crossed 1 0 }
+{
+    if crossed { base + 1 } else { base }
+}
+
+#[total]
+pub fn lda_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.lda modes.immediate cpu.old memory.now }
+{
+    let address = immediate(cpu, memory);
+    let value = read(memory, address);
+    load_a(cpu, value, 2, 2);
+}
+
+#[total]
+pub fn lda_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.lda modes.zero_page cpu.old memory.now }
+{
+    let address = zero_page(cpu, memory);
+    let value = read(memory, address);
+    load_a(cpu, value, 2, 3);
+}
+
+#[total]
+pub fn lda_zpx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.lda modes.zero_page_x cpu.old memory.now }
+{
+    let address = zero_page_x(cpu, memory);
+    let value = read(memory, address);
+    load_a(cpu, value, 2, 4);
+}
+
+#[total]
+pub fn lda_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.lda modes.absolute cpu.old memory.now }
+{
+    let address = absolute(cpu, memory);
+    let value = read(memory, address);
+    load_a(cpu, value, 3, 4);
+}
+
+#[total]
+pub fn lda_abx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.lda modes.absolute_x cpu.old memory.now }
+{
+    let (address, crossed) = absolute_indexed(cpu, memory, cpu.x);
+    let value = read(memory, address);
+    load_a(cpu, value, 3, plus_cross(4, crossed));
+}
+
+#[total]
+pub fn lda_aby(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.lda modes.absolute_y cpu.old memory.now }
+{
+    let (address, crossed) = absolute_indexed(cpu, memory, cpu.y);
+    let value = read(memory, address);
+    load_a(cpu, value, 3, plus_cross(4, crossed));
+}
+
+#[total]
+pub fn lda_izx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.lda modes.indirect_x cpu.old memory.now }
+{
+    let address = indirect_x(cpu, memory);
+    let value = read(memory, address);
+    load_a(cpu, value, 2, 6);
+}
+
+#[total]
+pub fn lda_izy(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.lda modes.indirect_y cpu.old memory.now }
+{
+    let (address, crossed) = indirect_y(cpu, memory);
+    let value = read(memory, address);
+    load_a(cpu, value, 2, plus_cross(5, crossed));
+}
+
+#[total]
+pub fn ldx_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.ldx modes.immediate cpu.old memory.now }
+{
+    let address = immediate(cpu, memory);
+    let value = read(memory, address);
+    load_x(cpu, value, 2, 2);
+}
+
+#[total]
+pub fn ldx_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.ldx modes.zero_page cpu.old memory.now }
+{
+    let address = zero_page(cpu, memory);
+    let value = read(memory, address);
+    load_x(cpu, value, 2, 3);
+}
+
+#[total]
+pub fn ldx_zpy(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.ldx modes.zero_page_y cpu.old memory.now }
+{
+    let address = zero_page_y(cpu, memory);
+    let value = read(memory, address);
+    load_x(cpu, value, 2, 4);
+}
+
+#[total]
+pub fn ldx_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.ldx modes.absolute cpu.old memory.now }
+{
+    let address = absolute(cpu, memory);
+    let value = read(memory, address);
+    load_x(cpu, value, 3, 4);
+}
+
+#[total]
+pub fn ldx_aby(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.ldx modes.absolute_y cpu.old memory.now }
+{
+    let (address, crossed) = absolute_indexed(cpu, memory, cpu.y);
+    let value = read(memory, address);
+    load_x(cpu, value, 3, plus_cross(4, crossed));
+}
+
+#[total]
+pub fn ldy_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.ldy modes.immediate cpu.old memory.now }
+{
+    let address = immediate(cpu, memory);
+    let value = read(memory, address);
+    load_y(cpu, value, 2, 2);
+}
+
+#[total]
+pub fn ldy_zp(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.ldy modes.zero_page cpu.old memory.now }
+{
+    let address = zero_page(cpu, memory);
+    let value = read(memory, address);
+    load_y(cpu, value, 2, 3);
+}
+
+#[total]
+pub fn ldy_zpx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.ldy modes.zero_page_x cpu.old memory.now }
+{
+    let address = zero_page_x(cpu, memory);
+    let value = read(memory, address);
+    load_y(cpu, value, 2, 4);
+}
+
+#[total]
+pub fn ldy_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.ldy modes.absolute cpu.old memory.now }
+{
+    let address = absolute(cpu, memory);
+    let value = read(memory, address);
+    load_y(cpu, value, 3, 4);
+}
+
+#[total]
+pub fn ldy_abx(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ load.ldy modes.absolute_x cpu.old memory.now }
+{
+    let (address, crossed) = absolute_indexed(cpu, memory, cpu.x);
+    let value = read(memory, address);
+    load_y(cpu, value, 3, plus_cross(4, crossed));
 }

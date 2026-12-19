@@ -1,6 +1,8 @@
 -- The independent specification of the NES hardware. AWAITING HUMAN REVIEW (docs/review-queue.md).
+-- Contracts import from the defining files (Rattle.hardware.specs.Cpu and so on), since a `pub from
+-- .. use *` here does not carry records across crates.
 
 pub mod Cpu
 pub mod Transfer
-pub from Cpu use *
-pub from Transfer use *
+pub mod Modes
+pub mod Load
