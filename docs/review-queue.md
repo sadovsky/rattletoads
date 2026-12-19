@@ -46,6 +46,8 @@ with the reviewer's name and date.
 | `Stack.antt` | `pha`, `php`, `pla`, `plp` | 3, 3, 4, 4 cycles; PLA sets Z, N. |
 | `Stack.antt` | `jsr_pushed`, `jsr`, `rts` | JSR pushes PC+2 high then low, 6 cycles; high operand byte read after the pushes (6502 cycle order). RTS pulls low, high, PC = that + 1, 6 cycles. |
 | `Stack.antt` | `entered`, `brk`, `rti` | BRK pushes PC+2 and P with B, sets I, PC = word at $FFFE, 7 cycles. RTI pulls P, then PC low, high, no +1, 6 cycles. |
+| `Stack.antt` | `nmi`, `irq` | NMI: push PC (high, low) and P with B = 0, set I, PC = word at $FFFA, 7 cycles. IRQ: nothing while I is set, else the same with $FFFE. |
+| `Stack.antt` | `reset` | S − 3 with no writes, I set, PC = word at $FFFC, 7 cycles; other registers unchanged. |
 
 ### Modeling choices and trusted assumptions
 
@@ -58,6 +60,7 @@ with the reviewer's name and date.
 | `core/src/lib.rt` | The `Model` of `Cpu` maps each field to the spec field of the same name. It is part of what the contracts mean, so it should be read with the spec. |
 | `spec/specs/Modify.antt` | Read-modify-write instructions write once (the new byte). The 6502 first writes the old byte back; with plain memory the final state is the same. Revisit with memory-mapped registers, where the extra write is visible. |
 | `spec/specs/Arith.antt` | The D flag is stored but has no effect: the 2A03 has no decimal mode. |
+| `spec/specs/Stack.antt` | The entries are separate functions; when the CPU takes them (interrupt lines, sampling on the last cycle, NMI edge detection, BRK/NMI hijacking) is not modeled yet. |
 
 ## Reviewed
 

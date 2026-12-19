@@ -100,3 +100,6 @@
   input, but only against our spec, which still awaits human review.
 - Next: the NMI, IRQ and reset entries (`Stack.entered` already gives the push sequence), then
   decide with the lead whether unofficial opcodes belong in Phase 1.
+- **Later:** the NMI, IRQ and reset entries are proved (`core::nmi`, `irq`, `reset`, reusing BRK's
+  push sequence), with 5 mutants refused and a run-time test. When the CPU takes them is left to the
+  bus work in Phase 2.

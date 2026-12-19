@@ -10,7 +10,7 @@
 > **Status: Phase 1, the CPU.** All 151 documented 6502 opcodes are proved: the compiled `step` meets
 > the spec in `spec/`, which still **awaits human review**. As an independent check, that step runs
 > nestest's 5,003 official-opcode instructions in step with nestest.log (PC, A, X, Y, P, S and cycles all
-> agree). Interrupts, reset, the bus, PPU and APU are not written yet, so the tagline is the goal, not
+> agree). When interrupts fire, the bus, PPU and APU are not written yet, so the tagline is the goal, not
 > the current state. See [the verification matrix](docs/verification-matrix.md).
 
 Rattletoads asks whether an AI coding agent can implement, verify and optimize an emulator against an
@@ -164,7 +164,7 @@ flowchart LR
 | Phase | State |
 |---|---|
 | 0. Toolchain feasibility | Compiler bootstrapped (4 h 43 min, largest process 7.3 GiB, on 16 shared cores). Probe crate **proved** by `bazel build //phase0`; broken variants are refused. Upstream's `cat` rechecked with AnTT alone. |
-| 1. Verified 2A03 CPU | All 151 documented opcodes, with decode and step: **proved** (a few short handwritten proofs for bit tricks), 104 mutants refused, run-time tests pass. Differential check against nestest.log: all 5,004 states agree. Spec awaiting human review. NMI/IRQ/reset entry to go. |
+| 1. Verified 2A03 CPU | All 151 documented opcodes, with decode and step: **proved** (a few short handwritten proofs for bit tricks), 104 mutants refused, run-time tests pass. Differential check against nestest.log: all 5,004 states agree. NMI, IRQ and reset entries proved too. Spec awaiting human review. |
 | 2–5 | Not started. |
 
 ## What is here

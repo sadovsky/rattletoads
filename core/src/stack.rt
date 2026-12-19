@@ -173,3 +173,39 @@ pub fn rti(cpu: &mut Cpu, memory: &Memory)
     cpu.pc = word(low, high);
     cpu.cycles = cpu.cycles + 6;
 }
+
+/// The NMI entry, taken between instructions.
+#[total]
+pub fn nmi(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (stack.nmi cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (stack.nmi cpu.old memory.old).memory }
+{
+    let back = cpu.pc;
+    enter(cpu, memory, back, false, 0xFFFA);
+}
+
+/// The IRQ entry, taken between instructions unless I is set.
+#[total]
+pub fn irq(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (stack.irq cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (stack.irq cpu.old memory.old).memory }
+{
+    if !cpu.i {
+        let back = cpu.pc;
+        enter(cpu, memory, back, false, 0xFFFE);
+    }
+}
+
+/// The reset entry: S drops by 3 without writes, I is set, PC comes from $FFFC.
+#[total]
+pub fn reset(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ stack.reset cpu.old memory.now }
+{
+    cpu.s = cpu.s.wrapping_sub(3);
+    cpu.i = true;
+    cpu.pc = word(read(memory, 0xFFFC), read(memory, 0xFFFD));
+    cpu.cycles = cpu.cycles + 7;
+}

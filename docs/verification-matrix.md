@@ -18,7 +18,8 @@ archived under `results/`. Nothing else counts. Last updated 2026-12-19 (second 
 | CPU: CLC SEC CLI SEI CLV CLD SED, NOP, 8 branches, JMP abs and (ind) | `spec/specs/Flow.antt`, **awaiting human review** | `core/src/flow.rt` | **Proved** 2026-12-19 by the default tactic, no handwritten proof | 7 mutants refused; run-time test `branches_and_jumps` (backward page-crossing branch, not taken, taken, JMP ($30FF) wrap) | — |
 | CPU: PHA PLA PHP PLP, JSR RTS, BRK RTI | `spec/specs/Stack.antt`, **awaiting human review** | `core/src/stack.rt` | **Proved** 2026-12-19 by the default tactic | 12 mutants refused; run-time test `stack_and_calls` (JSR, PHP, PLA, RTS, BRK, RTI) | Interrupt and reset entry not yet wired in |
 | CPU: differential check against nestest (automation mode, $C000) | nestest.log (independent of our spec) | `harness/nestest/` (unproved I/O glue) calling the proved `step` | Not a proof | **All 5,004 states agree** (PC A X Y P S CYC) up to the first unofficial opcode; nestest's $02/$03 = 00; opcodes.csv agrees with the 149 official opcodes the log runs (BRK, CLI not run) — `results/phase1/nestest/compare.txt` | Unofficial opcodes not supported |
-| CPU: interrupts (NMI, IRQ) and reset entry | — | — | Not started | — | — |
+| CPU: NMI, IRQ and reset entries (`nmi`, `irq`, `reset`; called between instructions) | `Stack.antt` `nmi`, `irq`, `reset`, **awaiting human review** | `core/src/stack.rt` | **Proved** 2026-12-19 by the default tactic | 5 mutants refused; run-time test `interrupts_and_reset` | When they are taken (interrupt lines, polling, NMI edge) is Phase 2; power-on state not specified |
+| CPU: unofficial opcodes | — | — | Not started (decision pending) | nestest log lines 5004–8991 | — |
 | Bus, RAM, NROM | Not started | Not started | None | None | — |
 | Interrupts | Not started | Not started | None | None | — |
 | PPU, APU, input | Not started | Not started | None | None | — |

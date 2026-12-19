@@ -11,7 +11,7 @@ fn check(condition: bool)
     }
 }
 
-fn reset() -> Cpu
+fn fresh() -> Cpu
     ensures { result.cycles ≡ 0 }
 {
     Cpu { a: 0, x: 0, y: 0, s: 0xFD, pc: 0, c: false, z: false, i: true, d: false, v: false, n: false, cycles: 0 }
@@ -32,7 +32,7 @@ fn loads_and_transfers() {
     memory[8] = 0x9A;
     memory[0x90] = 0x00;
     memory[0x1340] = 0x7F;
-    let mut cpu = reset();
+    let mut cpu = fresh();
 
     check(step(&mut cpu, &mut memory));
     check(cpu.a == 0x80 && cpu.n && !cpu.z && cpu.pc == 2 && cpu.cycles == 2);
@@ -50,7 +50,7 @@ fn loads_and_transfers() {
 fn stops_at_an_unknown_opcode() {
     let mut memory = [0u8; 65536];
     memory[0] = 0x02; // undocumented (KIL/JAM); $00 is BRK
-    let mut cpu = reset();
+    let mut cpu = fresh();
     check(!step(&mut cpu, &mut memory));
     check(cpu.pc == 0 && cpu.cycles == 0);
 }
@@ -66,7 +66,7 @@ fn stores() {
         k += 1;
     }
     memory[0x11] = 0x03;
-    let mut cpu = reset();
+    let mut cpu = fresh();
     let mut n = 0;
     while n < 7 {
         check(cpu.cycles < 100);
@@ -83,7 +83,7 @@ fn arith(op: u8, a: u8, m: u8, c: bool) -> Cpu {
     let mut memory = [0u8; 65536];
     memory[0] = op;
     memory[1] = m;
-    let mut cpu = reset();
+    let mut cpu = fresh();
     cpu.a = a;
     cpu.c = c;
     check(step(&mut cpu, &mut memory));
@@ -118,7 +118,7 @@ fn run2(op: u8, m: u8, a: u8, x: u8, y: u8, z: u8) -> Cpu {
     memory[0] = op;
     memory[1] = m;
     memory[0x10] = z;
-    let mut cpu = reset();
+    let mut cpu = fresh();
     cpu.a = a;
     cpu.x = x;
     cpu.y = y;
@@ -170,7 +170,7 @@ fn modifies() {
     memory[0x10] = 0x80;
     memory[0x11] = 0x01;
     memory[0x12] = 0xFF;
-    let mut cpu = reset();
+    let mut cpu = fresh();
     cpu.c = true;
     let mut n = 0;
     while n < 4 {
@@ -197,15 +197,15 @@ fn branches_and_jumps() {
     // BNE -3 at $1000, Z clear: taken, to $0FFF, another page: 4 cycles.
     memory[0x1000] = 0xD0;
     memory[0x1001] = 0xFD;
-    let r = at(&mut memory, 0x1000, reset());
+    let r = at(&mut memory, 0x1000, fresh());
     check(r.pc == 0x0FFF && r.cycles == 4);
     // BEQ +$10 at $2000, Z clear: not taken.
     memory[0x2000] = 0xF0;
     memory[0x2001] = 0x10;
-    let r = at(&mut memory, 0x2000, reset());
+    let r = at(&mut memory, 0x2000, fresh());
     check(r.pc == 0x2002 && r.cycles == 2);
     // BEQ +$10 at $2000, Z set: taken, same page: 3 cycles.
-    let mut z = reset();
+    let mut z = fresh();
     z.z = true;
     let r = at(&mut memory, 0x2000, z);
     check(r.pc == 0x2012 && r.cycles == 3);
@@ -216,11 +216,11 @@ fn branches_and_jumps() {
     memory[0x30FF] = 0x34;
     memory[0x3000] = 0x12;
     memory[0x3100] = 0x99;
-    let r = at(&mut memory, 0x4000, reset());
+    let r = at(&mut memory, 0x4000, fresh());
     check(r.pc == 0x1234 && r.cycles == 5);
     // SEC then CLC.
     memory[0x5000] = 0x38;
-    let r = at(&mut memory, 0x5000, reset());
+    let r = at(&mut memory, 0x5000, fresh());
     check(r.c && r.pc == 0x5001 && r.cycles == 2);
 }
 
@@ -238,7 +238,7 @@ fn stack_and_calls() {
     memory[0xFFFE] = 0x00;
     memory[0xFFFF] = 0xA0;
     memory[0xA000] = 0x40; // RTI
-    let mut cpu = reset();
+    let mut cpu = fresh();
     cpu.pc = 0x8000;
     cpu.s = 0xFD;
     cpu.c = true;
@@ -264,4 +264,29 @@ fn stack_and_calls() {
     check(step(&mut cpu, &mut memory)); // RTI: back to $8005 with C restored
     check(cpu.pc == 0x8005 && cpu.c && !cpu.i && cpu.s == 0xFD);
     check(cpu.cycles == 6 + 3 + 4 + 6 + 7 + 6);
+}
+
+#[test]
+fn interrupts_and_reset() {
+    let mut memory = [0u8; 65536];
+    memory[0xFFFA] = 0x00;
+    memory[0xFFFB] = 0x90; // NMI -> $9000
+    memory[0xFFFC] = 0x00;
+    memory[0xFFFD] = 0x80; // reset -> $8000
+    memory[0xFFFE] = 0x00;
+    memory[0xFFFF] = 0xA0; // IRQ/BRK -> $A000
+    let mut cpu = fresh();
+    cpu.pc = 0x1234;
+    cpu.n = true;
+    irq(&mut cpu, &mut memory); // I is set: ignored
+    check(cpu.pc == 0x1234 && cpu.cycles == 0);
+    cpu.i = false;
+    irq(&mut cpu, &mut memory);
+    check(cpu.pc == 0xA000 && cpu.i && cpu.s == 0xFA && cpu.cycles == 7);
+    check(memory[0x1FD] == 0x12 && memory[0x1FC] == 0x34 && memory[0x1FB] == 0xA0); // N, bit 5, B clear
+    nmi(&mut cpu, &mut memory);
+    check(cpu.pc == 0x9000 && cpu.s == 0xF7 && memory[0x1F8] == 0xA4);
+    check(cpu.cycles < 100);
+    reset(&mut cpu, &memory);
+    check(cpu.pc == 0x8000 && cpu.s == 0xF4 && cpu.i && cpu.cycles == 21);
 }

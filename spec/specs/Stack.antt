@@ -94,3 +94,20 @@ abbrev pub rti : Cpu → List ℕ → Cpu
 rti cpu memory = record (with_status (pulled (pulled (pulled cpu))) (top (pulled cpu) memory)) {
   pc = word (top (pulled (pulled cpu)) memory) (top (pulled (pulled (pulled cpu))) memory);
   cycles = cpu.cycles + 6 }
+
+-- Interrupt and reset entries, taken between instructions.
+-- NMI: push PC and the status with B = 0, set I, PC = word at $FFFA: 7 cycles.
+-- IRQ: ignored while I is set; otherwise as NMI with the vector at $FFFE.
+-- Reset: S decreases by 3 with no writes (the 6502 reads the stack instead), I is set, PC = word at
+-- $FFFC: 7 cycles; A, X, Y and the other flags are unchanged. Power-on values are not specified here.
+
+abbrev pub nmi : Cpu → List ℕ → Machine
+nmi cpu memory = entered cpu memory cpu.pc false 65530
+
+abbrev pub irq : Cpu → List ℕ → Machine
+irq cpu memory = cond cpu.i (machine cpu memory) (entered cpu memory cpu.pc false 65534)
+
+abbrev pub reset : Cpu → List ℕ → Cpu
+reset cpu memory = record cpu {
+  s = (cpu.s + 253) % 256; i = true; pc = word (byte_at memory 65532) (byte_at memory 65533);
+  cycles = cpu.cycles + 7 }

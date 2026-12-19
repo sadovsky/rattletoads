@@ -1,0 +1,9 @@
+# Deliberately broken variants of the interrupt and reset entries in core/src/stack.rt.
+file: core/src/stack.rt
+target: //core:nes
+
+nmi-pushes-b|/pub fn nmi/,/^}/ s/enter(cpu, memory, back, false, 0xFFFA);/enter(cpu, memory, back, true, 0xFFFA);/
+nmi-irq-vector|/pub fn nmi/,/^}/ s/0xFFFA/0xFFFE/
+irq-ignores-i|/pub fn irq/,/^}/ s/if !cpu.i {/if true {/
+reset-writes-nothing-but-s-by-2|/pub fn reset/,/^}/ s/wrapping_sub(3)/wrapping_sub(2)/
+reset-keeps-i|/pub fn reset/,/^}/ s/cpu.i = true;//
