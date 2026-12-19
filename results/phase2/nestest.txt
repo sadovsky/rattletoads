@@ -1,0 +1,10 @@
+== flat memory
+log: 8991 instructions, the first 5003 official (first unofficial: line 5004, opcode 04 NOP)
+trace: 5004 instructions, STOP unknown opcode 04 $02=00 $03=00
+state compared before each of 5004 instructions: all agree
+opcodes.csv: 149 official opcodes in the log checked (mnemonic, size, cycles in range): all agree
+== nes memory
+log: 8991 instructions, the first 5003 official (first unofficial: line 5004, opcode 04 NOP)
+trace: 5004 instructions, STOP unknown opcode 04 $02=00 $03=00
+state compared before each of 5004 instructions: all agree
+opcodes.csv: 149 official opcodes in the log checked (mnemonic, size, cycles in range): all agree

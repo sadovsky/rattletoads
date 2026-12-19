@@ -22,6 +22,8 @@ mod stack;
 pub use stack::*;
 mod cartridge;
 pub use cartridge::*;
+mod bus;
+pub use bus::*;
 #[cfg(test)]
 mod tests;
 pub use step::step;
@@ -137,15 +139,17 @@ pub fn txs(cpu: &mut Cpu)
 // Memory and operands.
 
 /// What the CPU addresses (the spec's `Memory`). `Flat` is a plain 64 KiB, as in nestest's automation
-/// mode and Dormann's functional test.
+/// mode and Dormann's functional test; `Nes` is the NES bus with its cartridge.
 #[derive(Drop)]
 pub enum Memory {
     Flat([u8; 65536]),
+    Nes(Bus),
 }
 
 impl Model for Memory {
     ghost Value = { hw.Memory };
     ghost Flat = { λ bytes. hw.flat bytes };
+    ghost Nes = { λ nes. hw.nes nes };
 }
 
 /// A read without side effects.
@@ -155,6 +159,7 @@ pub fn read(memory: &Memory, address: u16) -> u8
 {
     match memory {
         Memory::Flat(bytes) => bytes[address as usize],
+        Memory::Nes(nes) => bus_read(nes, address),
     }
 }
 
@@ -165,6 +170,7 @@ pub fn write(memory: &mut Memory, address: u16, value: u8)
 {
     match memory {
         Memory::Flat(bytes) => bytes[address as usize] = value,
+        Memory::Nes(nes) => bus_write(nes, address, value),
     }
 }
 
@@ -175,6 +181,7 @@ pub fn touch(memory: &mut Memory, address: u16)
 {
     match memory {
         Memory::Flat(_) => {}
+        Memory::Nes(nes) => bus_touch(nes, address),
     }
 }
 

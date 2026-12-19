@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the nestest differential check: builds the harness, runs nestest.nes from $C000 with the proved
-# nes::step, and compares the trace with nestest.log and spec/opcodes.csv (tools/nestest.py).
+# nes::step, on flat 64 KiB memory and on the NES bus (ROM loaded by the proved iNES parser), and
+# compares each trace with nestest.log and spec/opcodes.csv (tools/nestest.py).
 # Fixtures (not committed) go in fixtures/nestest/; docs/toolchain.md gives their source and sha256.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -16,5 +17,10 @@ SUMS
 bazel build --jobs="${JOBS:-4}" //harness/nestest:nestest_trace
 trace=$(mktemp)
 trap 'rm -f "$trace"' EXIT
-bazel-bin/harness/nestest/nestest_trace "$dir/nestest.nes" > "$trace"
-python3 -I tools/nestest.py "$trace" "$dir/nestest.log"
+status=0
+for memory in flat nes; do
+  echo "== $memory memory"
+  bazel-bin/harness/nestest/nestest_trace "$dir/nestest.nes" 10000 "$memory" > "$trace"
+  python3 -I tools/nestest.py "$trace" "$dir/nestest.log" || status=1
+done
+exit $status

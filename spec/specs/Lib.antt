@@ -2,6 +2,8 @@
 -- Contracts import from the defining files (Rattle.hardware.specs.Cpu and so on), since a `pub from
 -- .. use *` here does not carry records across crates.
 
+pub mod Cartridge
+pub mod Bus
 pub mod Cpu
 pub mod Transfer
 pub mod Modes
@@ -13,5 +15,4 @@ pub mod Logic
 pub mod Modify
 pub mod Flow
 pub mod Stack
-pub mod Cartridge
 pub mod Decode

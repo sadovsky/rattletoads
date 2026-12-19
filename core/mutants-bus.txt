@@ -1,0 +1,13 @@
+# Deliberately broken variants of core/src/bus.rt. Each must be refused by `bazel build //core:nes`.
+file: core/src/bus.rt
+target: //core:nes
+
+ram-mirror-4k|/pub fn bus_read/,/^}/ s/nes.ram\[(a % 2048) as usize\]/nes.ram[(a % 1024) as usize]/
+ppu-status-wrong-register|/pub fn bus_read/,/^}/ s/if a % 8 == 2 { nes.ppu_status }/if a % 8 == 3 { nes.ppu_status }/
+pad-no-open-bus|/pub fn bus_read/,/^}/ s/64 + pad_bit(nes.strobe, nes.pad1, nes.shift1)/pad_bit(nes.strobe, nes.pad1, nes.shift1)/
+port2-reads-pad1|/pub fn bus_read/,/^}/ s/64 + pad_bit(nes.strobe, nes.pad2, nes.shift2)/64 + pad_bit(nes.strobe, nes.pad1, nes.shift1)/
+touch-shifts-with-strobe|/pub fn bus_touch/,/^}/ s/if a == 0x4016 \&\& !nes.strobe {/if a == 0x4016 {/
+touch-fills-zeros|/pub fn bus_touch/,/^}/ s/nes.shift1 = nes.shift1 \/ 2 + 128;/nes.shift1 = nes.shift1 \/ 2;/
+rom-writable|/pub fn bus_write/,/^}/ s/} else if a < 0x4018 {/} else if a < 0xFFFF {/
+strobe-no-reload|/pub fn bus_write/,/^}/ s/if nes.strobe || high {/if high {/
+ram-write-unmirrored|/pub fn bus_write/,/^}/ s/nes.ram\[(a % 2048) as usize\] = v;/nes.ram[(a % 2047) as usize] = v;/

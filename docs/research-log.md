@@ -149,3 +149,12 @@
   rerun was discarded and redone sequentially.
 - Two mutants that drop or misdirect `touch` are equivalent on flat memory. They are held back until
   the NES bus variant exists, where they must be refused.
+- **NES bus** (`spec/specs/Bus.antt`, `core/src/bus.rt`): `Memory` gains the `nes` variant. It has
+  2 KiB RAM mirrored to $1FFF, PRG from $8000 with 16 KiB images mirrored, writes to ROM ignored, the
+  controller ports with strobe and serial shifting, and PPU and APU registers as marked abstractions
+  (stored, no effects; $2002 gives a host-set status). `Cartridge` now carries a size invariant, so
+  the implementation's PRG reads are in bounds. Everything, `step` over the bus included, closed with
+  the default tactic. 9 bus mutants refused, and the three `touch` mutants held back earlier are now
+  refused too. Tests cover the mirrors and a strobe and eight controller reads through the CPU.
+  **nestest on the NES bus**, with the ROM loaded by the proved parser: all 5,004 states agree. Flat
+  memory still agrees, and Dormann still passes.

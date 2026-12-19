@@ -1,0 +1,85 @@
+// The NES CPU bus with an NROM cartridge (spec/specs/Bus.antt). PPU and APU registers are the spec's
+// marked abstractions: stored on write, with no other effect.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Bus as bus };
+
+#[derive(Drop)]
+pub struct Bus {
+    pub ram: [u8; 2048],
+    pub cart: Cartridge,
+    pub ppu: [u8; 8],
+    pub apu: [u8; 24],
+    pub ppu_status: u8,
+    pub pad1: u8,
+    pub pad2: u8,
+    pub shift1: u8,
+    pub shift2: u8,
+    pub strobe: bool,
+}
+
+impl Model for Bus {
+    ghost Value = { bus.Bus };
+    ghost Bus = { λ ram cart ppu apu ppu_status pad1 pad2 shift1 shift2 strobe. record { ram = ram; cart = cart; ppu = ppu; apu = apu; ppu_status = ppu_status; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe } };
+}
+
+#[total]
+fn pad_bit(strobe: bool, pad: u8, shift: u8) -> u8
+    ensures { result ≡ bus.pad_bit strobe pad shift }
+{
+    if strobe { pad % 2 } else { shift % 2 }
+}
+
+/// A read without side effects.
+#[total]
+pub fn bus_read(nes: &Bus, a: u16) -> u8
+    ensures { result ≡ bus.bus_read nes.now a }
+{
+    if a < 0x2000 {
+        nes.ram[(a % 2048) as usize]
+    } else if a < 0x4000 {
+        if a % 8 == 2 { nes.ppu_status } else { 0 }
+    } else if a == 0x4016 {
+        64 + pad_bit(nes.strobe, nes.pad1, nes.shift1)
+    } else if a == 0x4017 {
+        64 + pad_bit(nes.strobe, nes.pad2, nes.shift2)
+    } else if a < 0x8000 {
+        0
+    } else {
+        prg_byte(&nes.cart, a - 0x8000)
+    }
+}
+
+/// The side effect of a read: a controller port shifts unless the strobe is high.
+#[total]
+pub fn bus_touch(nes: &mut Bus, a: u16)
+    ensures { nes.new ≡ bus.bus_touch nes.old a }
+{
+    if a == 0x4016 && !nes.strobe {
+        nes.shift1 = nes.shift1 / 2 + 128;
+    } else if a == 0x4017 && !nes.strobe {
+        nes.shift2 = nes.shift2 / 2 + 128;
+    }
+}
+
+/// A write.
+#[total]
+pub fn bus_write(nes: &mut Bus, a: u16, v: u8)
+    ensures { nes.new ≡ bus.bus_write nes.old a v }
+{
+    if a < 0x2000 {
+        nes.ram[(a % 2048) as usize] = v;
+    } else if a < 0x4000 {
+        nes.ppu[(a % 8) as usize] = v;
+    } else if a == 0x4016 {
+        let high = v % 2 == 1;
+        if nes.strobe || high {
+            nes.shift1 = nes.pad1;
+            nes.shift2 = nes.pad2;
+        }
+        nes.strobe = high;
+    } else if a < 0x4018 {
+        nes.apu[(a - 0x4000) as usize] = v;
+    }
+}

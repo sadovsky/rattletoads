@@ -11,3 +11,4 @@ inc-abx-cycles|/pub fn inc_abx/,/^}/ s/finish(cpu, 3, 7);/finish(cpu, 3, 6);/
 dec-no-write|/pub fn dec_zp(/,/^}/ s/write(memory, address, byte);//
 ror-zpx-writes-a|/pub fn ror_zpx/,/^}/ s/write(memory, address, byte);/write(memory, address, cpu.a);/
 dey-decrements-x|/pub fn dey/,/^}/ s/cpu.y = cpu.y.wrapping_sub(1);/cpu.x = cpu.x.wrapping_sub(1);/
+rmw-skips-touch|/pub fn inc_abs/,/^}/ s/touch(memory, address);//

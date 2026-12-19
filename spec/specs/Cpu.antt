@@ -16,6 +16,7 @@
 
 from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, ltb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
 from native.List use get_or, set
+from Rattle.hardware.specs.Bus use Bus, bus_read, bus_touch, bus_write
 
 pub record Cpu : Type 0 where
   pub a : ℕ
@@ -31,17 +32,20 @@ pub record Cpu : Type 0 where
   pub n : Bool
   pub cycles : ℕ
 
--- What the CPU addresses. `flat` is a plain 64 KiB list.
+-- What the CPU addresses. `flat` is a plain 64 KiB list; `nes` is the NES bus (Bus.antt).
 pub data Memory : Type 0 where
   flat : List ℕ → Memory
+  nes : Bus → Memory
 
 -- A byte of the 64 KiB address space, read without side effects. Addresses wrap at 16 bits.
 abbrev pub byte_at : Memory → ℕ → ℕ
 byte_at (flat bytes) address = get_or bytes (address % 65536) 0
+byte_at (nes bus) address = bus_read bus (address % 65536)
 
 -- The side effect of reading `address`, if it has one.
 abbrev pub touch : Memory → ℕ → Memory
 touch (flat bytes) address = flat bytes
+touch (nes bus) address = nes (bus_touch bus (address % 65536))
 
 -- The n-th byte after the opcode, which is at `pc`.
 abbrev pub operand : Cpu → Memory → ℕ → ℕ
@@ -72,3 +76,4 @@ machine cpu memory = record { cpu = cpu; memory = memory }
 -- A write of one byte. Addresses wrap at 16 bits.
 abbrev pub write : Memory → ℕ → ℕ → Memory
 write (flat bytes) address value = flat (set bytes (address % 65536) value)
+write (nes bus) address value = nes (bus_write bus (address % 65536) value)

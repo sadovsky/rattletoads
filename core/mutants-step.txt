@@ -8,3 +8,5 @@ undefined-claims-known|s/0x02 => return false,/0x02 => { tax(cpu); return true; 
 defined-claims-unknown|s/0xBD => {.*}$/0xBD => return false,/
 unknown-changes-cpu|s/0x02 => return false,/0x02 => { cpu.a = 0; return false; }/
 unknown-writes-memory|s/0x02 => return false,/0x02 => { write(memory, 0, 1); return false; }/
+read-skips-touch|s/lda_zp(cpu, memory); touch(memory, address);/lda_zp(cpu, memory);/
+touch-wrong-address|s/let address = absolute(cpu, memory); adc_abs(cpu, memory); touch(memory, address);/let address = zero_page(cpu, memory); adc_abs(cpu, memory); touch(memory, address);/

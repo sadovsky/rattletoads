@@ -373,3 +373,72 @@ fn ines_headers() {
     check(rejected_as(image(1, 0, 0, 0, size), 8));
     check(rejected_as(image(1, 1, 0, 0, size + 1), 9));
 }
+
+/// An NES bus around a blank 16 KiB-PRG image whose reset vector is $8000.
+fn nes_bus() -> Memory {
+    let mut rom = image(1, 1, 0, 0, 16 + 16384 + 8192);
+    rom[16] = 0xA9; // $8000: LDA #$5A
+    rom[17] = 0x5A;
+    match parse(rom) {
+        Ok(cart) => Memory::Nes(Bus {
+            ram: [0u8; 2048],
+            cart,
+            ppu: [0u8; 8],
+            apu: [0u8; 24],
+            ppu_status: 0x80,
+            pad1: 0b1000_1001, // A, Start, Right
+            pad2: 0,
+            shift1: 0,
+            shift2: 0,
+            strobe: false,
+        }),
+        Err(_) => Memory::Flat([0u8; 65536]),
+    }
+}
+
+#[test]
+fn nes_bus_map() {
+    let mut memory = nes_bus();
+    write(&mut memory, 0x0805, 0x77); // RAM mirror
+    check(read(&memory, 0x0005) == 0x77 && read(&memory, 0x1805) == 0x77);
+    check(read(&memory, 0x8000) == 0xA9 && read(&memory, 0xC000) == 0xA9); // PRG mirror
+    write(&mut memory, 0x8000, 0x00); // ROM ignores writes
+    check(read(&memory, 0x8000) == 0xA9);
+    check(read(&memory, 0x2002) == 0x80 && read(&memory, 0x3FFA) == 0x80 && read(&memory, 0x2000) == 0);
+    check(read(&memory, 0x6000) == 0);
+}
+
+#[test]
+fn controller_reads() {
+    let mut memory = nes_bus();
+    // $0200: LDA #1; STA $4016; LDA #0; STA $4016; then eight LDA $4016.
+    let program: [u8; 10] = [0xA9, 0x01, 0x8D, 0x16, 0x40, 0xA9, 0x00, 0x8D, 0x16, 0x40];
+    let mut k: u16 = 0;
+    while k < 10 {
+        write(&mut memory, 0x200 + k, program[k as usize]);
+        k += 1;
+    }
+    while k < 34 {
+        write(&mut memory, 0x200 + k, 0xAD);
+        write(&mut memory, 0x201 + k, 0x16);
+        write(&mut memory, 0x202 + k, 0x40);
+        k += 3;
+    }
+    let mut cpu = fresh();
+    cpu.pc = 0x200;
+    let mut n = 0;
+    while n < 4 {
+        check(cpu.cycles < 1000);
+        check(step(&mut cpu, &mut memory));
+        n += 1;
+    }
+    // Buttons A, B, Select, Start, Up, Down, Left, Right, then 1s.
+    let expected: [u8; 9] = [1, 0, 0, 1, 0, 0, 0, 1, 1];
+    let mut b = 0;
+    while b < 8 {
+        check(cpu.cycles < 1000);
+        check(step(&mut cpu, &mut memory));
+        check(cpu.a == 0x40 + expected[b]);
+        b += 1;
+    }
+}

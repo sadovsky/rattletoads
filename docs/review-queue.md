@@ -50,6 +50,10 @@ with the reviewer's name and date.
 | `Stack.antt` | `reset` | S − 3 with no writes, I set, PC = word at $FFFC, 7 cycles; other registers unchanged. |
 | `Cartridge.antt` | `Cartridge`, `Rejection`, `parse` | Accept only: magic "NES" $1A, not NES 2.0, no VS/PlayChoice bits, no trainer, not four-screen, mapper 0, 1 or 2 PRG units, exactly 1 CHR unit, exact file length. Reasons checked in that order; bytes 8-15 ignored. |
 | `Cartridge.antt` | `prg_byte`, `chr_byte` | PRG at $8000 + o reads ROM byte 16 + o mod PRG size (16 KiB images mirror); CHR o reads 16 + PRG size + o. |
+| `Bus.antt` | `bus_read`, `bus_write` | RAM $0000-$1FFF mod 2048; PPU $2000-$3FFF mod 8; $4016/$4017 controllers; $4018-$7FFF unmapped (0, writes ignored); $8000-$FFFF PRG, writes ignored. |
+| `Bus.antt` | `pad_bit`, `bus_touch`, `strobe_write`, `shifted_in` | Strobe high: reads give button A and do not shift; a $4016 write with bit 0 set (or while set) loads both shift registers; reads give 64 + bit 0 and shift right filling with 1s. |
+| `Bus.antt` | PPU/APU abstraction | **Marked abstraction:** PPU writes stored per register, $2002 reads `ppu_status` (host-set), other PPU reads 0; APU writes stored, reads 0; $4014 starts no DMA. |
+| `Cpu.antt` | `Memory`, `byte_at`, `write`, `touch` on `nes` | Addresses taken mod 65536, then the bus functions above. |
 
 ### Modeling choices and trusted assumptions
 
@@ -62,6 +66,7 @@ with the reviewer's name and date.
 | `core/src/lib.rt` | The `Model` of `Cpu` maps each field to the spec field of the same name. It is part of what the contracts mean, so it should be read with the spec. |
 | `spec/specs/Modify.antt` | Read-modify-write instructions write once (the new byte). The 6502 first writes the old byte back; with plain memory the final state is the same. Revisit with memory-mapped registers, where the extra write is visible. |
 | `spec/specs/Arith.antt` | The D flag is stored but has no effect: the 2A03 has no decimal mode. |
+| `spec/specs/Bus.antt` | Power-on RAM contents and open-bus values are not specified: harnesses start RAM at 0, and unmapped reads give 0 (controller ports 64 + bit). Real RAM powers up with unpredictable contents. |
 | `spec/specs/Stack.antt` | The entries are separate functions; when the CPU takes them (interrupt lines, sampling on the last cycle, NMI edge detection, BRK/NMI hijacking) is not modeled yet. |
 
 ### Phase 2 memory model (proposed 2026-12-19, before it is built on)

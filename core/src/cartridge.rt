@@ -11,6 +11,7 @@ pub struct Cartridge {
     pub prg_units: u8,
     pub vertical: bool,
     pub battery: bool,
+    ghost sized: { 1 ≤ prg_units × prg_units ≤ 2 × length rom ≡ 16 + 16384 * prg_units + 8192 },
 }
 
 impl Model for Cartridge {
@@ -88,4 +89,13 @@ pub fn parse(rom: Vec<u8>) -> Result<Cartridge, Rejection>
         return Err(Rejection::WrongLength(n));
     }
     Ok(Cartridge { rom, prg_units: prg, vertical: f6 % 2 == 1, battery: f6 / 2 % 2 == 1 })
+}
+
+/// The PRG byte at CPU address $8000 + offset; a 16 KiB image appears twice.
+#[total]
+pub fn prg_byte(image: &Cartridge, offset: u16) -> u8
+    ensures { result ≡ cart.prg_byte image.now offset }
+{
+    let size = 16384 * (image.prg_units as usize);
+    image.rom[16 + (offset as usize) % size]
 }
