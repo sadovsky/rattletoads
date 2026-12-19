@@ -11,4 +11,5 @@ pub mod Arith
 pub mod Compare
 pub mod Logic
 pub mod Modify
+pub mod Flow
 pub mod Decode

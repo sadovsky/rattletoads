@@ -1,0 +1,201 @@
+// Flag instructions, branches, JMP and NOP.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Modes as modes };
+ghost { use Rattle.hardware.specs.Flow as flow };
+
+#[total]
+pub fn clc(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.clc cpu.old }
+{
+    cpu.c = false;
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn sec(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.sec cpu.old }
+{
+    cpu.c = true;
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn cli(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.cli cpu.old }
+{
+    cpu.i = false;
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn sei(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.sei cpu.old }
+{
+    cpu.i = true;
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn clv(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.clv cpu.old }
+{
+    cpu.v = false;
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn cld(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.cld cpu.old }
+{
+    cpu.d = false;
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn sed(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.sed cpu.old }
+{
+    cpu.d = true;
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn nop(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.nop cpu.old }
+{
+    finish(cpu, 1, 2);
+}
+
+/// Where a branch goes: the address after it plus the signed offset.
+#[total]
+fn branch_target(cpu: &Cpu, memory: &Memory) -> u16
+    ensures { result ≡ flow.branch_target cpu.now memory.now }
+{
+    let offset = operand(cpu, memory, 1);
+    let next = cpu.pc.wrapping_add(2);
+    if offset >= 128 {
+        next.wrapping_add(offset as u16).wrapping_add(0xFF00)
+    } else {
+        next.wrapping_add(offset as u16)
+    }
+}
+
+#[total]
+fn branch(cpu: &mut Cpu, memory: &Memory, taken: bool)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.branch taken cpu.old memory.now }
+{
+    if taken {
+        let next = cpu.pc.wrapping_add(2);
+        let target = branch_target(cpu, memory);
+        let extra: u64 = if next / 256 != target / 256 { 1 } else { 0 };
+        cpu.pc = target;
+        cpu.cycles = cpu.cycles + 3 + extra;
+    } else {
+        finish(cpu, 2, 2);
+    }
+}
+
+#[total]
+pub fn bpl(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.branch (not cpu.old.n) cpu.old memory.now }
+{
+    let taken = !cpu.n;
+    branch(cpu, memory, taken);
+}
+
+#[total]
+pub fn bmi(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.branch (cpu.old.n) cpu.old memory.now }
+{
+    let taken = cpu.n;
+    branch(cpu, memory, taken);
+}
+
+#[total]
+pub fn bvc(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.branch (not cpu.old.v) cpu.old memory.now }
+{
+    let taken = !cpu.v;
+    branch(cpu, memory, taken);
+}
+
+#[total]
+pub fn bvs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.branch (cpu.old.v) cpu.old memory.now }
+{
+    let taken = cpu.v;
+    branch(cpu, memory, taken);
+}
+
+#[total]
+pub fn bcc(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.branch (not cpu.old.c) cpu.old memory.now }
+{
+    let taken = !cpu.c;
+    branch(cpu, memory, taken);
+}
+
+#[total]
+pub fn bcs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.branch (cpu.old.c) cpu.old memory.now }
+{
+    let taken = cpu.c;
+    branch(cpu, memory, taken);
+}
+
+#[total]
+pub fn bne(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.branch (not cpu.old.z) cpu.old memory.now }
+{
+    let taken = !cpu.z;
+    branch(cpu, memory, taken);
+}
+
+#[total]
+pub fn beq(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.branch (cpu.old.z) cpu.old memory.now }
+{
+    let taken = cpu.z;
+    branch(cpu, memory, taken);
+}
+
+#[total]
+pub fn jmp_abs(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.jmp_absolute cpu.old memory.now }
+{
+    cpu.pc = absolute(cpu, memory);
+    cpu.cycles = cpu.cycles + 3;
+}
+
+/// JMP (ind), with the high byte read from the pointer's own page.
+#[total]
+pub fn jmp_ind(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ flow.jmp_indirect cpu.old memory.now }
+{
+    let p = absolute(cpu, memory);
+    let high_at = p / 256 * 256 + (p % 256 + 1) % 256;
+    cpu.pc = word(read(memory, p), read(memory, high_at));
+    cpu.cycles = cpu.cycles + 5;
+}

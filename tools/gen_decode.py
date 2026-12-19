@@ -19,7 +19,14 @@ IMPL = ROOT / "core" / "src" / "step.rt"
 
 # The mnemonics that the spec defines, and the modes that the CSV names.
 SUPPORTED = {"LDA", "LDX", "LDY", "TAX", "TAY", "TXA", "TYA", "TSX", "TXS", "STA", "STX", "STY", "ADC", "SBC", "CMP", "CPX", "CPY", "AND", "ORA", "EOR", "BIT",
-             "ASL", "LSR", "ROL", "ROR", "INC", "DEC", "INX", "INY", "DEX", "DEY"}
+             "ASL", "LSR", "ROL", "ROR", "INC", "DEC", "INX", "INY", "DEX", "DEY",
+             "CLC", "SEC", "CLI", "SEI", "CLV", "CLD", "SED", "NOP",
+             "BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ", "JMP"}
+# Instructions without an operand mode whose implementation still reads (or writes) memory.
+USES_MEMORY = {"BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ", "JMP", "JSR", "RTS", "PHA", "PLA",
+               "PHP", "PLP", "BRK", "RTI"}
+# Instructions that the spec names by mnemonic and mode, since their modes are not operand fetches.
+BY_MODE = {"JMP"}
 MODES = {"imm": "immediate", "zp": "zero_page", "zpx": "zero_page_x", "zpy": "zero_page_y",
          "abs": "absolute", "abx": "absolute_x", "aby": "absolute_y", "izx": "indirect_x",
          "izy": "indirect_y"}
@@ -39,7 +46,9 @@ def spec_entry(entry):
     if entry is None:
         return "None"
     mnemonic, mode = entry
-    if mode == "imp":
+    if mnemonic in BY_MODE:
+        return f"Some {mnemonic}_{mode.upper()}"
+    if mode in ("imp", "rel") or mnemonic == "JSR":
         return f"Some {mnemonic}"
     if mode == "acc":
         return f"Some {mnemonic}_A"
@@ -66,8 +75,10 @@ def impl_block(table):
             lines.append(f"        0x{op:02X} => return false,")
         else:
             mnemonic, mode = entry
-            name = mnemonic.lower() + ("" if mode == "imp" else "_" + mode)
-            arguments = "cpu" if mode in ("imp", "acc") else "cpu, memory"
+            plain = mode in ("imp", "rel") or mnemonic == "JSR"
+            name = mnemonic.lower() + ("" if plain else "_" + mode)
+            alone = mode == "acc" or (mode == "imp" and mnemonic not in USES_MEMORY)
+            arguments = "cpu" if alone else "cpu, memory"
             lines.append(f"        0x{op:02X} => {{ {name}({arguments}); return true; }}")
     lines.append("        " + REND)
     return "\n".join(lines)

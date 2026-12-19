@@ -14,3 +14,4 @@ Each failed `bazel build` of the CPU family, what it said, and what fixed it. Ti
 | 8 | 09:55 | //core:nes | refused | `bit_and`, `bit_xor` not imported into the proof. |
 | 9 | 10:03 | //core:nes (shifts) | 6 open goals | Carries by masks (bit 7, bit 0) and ROL/ROR's OR with the carry, expected. Wrote lemmas `mask0`, `or1`, `or128` and six answers. |
 | 10 | 10:05 | //core:nes | refused | A tactic call inside another tactic's list; bound it with a typed `let`. ROL and ROR's carry goals were not in the compiler's suggestion list but exist; answered them too. |
+| 11 | 10:08 | //core:nes_test | refused | The new test helper `at` called step without showing `cycles < 2^63`; added `check(cpu.cycles < 100)`. |

@@ -35,7 +35,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x0D => { ora_abs(cpu, memory); return true; }
         0x0E => { asl_abs(cpu, memory); return true; }
         0x0F => return false,
-        0x10 => return false,
+        0x10 => { bpl(cpu, memory); return true; }
         0x11 => { ora_izy(cpu, memory); return true; }
         0x12 => return false,
         0x13 => return false,
@@ -43,7 +43,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x15 => { ora_zpx(cpu, memory); return true; }
         0x16 => { asl_zpx(cpu, memory); return true; }
         0x17 => return false,
-        0x18 => return false,
+        0x18 => { clc(cpu); return true; }
         0x19 => { ora_aby(cpu, memory); return true; }
         0x1A => return false,
         0x1B => return false,
@@ -67,7 +67,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x2D => { and_abs(cpu, memory); return true; }
         0x2E => { rol_abs(cpu, memory); return true; }
         0x2F => return false,
-        0x30 => return false,
+        0x30 => { bmi(cpu, memory); return true; }
         0x31 => { and_izy(cpu, memory); return true; }
         0x32 => return false,
         0x33 => return false,
@@ -75,7 +75,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x35 => { and_zpx(cpu, memory); return true; }
         0x36 => { rol_zpx(cpu, memory); return true; }
         0x37 => return false,
-        0x38 => return false,
+        0x38 => { sec(cpu); return true; }
         0x39 => { and_aby(cpu, memory); return true; }
         0x3A => return false,
         0x3B => return false,
@@ -95,11 +95,11 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x49 => { eor_imm(cpu, memory); return true; }
         0x4A => { lsr_acc(cpu); return true; }
         0x4B => return false,
-        0x4C => return false,
+        0x4C => { jmp_abs(cpu, memory); return true; }
         0x4D => { eor_abs(cpu, memory); return true; }
         0x4E => { lsr_abs(cpu, memory); return true; }
         0x4F => return false,
-        0x50 => return false,
+        0x50 => { bvc(cpu, memory); return true; }
         0x51 => { eor_izy(cpu, memory); return true; }
         0x52 => return false,
         0x53 => return false,
@@ -107,7 +107,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x55 => { eor_zpx(cpu, memory); return true; }
         0x56 => { lsr_zpx(cpu, memory); return true; }
         0x57 => return false,
-        0x58 => return false,
+        0x58 => { cli(cpu); return true; }
         0x59 => { eor_aby(cpu, memory); return true; }
         0x5A => return false,
         0x5B => return false,
@@ -127,11 +127,11 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x69 => { adc_imm(cpu, memory); return true; }
         0x6A => { ror_acc(cpu); return true; }
         0x6B => return false,
-        0x6C => return false,
+        0x6C => { jmp_ind(cpu, memory); return true; }
         0x6D => { adc_abs(cpu, memory); return true; }
         0x6E => { ror_abs(cpu, memory); return true; }
         0x6F => return false,
-        0x70 => return false,
+        0x70 => { bvs(cpu, memory); return true; }
         0x71 => { adc_izy(cpu, memory); return true; }
         0x72 => return false,
         0x73 => return false,
@@ -139,7 +139,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x75 => { adc_zpx(cpu, memory); return true; }
         0x76 => { ror_zpx(cpu, memory); return true; }
         0x77 => return false,
-        0x78 => return false,
+        0x78 => { sei(cpu); return true; }
         0x79 => { adc_aby(cpu, memory); return true; }
         0x7A => return false,
         0x7B => return false,
@@ -163,7 +163,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0x8D => { sta_abs(cpu, memory); return true; }
         0x8E => { stx_abs(cpu, memory); return true; }
         0x8F => return false,
-        0x90 => return false,
+        0x90 => { bcc(cpu, memory); return true; }
         0x91 => { sta_izy(cpu, memory); return true; }
         0x92 => return false,
         0x93 => return false,
@@ -195,7 +195,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xAD => { lda_abs(cpu, memory); return true; }
         0xAE => { ldx_abs(cpu, memory); return true; }
         0xAF => return false,
-        0xB0 => return false,
+        0xB0 => { bcs(cpu, memory); return true; }
         0xB1 => { lda_izy(cpu, memory); return true; }
         0xB2 => return false,
         0xB3 => return false,
@@ -203,7 +203,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xB5 => { lda_zpx(cpu, memory); return true; }
         0xB6 => { ldx_zpy(cpu, memory); return true; }
         0xB7 => return false,
-        0xB8 => return false,
+        0xB8 => { clv(cpu); return true; }
         0xB9 => { lda_aby(cpu, memory); return true; }
         0xBA => { tsx(cpu); return true; }
         0xBB => return false,
@@ -227,7 +227,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xCD => { cmp_abs(cpu, memory); return true; }
         0xCE => { dec_abs(cpu, memory); return true; }
         0xCF => return false,
-        0xD0 => return false,
+        0xD0 => { bne(cpu, memory); return true; }
         0xD1 => { cmp_izy(cpu, memory); return true; }
         0xD2 => return false,
         0xD3 => return false,
@@ -235,7 +235,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xD5 => { cmp_zpx(cpu, memory); return true; }
         0xD6 => { dec_zpx(cpu, memory); return true; }
         0xD7 => return false,
-        0xD8 => return false,
+        0xD8 => { cld(cpu); return true; }
         0xD9 => { cmp_aby(cpu, memory); return true; }
         0xDA => return false,
         0xDB => return false,
@@ -253,13 +253,13 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xE7 => return false,
         0xE8 => { inx(cpu); return true; }
         0xE9 => { sbc_imm(cpu, memory); return true; }
-        0xEA => return false,
+        0xEA => { nop(cpu); return true; }
         0xEB => return false,
         0xEC => { cpx_abs(cpu, memory); return true; }
         0xED => { sbc_abs(cpu, memory); return true; }
         0xEE => { inc_abs(cpu, memory); return true; }
         0xEF => return false,
-        0xF0 => return false,
+        0xF0 => { beq(cpu, memory); return true; }
         0xF1 => { sbc_izy(cpu, memory); return true; }
         0xF2 => return false,
         0xF3 => return false,
@@ -267,7 +267,7 @@ pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
         0xF5 => { sbc_zpx(cpu, memory); return true; }
         0xF6 => { inc_zpx(cpu, memory); return true; }
         0xF7 => return false,
-        0xF8 => return false,
+        0xF8 => { sed(cpu); return true; }
         0xF9 => { sbc_aby(cpu, memory); return true; }
         0xFA => return false,
         0xFB => return false,

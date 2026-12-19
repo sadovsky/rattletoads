@@ -1,0 +1,64 @@
+-- Flag instructions, branches, JMP and NOP. AWAITING HUMAN REVIEW (docs/review-queue.md).
+--
+-- CLC SEC CLI SEI CLV CLD SED set or clear one flag: 1 byte, 2 cycles.
+-- A branch reads a signed offset (two's complement byte). Not taken: 2 bytes, 2 cycles. Taken: PC =
+-- the address after the branch plus the offset, 3 cycles, 4 when the target is on another page than
+-- the address after the branch.
+-- JMP abs: PC = the operand word, 3 cycles. JMP (ind): PC = the word at the pointer, 5 cycles, where
+-- the high byte is read from the same page as the low one (the 6502's page-wrap bug: JMP ($10FF) reads
+-- $10FF and $1000).
+-- NOP: 1 byte, 2 cycles.
+
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
+from Rattle.hardware.specs.Cpu use Cpu, byte_at, finish, negative_of, operand
+from Rattle.hardware.specs.Modes use word
+
+abbrev pub clc : Cpu → Cpu
+clc cpu = finish (record cpu { c = false }) 1 2
+abbrev pub sec : Cpu → Cpu
+sec cpu = finish (record cpu { c = true }) 1 2
+abbrev pub cli : Cpu → Cpu
+cli cpu = finish (record cpu { i = false }) 1 2
+abbrev pub sei : Cpu → Cpu
+sei cpu = finish (record cpu { i = true }) 1 2
+abbrev pub clv : Cpu → Cpu
+clv cpu = finish (record cpu { v = false }) 1 2
+abbrev pub cld : Cpu → Cpu
+cld cpu = finish (record cpu { d = false }) 1 2
+abbrev pub sed : Cpu → Cpu
+sed cpu = finish (record cpu { d = true }) 1 2
+
+abbrev pub nop : Cpu → Cpu
+nop cpu = finish cpu 1 2
+
+-- The address after a branch, and its target: the offset byte is signed, so 128..255 mean -128..-1.
+abbrev pub after_branch : Cpu → ℕ
+after_branch cpu = (cpu.pc + 2) % 65536
+
+abbrev pub branch_target : Cpu → List ℕ → ℕ
+branch_target cpu memory =
+  (after_branch cpu + operand cpu memory 1 + cond (negative_of (operand cpu memory 1)) 65280 0) % 65536
+
+abbrev pub other_page : ℕ → ℕ → Bool
+other_page a b = not (eqb (a / 256) (b / 256))
+
+abbrev pub branch : Bool → Cpu → List ℕ → Cpu
+branch taken cpu memory = cond taken
+  (record cpu {
+    pc = branch_target cpu memory;
+    cycles = cpu.cycles + 3 + cond (other_page (after_branch cpu) (branch_target cpu memory)) 1 0 })
+  (finish cpu 2 2)
+
+abbrev pub jmp_absolute : Cpu → List ℕ → Cpu
+jmp_absolute cpu memory = record cpu {
+  pc = word (operand cpu memory 1) (operand cpu memory 2); cycles = cpu.cycles + 3 }
+
+-- The address JMP (ind) reads the high byte from: one past the pointer, within the pointer's page.
+abbrev pub same_page_next : ℕ → ℕ
+same_page_next p = p / 256 * 256 + (p % 256 + 1) % 256
+
+abbrev pub jmp_indirect : Cpu → List ℕ → Cpu
+jmp_indirect cpu memory = record cpu {
+  pc = word (byte_at memory (word (operand cpu memory 1) (operand cpu memory 2)))
+            (byte_at memory (same_page_next (word (operand cpu memory 1) (operand cpu memory 2))));
+  cycles = cpu.cycles + 5 }

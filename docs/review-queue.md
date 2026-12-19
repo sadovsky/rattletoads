@@ -38,6 +38,9 @@ with the reviewer's name and date.
 | `Modify.antt` | `shifted`, `carried`, `shift_a`, `shift_m` | ASL: C = bit 7, v·2 mod 256. LSR: C = bit 0, v/2. ROL: C = bit 7, (2v + C) mod 256. ROR: C = bit 0, v/2 + 128·C. Z, N from the result. Accumulator form: 1 byte, 2 cycles. |
 | `Modify.antt` | `modify`, `inc`, `dec`, `inx`, `iny`, `dex`, `dey` | Memory forms write the new byte at the operand address; INC/DEC ±1 mod 256 with Z, N; INX..DEY 1 byte, 2 cycles. |
 | `Modes.antt` | `modify_cycles` | Read-modify-write cycles: zp 5, zp,X 6, abs 6, abs,X 7 (always, no page-cross dependence). |
+| `Flow.antt` | `clc` … `sed`, `nop` | Set/clear one flag; NOP changes nothing; 1 byte, 2 cycles. |
+| `Flow.antt` | `after_branch`, `branch_target`, `other_page`, `branch` | Offset is a signed byte from the address after the branch. Not taken: +2, 2 cycles. Taken: 3 cycles, 4 if the target page differs from that of the address after the branch. |
+| `Flow.antt` | `jmp_absolute`, `same_page_next`, `jmp_indirect` | JMP abs 3 cycles; JMP (ind) 5 cycles, high byte read from the pointer's page (page-wrap bug). |
 
 ### Modeling choices and trusted assumptions
 

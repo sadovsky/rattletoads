@@ -1,0 +1,11 @@
+# Deliberately broken variants of core/src/flow.rt. Each must be refused by `bazel build //core:nes`.
+file: core/src/flow.rt
+target: //core:nes
+
+sei-clears|/pub fn sei/,/^}/ s/cpu.i = true;/cpu.i = false;/
+branch-unsigned|/fn branch_target/,/^}/ s/.wrapping_add(0xFF00)//
+branch-no-page-cycle|/fn branch(/,/^}/ s/{ 1 } else { 0 }/{ 0 } else { 0 }/
+branch-from-opcode|/fn branch(/,/^}/ s/let next = cpu.pc.wrapping_add(2);/let next = cpu.pc;/
+bne-on-z|/pub fn bne/,/^}/ s/let taken = !cpu.z;/let taken = cpu.z;/
+jmp-ind-no-page-wrap|/pub fn jmp_ind/,/^}/ s/let high_at = p \/ 256 \* 256 + (p % 256 + 1) % 256;/let high_at = p.wrapping_add(1);/
+jmp-abs-cycles|/pub fn jmp_abs/,/^}/ s/cpu.cycles + 3;/cpu.cycles + 4;/
