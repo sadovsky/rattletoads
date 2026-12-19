@@ -48,13 +48,24 @@ abbrev pub rendering : Ppu → Bool
 rendering ppu = not (eqb (ppu.mask / 8 % 4) 0)
 
 -- The flags after running the dot (scanline, dot): vblank set at (241, 1) unless suppressed; vblank,
--- sprite 0 hit and overflow cleared at (261, 1); sprite 0 hit set at the line's hit dot.
-abbrev pub status_after : Ppu → ℕ
-status_after ppu =
+-- sprite 0 hit and overflow cleared at (261, 1); on visible lines, sprite 0 hit set at the line's
+-- hit dot and overflow at its overflow dot (0: none).
+abbrev pub status_base : Ppu → ℕ
+status_base ppu =
   cond (eqb ppu.scanline 241 && eqb ppu.dot 1 && not ppu.suppress) (ppu.status % 128 + 128)
   (cond (eqb ppu.scanline 261 && eqb ppu.dot 1) (ppu.status % 32)
-  (cond (ltb ppu.scanline 240 && eqb ppu.dot ppu.hit_dot) (ppu.status / 128 * 128 + 64 + ppu.status % 64)
-  ppu.status))
+  ppu.status)
+
+abbrev pub with_hit : Ppu → ℕ → ℕ
+with_hit ppu st = cond (ltb ppu.scanline 240 && ltb 0 ppu.hit_dot && eqb ppu.dot ppu.hit_dot)
+  (st / 128 * 128 + 64 + st % 64) st
+
+abbrev pub with_overflow : Ppu → ℕ → ℕ
+with_overflow ppu st = cond (ltb ppu.scanline 240 && ltb 0 ppu.overflow_dot && eqb ppu.dot ppu.overflow_dot)
+  (st / 64 * 64 + 32 + st % 32) st
+
+abbrev pub status_after : Ppu → ℕ
+status_after ppu = with_overflow ppu (with_hit ppu (status_base ppu))
 
 -- The NMI output at the dot being run: vblank and ctrl bit 7, except during the first two dots of
 -- vblank ((241, 1) and (241, 2)), when it is still low.

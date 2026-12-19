@@ -20,8 +20,12 @@
 --     sprite behind the background still hides higher-numbered ones, as on hardware).
 --   * Sprite 0 hit is set at dot x + 1 of the first x where sprite 0's opaque pixel meets an opaque
 --     background pixel (x <> 255, both enabled, neither clipped).
---   * Sprite overflow is set at dot 1 of a line with more than 8 sprites in range. The hardware's
---     buggy search (which misses some cases and finds false ones) is not modeled.
+--   * Sprite overflow comes from the sprite evaluation on line s (dots 65-256), which looks for the
+--     sprites drawn on line s + 1: those with Y <= s < Y + height. Each sprite in range takes 8 dots
+--     (its 4 bytes copied), each other sprite 2; when a ninth sprite in range is found, at OAM index
+--     n, the flag is set at dot 129 + 2 (n - 8) (8 sprites copied in dots 65-128, then 2 dots for each
+--     sprite looked at after them). The hardware's buggy search after the eighth sprite (which reads
+--     the wrong bytes as Y and so misses some cases and finds false ones) is not modeled.
 
 from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, set
@@ -155,17 +159,26 @@ unfoldable pub draw : ℕ → Ppu → Cartridge → ℕ → Ppu
 draw zero ppu cart s = ppu
 draw (suc n) ppu cart s = put (draw n ppu cart s) cart s n
 
--- How many of the first n sprites are in range of line s.
-unfoldable pub in_range_count : ℕ → Ppu → ℕ → ℕ
-in_range_count zero ppu s = 0
-in_range_count (suc n) ppu s = in_range_count n ppu s + cond (in_range ppu n s) 1 0
+-- Whether the evaluation on line s finds sprite i (it will be drawn on line s + 1).
+abbrev pub evaluated : Ppu → ℕ → ℕ → Bool
+evaluated ppu i s = not (ltb s (oam_byte ppu i 0)) && ltb s (oam_byte ppu i 0 + height ppu)
 
--- Line s drawn at its dot 1: the pixels, then overflow if more than 8 sprites are in range (with
--- rendering on).
+-- The OAM index of the ninth sprite the evaluation on line s finds, from sprite i with `seen` found so
+-- far and `fuel` sprites left; 64 if there is none.
+unfoldable pub ninth : ℕ → ℕ → ℕ → Ppu → ℕ → ℕ
+ninth zero i seen ppu s = 64
+ninth (suc fuel) i seen ppu s =
+  cond (evaluated ppu i s) (cond (eqb seen 8) i (ninth fuel (i + 1) (seen + 1) ppu s)) (ninth fuel (i + 1) seen ppu s)
+
+-- The dot at which the evaluation on line s sets sprite overflow (with rendering on); 0 if it does not.
+abbrev pub overflow_dot : Ppu → ℕ → ℕ
+overflow_dot ppu s = cond ((show_bg ppu || show_sprites ppu) && ltb (ninth 64 0 0 ppu s) 64)
+  (129 + 2 * (ninth 64 0 0 ppu s - 8)) 0
+
+-- Line s drawn at its dot 1, and the dot of its sprite overflow.
 abbrev pub render_line : Ppu → Cartridge → Ppu
 render_line ppu cart = record (draw 256 (record ppu { hit_dot = 0 }) cart ppu.scanline) {
-  status = cond ((show_bg ppu || show_sprites ppu) && ltb 8 (in_range_count 64 ppu ppu.scanline))
-             (ppu.status / 64 * 64 + 32 + ppu.status % 32) ppu.status }
+  overflow_dot = overflow_dot ppu ppu.scanline }
 
 -- The scroll updates of v while rendering (NESdev "PPU scrolling").
 abbrev pub increment_x : ℕ → ℕ

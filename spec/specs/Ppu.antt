@@ -14,7 +14,7 @@
 -- parity), nmi_line (the NMI output as of the last dot), nmi_pending (an NMI the CPU has not taken
 -- yet), suppress (a $2002 read just before vblank stops it being set).
 -- Rendering (Render.antt): frame (256 x 240 colours, row by row), hit_dot (the dot of this line's
--- sprite 0 hit, 0 if none).
+-- sprite 0 hit, 0 if none), overflow_dot (the dot of this line's sprite overflow, 0 if none).
 --
 -- Modeled choices (also in the review queue):
 --   The latch does not decay. A write to any register sets it; a read sets it to the value read,
@@ -50,6 +50,7 @@ pub record Ppu : Type 0 where
   pub suppress : Bool
   pub frame : List ℕ
   pub hit_dot : ℕ
+  pub overflow_dot : ℕ
 
 -- The fields of a VRAM address (v or t), and the address made from them.
 abbrev pub coarse_x : ℕ → ℕ
