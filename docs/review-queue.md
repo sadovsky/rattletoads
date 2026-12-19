@@ -35,6 +35,9 @@ with the reviewer's name and date.
 | `Compare.antt` | `compare`, `cmp`, `cpx`, `cpy` | C = register ≥ M; Z = register = M; N = bit 7 of (register − M) mod 256; nothing else changes. CPX, CPY: imm, zp, abs. |
 | `Logic.antt` | `and`, `ora`, `eor` | A = A AND/OR/XOR M bitwise; Z, N from A. |
 | `Logic.antt` | `bit6_of`, `test_bits`, `bit` | BIT (zp, abs): Z = (A AND M = 0), N = bit 7 of M, V = bit 6 of M; A unchanged. |
+| `Modify.antt` | `shifted`, `carried`, `shift_a`, `shift_m` | ASL: C = bit 7, v·2 mod 256. LSR: C = bit 0, v/2. ROL: C = bit 7, (2v + C) mod 256. ROR: C = bit 0, v/2 + 128·C. Z, N from the result. Accumulator form: 1 byte, 2 cycles. |
+| `Modify.antt` | `modify`, `inc`, `dec`, `inx`, `iny`, `dex`, `dey` | Memory forms write the new byte at the operand address; INC/DEC ±1 mod 256 with Z, N; INX..DEY 1 byte, 2 cycles. |
+| `Modes.antt` | `modify_cycles` | Read-modify-write cycles: zp 5, zp,X 6, abs 6, abs,X 7 (always, no page-cross dependence). |
 
 ### Modeling choices and trusted assumptions
 
@@ -45,6 +48,8 @@ with the reviewer's name and date.
 | `spec/specs/Cpu.antt` | Cycle counts are per instruction. Bus-cycle order, dummy reads and interrupt sampling are not modeled. |
 | `core/src/lib.rt` | Each instruction requires `cycles < 2^63`, since the implementation's counter is a `u64` and the spec's is unbounded. |
 | `core/src/lib.rt` | The `Model` of `Cpu` maps each field to the spec field of the same name. It is part of what the contracts mean, so it should be read with the spec. |
+| `spec/specs/Modify.antt` | Read-modify-write instructions write once (the new byte). The 6502 first writes the old byte back; with plain memory the final state is the same. Revisit with memory-mapped registers, where the extra write is visible. |
+| `spec/specs/Arith.antt` | The D flag is stored but has no effect: the 2A03 has no decimal mode. |
 
 ## Reviewed
 

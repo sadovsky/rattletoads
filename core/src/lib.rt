@@ -14,6 +14,8 @@ mod compare;
 pub use compare::*;
 mod logic;
 pub use logic::*;
+mod modify;
+pub use modify::*;
 #[cfg(test)]
 mod tests;
 pub use step::step;

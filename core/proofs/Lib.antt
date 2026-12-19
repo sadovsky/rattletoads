@@ -3,9 +3,15 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
 
-from RattleGenerated.Prelude use bit_and, bit_xor, eqb, leb, not, ℕ, ◌%◌, ◌<◌, ◌^◌, ◌≡◌
-from native.Bits use bit_and-two-pow, test_bit, test_bit-bit_and, test_bit-bit_xor, test_bit_def
-from Rattle.nes.crate.needs use arith-overflow-returns-goal, logic-test_bits-returns-goal
+from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, eqb, inl, inr, leb, not, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≡◌
+from native.Bits use
+    bit_and-one, bit_and-two-pow, bit_and-zero, bit_or-add-bit_and, bit_or-zero, test_bit, test_bit-bit_and,
+    test_bit-bit_xor, test_bit_def
+from Rattle.nes.crate.needs use
+    arith-overflow-returns-goal, logic-test_bits-returns-goal, modify-asl_value-returns-clause-out-goal,
+    modify-lsr_value-returns-clause-out-goal, modify-rol_value-returns-clause-byte-goal,
+    modify-ror_value-returns-clause-byte-goal, modify-rol_value-returns-clause-out-goal,
+    modify-ror_value-returns-clause-out-goal
 
 -- Bit 7 of a byte is set exactly when the byte is at least 128.
 pub bit7 : (x : ℕ) → x < 2 ^ 8 → test_bit x 7 ≡ leb 128 x
@@ -36,3 +42,49 @@ mask6 x small = grind_qf (bit_and-two-pow 6 x, bit6 x small)
 -- BIT's N and V, computed by masks, are the spec's bits 7 and 6.
 pub logic-test_bits-returns {𝓁} : logic-test_bits-returns-goal {𝓁}
 logic-test_bits-returns known = grind_qf (mask7 known.args.value known.ranges.value, mask6 known.args.value known.ranges.value)
+
+-- Bit 0 is the parity.
+pub bit0 : (x : ℕ) → test_bit x 0 ≡ eqb (x % 2) 1
+bit0 x = rw (test_bit_def x 0) grind
+
+pub mask0 : (x : ℕ) → not (eqb (bit_and x 1) 0) ≡ eqb (x % 2) 1
+mask0 x = grind_qf (bit_and-one x, bit0 x)
+
+-- OR with a bit that the other operand lacks is addition.
+pub or1 : (a : ℕ) → a % 2 ≡ 0 → bit_or a 1 ≡ a + 1
+or1 a even =
+  let none : bit_and a 1 ≡ 0 = grind_qf (bit_and-one a, bit0 a, even) in
+  omega (bit_or-add-bit_and a 1, none)
+
+pub or128 : (a : ℕ) → a < 128 → bit_or a 128 ≡ a + 128
+or128 a small =
+  let byte : a < 2 ^ 8 = omega in
+  let none : bit_and a 128 ≡ 0 = grind_qf (bit_and-two-pow 7 a, bit7 a byte) in
+  omega (bit_or-add-bit_and a 128, none)
+
+-- The shifts' carries, computed by masks.
+pub modify-asl_value-returns-clause-out {𝓁} : modify-asl_value-returns-clause-out-goal {𝓁}
+modify-asl_value-returns-clause-out known = grind_qf (mask7 known.args.value known.ranges.value)
+
+pub modify-lsr_value-returns-clause-out {𝓁} : modify-lsr_value-returns-clause-out-goal {𝓁}
+modify-lsr_value-returns-clause-out known = grind_qf (mask0 known.args.value)
+
+-- ROL: the shifted byte is even, so OR with the carry adds it.
+pub modify-rol_value-returns-clause-byte {𝓁} : modify-rol_value-returns-clause-byte-goal {𝓁}
+modify-rol_value-returns-clause-byte known = elim known.if-carry.branch [
+    inl way ↦ grind (or1 (known.args.value * 2 ^ 1 % 2 ^ 8) (omega))
+  | inr way ↦ grind (bit_or-zero (known.args.value * 2 ^ 1 % 2 ^ 8))
+  ]
+
+-- ROR: the shifted byte is below 128, so OR with 128 adds it.
+pub modify-ror_value-returns-clause-byte {𝓁} : modify-ror_value-returns-clause-byte-goal {𝓁}
+modify-ror_value-returns-clause-byte known = elim known.if-carry.branch [
+    inl way ↦ grind (or128 (known.args.value / 2 ^ 1) (omega))
+  | inr way ↦ grind (bit_or-zero (known.args.value / 2 ^ 1))
+  ]
+
+pub modify-rol_value-returns-clause-out {𝓁} : modify-rol_value-returns-clause-out-goal {𝓁}
+modify-rol_value-returns-clause-out known = grind_qf (mask7 known.args.value known.ranges.value)
+
+pub modify-ror_value-returns-clause-out {𝓁} : modify-ror_value-returns-clause-out-goal {𝓁}
+modify-ror_value-returns-clause-out known = grind_qf (mask0 known.args.value)

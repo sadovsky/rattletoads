@@ -150,3 +150,33 @@ fn logic() {
     let r = run2(0x24, 0x10, 0x41, 0, 0, 0x41); // BIT: A AND M = $41
     check(!r.z && !r.n && r.v);
 }
+
+#[test]
+fn modifies() {
+    let r = run2(0x0A, 0, 0x81, 0, 0, 0); // ASL A: $02, carry out
+    check(r.a == 0x02 && r.c && r.pc == 1 && r.cycles == 2);
+    let r = run2(0x4A, 0, 0x01, 0, 0, 0); // LSR A: 0, carry out
+    check(r.a == 0 && r.c && r.z);
+    let mut memory = [0u8; 65536];
+    // SEC is not specified yet, so set C directly: ROL $10 ($80, C=1) gives $01 and C=1; ROR $11 ($01, C=1) gives $80 and C=1.
+    memory[0] = 0x26;
+    memory[1] = 0x10;
+    memory[2] = 0x66;
+    memory[3] = 0x11;
+    memory[4] = 0xE6; // INC $12 ($FF) gives 0
+    memory[5] = 0x12;
+    memory[6] = 0xCA; // DEX (0) gives $FF
+    memory[0x10] = 0x80;
+    memory[0x11] = 0x01;
+    memory[0x12] = 0xFF;
+    let mut cpu = reset();
+    cpu.c = true;
+    let mut n = 0;
+    while n < 4 {
+        check(cpu.cycles < 100);
+        check(step(&mut cpu, &mut memory));
+        n += 1;
+    }
+    check(memory[0x10] == 0x01 && memory[0x11] == 0x80 && memory[0x12] == 0);
+    check(cpu.x == 0xFF && cpu.n && cpu.c && cpu.cycles == 5 + 5 + 5 + 2);
+}

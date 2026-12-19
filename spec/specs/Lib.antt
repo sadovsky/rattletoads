@@ -10,4 +10,5 @@ pub mod Store
 pub mod Arith
 pub mod Compare
 pub mod Logic
+pub mod Modify
 pub mod Decode

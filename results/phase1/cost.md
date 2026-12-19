@@ -12,6 +12,7 @@ builds that refused the code; `attempts.md` has each one.
 | Stores STA STX STY (13 opcodes); step now over CPU and memory | about 7 min (09:46 to 09:53 UTC) | 8 s | 0 | 0 | 7 of 7 |
 | ADC, SBC (16 opcodes) | about 4 min (09:53 to 09:57 UTC) | 6 s | 2 (the overflow goal, answered by hand; a missing import) | 14 | 7 of 7 |
 | CMP CPX CPY AND ORA EOR BIT (40 opcodes) | about 4 min (09:57 to 09:59 UTC) | 6 s | 1 (BIT's mask goal, answered by hand) | 10 | 10 of 10 |
+| ASL LSR ROL ROR INC DEC INX INY DEX DEY (32 opcodes) | about 7 min (10:00 to 10:03 UTC) | 6 s | 2 (6 bit goals answered by hand; a nested tactic call) | 9 | 9 of 9 |
 
 The 256-arm `match` proved in seconds with the default tactic once each arm ends in `return`, so the
 dispatch-size risk noted in docs/toolchain.md has not appeared at this size.

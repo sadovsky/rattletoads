@@ -98,3 +98,16 @@ write_cycles absolute_x = 5
 write_cycles absolute_y = 5
 write_cycles indirect_x = 6
 write_cycles indirect_y = 6
+
+-- Cycles of a read-modify-write instruction (ASL, LSR, ROL, ROR, INC, DEC on memory). Only zp, zp,X,
+-- abs and abs,X exist; abs,X always takes the extra cycle. Other entries are never used.
+abbrev pub modify_cycles : Mode → ℕ
+modify_cycles immediate = 2
+modify_cycles zero_page = 5
+modify_cycles zero_page_x = 6
+modify_cycles zero_page_y = 6
+modify_cycles absolute = 6
+modify_cycles absolute_x = 7
+modify_cycles absolute_y = 7
+modify_cycles indirect_x = 8
+modify_cycles indirect_y = 8

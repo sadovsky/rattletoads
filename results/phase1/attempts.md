@@ -12,3 +12,5 @@ Each failed `bazel build` of the CPU family, what it said, and what fixed it. Ti
 | 6 | 09:38 | //core:nes_test | open goal | The test must prove `step`'s `cycles < 2^63` before each call. Gave `reset` the ensures `result.cycles ≡ 0` and `check` the ensures `condition ≡ true`, so each check carries the cycle count to the next call. |
 | 7 | 09:55 | //core:nes (ADC/SBC) | one open goal | `arith-overflow-returns`: the bit trick for V against the spec's sign rule, expected. Everything else closed by the tactic. Wrote a proof (bit 7 of a byte is `leb 128`, then `bit_and-two-pow`, `test_bit-bit_and`, `test_bit-bit_xor`). |
 | 8 | 09:55 | //core:nes | refused | `bit_and`, `bit_xor` not imported into the proof. |
+| 9 | 10:03 | //core:nes (shifts) | 6 open goals | Carries by masks (bit 7, bit 0) and ROL/ROR's OR with the carry, expected. Wrote lemmas `mask0`, `or1`, `or128` and six answers. |
+| 10 | 10:05 | //core:nes | refused | A tactic call inside another tactic's list; bound it with a typed `let`. ROL and ROR's carry goals were not in the compiler's suggestion list but exist; answered them too. |

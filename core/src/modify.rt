@@ -1,0 +1,457 @@
+// Increments, decrements, shifts and rotates, on memory and on registers.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Modes as modes };
+ghost { use Rattle.hardware.specs.Modify as modify };
+
+#[total]
+fn asl_value(carry: bool, value: u8) -> (u8, bool)
+    ensures byte { result.0 ≡ modify.shifted modify.shift_left carry value }
+    ensures out { result.1 ≡ modify.carried modify.shift_left value }
+{
+    (value << 1, value & 0x80 != 0)
+}
+
+#[total]
+fn lsr_value(carry: bool, value: u8) -> (u8, bool)
+    ensures byte { result.0 ≡ modify.shifted modify.shift_right carry value }
+    ensures out { result.1 ≡ modify.carried modify.shift_right value }
+{
+    (value >> 1, value & 0x01 != 0)
+}
+
+#[total]
+fn rol_value(carry: bool, value: u8) -> (u8, bool)
+    ensures byte { result.0 ≡ modify.shifted modify.rotate_left carry value }
+    ensures out { result.1 ≡ modify.carried modify.rotate_left value }
+{
+    let low: u8 = if carry { 1 } else { 0 };
+    ((value << 1) | low, value & 0x80 != 0)
+}
+
+#[total]
+fn ror_value(carry: bool, value: u8) -> (u8, bool)
+    ensures byte { result.0 ≡ modify.shifted modify.rotate_right carry value }
+    ensures out { result.1 ≡ modify.carried modify.rotate_right value }
+{
+    let high: u8 = if carry { 0x80 } else { 0 };
+    ((value >> 1) | high, value & 0x01 != 0)
+}
+
+#[total]
+pub fn asl_acc(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ modify.shift_a modify.shift_left cpu.old }
+{
+    let (byte, out) = asl_value(cpu.c, cpu.a);
+    cpu.a = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn asl_zp(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.shift_left modes.zero_page cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.shift_left modes.zero_page cpu.old memory.old).memory }
+{
+    let address = zero_page(cpu, memory);
+    let (byte, out) = asl_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 5);
+}
+
+#[total]
+pub fn asl_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.shift_left modes.zero_page_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.shift_left modes.zero_page_x cpu.old memory.old).memory }
+{
+    let address = zero_page_x(cpu, memory);
+    let (byte, out) = asl_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 6);
+}
+
+#[total]
+pub fn asl_abs(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.shift_left modes.absolute cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.shift_left modes.absolute cpu.old memory.old).memory }
+{
+    let address = absolute(cpu, memory);
+    let (byte, out) = asl_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 6);
+}
+
+#[total]
+pub fn asl_abx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.shift_left modes.absolute_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.shift_left modes.absolute_x cpu.old memory.old).memory }
+{
+    let address = absolute_indexed(cpu, memory, cpu.x).0;
+    let (byte, out) = asl_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 7);
+}
+
+#[total]
+pub fn lsr_acc(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ modify.shift_a modify.shift_right cpu.old }
+{
+    let (byte, out) = lsr_value(cpu.c, cpu.a);
+    cpu.a = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn lsr_zp(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.shift_right modes.zero_page cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.shift_right modes.zero_page cpu.old memory.old).memory }
+{
+    let address = zero_page(cpu, memory);
+    let (byte, out) = lsr_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 5);
+}
+
+#[total]
+pub fn lsr_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.shift_right modes.zero_page_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.shift_right modes.zero_page_x cpu.old memory.old).memory }
+{
+    let address = zero_page_x(cpu, memory);
+    let (byte, out) = lsr_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 6);
+}
+
+#[total]
+pub fn lsr_abs(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.shift_right modes.absolute cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.shift_right modes.absolute cpu.old memory.old).memory }
+{
+    let address = absolute(cpu, memory);
+    let (byte, out) = lsr_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 6);
+}
+
+#[total]
+pub fn lsr_abx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.shift_right modes.absolute_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.shift_right modes.absolute_x cpu.old memory.old).memory }
+{
+    let address = absolute_indexed(cpu, memory, cpu.x).0;
+    let (byte, out) = lsr_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 7);
+}
+
+#[total]
+pub fn rol_acc(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ modify.shift_a modify.rotate_left cpu.old }
+{
+    let (byte, out) = rol_value(cpu.c, cpu.a);
+    cpu.a = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn rol_zp(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.rotate_left modes.zero_page cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.rotate_left modes.zero_page cpu.old memory.old).memory }
+{
+    let address = zero_page(cpu, memory);
+    let (byte, out) = rol_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 5);
+}
+
+#[total]
+pub fn rol_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.rotate_left modes.zero_page_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.rotate_left modes.zero_page_x cpu.old memory.old).memory }
+{
+    let address = zero_page_x(cpu, memory);
+    let (byte, out) = rol_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 6);
+}
+
+#[total]
+pub fn rol_abs(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.rotate_left modes.absolute cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.rotate_left modes.absolute cpu.old memory.old).memory }
+{
+    let address = absolute(cpu, memory);
+    let (byte, out) = rol_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 6);
+}
+
+#[total]
+pub fn rol_abx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.rotate_left modes.absolute_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.rotate_left modes.absolute_x cpu.old memory.old).memory }
+{
+    let address = absolute_indexed(cpu, memory, cpu.x).0;
+    let (byte, out) = rol_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 7);
+}
+
+#[total]
+pub fn ror_acc(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ modify.shift_a modify.rotate_right cpu.old }
+{
+    let (byte, out) = ror_value(cpu.c, cpu.a);
+    cpu.a = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn ror_zp(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.rotate_right modes.zero_page cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.rotate_right modes.zero_page cpu.old memory.old).memory }
+{
+    let address = zero_page(cpu, memory);
+    let (byte, out) = ror_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 5);
+}
+
+#[total]
+pub fn ror_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.rotate_right modes.zero_page_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.rotate_right modes.zero_page_x cpu.old memory.old).memory }
+{
+    let address = zero_page_x(cpu, memory);
+    let (byte, out) = ror_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 6);
+}
+
+#[total]
+pub fn ror_abs(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.rotate_right modes.absolute cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.rotate_right modes.absolute cpu.old memory.old).memory }
+{
+    let address = absolute(cpu, memory);
+    let (byte, out) = ror_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 6);
+}
+
+#[total]
+pub fn ror_abx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.shift_m modify.rotate_right modes.absolute_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.shift_m modify.rotate_right modes.absolute_x cpu.old memory.old).memory }
+{
+    let address = absolute_indexed(cpu, memory, cpu.x).0;
+    let (byte, out) = ror_value(cpu.c, read(memory, address));
+    memory[address as usize] = byte;
+    cpu.c = out;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 7);
+}
+
+#[total]
+pub fn inc_zp(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.inc modes.zero_page cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.inc modes.zero_page cpu.old memory.old).memory }
+{
+    let address = zero_page(cpu, memory);
+    let byte = read(memory, address).wrapping_add(1);
+    memory[address as usize] = byte;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 5);
+}
+
+#[total]
+pub fn inc_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.inc modes.zero_page_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.inc modes.zero_page_x cpu.old memory.old).memory }
+{
+    let address = zero_page_x(cpu, memory);
+    let byte = read(memory, address).wrapping_add(1);
+    memory[address as usize] = byte;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 6);
+}
+
+#[total]
+pub fn inc_abs(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.inc modes.absolute cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.inc modes.absolute cpu.old memory.old).memory }
+{
+    let address = absolute(cpu, memory);
+    let byte = read(memory, address).wrapping_add(1);
+    memory[address as usize] = byte;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 6);
+}
+
+#[total]
+pub fn inc_abx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.inc modes.absolute_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.inc modes.absolute_x cpu.old memory.old).memory }
+{
+    let address = absolute_indexed(cpu, memory, cpu.x).0;
+    let byte = read(memory, address).wrapping_add(1);
+    memory[address as usize] = byte;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 7);
+}
+
+#[total]
+pub fn dec_zp(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.dec modes.zero_page cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.dec modes.zero_page cpu.old memory.old).memory }
+{
+    let address = zero_page(cpu, memory);
+    let byte = read(memory, address).wrapping_sub(1);
+    memory[address as usize] = byte;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 5);
+}
+
+#[total]
+pub fn dec_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.dec modes.zero_page_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.dec modes.zero_page_x cpu.old memory.old).memory }
+{
+    let address = zero_page_x(cpu, memory);
+    let byte = read(memory, address).wrapping_sub(1);
+    memory[address as usize] = byte;
+    set_zn(cpu, byte);
+    finish(cpu, 2, 6);
+}
+
+#[total]
+pub fn dec_abs(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.dec modes.absolute cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.dec modes.absolute cpu.old memory.old).memory }
+{
+    let address = absolute(cpu, memory);
+    let byte = read(memory, address).wrapping_sub(1);
+    memory[address as usize] = byte;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 6);
+}
+
+#[total]
+pub fn dec_abx(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (modify.dec modes.absolute_x cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (modify.dec modes.absolute_x cpu.old memory.old).memory }
+{
+    let address = absolute_indexed(cpu, memory, cpu.x).0;
+    let byte = read(memory, address).wrapping_sub(1);
+    memory[address as usize] = byte;
+    set_zn(cpu, byte);
+    finish(cpu, 3, 7);
+}
+
+#[total]
+pub fn inx(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ modify.inx cpu.old }
+{
+    cpu.x = cpu.x.wrapping_add(1);
+    set_zn(cpu, cpu.x);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn iny(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ modify.iny cpu.old }
+{
+    cpu.y = cpu.y.wrapping_add(1);
+    set_zn(cpu, cpu.y);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn dex(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ modify.dex cpu.old }
+{
+    cpu.x = cpu.x.wrapping_sub(1);
+    set_zn(cpu, cpu.x);
+    finish(cpu, 1, 2);
+}
+
+#[total]
+pub fn dey(cpu: &mut Cpu)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ modify.dey cpu.old }
+{
+    cpu.y = cpu.y.wrapping_sub(1);
+    set_zn(cpu, cpu.y);
+    finish(cpu, 1, 2);
+}

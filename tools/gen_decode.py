@@ -18,7 +18,8 @@ SPEC = ROOT / "spec" / "specs" / "Decode.antt"
 IMPL = ROOT / "core" / "src" / "step.rt"
 
 # The mnemonics that the spec defines, and the modes that the CSV names.
-SUPPORTED = {"LDA", "LDX", "LDY", "TAX", "TAY", "TXA", "TYA", "TSX", "TXS", "STA", "STX", "STY", "ADC", "SBC", "CMP", "CPX", "CPY", "AND", "ORA", "EOR", "BIT"}
+SUPPORTED = {"LDA", "LDX", "LDY", "TAX", "TAY", "TXA", "TYA", "TSX", "TXS", "STA", "STX", "STY", "ADC", "SBC", "CMP", "CPX", "CPY", "AND", "ORA", "EOR", "BIT",
+             "ASL", "LSR", "ROL", "ROR", "INC", "DEC", "INX", "INY", "DEX", "DEY"}
 MODES = {"imm": "immediate", "zp": "zero_page", "zpx": "zero_page_x", "zpy": "zero_page_y",
          "abs": "absolute", "abx": "absolute_x", "aby": "absolute_y", "izx": "indirect_x",
          "izy": "indirect_y"}
@@ -38,7 +39,11 @@ def spec_entry(entry):
     if entry is None:
         return "None"
     mnemonic, mode = entry
-    return f"Some {mnemonic}" if mode == "imp" else f"Some ({mnemonic} {MODES[mode]})"
+    if mode == "imp":
+        return f"Some {mnemonic}"
+    if mode == "acc":
+        return f"Some {mnemonic}_A"
+    return f"Some ({mnemonic} {MODES[mode]})"
 
 
 def spec_block(table):
@@ -62,7 +67,7 @@ def impl_block(table):
         else:
             mnemonic, mode = entry
             name = mnemonic.lower() + ("" if mode == "imp" else "_" + mode)
-            arguments = "cpu" if mode == "imp" else "cpu, memory"
+            arguments = "cpu" if mode in ("imp", "acc") else "cpu, memory"
             lines.append(f"        0x{op:02X} => {{ {name}({arguments}); return true; }}")
     lines.append("        " + REND)
     return "\n".join(lines)
