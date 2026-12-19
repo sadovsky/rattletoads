@@ -124,16 +124,14 @@ must be reviewed by a person), and everything in `host/`.
 | `fixtures/nestest/nestest.nes` | https://www.qmtpro.com/~nes/misc/nestest.nes (Kevin Horton's nestest) | `f67d55fd6b3cf0bad1cc85f1df0d739c65b53e79cecb7fea8f77ec0eadab0004` |
 | `fixtures/nestest/nestest.log` | https://www.qmtpro.com/~nes/misc/nestest.log | `627c8e180b1a924dfa705c5dc6958fad7ab75a62de556173caf880ccc1337540` |
 | `fixtures/nestest/nestest.txt` | https://www.qmtpro.com/~nes/misc/nestest.txt (the ROM's documentation) | `8291241ba9a0885b9a604a4685101a1473e22b3aa070bc828e3b8c342d7f71fb` |
-
 | `fixtures/dormann/6502_functional_test.bin` | https://raw.githubusercontent.com/Klaus2m5/6502_65C02_functional_tests/master/bin_files/6502_functional_test.bin (Klaus Dormann, GPL-3.0; prebuilt with decimal tests enabled) | `fa12bfc761e6f9057e4cc01a665a7b800ff01ae91f598af1e39a1201d01953fd` |
 | `fixtures/dormann/6502_functional_test.lst` | same repository, `bin_files/` (assembler listing, used to find $336D and the traps) | `a85bf71692a7087182f3a574830e74d420d166032f37d385e34940e7bb8d49e3` |
 | `fixtures/dormann/6502_functional_test.a65`, `license.txt`, `readme.txt` | same repository, top level | `f2665bd0…1265`, `8ceb4b9e…b903`, `da962b0a…07c3` |
+| `fixtures/blargg/…` (39 ROMs: instr_test-v5, instr_misc, instr_timing, cpu_interrupts_v2, cpu_exec_space, cpu_dummy_reads, cpu_dummy_writes, cpu_reset, branch_timing_tests, cpu_timing_test6) | https://github.com/christopherpow/nes-test-roms (mirror of blargg's test ROMs; no licence stated, used locally only) | `tools/blargg.sha256` |
 
 The Dormann image was used as published. Reassembling it with `disable_decimal = 1` would need the
 repository's as65 (a Windows executable); running a downloaded executable was avoided, and stopping
 at the start of the decimal tests gives the same coverage.
-
-| `fixtures/blargg/…` (39 ROMs: instr_test-v5, instr_misc, instr_timing, cpu_interrupts_v2, cpu_exec_space, cpu_dummy_reads, cpu_dummy_writes, cpu_reset, branch_timing_tests, cpu_timing_test6) | https://github.com/christopherpow/nes-test-roms (mirror of blargg's test ROMs; no licence stated, used locally only) | `tools/blargg.sha256` |
 
 Downloaded 2026-12-19. `tools/nestest.sh` fetches the first two if missing and checks the sums.
 

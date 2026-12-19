@@ -59,12 +59,24 @@ Instruction-level timing is not equivalent to cycle-accurate bus behavior. DMA, 
 
 ### Phase 0 — Toolchain feasibility
 
-- [ ] Pin the upstream Rattle commit and document license and prerequisites.
-- [ ] Build or bootstrap the toolchain in a supported environment.
-- [ ] Run upstream examples and reproduce a successful verification.
-- [ ] Verify a small fixed-width arithmetic function and a bounded memory operation.
-- [ ] Establish how proof checking, executable generation and external interfaces work.
-- [ ] Record unsupported features and trusted components.
+- [x] Pin the upstream Rattle commit and document license and prerequisites. (`RATTLE_COMMIT`,
+      `docs/toolchain.md`: Apache-2.0, prerequisites. Bazelisk's sha256 was recorded only, since its
+      release publishes none.)
+- [x] Build or bootstrap the toolchain in a supported environment. (4 h 43 min on WSL2, 23 GiB,
+      stages 4 and 5 byte-identical; `results/phase0/`. The resume path of
+      `tools/bootstrap-resumable.sh` was never exercised: nothing stopped the run.)
+- [x] Run upstream examples and reproduce a successful verification. (`bazel run
+      //tests/programs/cat`; `cat` also rechecked with AnTT alone and rebuilt by the bootstrap
+      backend. Rechecking the compiler itself needs 33 GB, more than this machine's 23 GiB: not done.)
+- [x] Verify a small fixed-width arithmetic function and a bounded memory operation. (`phase0/`:
+      8-bit add with carry and a mirrored RAM read, proved with no handwritten proof; 4 broken
+      variants refused, `results/phase0/mutant-*.log`.)
+- [x] Establish how proof checking, executable generation and external interfaces work.
+      (`docs/toolchain.md`, "How it works"; used since in the proved `//core:nes` library and the
+      unproved `#[unconfined]` harness binaries that read ROMs and print traces.)
+- [x] Record unsupported features and trusted components. (`docs/toolchain.md`, "Consequences" and
+      "Trusted base". Our own crates cannot yet be rechecked with AnTT alone: that needs a binary with
+      a claim; open item there.)
 
 Exit criterion: reproducible compilation and proof checking of a small native executable. If the toolchain cannot support the intended state representation, document the limitation before expanding scope.
 
