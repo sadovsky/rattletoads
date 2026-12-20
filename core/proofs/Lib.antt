@@ -17,7 +17,8 @@ from Rattle.nes.crate.needs use
     render-ninth-loop-i-preserved-goal, render-ninth-returns-goal, render-sprite_scan-returns-then-not-seen-lt8-goal,
     render-sprite_scan-returns-then-sprite_pixel-ne0-goal, render-sprite_scan-loop-i-preserved-goal,
     render-sprite_scan-returns-goal, replay-frame-returns-then-s-ge240-goal, replay-frame-loop-fuel-preserved-goal,
-    replay-replay-loop-k-preserved-goal, replay-replay-returns-goal, render-first_in_range-loop-i-preserved-goal,
+    replay-replay-loop-k-preserved-goal, replay-replay-returns-goal, replay-replay_pads2-loop-k-preserved-goal,
+    replay-replay_pads2-returns-goal, render-first_in_range-loop-i-preserved-goal,
     render-draw-put-requires-goal, timing-quiet-returns-clause-unnamed-2-goal
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Ppu use Ppu
@@ -352,6 +353,15 @@ replay-replay-loop-k-preserved known =
 
 pub replay-replay-returns {𝓁} : replay-replay-returns-goal {𝓁}
 replay-replay-returns known =
+  grind_qf (replay-zero known.args.trace.now known.loop-k.k (Some (machine known.loop-k.cpu known.loop-k.memory)))
+
+pub replay-replay_pads2-loop-k-preserved {𝓁} : replay-replay_pads2-loop-k-preserved-goal {𝓁}
+replay-replay_pads2-loop-k-preserved known =
+  grind_qf (replay-suc-some (known.args.n - known.loop-k.k - 1) known.args.trace.now known.loop-k.k
+    (machine known.loop-k.cpu known.loop-k.memory))
+
+pub replay-replay_pads2-returns {𝓁} : replay-replay_pads2-returns-goal {𝓁}
+replay-replay_pads2-returns known =
   grind_qf (replay-zero known.args.trace.now known.loop-k.k (Some (machine known.loop-k.cpu known.loop-k.memory)))
 
 -- Phase 5: drawing a pixel changes only the frame buffer and hit_dot, so the OAM scan is unchanged.

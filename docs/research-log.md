@@ -511,3 +511,4 @@
 - 02:37 UTC: in flight: full rerun of all 295 mutants at 0361430, one worker (`results/results-md/full3/`). Next: README rows, then the UxROM/AxROM/11/79/71 queue entries.
 - 02:48 UTC: R7 mappers proved (build 5, `results/phase6/map-build*.txt`) and unit test discrete_mappers passes; uncommitted until the regression reruns pass (`results/phase6/mappers/`). The full mutant run is still in flight.
 - 03:31 UTC: survey tooling committed. In flight: controller-1 survey (`results/phase6/survey/run-p1.log`) and the full mutant rerun. Next: queue pad 2 for Replay (12 of the movies press controller 2 for their debug codes).
+- 03:50 UTC: RP9 (pad 2) proved and committed. The survey now retimes against QuickNES with zeroed RAM (QuickNES fills RAM with a pattern, so games that don't clear it never match exactly); restarted in `results/phase6/survey/run-p1.log`. Due: the nes_check recheck.

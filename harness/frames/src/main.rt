@@ -9,7 +9,8 @@
 //! `nes_frames ROM FRAMES OUT PADS` instead runs from the proved `boot` with the proved replay step
 //! `frame` (Replay.antt): controller 1 holds PADS byte k (0 past the end) for frame k, exactly as a
 //! certificate replays it, and the picture and RAM are appended after each frame. With a fifth word
-//! `ram`, only the RAM is appended (2,048 bytes a frame). `nes_frames ROM FRAMES OUT PADS trace FROM`
+//! `ram`, only the RAM is appended (2,048 bytes a frame); `ram2 PADS2` does the same with controller 2
+//! holding PADS2 byte k (RP9). `nes_frames ROM FRAMES OUT PADS trace FROM`
 //! replays the same way but, from frame FROM on, prints one line per instruction to OUT:
 //! `frame PC A X Y I cycles scanline dot` (hex, then the I flag and decimals), by the same loop as the proved `frame`
 //! (pad set, `tick`, boundary at the first instruction boundary with scanline ≥ 240 after one below).
@@ -54,20 +55,29 @@ fn main() -> ExitCode {
     if words.len() == 6 && words[4] == "trace" {
         return trace_frames(cart, &words);
     }
-    if words.len() == 4 || (words.len() == 5 && words[4] == "ram") {
-        let ram_only = words.len() == 5;
+    if words.len() == 4 || (words.len() == 5 && words[4] == "ram") || (words.len() == 6 && words[4] == "ram2") {
+        let ram_only = words.len() >= 5;
         let Ok(pads) = fs::read(&words[3]) else {
             fail("error: can't read PADS");
             return ExitCode::FAILURE;
         };
+        let mut pads2: Vec<u8> = Vec::new();
+        if words.len() == 6 {
+            let Ok(p2) = fs::read(&words[5]) else {
+                fail("error: can't read PADS2");
+                return ExitCode::FAILURE;
+            };
+            pads2 = p2;
+        }
         let (mut cpu, mut memory) = boot(cart);
         let mut out: Vec<u8> = Vec::new();
         let mut done: u64 = 0;
         let mut stopped = false;
         while done < frames && cpu.cycles < 1 << 61 {
             let k = done as usize;
-            let pad = if k < pads.len() { pads[k] } else { 0 };
-            if !frame(&mut cpu, &mut memory, pad) {
+            let p1 = if k < pads.len() { pads[k] as u16 } else { 0 };
+            let p2 = if k < pads2.len() { pads2[k] as u16 } else { 0 };
+            if !frame(&mut cpu, &mut memory, p1 + 256 * p2) {
                 stopped = true;
                 break;
             }
@@ -163,7 +173,7 @@ fn trace_frames(cart: nes::Cartridge, words: &Vec<String>) -> ExitCode {
     let mut out = String::new();
     let mut k: u64 = 0;
     while k < frames && cpu.cycles < 1 << 61 {
-        let pad = if (k as usize) < pads.len() { pads[k as usize] } else { 0 };
+        let pad = if (k as usize) < pads.len() { pads[k as usize] as u16 } else { 0 };
         if k < from {
             if !frame(&mut cpu, &mut memory, pad) {
                 break;
@@ -172,7 +182,8 @@ fn trace_frames(cart: nes::Cartridge, words: &Vec<String>) -> ExitCode {
             let mut visible = true;
             if let Memory::Nes(bus) = &mut memory {
                 visible = bus.ppu.scanline < 240;
-                bus.pad1 = pad;
+                bus.pad1 = (pad % 256) as u8;
+                bus.pad2 = (pad / 256 % 256) as u8;
             }
             let mut first = true;
             let mut fuel: u64 = 30000;

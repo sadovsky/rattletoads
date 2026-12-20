@@ -1,0 +1,28 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //core:nes_test (0 packages loaded, 0 targets configured)
+Analyzing: target //core:nes_test (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //core:nes_test (0 packages loaded, 0 targets configured).
+[2 / 18] Checking the contracts of //core:nes.tests; 0s linux-sandbox ... (2 actions, 1 running)
+[2 / 18] Checking the contracts of //core:nes.tests; 1s linux-sandbox ... (2 actions running)
+[3 / 18] Checking the theorem of //core:nes.tests; 5s linux-sandbox ... (2 actions, 1 running)
+[3 / 18] Checking the theorem of //core:nes.tests; 7s linux-sandbox ... (2 actions running)
+[3 / 18] Checking the theorem of //core:nes.tests; 16s linux-sandbox ... (2 actions running)
+[4 / 18] Checking the theorem of //core:nes.tests; 32s linux-sandbox ... (2 actions, 1 running)
+[6 / 18] Checking the theorem of //core:nes.tests; 33s linux-sandbox ... (2 actions running)
+[7 / 18] Checking the theorem of //core:nes_test_harness; 5s linux-sandbox ... (2 actions, 1 running)
+[12 / 18] Checking the verdict of //core:nes_test_harness; 0s linux-sandbox ... (2 actions, 1 running)
+[13 / 18] Checking the verdict of //core:nes_test_harness; 1s linux-sandbox ... (2 actions running)
+[15 / 18] Checking the verdict of //core:nes_test_harness; 9s linux-sandbox
+[16 / 18] [Prepa] RattlePublish core/nes_test_harness
+INFO: Found 1 test target...
+Target //core:nes_test up-to-date:
+  bazel-bin/core/nes_test.sh
+INFO: Elapsed time: 65.589s, Critical Path: 63.08s
+INFO: 18 processes: 1 action cache hit, 2 internal, 17 linux-sandbox.
+INFO: Build completed successfully, 18 total actions
+//core:nes_test                                                          PASSED in 0.4s
+
+Executed 1 out of 1 test: 1 test passes.

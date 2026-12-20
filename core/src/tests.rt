@@ -795,6 +795,26 @@ fn vblank_wait() {
     check(seen > 27_401 && seen < 27_401 + 16);
 }
 
+/// RP9: a trace entry sets controller 1 from its low byte and controller 2 from its high byte.
+#[test]
+fn two_controllers() {
+    // $0200: JMP $0200.
+    let mut code = [0u8; 24];
+    code[0] = 0x4C; code[1] = 0x00; code[2] = 0x02;
+    let (mut cpu, mut memory) = power_on(nes_program(code));
+    check(frame(&mut cpu, &mut memory, 0x8001));
+    match &memory {
+        Memory::Nes(bus) => check(bus.pad1 == 0x01 && bus.pad2 == 0x80),
+        Memory::Flat(_) => check(false),
+    }
+    let (mut cpu, mut memory) = power_on(nes_program(code));
+    check(frame(&mut cpu, &mut memory, 0x0042));
+    match &memory {
+        Memory::Nes(bus) => check(bus.pad1 == 0x42 && bus.pad2 == 0),
+        Memory::Flat(_) => check(false),
+    }
+}
+
 #[test]
 fn nmi_each_frame() {
     // $0200: LDA #$80; STA $2000; JMP $0205.  $0210 (NMI): INX; RTI.

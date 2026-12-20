@@ -15,16 +15,18 @@
 --   more (the picture is finished) when at the previous boundary it was below 240 (RP8: where Mesen
 --   ends a frame; before RP8 it was 241). Frame k runs from the
 --   boundary that ends frame k-1 (power-on for frame 0) to the next boundary.
--- * Input: the trace byte k is the controller 1 state (`Bus.pad1`: bit 0 A, 1 B, 2 Select, 3 Start,
---   4 Up, 5 Down, 6 Left, 7 Right) set at the start of frame k and held for the whole frame; bytes
---   past the end of the trace read as 0 (no buttons). Controller 2 stays released.
+-- * Input: trace entry k gives the controller states for frame k, set at its start and held for the
+--   whole frame: entry mod 256 is controller 1 (`Bus.pad1`: bit 0 A, 1 B, 2 Select, 3 Start, 4 Up,
+--   5 Down, 6 Left, 7 Right), entry / 256 mod 256 controller 2 (`Bus.pad2`, the same bits; RP9).
+--   Entries past the end of the trace read as 0 (no buttons); an entry below 256 leaves controller 2
+--   released.
 -- * A frame that does not reach a boundary within `frame_fuel` instructions, or meets an opcode that
 --   `step` does not define, ends the replay without a state (the certificate is then invalid). A frame
 --   is at most 29,781 CPU cycles (89,342 dots) and an instruction at least 2 cycles, so a frame that
 --   reaches vblank needs well under 30,000 instructions; the fuel only makes the definition total.
 -- * Predicate: the CPU RAM byte at an address (taken mod 2048) equals a value.
 
-from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, None, Option, Some, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌&&◌
+from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, None, Option, Some, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌/◌, ◌&&◌
 from native.List use get_or, replicate
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Cpu use Machine, Memory, flat, machine, nes
@@ -61,7 +63,7 @@ scanline_of (nes bus) = bus.ppu.scanline
 
 abbrev pub padded : ℕ → Memory → Memory
 padded p (flat bytes) = flat bytes
-padded p (nes bus) = nes (record bus { pad1 = p })
+padded p (nes bus) = nes (record bus { pad1 = p % 256; pad2 = p / 256 % 256 })
 
 abbrev pub with_pad : ℕ → Machine → Machine
 with_pad p m = machine m.cpu (padded p m.memory)

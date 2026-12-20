@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sync measures for the TAS survey (docs/tas-survey.md). Unproved tooling.
 
-    python3 -I tools/survey-compare.py OURS_ORIG.ram MESEN.bin REF.bin OURS_RETIMED.ram MAP
+    python3 -I tools/survey-compare.py OURS_ORIG.ram MESEN.bin REF.bin OURS_RETIMED.ram MAP [NATIVE.bin]
 
 OURS_*.ram: `nes_frames … ram` output (2,048 bytes a frame). MESEN.bin, REF.bin: tools/coreram.py
 output (2,050 bytes a frame). MAP: tools/retime.py's map (edit lines). RAM outside the stack page is
@@ -11,7 +11,10 @@ equal frame: a game that has desynced practically never matches exactly again. P
   ours_vs_mesen: equal frames, compared frames, last equal frame (both on the original inputs, frame k
     against frame k);
   retimed_vs_ref: the same for our retimed run against the reference core, with the map's offsets;
-  movie_end: frames compared.
+  native_vs_zero (with NATIVE.bin, the reference core with its own power-on RAM, REF.bin being the same
+    core with RAM zeroed): equal frames counting only bytes that differ from their frame-0 value in
+    either run (untouched power-on fill is ignored), and the last equal frame. A low value means the
+    movie itself depends on the core's power-on RAM.
 """
 import sys
 
@@ -53,6 +56,18 @@ def main():
     print("ours_vs_mesen: equal %d of %d, last equal %s" % measure(o, me, lambda k: 0))
     print("retimed_vs_ref: equal %d of %d, last equal %s" % measure(t, r, off))
     print(f"edits {len(edits)}: {' '.join(f'{e}{s:+d}' for e, s in edits)}")
+    if len(sys.argv) > 6:
+        nat = load(sys.argv[6], 2050)
+        eq, n, last = 0, 0, None
+        keep = np.ones(2048, dtype=bool)
+        keep[0x100:0x200] = False
+        for k in range(3, min(len(nat), len(r))):
+            touched = ((nat[k] != nat[0]) | (r[k] != r[0])) & keep
+            n += 1
+            if not ((nat[k] != r[k]) & touched).any():
+                eq += 1
+                last = k
+        print("native_vs_zero: equal %d of %d, last equal %s" % (eq, n, last))
 
 
 main()

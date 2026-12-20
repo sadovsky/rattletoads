@@ -24,8 +24,10 @@ cp -n "$rom" "$fx/game.nes"
 frames=$(stat -c %s "$fx/p1.pads")
 so=$HOME/code/rob-data/tools/libretro/nes/${core}_libretro.so
 python3 -I tools/coreram.py "$so" "$fx/game.nes" "$fx/p1.pads" $((frames + 120)) "$big/$game-$core.bin"
-echo "reference: $core, $((frames + 120)) frames (movie + 120)" >> "$out/run.txt"
-python3 -I tools/retime.py "$fx/game.nes" "$fx/p1.pads" "$big/$game-$core.bin" "$fx/retimed.pads" \
+# The same core with CPU RAM zeroed before frame 0, the spec's power-on RAM: the retime reference.
+python3 -I tools/coreram.py "$so" "$fx/game.nes" "$fx/p1.pads" $((frames + 120)) "$big/$game-$core-zero.bin" --zero-ram
+echo "reference: $core (and $core with zeroed RAM, the retime reference), $((frames + 120)) frames (movie + 120)" >> "$out/run.txt"
+python3 -I tools/retime.py "$fx/game.nes" "$fx/p1.pads" "$big/$game-$core-zero.bin" "$fx/retimed.pads" \
   "$fx/retimed.map" --max-edits "$max" --window 30 >> "$out/run.txt" 2>&1 || echo "retime exit $?" >> "$out/run.txt"
 rm -f "$fx/retimed.map.log"
 # Mesen and ours on the original inputs, and ours on the retimed trace.
@@ -33,5 +35,5 @@ python3 -I tools/coreram.py "$HOME/code/rob-data/tools/libretro/nes/mesen_libret
   "$fx/p1.pads" $((frames + 120)) "$big/$game-mesen.bin"
 bazel-bin/harness/frames/nes_frames "$fx/game.nes" $((frames + 120)) "$big/$game-ours.ram" "$fx/p1.pads" ram > /dev/null
 bazel-bin/harness/frames/nes_frames "$fx/game.nes" $((frames + 130)) "$big/$game-retimed.ram" "$fx/retimed.pads" ram > /dev/null
-python3 -I tools/survey-compare.py "$big/$game-ours.ram" "$big/$game-mesen.bin" "$big/$game-$core.bin" \
-  "$big/$game-retimed.ram" "$fx/retimed.map" >> "$out/run.txt"
+python3 -I tools/survey-compare.py "$big/$game-ours.ram" "$big/$game-mesen.bin" "$big/$game-$core-zero.bin" \
+  "$big/$game-retimed.ram" "$fx/retimed.map" "$big/$game-$core.bin" >> "$out/run.txt"

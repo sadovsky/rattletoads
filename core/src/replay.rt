@@ -31,12 +31,15 @@ fn scanline_of(memory: &Memory) -> u16
 }
 
 #[total]
-fn set_pad(memory: &mut Memory, pad: u8)
+fn set_pad(memory: &mut Memory, pad: u16)
     ensures { memory.new ≡ replay.padded pad memory.old }
 {
     match memory {
         Memory::Flat(_) => {}
-        Memory::Nes(nes) => nes.pad1 = pad,
+        Memory::Nes(nes) => {
+            nes.pad1 = (pad % 256) as u8;
+            nes.pad2 = (pad / 256 % 256) as u8;
+        }
     }
 }
 
@@ -51,9 +54,10 @@ pub fn ram_byte(memory: &Memory, address: u16) -> u8
     }
 }
 
-/// One frame with controller 1 held at `pad`: runs `tick` to the next frame boundary.
+/// One frame with the pads held at `pad` (controller 1 in the low byte, controller 2 in the high
+/// byte): runs `tick` to the next frame boundary.
 #[total]
-pub fn frame(cpu: &mut Cpu, memory: &mut Memory, pad: u8) -> bool
+pub fn frame(cpu: &mut Cpu, memory: &mut Memory, pad: u16) -> bool
     requires { cpu.old.cycles < 2 ^ 61 }
     ensures { result ≡ true → replay.frame pad (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new) }
 {
@@ -83,10 +87,53 @@ pub fn frame(cpu: &mut Cpu, memory: &mut Memory, pad: u8) -> bool
 
 /// Trace byte k, or 0 past the end.
 #[total]
-fn pad_at(trace: &Vec<u8>, k: u64) -> u8
+fn pad_at(trace: &Vec<u8>, k: u64) -> u16
+    ensures { result ≡ get_or trace.now k 0 }
+{
+    if k < trace.len() as u64 { trace[k as usize] as u16 } else { 0 }
+}
+
+/// Trace entry k of a two-controller trace, or 0 past the end.
+#[total]
+fn pad_at2(trace: &Vec<u16>, k: u64) -> u16
     ensures { result ≡ get_or trace.now k 0 }
 {
     if k < trace.len() as u64 { trace[k as usize] } else { 0 }
+}
+
+/// `n` frames of a two-controller trace (entry k: controller 1 + 256 × controller 2 in frame k).
+#[total]
+pub fn replay_pads2(cpu: &mut Cpu, memory: &mut Memory, trace: &Vec<u16>, n: u64) -> bool
+    ensures { result ≡ true → replay.replay n trace.now 0 (Some (hw.machine cpu.old memory.old)) ≡ Some (hw.machine cpu.new memory.new) }
+{
+    let mut k: u64 = 0;
+    while k < n {
+        if cpu.cycles >= 1 << 61 {
+            return false;
+        }
+        let pad = pad_at2(trace, k);
+        if !frame(cpu, memory, pad) {
+            return false;
+        }
+        k += 1;
+    }
+    true
+}
+
+/// The verdict on a certificate whose trace uses controller 2 (RP9): true only if `valid` holds.
+#[total]
+pub fn verify_pads2(rom: Vec<u8>, trace: &Vec<u16>, n: u64, address: u16, value: u8) -> bool
+    ensures { result ≡ true → replay.valid rom trace.now n address value ≡ true }
+{
+    let cart = match parse(rom) {
+        Ok(cart) => cart,
+        Err(_) => return false,
+    };
+    let (mut cpu, mut memory) = boot(cart);
+    if !replay_pads2(&mut cpu, &mut memory, trace, n) {
+        return false;
+    }
+    ram_byte(&memory, address) == value
 }
 
 /// `n` frames of `trace` (byte k is controller 1 in frame k; 0 past the end).

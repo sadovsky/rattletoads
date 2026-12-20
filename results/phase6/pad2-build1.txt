@@ -1,0 +1,28 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+[1 / 1] no actions running
+[5 / 13] Checking the theorem of //spec:hardware.tests; 1s linux-sandbox ... (2 actions running)
+[6 / 13] Checking the contracts of //spec:hardware; 2s linux-sandbox
+ERROR: /home/sadovsky/code/rattletoads/spec/BUILD.bazel:5:15: Checking the contracts of //spec:hardware failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //spec:hardware) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name hardware --library-crates core,os,access,global,alloc,heap,std --output bazel-out/k8-fastbuild/bin/spec/hardware.contracts ... (remaining 150 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `/` is not in scope
+  --> spec/specs/Replay.antt:66:65
+   |
+66 | padded p (nes bus) = nes (record bus { pad1 = p % 256; pad2 = p / 256 % 256 })
+   |                                                                 ^
+
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /home/sadovsky/code/rattletoads/core/BUILD.bazel:4:15 Checking the typing of //core:nes failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //spec:hardware) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name hardware --library-crates core,os,access,global,alloc,heap,std --output bazel-out/k8-fastbuild/bin/spec/hardware.contracts ... (remaining 150 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+INFO: Elapsed time: 7.508s, Critical Path: 4.18s
+INFO: 7 processes: 2 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully
