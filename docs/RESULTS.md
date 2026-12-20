@@ -140,8 +140,11 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 - **Added since:** 25 for the unofficial opcodes, 3 for the power-on palette, 11 for CNROM (and the
   `brk-6-cycles` pattern updated to the regenerated table). Partial rerun of the six changed lists
   (unofficial, step, ppu, cartridge, bus, timing; one worker, 3,680 s, ending 01:13 UTC 2026-12-20):
-  **133 of 133 refused** (`results/phase6/mutants/`). So there are 270 mutants in all; the last full
-  rerun counted 231, and the next full rerun will count all 270 together.
+  **133 of 133 refused** (`results/phase6/mutants/`).
+- **Frame IRQ (AF1-AF5):** 25 more (9 bus, 15 timing, 1 interrupt entry). Partial run of just those (one
+  worker, 719 s, 2026-12-20 02:16 UTC): **25 of 25 refused** (`results/phase6/irq/mutants/`). Every
+  older mutant was checked to still change its file. So there are 295 mutants in all; the last full
+  rerun counted 231, and the next full rerun will count all 295 together.
 - **Equivalent mutants:** one, `first-stops-at-63` (Phase 5), was documented and replaced by one that
   changes behaviour.
 - **Probe crate:** Phase 0 adds 4 mutants on it (`results/phase0/`).

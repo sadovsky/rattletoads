@@ -1,0 +1,15 @@
+frame-irq-one-late: refused with open goals
+frame-irq-two-cycles: refused with open goals
+frame-irq-period-29831: refused with open goals
+frame-irq-ignores-inhibit: refused with open goals
+frame-irq-in-5-step: refused with open goals
+apu-parity-frozen: refused with open goals
+advance-no-apu: refused with open goals
+dma-no-apu: refused with open goals
+irq-never-taken: refused with open goals
+irq-ignores-i: refused with open goals
+irq-with-nmi: refused with open goals
+irq-cli-immediate: refused with open goals
+irq-plp-immediate: refused with open goals
+irq-sei-immediate: refused with open goals
+irq-entry-cycles: refused with open goals

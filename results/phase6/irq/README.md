@@ -52,4 +52,10 @@ apu_test added to `tools/blargg.sha256`). The screen check `blargg-screen.txt` i
   - `dg-iflag.txt`: I is set at every instruction boundary of the run (206,402,205 instructions) and
     the IRQ vector is never entered, so the frame IRQ cannot fire there.
   - That corrects the earlier note in `docs/dash-galaxy.md` that the game clears I.
-- Mutants: `mutants/`, `mutants-run.txt` (the 25 new ones: 9 bus, 15 timing, 1 interrupt entry).
+- Mutants: the 25 new ones (9 bus, 15 timing, 1 interrupt entry), one worker, 719 s: **25 of 25
+  refused**, 0 accepted (`mutants/`, `mutants-run.txt`). All 274 mutants in `core/mutants-*.txt` were
+  checked to still change their file after the code moved. `frame-delay-parity-swapped` is refused by
+  the proofs because the spec fixes the parity; the evidence for that choice is apu_test 4 and 6.
+- Dash Galaxy tamper (`tamper-dg.txt`): the same verdicts as `../dash-galaxy/cert-checks.txt`. VALID;
+  one frame fewer INVALID (earliest 23608); wrong value INVALID; first press cleared VALID (the boot
+  mashing, as documented there); half trace, mapper 1 and the PRG bit (SHA and verifier) INVALID.

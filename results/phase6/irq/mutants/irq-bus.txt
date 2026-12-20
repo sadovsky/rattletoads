@@ -1,0 +1,9 @@
+frame-flag-not-read: refused with open goals
+frame-flag-bit7: refused with open goals
+frame-flag-not-cleared-by-read: refused with open goals
+frame-inhibit-keeps-flag: refused with open goals
+frame-inhibit-bit7: refused with open goals
+frame-write-no-restart: refused with open goals
+frame-delay-parity-swapped: refused with open goals
+frame-delay-no-jitter: refused with open goals
+frame-write-not-stored: refused with open goals

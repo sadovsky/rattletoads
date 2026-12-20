@@ -1,0 +1,41 @@
+INFO: Invocation ID: 5b503eae-e6c9-4de9-bf96-752bab555540
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-with_irq` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:281:1
+    |
+281 | fn with_irq(go: bool, cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { go : Bool; cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63 - 1024⟧ where cpu = args.cpu
+      if-go : { is : args.go ≡ true; }
+      borrow-irq_entry : { new : Memory-Value; }
+      -- no longer known: if-go, borrow-irq_entry
+      if-go : { branch :
+      | inl way
+        if-go : { is : args.go ≡ true; }
+        borrow-irq_entry : { new : Memory-Value; }
+        irq_entry : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.irq_entry cpu.old memory.old).cpu; written : memory.new ≡ (stack.irq_entry cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = { old = args.memory.old; new = borrow-irq_entry.new; }; }
+        advance : { result : ⊤; ensures : { value : ⟦memory.new ≡ timing.advance n memory.old⟧ where memory = { old = borrow-irq_entry.new; new = args.memory.new; }, n = 18; }; }
+      | inr way
+        if-go : { is : args.go ≡ false; }
+        end-cpu : args.cpu.new ≡ args.cpu.old
+        end-memory : args.memory.new ≡ args.memory.old
+      }
+    goal returns, line 289 : ⟦hw.machine cpu.new memory.new ≡ timing.with_irq go (hw.machine cpu.old memory.old)⟧ where go = args.go, cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-with_irq-returns-goal
+      pub timing-with_irq-returns {𝓁} : timing-with_irq-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-with_irq-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 22.761s, Critical Path: 22.48s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

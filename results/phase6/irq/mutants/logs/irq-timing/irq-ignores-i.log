@@ -1,0 +1,118 @@
+INFO: Invocation ID: fbe3a1fe-1d01-4d9c-83a4-9f3b769729d3
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-tick` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:296:1
+    |
+296 | pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 62⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      read-opcode : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = fields_of-cpu.pc, result = read-opcode.result; }; range : read-opcode.result < (2 ^ 8); }
+      base_cycles : { result : ℕ; ensures : { value : ⟦result ≡ timing.base_of op⟧ where op = read-opcode.result, result = base_cycles.result; }; range : base_cycles.result < (2 ^ 8); }
+      base : { result : ℕ; is : base.result ≡ base_cycles.result; range : base.result < (2 ^ 64); }
+      if-base-gt0 : { is : 0 < base.result; }
+      -- no longer known: if-base-gt0
+      if-base-gt0 : { k : ℕ; branch :
+      | inl way
+        if-base-gt0 : { is : 0 < base.result; }
+        k : { result : ℕ; is : k.result ≡ base.result - 1; range : k.result < (2 ^ 64); }
+        k-is : if-base-gt0.k ≡ k.result
+      | inr way
+        if-base-gt0 : { is : base.result ≤ 0; }
+        k-is : if-base-gt0.k ≡ 0
+      }
+      ranges-if-base-gt0 : { k : if-base-gt0.k < (2 ^ 64); }
+      borrow-advance : { new : Memory-Value; }
+      advance : { result : ⊤; ensures : { value : ⟦memory.new ≡ timing.advance n memory.old⟧ where memory = { old = args.memory.old; new = borrow-advance.new; }, n = 3 * if-base-gt0.k; }; }
+      pending_of-pending : { result : Bool; ensures : { value : ⟦result ≡ timing.pending_of memory.now⟧ where memory = { now = borrow-advance.new; }, result = pending_of-pending.result; }; }
+      irq_line-line : { result : Bool; ensures : { value : ⟦result ≡ timing.irq_line memory.now⟧ where memory = { now = borrow-advance.new; }, result = irq_line-line.result; }; }
+      borrow-step : { new : Memory-Value; }
+      borrow-step-2 : { new : Cpu-Value; }
+      step : { result : Bool; ensures : ⟦known : result ≡ true → decode.step cpu.old memory.old ≡ Some (hw.machine cpu.new memory.new); bounded : cpu.new.cycles ≤ cpu.old.cycles + 8; unknown : result ≡ false → (decode.step cpu.old memory.old ≡ None) × (cpu.new ≡ cpu.old) × (memory.new ≡ memory.old)⟧ where cpu = { old = args.cpu.old; new = borrow-step-2.new; }, memory = { old = borrow-advance.new; new = borrow-step.new; }, result = step.result; }
+      if-not-step : { is : step.result ≡ false; }
+      end-memory : args.memory.new ≡ borrow-step.new
+      end-cpu : args.cpu.new ≡ borrow-step-2.new
+      -- no longer known: if-not-step, end-memory, end-cpu
+      if-not-step : { is : step.result ≡ true; }
+      fields_of-cpu-2 : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : borrow-step-2.new ≡ Cpu-make-Cpu fields_of-cpu-2.a fields_of-cpu-2.x fields_of-cpu-2.y fields_of-cpu-2.s fields_of-cpu-2.pc fields_of-cpu-2.c fields_of-cpu-2.z fields_of-cpu-2.i fields_of-cpu-2.d fields_of-cpu-2.v fields_of-cpu-2.n fields_of-cpu-2.cycles; }
+      ranges-fields_of-cpu-2 : { cpu-a; cpu-x; cpu-y; cpu-s; cpu-pc; cpu-cycles; }
+      after-if-opcode-eq88 : { polled : Bool; branch :
+      | inl way
+        after-if-opcode-eq88-2 : { branch :
+        | inl way
+          after-if-opcode-eq88-3 : { branch :
+          | inl way
+            if-opcode-eq88 : { is : read-opcode.result ≡ 88; }
+          | inr way
+            if-opcode-eq88 : { is : ¬ (read-opcode.result ≡ 88); }
+            if-opcode-eq120 : { is : read-opcode.result ≡ 120; }
+          }
+        | inr way
+          if-opcode-eq88 : { is : ¬ (read-opcode.result ≡ 88); }
+          if-opcode-eq120 : { is : ¬ (read-opcode.result ≡ 120); }
+          if-opcode-eq40 : { is : read-opcode.result ≡ 40; }
+        }
+        polled-is : after-if-opcode-eq88.polled ≡ fields_of-cpu.i
+      | inr way
+        if-opcode-eq88 : { is : ¬ (read-opcode.result ≡ 88); }
+        if-opcode-eq120 : { is : ¬ (read-opcode.result ≡ 120); }
+        if-opcode-eq40 : { is : ¬ (read-opcode.result ≡ 40); }
+        polled-is : after-if-opcode-eq88.polled ≡ fields_of-cpu-2.i
+      }
+      mark : { result : ℕ; is : mark.result ≡ fields_of-cpu.cycles + if-base-gt0.k; range : mark.result < (2 ^ 64); }
+      if-cycles-mark : { is : mark.result < fields_of-cpu-2.cycles; }
+      -- no longer known: if-cycles-mark
+      if-cycles-mark : { rest : ℕ; branch :
+      | inl way
+        if-cycles-mark : { is : mark.result < fields_of-cpu-2.cycles; }
+        rest : { result : ℕ; is : rest.result ≡ fields_of-cpu-2.cycles - mark.result; range : rest.result < (2 ^ 64); }
+        rest-is : if-cycles-mark.rest ≡ rest.result
+      | inr way
+        if-cycles-mark : { is : fields_of-cpu-2.cycles ≤ mark.result; }
+        rest-is : if-cycles-mark.rest ≡ 0
+      }
+      ranges-if-cycles-mark : { rest : if-cycles-mark.rest < (2 ^ 64); }
+      borrow-advance-2 : { new : Memory-Value; }
+      advance-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ timing.advance n memory.old⟧ where memory = { old = borrow-step.new; new = borrow-advance-2.new; }, n = 3 * if-cycles-mark.rest; }; }
+      borrow-with_dma : { new : Memory-Value; }
+      borrow-with_dma-2 : { new : Cpu-Value; }
+      with_dma : { result : ⊤; ensures : ⟦value : hw.machine cpu.new memory.new ≡ timing.with_dma (hw.machine cpu.old memory.old); bounded : cpu.new.cycles ≤ cpu.old.cycles + 514⟧ where cpu = { old = borrow-step-2.new; new = borrow-with_dma-2.new; }, memory = { old = borrow-advance-2.new; new = borrow-with_dma.new; }; }
+      borrow-with_nmi : { new : Memory-Value; }
+      borrow-with_nmi-2 : { new : Cpu-Value; }
+      with_nmi : { result : ⊤; ensures : ⟦value : hw.machine cpu.new memory.new ≡ timing.with_nmi pending (hw.machine cpu.old memory.old); bounded : cpu.new.cycles ≤ cpu.old.cycles + 7⟧ where pending = pending_of-pending.result, cpu = { old = borrow-with_dma-2.new; new = borrow-with_nmi-2.new; }, memory = { old = borrow-with_dma.new; new = borrow-with_nmi.new; }; }
+      after-if-not-pending : { value : Bool; branch :
+      | inl way
+        if-not-pending : { is : pending_of-pending.result ≡ false; }
+        if-line : { is : irq_line-line.result ≡ true; }
+        value-is : after-if-not-pending.value ≡ true
+      | inr way
+        not-then-not-pending : { branch :
+        | inl way
+          if-not-pending : { is : pending_of-pending.result ≡ true; }
+        | inr way
+          if-not-pending : { is : pending_of-pending.result ≡ false; }
+          if-line : { is : irq_line-line.result ≡ false; }
+        }
+        value-is : after-if-not-pending.value ≡ false
+      }
+      with_irq : { result : ⊤; ensures : ⟦value : hw.machine cpu.new memory.new ≡ timing.with_irq go (hw.machine cpu.old memory.old); bounded : cpu.new.cycles ≤ cpu.old.cycles + 7⟧ where go = after-if-not-pending.value, cpu = { old = borrow-with_nmi-2.new; new = args.cpu.new; }, memory = { old = borrow-with_nmi.new; new = args.memory.new; }; }
+    goal returns-clause-known, line 320 : ⟦result ≡ true → timing.tick (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new)⟧ where cpu = args.cpu, memory = args.memory, result = true
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-tick-returns-clause-known-goal
+      pub timing-tick-returns-clause-known {𝓁} : timing-tick-returns-clause-known-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-tick-returns-clause-known known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 38.845s, Critical Path: 38.42s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

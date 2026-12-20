@@ -505,3 +505,6 @@
   earlier claim that it was is corrected in `docs/dash-galaxy.md`).
 - In flight: the partial mutant run (25 new mutants, `results/phase6/irq/mutants-run.txt`) and the
   Dash Galaxy tamper run (`results/phase6/irq/tamper-dg.txt`).
+- 03:50 UTC: the frame IRQ is committed (467a733) and the sub-cycle entry is in RESULTS (92a3e7c). The
+  25 new mutants were all refused, and the Dash Galaxy tamper verdicts are unchanged. Nothing is in
+  flight. Next: a full rerun of all 295 mutants at the next phase-style exit. Item 4 stays on hold.
