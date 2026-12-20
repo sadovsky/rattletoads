@@ -41,11 +41,17 @@ The unmodified movie desyncs on our model from the title screen on. Three edits,
 frame, put it in sync for all 24,000 reference frames. Each insertion is a copy of the previous
 frame's input, at a point where the game is not reading the pad:
 
-| Edit (QuickNES frame) | Inserted | Cause |
-|---|---|---|
-| 0 | 1 frame at power-on | Boot timing. v7 presses Start on every other frame from power-on. Our model, like Mesen, starts the game logic one frame later than QuickNES, so without the shift the game sees none of the presses and reaches floor 1 at 896 instead of 547. Ours and Mesen agree here: our RAM equals Mesen's outside the stack page in every one of the first 3,000 frames. |
-| 5287 (floor 6) | 1 frame | **DG1.** A level load waits for vblank with `LDA $2002 / BPL` (NMI off). In our model that LDA starts at scanline 240, dot 333, so its read falls one dot before vblank. By T5 it reads the flag clear, the flag is not set that frame, and the load ends a frame later than on Mesen and QuickNES. This is the model limit already logged as TG1: our accesses are at the start of the CPU cycle. |
-| 16408 (floor 15) | 1 frame | DG1 again: the same loop, read at (241, 1). |
+| Edit | Reference (QuickNES) frame | Our frame | Wait loop PC | `LDA $2002` starts → read at | Cause |
+|---|---|---|---|---|---|
+| +1 | 0 (power-on) | 0 | — | — | Boot timing, not the race. v7 presses Start on every other frame from power-on. Our model, like Mesen, starts the game logic one frame later than QuickNES, so without the shift the game sees none of the presses and reaches floor 1 at 896 instead of 547. Our RAM equals Mesen's outside the stack page in all of the first 3,000 frames. |
+| +1 | 5287 (floor 6, level load) | 5288 | $93F6 (`LDA $2002 / BPL`, NMI off, I set) | scanline 240, dot 333 → (241, 1) | **DG1:** the read is one dot before vblank; by T5 it reads clear and the flag is not set this frame. The loop polls a whole frame more (4,254 polls in our frame 5288). Trace: `results/phase6/dash-galaxy/dg1-trace-5288.txt`. |
+| +1 | 16408 (floor 15, level load) | 16410 | $93F6 | 240/333 → (241, 1) | DG1, the same race (`dg1-trace-16410.txt`). |
+
+No frame was dropped. On a console whose CPU/PPU alignment puts that read one dot later, the load
+ends on the original frame, as on Mesen and QuickNES, and the original timing applies there. On one
+whose alignment matches our model, the load takes the extra frame. DG1 is the same model limit as TG1:
+our accesses are at the start of the CPU cycle, on whole dots. No access-placement change was tried
+for this game.
 
 So the retimed trace is 22,080 frames: the original 22,077 plus 3. Reference frame k maps to our frame:
 
@@ -56,19 +62,19 @@ So the retimed trace is 22,080 frames: the original 22,077 plus 3. Reference fra
 Every floor change happens at the mapped frame. Game_Completed becomes 1 at QuickNES frame 23604 and
 at our frame 23607.
 
-## Second opinions
+## Where each emulator's run ends
 
-These runs are tabulated in `results/phase6/dash-galaxy/sync.md`.
+This is what "syncs" means here. RAM per frame for each run is in `results/phase6/dash-galaxy/sync.md`.
 
-- **Mesen, retimed trace:** completes the game too, with Game_Completed at frame 23605 (ours 23607).
-  Every floor change through floor 24 is on the same frame as ours.
-- **Mesen, original movie plus only the boot frame:** gets through floor 6 but has a game over on
-  floor 11.
-- **Nestopia, original movie plus the boot frame:** has a game over on floor 6, exactly as our model
-  does. Nestopia shares our outcome of the DG1 race.
-- **Nestopia, retimed trace:** follows our route to floor 20, then has a game over there.
+| Emulator | Original movie (QuickNes's own trace) | Original + 1 frame at power-on | Retimed trace (3 inserted frames) |
+|---|---|---|---|
+| QuickNES (the movie's core) | **completes** (Game_Completed at frame 23604) | — | — (the reference for retiming) |
+| Mesen | game over on floor 1 (misses the boot presses) | game over on floor 11 (frame 8070) | **completes** (frame 23605) |
+| Nestopia | — | game over on floor 6 (frame 7211), like ours (DG1) | game over on floor 20 (frame 15822) |
+| Rattletoads (proved) | game over on floor 1 (as Mesen, RAM identical for 3,000 frames) | game over on floor 6 (frame 7211, DG1) | **completes** (frame 23607): the certificate |
 
-So at DG1, our model and Nestopia agree, and Mesen and QuickNES agree.
+At DG1, our model and Nestopia agree, and Mesen and QuickNES agree; on hardware the CPU/PPU alignment
+decides it.
 
 ## Checks
 

@@ -159,6 +159,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Mesen, Thwaite with input, 5,300 frames | RAM (outside the stack page) equal in 5,299, pictures in 5,294 | `results/phase4/thwaite-compare.txt` |
 | Unofficial ANC/ALR/ARR/AXS over every operand, A and carry (our MIT ROM `homebrew/unoffcheck`) | final RAM identical on Mesen and Nestopia at every offset | `results/phase6/unofficial/unoffcheck-*.txt` |
 | Dash Galaxy (the user's any% TAS, CNROM), retimed by 3 inserted frames | Game_Completed after 23,608 frames: VALID in 169 s; Mesen also completes the game on the retimed trace (2 frames earlier); finding DG1 ($2002 race, TG1 class) | `docs/dash-galaxy.md`, `results/phase6/dash-galaxy/` |
+| Unofficial opcodes, CNROM, recheck | 85 stable opcodes proved (nestest 8,991/8,991); CNROM proved, cpu_dummy_reads passes; `nes_check` rechecked with AnTT alone in 9 min, 3.5 GB | `results/phase6/` |
 | Certificates | Maze VALID (1,216 frames), Thwaite VALID (3,428 frames); every tampered variant INVALID | `results/phase4/rp8/replay-checks.txt`, `results/phase4/thwaite-checks.txt` |
 
 ## Specification defects

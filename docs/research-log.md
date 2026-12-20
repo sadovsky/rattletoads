@@ -478,3 +478,10 @@
 - **Certificate:** Game_Completed = 1 after 23,608 frames, VALID in 169 s.
   - Mesen also completes the game on the retimed trace.
   - What it establishes, and what not, is in `docs/dash-galaxy.md`.
+
+## 2026-12-20 01:30 UTC — in flight
+
+- Dash Galaxy is committed: the certificate, the tamper checks and DG1.
+- Now: the per-edit retime report in `docs/dash-galaxy.md`, the README and RESULTS rows, then the APU
+  frame-counter IRQ (spec first, queued), then the "sub-cycle timing" open item in RESULTS.md.
+- No background jobs. The worker tree is idle; its last run is in `results/phase6/mutants/`.
