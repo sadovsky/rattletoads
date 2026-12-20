@@ -492,3 +492,16 @@
 - Next: the spec in `Bus.antt` and `Timing.antt`, then the code in `bus.rt` and `timing.rt`.
 - If this turn is cut off: the uncommitted spec and code edits are this step. Check them with
   `git diff`, and only build on them after `bazel build //core:nes` passes.
+- 02:05 UTC: the frame IRQ is proved (`results/phase6/irq-build4.txt`; builds 1-3 failed on syntax and
+  a requires bound). Uncommitted until the regression checks pass; their logs go to
+  `results/phase6/irq/`.
+- 02:30 UTC: apu_test 4 and 6 rejected the first timing. Revised to three set cycles with delays 2/3
+  fitted to them; build 5 proved, and apu_test 3, 4 and 6 pass. Next: the full reruns (logs in
+  `results/phase6/irq/`), then the commit.
+- 03:05 UTC: the reruns are done. blargg changes: cpu_interrupts_v2 1 now passes, 5 fails instead of
+  hitting the limit, and instr_misc 04 gets further (it stops at unofficial $9C). apu_test 3, 4 and 6
+  pass. All three certificates are VALID with the same earliest frames. The Thwaite comparison is
+  unchanged. Dash Galaxy's RAM is identical in all 24,100 frames, because I is never clear there (the
+  earlier claim that it was is corrected in `docs/dash-galaxy.md`).
+- In flight: the partial mutant run (25 new mutants, `results/phase6/irq/mutants-run.txt`) and the
+  Dash Galaxy tamper run (`results/phase6/irq/tamper-dg.txt`).

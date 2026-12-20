@@ -7,10 +7,11 @@
 --
 -- The model of one system step (`tick`), which replaces Phase 2's `run` of bare instructions on the
 -- NES:
---   1. k = the instruction's base cycle count (from spec/opcodes.csv) minus 1. The PPU runs 3k dots:
+--   1. k = the instruction's base cycle count (from spec/opcodes.csv) minus 1. The PPU runs 3k dots
+--      (and the APU frame counter k cycles, AF2; every `advance` below runs both):
 --      the instruction's data access then happens at the start of its last base cycle, where loads,
 --      stores and the write of read-modify-write instructions do it on the 6502.
---   2. The NMI edge is sampled: an edge raised before this point is taken after this instruction; one
+--   2. The NMI edge and the IRQ line (the APU frame flag, AF5) are sampled: an edge raised before this point is taken after this instruction; one
 --      raised later waits for the next instruction (the CPU polls interrupts before the last cycle).
 --   3. The instruction runs (`step`, unchanged from Phases 1-2), including its data access.
 --   4. The PPU runs 3 dots for each remaining cycle (the last base cycle, plus any page-cross or
@@ -20,6 +21,8 @@
 --      3 dots per cycle.
 --   6. If an NMI edge was sampled in 2, the CPU takes the NMI (7 cycles, 21 dots) and the edge is
 --      cleared.
+--   7. Otherwise, if the IRQ line was asserted in 2 and the polled I flag is clear (I before the
+--      instruction for CLI, SEI and PLP, after it otherwise), the CPU takes the IRQ (7 cycles, 21 dots).
 --
 -- A PPU frame is 262 scanlines of 341 dots. Vblank is set at dot 1 of scanline 241 and cleared,
 -- with sprite 0 hit and overflow, at dot 1 of scanline 261 (the pre-render line). With rendering on
@@ -30,7 +33,7 @@
 -- two dots prevents the NMI, while enabling NMI later in vblank raises one at the next dot. The two-dot
 -- lag is taken from blargg's ppu_vbl_nmi tests (05, 06, 08), not from a NESdev statement.
 
-from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], ◌∷◌, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], ◌∷◌, cond, eqb, false, leb, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, set
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Ppu use Ppu
@@ -38,7 +41,7 @@ from Rattle.hardware.specs.Cartridge use Cartridge
 from Rattle.hardware.specs.Render use render_line, scrolled
 from Rattle.hardware.specs.Bus use Bus, bus_read
 from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, flat, machine, nes
-from Rattle.hardware.specs.Stack use nmi
+from Rattle.hardware.specs.Stack use irq_entry, nmi
 from Rattle.hardware.specs.Decode use step
 
 abbrev pub vblank_of : ℕ → Bool
@@ -104,10 +107,36 @@ unfoldable pub dots : ℕ → Ppu → Cartridge → Ppu
 dots zero ppu cart = ppu
 dots (suc n) ppu cart = dot_step (dots n ppu cart) cart
 
--- The PPU of the NES memory runs n dots; flat memory has no PPU.
+-- The APU frame counter over m CPU cycles (AF2). Mode and inhibit are $4017 bits 7 and 6 (stored at
+-- apu[23]). The count is the CPU cycles since the last $4017 write (counted from the start of the
+-- write's cycle) or power-on. In 4-step mode with inhibit clear, the flag is set when the count
+-- reaches t, t + 1 or t + 2, where t = delay + 29829, and again every 29830 cycles: the count goes back
+-- by the period (29830, or 37282 in 5-step mode, where the flag is never set) once it reaches
+-- delay + 2 + period. `frame_next` is the next count at which the flag is set.
+abbrev pub frame_period : Bus → ℕ
+frame_period bus = cond (eqb (get_or bus.apu 23 0 / 128 % 2) 1) 37282 29830
+
+abbrev pub frame_next : Bus → ℕ
+frame_next bus = cond (ltb bus.frame_count (bus.frame_delay + 29831))
+  (cond (ltb bus.frame_count (bus.frame_delay + 29829)) (bus.frame_delay + 29829) (bus.frame_count + 1))
+  (bus.frame_delay + 29829 + 29830)
+
+abbrev pub frame_raises : ℕ → Bus → Bool
+frame_raises m bus = eqb (get_or bus.apu 23 0 / 64 % 4) 0 && leb (frame_next bus) (bus.frame_count + m)
+
+abbrev pub apu_run : ℕ → Bus → Bus
+apu_run m bus = record bus {
+  frame_irq = bus.frame_irq || frame_raises m bus;
+  frame_count = cond (leb (bus.frame_delay + 2 + frame_period bus) (bus.frame_count + m))
+    ((bus.frame_count + m - bus.frame_delay - 2) % frame_period bus + bus.frame_delay + 2)
+    (bus.frame_count + m);
+  apu_odd = eqb ((cond bus.apu_odd 1 0 + m) % 2) 1 }
+
+-- The PPU of the NES memory runs n dots and the APU frame counter n / 3 CPU cycles; flat memory has
+-- neither.
 abbrev pub advance : ℕ → Memory → Memory
 advance n (flat bytes) = flat bytes
-advance n (nes bus) = nes (record bus { ppu = dots n bus.ppu bus.cart })
+advance n (nes bus) = nes (apu_run (n / 3) (record bus { ppu = dots n bus.ppu bus.cart }))
 
 abbrev pub pending_of : Memory → Bool
 pending_of (flat bytes) = false
@@ -136,6 +165,11 @@ dma_requested (nes bus) = bus.dma_pending
 abbrev pub dma_done : Memory → Memory
 dma_done (flat bytes) = flat bytes
 dma_done (nes bus) = nes (record (dma_copy 256 bus) { dma_pending = false })
+
+-- The IRQ line (the frame flag), sampled with the NMI edge.
+abbrev pub irq_line : Memory → Bool
+irq_line (flat bytes) = false
+irq_line (nes bus) = bus.frame_irq
 
 abbrev pub with_dma : Machine → Machine
 with_dma m = cond (dma_requested m.memory)
@@ -177,17 +211,31 @@ base_of opcode = get_or base_cycles opcode 0
 abbrev pub access_cycles : Cpu → Memory → ℕ
 access_cycles cpu memory = base_of (byte_at memory cpu.pc) - 1
 
--- Steps 4-6, once the instruction has run from a CPU at `start` cycles.
-abbrev pub finished : ℕ → Bool → Machine → Machine
-finished start pending m =
-  with_nmi pending (with_dma (machine m.cpu (advance (3 * (m.cpu.cycles - start)) m.memory)))
+abbrev pub with_irq : Bool → Machine → Machine
+with_irq go m = cond go
+  (machine (irq_entry m.cpu m.memory).cpu (advance 21 (irq_entry m.cpu m.memory).memory))
+  m
 
-abbrev pub ticked : ℕ → Bool → Option Machine → Option Machine
-ticked start pending None = None
-ticked start pending (Some m) = Some (finished start pending m)
+-- The I flag the IRQ poll sees (AF5): CLI ($58), SEI ($78) and PLP ($28) change I after the poll, so
+-- for them it is I before the instruction; otherwise I after it.
+abbrev pub polled_i : ℕ → Bool → Cpu → Bool
+polled_i opcode before after = cond (eqb opcode 88 || eqb opcode 120 || eqb opcode 40) before after.i
+
+-- Steps 4-6, once the instruction has run from a CPU at `start` cycles; then the IRQ (AF5) when no NMI
+-- is taken, the line was asserted at the sample and the polled I flag is clear.
+abbrev pub finished : ℕ → Bool → Bool → Machine → Machine
+finished start pending irq m =
+  with_irq (not pending && irq) (with_nmi pending (with_dma (machine m.cpu (advance (3 * (m.cpu.cycles - start)) m.memory))))
+
+abbrev pub ticked : ℕ → Bool → Bool → ℕ → Bool → Option Machine → Option Machine
+ticked start pending line opcode before None = None
+ticked start pending line opcode before (Some m) =
+  Some (finished start pending (line && not (polled_i opcode before m.cpu)) m)
 
 -- One system step. `None` when the opcode is one `step` does not define (nothing changes then).
 abbrev pub tick : Machine → Option Machine
 tick m = ticked (m.cpu.cycles + access_cycles m.cpu m.memory)
   (pending_of (advance (3 * access_cycles m.cpu m.memory) m.memory))
+  (irq_line (advance (3 * access_cycles m.cpu m.memory) m.memory))
+  (byte_at m.memory m.cpu.pc) m.cpu.i
   (step m.cpu (advance (3 * access_cycles m.cpu m.memory) m.memory))

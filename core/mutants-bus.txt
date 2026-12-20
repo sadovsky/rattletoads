@@ -19,3 +19,12 @@ dma-not-requested|/pub fn bus_write/,/^}/ s/nes.dma_pending = true;//
 dma-wrong-page|/pub fn bus_write/,/^}/ s/nes.dma_page = v;/nes.dma_page = v \/ 2;/
 cnrom-write-dropped|/pub fn bus_write/,/^}/ s/cart_write(\&mut nes.cart, a - 0x8000, v);//
 cnrom-write-offset|/pub fn bus_write/,/^}/ s/cart_write(\&mut nes.cart, a - 0x8000, v);/cart_write(\&mut nes.cart, a - 0x8001, v);/
+frame-flag-not-read|/pub fn bus_read/,/^}/ s/if nes.frame_irq { 64 } else { 0 }/0/
+frame-flag-bit7|/pub fn bus_read/,/^}/ s/if nes.frame_irq { 64 } else { 0 }/if nes.frame_irq { 128 } else { 0 }/
+frame-flag-not-cleared-by-read|/pub fn bus_touch/,/^}/ s/nes.frame_irq = false;//
+frame-inhibit-keeps-flag|/pub fn bus_write/,/^}/ s/nes.frame_irq = false;//
+frame-inhibit-bit7|/pub fn bus_write/,/^}/ s/if v \/ 64 % 2 == 1 {/if v \/ 128 % 2 == 1 {/
+frame-write-no-restart|/pub fn bus_write/,/^}/ s/nes.frame_count = 0;//
+frame-delay-parity-swapped|/pub fn bus_write/,/^}/ s/if nes.apu_odd { 3 } else { 2 }/if nes.apu_odd { 2 } else { 3 }/
+frame-delay-no-jitter|/pub fn bus_write/,/^}/ s/if nes.apu_odd { 3 } else { 2 }/3/
+frame-write-not-stored|/pub fn bus_write/,/^}/ s/nes.apu\[23\] = v;//

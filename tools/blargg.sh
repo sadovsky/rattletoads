@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs blargg's CPU test ROMs that report through $6000 (no licence stated; fetched into the gitignored
+# Runs blargg's CPU (and, since the frame IRQ, apu_test) ROMs that report through $6000 (no licence stated; fetched into the gitignored
 # fixtures/, never committed) on the NES bus with the proved parser, power_on, run and reset.
 # instr_test-v5 singles test official opcodes first, then unofficial ones; `step` refuses unofficial
 # opcodes, so those ROMs stop there. Each ROM's result is classified in results/phase2/blargg.md.

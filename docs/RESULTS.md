@@ -43,6 +43,7 @@ contract against `spec/specs/`: 272 `#[total]` functions. The proved contracts:
 | PPU registers, VRAM, palette, scrolling | `Ppu` (P-lines) | `ppu.rt` | proved (Phase 3) |
 | Rendering: background, sprites, sprite 0 hit, overflow | `Render` | `render.rt` | proved (Phase 3) |
 | System step: dots, vblank, NMI, odd frames, OAM DMA | `Timing` (T-lines) | `timing.rt` | proved (Phase 3) |
+| APU frame-counter IRQ: 4/5-step sequence, $4017 inhibit and restart, $4015 bit 6 and clear-on-read, IRQ poll (CLI/SEI/PLP delay) | `Timing`, `Bus`, `Stack` (AF1-AF5) | `timing.rt`, `bus.rt`, `stack.rt` | proved (Phase 6); timing fitted to blargg apu_test 4 and 6 |
 | Replay certificates | `Replay` (RP1-RP8) | `replay.rt` (`verify`: result true → spec `valid`) | proved (Phase 4) |
 
 **What is glue (not proved).** These are marked `#[unconfined]`:
@@ -153,13 +154,14 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Klaus Dormann 6502 functional test | all binary-mode tests pass; decimal mode traps as expected (no BCD on the 2A03) | same |
 | blargg ROMs that report at $6000 | 30 pass (22 before unofficial opcodes; now also instr_test 02, 04, 05, 06, 08, 09 and cpu_dummy_writes oam, ppumem). instr_test 03 and 07 stop at $AB and $9C, unstable opcodes left undefined | `results/phase6/unofficial/blargg.txt` |
 | blargg ROMs that report on screen | 25 of 27 pass; plus cpu_dummy_reads (CNROM), passes since CNROM, pictures identical to Mesen and Nestopia | `results/phase3/blargg-screen.md`, `results/phase6/cnrom/cpu_dummy_reads.txt` |
-| blargg: known failures | ppu_vbl_nmi 10 (T-G); instr_timing 1-2 and cpu_interrupts 1, 3-5 (APU length counter and IRQs not modelled); cpu_interrupts 2 (NMI hijacking BRK, T-H); instr_misc 04 and cpu_exec_space (APU, open bus); sprite_overflow 3 and 4 (overflow timing, the hardware bug R-C) | `results/phase3/blargg.md`, `blargg-screen.md` |
+| blargg: known failures | ppu_vbl_nmi 10 (T-G); instr_timing 1-2 and cpu_interrupts 2-5 (sub-cycle interrupt timing; APU length counter not modelled); cpu_interrupts 2 (NMI hijacking BRK, T-H); instr_misc 04 and cpu_exec_space (APU, open bus); sprite_overflow 3 and 4 (overflow timing, the hardware bug R-C) | `results/phase3/blargg.md`, `blargg-screen.md` |
 | Mesen, frame by frame from frame 0, at equal frame numbers (after RP8) | RAM exact in every frame on 01-basics, ppu_vbl_nmi 01/02, sprite_hit 01, instr_misc 01, Maze; cpu_timing_test 566/600 | `results/phase4/power-on-fit.md` |
 | Mesen and Nestopia, every blargg ROM (refcompare) | pictures identical on every passing ROM | `results/phase4/rp8/refcompare.txt` |
 | Mesen, Thwaite with input, 5,300 frames | RAM (outside the stack page) equal in 5,299, pictures in 5,294 | `results/phase4/thwaite-compare.txt` |
 | Unofficial ANC/ALR/ARR/AXS over every operand, A and carry (our MIT ROM `homebrew/unoffcheck`) | final RAM identical on Mesen and Nestopia at every offset | `results/phase6/unofficial/unoffcheck-*.txt` |
 | Dash Galaxy (the user's any% TAS, CNROM), retimed by 3 inserted frames | Game_Completed after 23,608 frames: VALID in 169 s; Mesen also completes the game on the retimed trace (2 frames earlier); finding DG1 ($2002 race, TG1 class) | `docs/dash-galaxy.md`, `results/phase6/dash-galaxy/` |
 | Unofficial opcodes, CNROM, recheck | 85 stable opcodes proved (nestest 8,991/8,991); CNROM proved, cpu_dummy_reads passes; `nes_check` rechecked with AnTT alone in 9 min, 3.5 GB | `results/phase6/` |
+| APU frame IRQ (AF1-AF5) | apu_test 3-irq_flag, 4-jitter, 6-irq_flag_timing pass; cpu_interrupts_v2 1-cli_latency now passes; certificates, Thwaite comparison and Dash Galaxy RAM unchanged (I is never clear in Dash Galaxy) | `results/phase6/irq/README.md` |
 | Certificates | Maze VALID (1,216 frames), Thwaite VALID (3,428 frames); every tampered variant INVALID | `results/phase4/rp8/replay-checks.txt`, `results/phase4/thwaite-checks.txt` |
 
 ## Specification defects

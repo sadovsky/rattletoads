@@ -1,0 +1,56 @@
+== 1-len_ctr
+RESULT failed 2 after 159100 instructions, 0 resets; $6000=02, signature present
+Channel: 0
+
+Problem with length counter load or $4015
+
+1-len_ctr
+== 2-len_table
+RESULT failed 1 after 124600 instructions, 0 resets; $6000=01, signature present
+Channel: 0
+
+2-len_table
+
+Failed
+== 3-irq_flag
+RESULT passed after 203100 instructions, 0 resets; $6000=00, signature present
+
+3-irq_flag
+
+Passed
+
+== 4-jitter
+RESULT failed 3 after 158000 instructions, 0 resets; $6000=03, signature present
+
+Frame irq is set too late
+
+4-jitter
+
+== 5-len_timing
+RESULT failed 2 after 164800 instructions, 0 resets; $6000=02, signature present
+Channel: 0
+
+First length of mode 0 is too soon
+
+5-len_timing
+== 6-irq_flag_timing
+RESULT failed 3 after 182700 instructions, 0 resets; $6000=03, signature present
+
+Flag first set too late
+
+6-irq_flag_timing
+
+== 7-dmc_basics
+RESULT failed 2 after 151700 instructions, 0 resets; $6000=02, signature present
+Channel: 0
+
+DMC isn't working well enough to test further
+
+7-dmc_basics
+== 8-dmc_rates
+RESULT failed 2 after 149300 instructions, 0 resets; $6000=02, signature present
+
+Rate 0's period is too short
+
+8-dmc_rates
+

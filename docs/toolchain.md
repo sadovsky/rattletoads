@@ -160,7 +160,7 @@ running the recheck in a sandbox or a fresh checkout (upstream's advice against 
 | `fixtures/dormann/6502_functional_test.bin` | https://raw.githubusercontent.com/Klaus2m5/6502_65C02_functional_tests/master/bin_files/6502_functional_test.bin (Klaus Dormann, GPL-3.0; prebuilt with decimal tests enabled) | `fa12bfc761e6f9057e4cc01a665a7b800ff01ae91f598af1e39a1201d01953fd` |
 | `fixtures/dormann/6502_functional_test.lst` | same repository, `bin_files/` (assembler listing, used to find $336D and the traps) | `a85bf71692a7087182f3a574830e74d420d166032f37d385e34940e7bb8d49e3` |
 | `fixtures/dormann/6502_functional_test.a65`, `license.txt`, `readme.txt` | same repository, top level | `f2665bd0…1265`, `8ceb4b9e…b903`, `da962b0a…07c3` |
-| `fixtures/blargg/…` (39 ROMs: instr_test-v5, instr_misc, instr_timing, cpu_interrupts_v2, cpu_exec_space, cpu_dummy_reads, cpu_dummy_writes, cpu_reset, branch_timing_tests, cpu_timing_test6) | https://github.com/christopherpow/nes-test-roms (mirror of blargg's test ROMs; no licence stated, used locally only) | `tools/blargg.sha256` |
+| `fixtures/blargg/…` (47 ROMs: instr_test-v5, instr_misc, instr_timing, cpu_interrupts_v2, cpu_exec_space, cpu_dummy_reads, cpu_dummy_writes, cpu_reset, branch_timing_tests, cpu_timing_test6, apu_test; plus apu_test/source 3-irq_flag.s, 4-jitter.s, 6-irq_flag_timing.s, read only) | https://github.com/christopherpow/nes-test-roms (mirror of blargg's test ROMs; no licence stated, used locally only) | `tools/blargg.sha256` |
 
 The Dormann image was used as published. Reassembling it with `disable_decimal = 1` would need the
 repository's as65 (a Windows executable); running a downloaded executable was avoided, and stopping

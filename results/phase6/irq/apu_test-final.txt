@@ -1,0 +1,8 @@
+1-len_ctr              RESULT failed 2 after 159100 instructions, 0 resets; $6000=02, signature present
+2-len_table            RESULT failed 1 after 124600 instructions, 0 resets; $6000=01, signature present
+3-irq_flag             RESULT passed after 203100 instructions, 0 resets; $6000=00, signature present
+4-jitter               RESULT passed after 198500 instructions, 0 resets; $6000=00, signature present
+5-len_timing           RESULT failed 2 after 164800 instructions, 0 resets; $6000=02, signature present
+6-irq_flag_timing      RESULT passed after 214700 instructions, 0 resets; $6000=00, signature present
+7-dmc_basics           RESULT failed 2 after 151700 instructions, 0 resets; $6000=02, signature present
+8-dmc_rates            RESULT failed 2 after 149300 instructions, 0 resets; $6000=02, signature present

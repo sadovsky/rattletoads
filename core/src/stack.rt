@@ -209,3 +209,14 @@ pub fn reset(cpu: &mut Cpu, memory: &Memory)
     cpu.pc = word(read(memory, 0xFFFC), read(memory, 0xFFFD));
     cpu.cycles = cpu.cycles + 7;
 }
+
+/// The IRQ entry once the poll allowed it (spec `irq_entry`): does not look at I.
+#[total]
+pub fn irq_entry(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (stack.irq_entry cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (stack.irq_entry cpu.old memory.old).memory }
+{
+    let back = cpu.pc;
+    enter(cpu, memory, back, false, 0xFFFE);
+}

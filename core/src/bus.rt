@@ -21,11 +21,15 @@ pub struct Bus {
     pub dma_page: u8,
     pub logging: bool,
     pub log: Vec<u64>,
+    pub frame_count: u16,
+    pub frame_delay: u8,
+    pub frame_irq: bool,
+    pub apu_odd: bool,
 }
 
 impl Model for Bus {
     ghost Value = { bus.Bus };
-    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log } };
+    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd } };
 }
 
 #[total]
@@ -48,6 +52,8 @@ pub fn bus_read(nes: &Bus, a: u16) -> u8
         64 + pad_bit(nes.strobe, nes.pad1, nes.shift1)
     } else if a == 0x4017 {
         64 + pad_bit(nes.strobe, nes.pad2, nes.shift2)
+    } else if a == 0x4015 {
+        if nes.frame_irq { 64 } else { 0 }
     } else if a < 0x6000 {
         0
     } else if a < 0x8000 {
@@ -92,6 +98,8 @@ pub fn bus_touch(nes: &mut Bus, a: u16)
         nes.shift1 = nes.shift1 / 2 + 128;
     } else if a == 0x4017 && !nes.strobe {
         nes.shift2 = nes.shift2 / 2 + 128;
+    } else if a == 0x4015 {
+        nes.frame_irq = false;
     }
 }
 
@@ -116,6 +124,13 @@ pub fn bus_write(nes: &mut Bus, a: u16, v: u8)
         nes.apu[20] = v;
         nes.dma_pending = true;
         nes.dma_page = v;
+    } else if a == 0x4017 {
+        nes.apu[23] = v;
+        if v / 64 % 2 == 1 {
+            nes.frame_irq = false;
+        }
+        nes.frame_count = 0;
+        nes.frame_delay = if nes.apu_odd { 3 } else { 2 };
     } else if a < 0x4018 {
         nes.apu[(a - 0x4000) as usize] = v;
     } else if a >= 0x6000 && a < 0x8000 {

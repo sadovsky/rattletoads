@@ -1,0 +1,33 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //spec:hardware (0 packages loaded, 0 targets configured)
+Analyzing: target //spec:hardware (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //spec:hardware (0 packages loaded, 0 targets configured).
+[1 / 5] Checking the theorem of //spec:hardware.tests; 1s linux-sandbox ... (2 actions running)
+[2 / 5] Checking the contracts of //spec:hardware; 2s linux-sandbox
+ERROR: /home/sadovsky/code/rattletoads/spec/BUILD.bazel:5:15: Checking the contracts of //spec:hardware failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //spec:hardware) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name hardware --library-crates core,os,access,global,alloc,heap,std --output bazel-out/k8-fastbuild/bin/spec/hardware.contracts ... (remaining 150 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: expected `}` to close the `{` at 122:28, found `)`
+   --> spec/specs/Timing.antt:126:55
+    |
+126 |   apu_odd = not (eqb (cond bus.apu_odd 1 0 + m) % 2) 0) }
+    |                                                       ^
+
+error: module `Rattle.hardware.specs.Timing`: has errors (expected `}` to close the `{` at 122:28, found `)`)
+  --> spec/specs/Replay.antt:35:6
+   |
+35 | from Rattle.hardware.specs.Timing use tick
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+found 2 errors
+Target //spec:hardware failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /home/sadovsky/code/rattletoads/spec/BUILD.bazel:5:15 Checking the theorem of //spec:hardware failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //spec:hardware) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name hardware --library-crates core,os,access,global,alloc,heap,std --output bazel-out/k8-fastbuild/bin/spec/hardware.contracts ... (remaining 150 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+INFO: Elapsed time: 7.512s, Critical Path: 4.36s
+INFO: 3 processes: 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,3 @@
+VALID 4.90 s  homebrew/maze/maze.cert
+VALID 17.20 s  games/thwaite/thwaite.cert
+VALID 101.07 s  games/dash-galaxy/dash-galaxy.cert

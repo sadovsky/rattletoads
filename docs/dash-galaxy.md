@@ -22,10 +22,14 @@ mapper 3 (CNROM), 32 KiB PRG, 32 KiB CHR, vertical mirroring. Place the dump at
 - **Nothing from the APU.**
   - The sound engine reads $4015 only inside `AND $4015 / STA $4015` and `ORA $4015 / STA $4015`. The
     value goes back to $4015 and never into RAM or a branch.
-  - The game clears I and never writes $4017, so on hardware the APU frame IRQ would fire. Its vector
-    ($9295) is a bare RTI. Our model has no frame IRQ. Even so, our RAM equals Mesen's outside the stack
-    page for the first 3,000 frames.
-  - The two divergences below happen with I set, so no IRQ is involved in them.
+  - The game never writes $4017, so the APU frame flag is raised every 29,830 cycles. But I is set at
+    every instruction boundary of the run: all 206,402,205 instructions of frames 0-24,099 of the
+    retimed trace (`results/phase6/irq/dg-iflag.txt`, from `nes_frames … trace 0`). So no IRQ is ever
+    taken; the IRQ vector ($9295) is a bare RTI in any case.
+  - **Correction (2026-12-20):** an earlier version of this page said "the game clears I". The full
+    trace shows that it does not.
+  - Since the frame IRQ was modelled (queue AF1-AF5), the run's RAM is identical to the earlier
+    model's in all 24,100 frames, stack page included, and the certificate is still VALID.
 
 ## How the trace relates to the published movie
 

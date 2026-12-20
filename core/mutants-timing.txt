@@ -37,3 +37,18 @@ quiet-not-prerender|/fn quiet/,/^}/ s/ || ppu.scanline == 261//
 quiet-nmi-ignores-ctrl|/fn quiet/,/^}/ s/let out = ppu.status \/ 128 == 1 \&\& ppu.ctrl \/ 128 == 1;/let out = ppu.status \/ 128 == 1;/
 jump-one-more|/fn jump/,/^}/ s/ppu.dot = ppu.dot + k;/ppu.dot = ppu.dot + k + 1;/
 dots-counts-jump-short|/pub fn dots/,/^}/ s/            done += k;/            done += k - 1;/
+frame-irq-one-late|/pub fn apu_run/,/^}/ s/let next = if c < d + 29831 { if c < d + 29829 { d + 29829 }/let next = if c < d + 29831 { if c < d + 29830 { d + 29830 }/
+frame-irq-two-cycles|/pub fn apu_run/,/^}/ s/let next = if c < d + 29831 {/let next = if c < d + 29830 {/
+frame-irq-period-29831|/pub fn apu_run/,/^}/ s/let period: u64 = if mode5 { 37282 } else { 29830 };/let period: u64 = if mode5 { 37282 } else { 29831 };/
+frame-irq-ignores-inhibit|/pub fn apu_run/,/^}/ s/if nes.apu\[23\] \/ 64 % 4 == 0 \&\& next <= end {/if next <= end {/
+frame-irq-in-5-step|/pub fn apu_run/,/^}/ s/if nes.apu\[23\] \/ 64 % 4 == 0 \&\& next <= end {/if nes.apu[23] \/ 64 % 2 == 0 \&\& next <= end {/
+apu-parity-frozen|/pub fn apu_run/,/^}/ s/nes.apu_odd = ((if nes.apu_odd { 1 } else { 0 }) + m) % 2 == 1;//
+advance-no-apu|/pub fn advance/,/^}/ s/apu_run(nes, n \/ 3);//
+dma-no-apu|/fn with_dma/,/^}/ s/apu_run(nes, 3 \* cost \/ 3);//
+irq-never-taken|/pub fn tick/,/^}/ s/with_irq(!pending \&\& line \&\& !polled, cpu, memory);//
+irq-ignores-i|/pub fn tick/,/^}/ s/with_irq(!pending \&\& line \&\& !polled, cpu, memory);/with_irq(!pending \&\& line, cpu, memory);/
+irq-with-nmi|/pub fn tick/,/^}/ s/with_irq(!pending \&\& line \&\& !polled, cpu, memory);/with_irq(line \&\& !polled, cpu, memory);/
+irq-cli-immediate|/pub fn tick/,/^}/ s/if opcode == 0x58 || opcode == 0x78 || opcode == 0x28 { before } else { cpu.i }/if opcode == 0x78 || opcode == 0x28 { before } else { cpu.i }/
+irq-plp-immediate|/pub fn tick/,/^}/ s/if opcode == 0x58 || opcode == 0x78 || opcode == 0x28 { before } else { cpu.i }/if opcode == 0x58 || opcode == 0x78 { before } else { cpu.i }/
+irq-sei-immediate|/pub fn tick/,/^}/ s/if opcode == 0x58 || opcode == 0x78 || opcode == 0x28 { before } else { cpu.i }/if opcode == 0x58 || opcode == 0x28 { before } else { cpu.i }/
+irq-entry-cycles|/fn with_irq/,/^}/ s/advance(memory, 21);/advance(memory, 18);/

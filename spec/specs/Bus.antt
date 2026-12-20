@@ -15,7 +15,8 @@
 -- abstraction that stored writes and read $2002 from a host-set value).
 --
 -- Marked abstractions:
---   APU: a write to $4000-$4017 (other than $4016) is stored; reads give 0, $4015 included.
+--   APU: a write to $4000-$4017 (other than $4016) is stored; reads give 0, except $4015 bit 6, the
+--        frame-counter interrupt flag (AF1-AF5; the counter itself runs in Timing.antt `apu_run`).
 -- OAM DMA: a write to $4014 is stored and also requests DMA from that page (dma_pending, dma_page);
 -- the system step (Timing.antt) performs it after the instruction.
 --   Open bus: unmapped reads give 0, and the controller ports give 64 (bit 6, the usual open-bus value
@@ -27,7 +28,7 @@
 -- read gives button A; otherwise it gives bit 0 of the shift register, and the read shifts it right,
 -- filling with 1s (standard controllers read 1 after eight reads).
 
-from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, ltb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌++◌
+from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, ltb, not, true, ◌&&◌, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌++◌
 from native.List use get_or, set
 from Rattle.hardware.specs.Cartridge use Cartridge, cart_write, prg_byte
 from Rattle.hardware.specs.Ppu use Ppu, register_read, register_touch, register_write
@@ -47,6 +48,10 @@ pub record Bus : Type 0 where
   pub dma_page : ℕ
   pub logging : Bool
   pub log : List ℕ
+  pub frame_count : ℕ
+  pub frame_delay : ℕ
+  pub frame_irq : Bool
+  pub apu_odd : Bool
 
 abbrev pub pad_bit : Bool → ℕ → ℕ → ℕ
 pad_bit strobe pad shift = cond strobe (pad % 2) (shift % 2)
@@ -58,9 +63,10 @@ bus_read bus a =
   (cond (ltb a 16384) (register_read bus.ppu bus.cart (a % 8))
   (cond (eqb a 16406) (64 + pad_bit bus.strobe bus.pad1 bus.shift1)
   (cond (eqb a 16407) (64 + pad_bit bus.strobe bus.pad2 bus.shift2)
+  (cond (eqb a 16405) (cond bus.frame_irq 64 0)
   (cond (ltb a 24576) 0
   (cond (ltb a 32768) (get_or bus.prg_ram (a - 24576) 0)
-  (prg_byte bus.cart (a - 32768)))))))
+  (prg_byte bus.cart (a - 32768))))))))
 
 -- The side effect of a read: the PPU registers and the controller ports have one.
 abbrev pub shifted_in : ℕ → ℕ
@@ -84,7 +90,8 @@ touch_effect bus a =
   (cond (ltb a 16384) (record bus { ppu = register_touch bus.ppu bus.cart (a % 8) })
   (cond (eqb a 16406) (cond bus.strobe bus (record bus { shift1 = shifted_in bus.shift1 }))
   (cond (eqb a 16407) (cond bus.strobe bus (record bus { shift2 = shifted_in bus.shift2 }))
-  bus)))
+  (cond (eqb a 16405) (record bus { frame_irq = false })
+  bus))))
 
 abbrev pub bus_touch : Bus → ℕ → Bus
 bus_touch bus a = touch_effect (logged bus 0 a (bus_read bus a)) a
@@ -96,6 +103,15 @@ strobe_write bus v = record bus {
   shift1 = cond (bus.strobe || eqb (v % 2) 1) bus.pad1 bus.shift1;
   shift2 = cond (bus.strobe || eqb (v % 2) 1) bus.pad2 bus.shift2 }
 
+-- A write of $4017 (AF4): stored; inhibit (bit 6) clears the frame flag; the sequence restarts, its
+-- events delayed by 3 cycles when the APU's cycle count is even at the write, 4 when odd.
+abbrev pub frame_write : Bus → ℕ → Bus
+frame_write bus v = record bus {
+  apu = set bus.apu 23 v;
+  frame_irq = bus.frame_irq && not (eqb (v / 64 % 2) 1);
+  frame_count = 0;
+  frame_delay = cond bus.apu_odd 3 2 }
+
 -- A write, at an address below 65536.
 abbrev pub write_effect : Bus → ℕ → ℕ → Bus
 write_effect bus a v =
@@ -103,10 +119,11 @@ write_effect bus a v =
   (cond (ltb a 16384) (record bus { ppu = register_write bus.ppu bus.cart (a % 8) v })
   (cond (eqb a 16406) (strobe_write bus v)
   (cond (eqb a 16404) (record bus { apu = set bus.apu 20 v; dma_pending = true; dma_page = v })
+  (cond (eqb a 16407) (frame_write bus v)
   (cond (ltb a 16408) (record bus { apu = set bus.apu (a - 16384) v })
   (cond (ltb a 24576) bus
   (cond (ltb a 32768) (record bus { prg_ram = set bus.prg_ram (a - 24576) v })
-  (record bus { cart = cart_write bus.cart (a - 32768) v })))))))
+  (record bus { cart = cart_write bus.cart (a - 32768) v }))))))))
 
 abbrev pub bus_write : Bus → ℕ → ℕ → Bus
 bus_write bus a v = write_effect (logged bus 1 a v) a v

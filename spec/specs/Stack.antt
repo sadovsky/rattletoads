@@ -107,6 +107,11 @@ nmi cpu memory = entered cpu memory cpu.pc false 65530
 abbrev pub irq : Cpu → Memory → Machine
 irq cpu memory = cond cpu.i (machine cpu memory) (entered cpu memory cpu.pc false 65534)
 
+-- The IRQ entry once the poll has allowed it (AF5): the poll may have seen I clear before SEI or PLP
+-- set it, so the entry itself does not look at I.
+abbrev pub irq_entry : Cpu → Memory → Machine
+irq_entry cpu memory = entered cpu memory cpu.pc false 65534
+
 abbrev pub reset : Cpu → Memory → Cpu
 reset cpu memory = record cpu {
   s = (cpu.s + 253) % 256; i = true; pc = word (byte_at memory 65532) (byte_at memory 65533);

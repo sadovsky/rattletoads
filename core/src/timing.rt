@@ -156,14 +156,51 @@ pub fn dots(ppu: &mut Ppu, image: &Cartridge, n: u64)
     }
 }
 
-/// The PPU of NES memory runs `n` dots; flat memory has none.
+/// The APU frame counter over `m` CPU cycles (spec `apu_run`, AF2).
+#[total]
+pub fn apu_run(nes: &mut Bus, m: u64)
+    requires { m < 2 ^ 63 }
+    ensures { nes.new ≡ timing.apu_run m nes.old }
+{
+    let mode5 = nes.apu[23] / 128 % 2 == 1;
+    let period: u64 = if mode5 { 37282 } else { 29830 };
+    let c = nes.frame_count as u64;
+    let d = nes.frame_delay as u64;
+    let end = c + m;
+    let next = if c < d + 29831 { if c < d + 29829 { d + 29829 } else { c + 1 } } else { d + 29829 + 29830 };
+    if nes.apu[23] / 64 % 4 == 0 && next <= end {
+        nes.frame_irq = true;
+    }
+    if d + 2 + period <= end {
+        nes.frame_count = ((end - d - 2) % period + d + 2) as u16;
+    } else {
+        nes.frame_count = end as u16;
+    }
+    nes.apu_odd = ((if nes.apu_odd { 1 } else { 0 }) + m) % 2 == 1;
+}
+
+/// The PPU of NES memory runs `n` dots and its APU frame counter n / 3 cycles; flat memory has neither.
 #[total]
 pub fn advance(memory: &mut Memory, n: u64)
     ensures { memory.new ≡ timing.advance n memory.old }
 {
     match memory {
         Memory::Flat(_) => {}
-        Memory::Nes(nes) => dots(&mut nes.ppu, &nes.cart, n),
+        Memory::Nes(nes) => {
+            dots(&mut nes.ppu, &nes.cart, n);
+            apu_run(nes, n / 3);
+        }
+    }
+}
+
+/// The IRQ line: the APU frame flag.
+#[total]
+fn irq_line(memory: &Memory) -> bool
+    ensures { result ≡ timing.irq_line memory.now }
+{
+    match memory {
+        Memory::Flat(_) => false,
+        Memory::Nes(nes) => nes.frame_irq,
     }
 }
 
@@ -215,6 +252,7 @@ fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
                 dma_copy(nes, 256);
                 nes.dma_pending = false;
                 dots(&mut nes.ppu, &nes.cart, 3 * cost);
+                apu_run(nes, 3 * cost / 3);
                 cpu.cycles = cpu.cycles + cost;
             }
         }
@@ -238,6 +276,19 @@ fn with_nmi(pending: bool, cpu: &mut Cpu, memory: &mut Memory)
     }
 }
 
+/// Step 7 of `tick`: the IRQ entry, when the poll allowed it.
+#[total]
+fn with_irq(go: bool, cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 - 1024 }
+    ensures { hw.machine cpu.new memory.new ≡ timing.with_irq go (hw.machine cpu.old memory.old) }
+    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 7 }
+{
+    if go {
+        irq_entry(cpu, memory);
+        advance(memory, 21);
+    }
+}
+
 /// One system step (spec `tick`): the PPU to the instruction's data access, the instruction, the rest
 /// of its cycles, OAM DMA, then an NMI sampled at the access. Returns false at an opcode `step` does
 /// not define; the PPU has then run to the access point and nothing else has changed.
@@ -246,20 +297,25 @@ pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
     requires { cpu.old.cycles < 2 ^ 62 }
     ensures known { result ≡ true → timing.tick (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new) }
     ensures unknown { result ≡ false → timing.tick (hw.machine cpu.old memory.old) ≡ None }
-    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 529 }
+    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 536 }
 {
     let start = cpu.cycles;
-    let base = base_cycles(read(memory, cpu.pc)) as u64;
+    let opcode = read(memory, cpu.pc);
+    let before = cpu.i;
+    let base = base_cycles(opcode) as u64;
     let k = if base > 0 { base - 1 } else { 0 };
     advance(memory, 3 * k);
     let pending = pending_of(memory);
+    let line = irq_line(memory);
     if !step(cpu, memory) {
         return false;
     }
+    let polled = if opcode == 0x58 || opcode == 0x78 || opcode == 0x28 { before } else { cpu.i };
     let mark = start + k;
     let rest = if cpu.cycles > mark { cpu.cycles - mark } else { 0 };
     advance(memory, 3 * rest);
     with_dma(cpu, memory);
     with_nmi(pending, cpu, memory);
+    with_irq(!pending && line && !polled, cpu, memory);
     true
 }

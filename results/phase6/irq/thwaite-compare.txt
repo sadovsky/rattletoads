@@ -1,0 +1,9 @@
+# Thwaite after the frame IRQ (AF1-AF5): nes_frames ROM 5300 OUT thwaite.pads against the cores, 2026-12-20T01:56:15Z
+$ gamecompare.py mesen thwaite.pads 5300 --ignore 1F0-1FF
+mesen: 5300 frames; RAM equal in 5299 (ignoring 1F0-1FF), picture equal in 5298
+  RAM differs first at frames [170]; addresses most often: $001:1
+  picture differs first at ['0(256 px)', '170(632 px)']
+$ gamecompare.py nestopia thwaite.pads 5300 --ignore 1F0-1FF
+nestopia: 5300 frames; RAM equal in 5296 (ignoring 1F0-1FF), picture equal in 5298
+  RAM differs first at frames [5, 31, 170, 5251]; addresses most often: $004:2 $185:2 $186:2 $199:2 $19A:2 $003:1 $057:1 $001:1
+  picture differs first at ['0(61184 px)', '170(626 px)']
