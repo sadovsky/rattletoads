@@ -485,3 +485,10 @@
 - Now: the per-edit retime report in `docs/dash-galaxy.md`, the README and RESULTS rows, then the APU
   frame-counter IRQ (spec first, queued), then the "sub-cycle timing" open item in RESULTS.md.
 - No background jobs. The worker tree is idle; its last run is in `results/phase6/mutants/`.
+
+## 2026-12-20 01:45 UTC — in flight: APU frame-counter IRQ
+
+- Queue AF1-AF5 written before any code.
+- Next: the spec in `Bus.antt` and `Timing.antt`, then the code in `bus.rt` and `timing.rt`.
+- If this turn is cut off: the uncommitted spec and code edits are this step. Check them with
+  `git diff`, and only build on them after `bazel build //core:nes` passes.
