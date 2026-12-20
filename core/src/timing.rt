@@ -443,8 +443,14 @@ fn with_irq(go: bool, cpu: &mut Cpu, memory: &mut Memory)
     ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 7 }
 {
     if go {
-        irq_entry(cpu, memory);
-        advance(memory, 21);
+        advance(memory, 12);
+        if pending_of(memory) {
+            take_nmi(memory);
+            irq_through(cpu, memory, 0xFFFA);
+        } else {
+            irq_through(cpu, memory, 0xFFFE);
+        }
+        advance(memory, 9);
     }
 }
 
@@ -493,14 +499,58 @@ fn access_cycles(cpu: &Cpu, memory: &Memory, opcode: u8) -> u64
     k
 }
 
-/// IP1: the PPU, APU and DMC to one CPU cycle before the access point (spec `before_access`).
+/// IH1: clears the pending NMI edge (spec `taken`).
 #[total]
-fn advance_before(memory: &mut Memory, k: u64)
-    requires { k ≤ 258 }
-    ensures { memory.new ≡ timing.advance (3 * (k - 1)) memory.old }
+fn take_nmi(memory: &mut Memory)
+    ensures { memory.new ≡ timing.taken memory.old }
 {
-    if k > 0 {
-        advance(memory, 3 * (k - 1));
+    match memory {
+        Memory::Flat(_) => {}
+        Memory::Nes(nes) => nes.ppu.nmi_pending = false,
+    }
+}
+
+/// IH1: the cycles before BRK's hijack point, or before the IRQ sample (spec `hijack_cycles`).
+#[total]
+fn hijack_cycles(opcode: u8, k: u64) -> u64
+    requires { k ≤ 258 }
+    ensures { result ≡ timing.hijack_cycles opcode k }
+    ensures bounded { result ≤ 258 }
+{
+    if opcode == 0 {
+        4
+    } else if k > 0 {
+        k - 1
+    } else {
+        0
+    }
+}
+
+/// IH1: to BRK's hijack point; reports whether an NMI hijacks it, and clears it if so.
+#[total]
+fn advance_hijack(memory: &mut Memory, opcode: u8, k: u64) -> bool
+    requires { k ≤ 258 }
+    ensures value { result ≡ timing.hijacks opcode k memory.old }
+    ensures state { memory.new ≡ timing.after_hijack opcode k memory.old }
+{
+    let h = hijack_cycles(opcode, k);
+    advance(memory, 3 * h);
+    let hijack = opcode == 0 && pending_of(memory);
+    if hijack {
+        take_nmi(memory);
+    }
+    hijack
+}
+
+/// IP1: from the hijack point to one CPU cycle before the access point (spec `before_access`).
+#[total]
+fn advance_before(memory: &mut Memory, opcode: u8, k: u64)
+    requires { k ≤ 258 }
+    ensures { memory.new ≡ timing.advance (3 * (k - 1 - timing.hijack_cycles opcode k)) memory.old }
+{
+    let h = hijack_cycles(opcode, k);
+    if k > 0 && k - 1 > h {
+        advance(memory, 3 * (k - 1 - h));
     } else {
         advance(memory, 0);
     }
@@ -520,11 +570,14 @@ pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
     let opcode = read(memory, cpu.pc);
     let before = cpu.i;
     let k = access_cycles(cpu, memory, opcode);
-    advance_before(memory, k);
+    let hijack = advance_hijack(memory, opcode, k);
+    advance_before(memory, opcode, k);
     let line = irq_line(memory);
     advance(memory, 3);
-    let pending = pending_of(memory);
-    if !step(cpu, memory) {
+    let pending = pending_of(memory) && opcode != 0;
+    if hijack {
+        brk_nmi(cpu, memory);
+    } else if !step(cpu, memory) {
         return false;
     }
     let polled = if opcode == 0x58 || opcode == 0x78 || opcode == 0x28 { before } else { cpu.i };

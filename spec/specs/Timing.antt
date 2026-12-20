@@ -51,7 +51,7 @@ from Rattle.hardware.specs.Render use render_line, scrolled
 from Rattle.hardware.specs.Bus use Bus, bus_read
 from Rattle.hardware.specs.Dmc use dmc_cost, dmc_cycles, dmc_due, dmc_fetched
 from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, flat, machine, nes
-from Rattle.hardware.specs.Stack use irq_entry, nmi
+from Rattle.hardware.specs.Stack use brk_nmi, entered, irq_entry, nmi
 from Rattle.hardware.specs.Modes use absolute_x, absolute_y, crosses, indirect_y
 from Rattle.hardware.specs.Flow use after_branch, branch_target, other_page
 from Rattle.hardware.specs.Decode use step
@@ -353,9 +353,17 @@ access_cycles cpu memory = base_of (byte_at memory cpu.pc) - 1
   + cond (read_crosses (cross_of (byte_at memory cpu.pc)) cpu memory) 1 0
   + cond (far_branch (byte_at memory cpu.pc) cpu memory) 2 0
 
+-- IH1: the IRQ sequence, hijacked by an NMI pending after its first four cycles (NESdev "CPU
+-- interrupts": the signal status after tick 4 decides the vector). The NMI is then handled: its pending
+-- edge is cleared, and the pushed status has B = 0 either way.
+abbrev pub irq_vectored : Machine → Machine
+irq_vectored m = cond (pending_of (advance 12 m.memory))
+  (entered m.cpu (taken (advance 12 m.memory)) m.cpu.pc false 65530)
+  (entered m.cpu (advance 12 m.memory) m.cpu.pc false 65534)
+
 abbrev pub with_irq : Bool → Machine → Machine
 with_irq go m = cond go
-  (machine (irq_entry m.cpu m.memory).cpu (advance 21 (irq_entry m.cpu m.memory).memory))
+  (machine (irq_vectored m).cpu (advance 9 (irq_vectored m).memory))
   m
 
 -- The I flag the IRQ poll sees (AF5): CLI ($58), SEI ($78) and PLP ($28) change I after the poll, so
@@ -374,9 +382,24 @@ ticked start pending line opcode before None = None
 ticked start pending line opcode before (Some m) =
   Some (finished start pending (line && not (polled_i opcode before m.cpu)) m)
 
+-- IH1: BRK ($00) is hijacked by an NMI pending after its first four cycles (NESdev "CPU
+-- interrupts": the signal status after tick 4 decides the vector); the NMI is then handled. Like the
+-- interrupt sequences, BRK does not poll for interrupts at its end (blargg cpu_interrupts_v2
+-- 2-nmi_and_brk: an NMI in BRK's last two cycles is taken after the handler's first instruction).
+abbrev pub hijack_cycles : ℕ → ℕ → ℕ
+hijack_cycles opcode k = cond (eqb opcode 0) 4 (k - 1)
+
+abbrev pub hijacks : ℕ → ℕ → Memory → Bool
+hijacks opcode k memory = eqb opcode 0 && pending_of (advance (3 * hijack_cycles opcode k) memory)
+
+abbrev pub after_hijack : ℕ → ℕ → Memory → Memory
+after_hijack opcode k memory = cond (hijacks opcode k memory)
+  (taken (advance (3 * hijack_cycles opcode k) memory)) (advance (3 * hijack_cycles opcode k) memory)
+
 -- IP1: the memory one CPU cycle before the access point (the IRQ sample), and at the access point.
 abbrev pub before_access : Machine → Memory
-before_access m = advance (3 * (access_cycles m.cpu m.memory - 1)) m.memory
+before_access m = advance (3 * (access_cycles m.cpu m.memory - 1 - hijack_cycles (byte_at m.memory m.cpu.pc) (access_cycles m.cpu m.memory)))
+  (after_hijack (byte_at m.memory m.cpu.pc) (access_cycles m.cpu m.memory) m.memory)
 
 abbrev pub at_access : Machine → Memory
 at_access m = advance 3 (before_access m)
@@ -384,7 +407,9 @@ at_access m = advance 3 (before_access m)
 -- One system step. `None` when the opcode is one `step` does not define (nothing changes then).
 abbrev pub tick : Machine → Option Machine
 tick m = ticked (m.cpu.cycles + access_cycles m.cpu m.memory)
-  (pending_of (at_access m))
+  (pending_of (at_access m) && not (eqb (byte_at m.memory m.cpu.pc) 0))
   (irq_line (before_access m))
   (byte_at m.memory m.cpu.pc) m.cpu.i
-  (step m.cpu (at_access m))
+  (cond (hijacks (byte_at m.memory m.cpu.pc) (access_cycles m.cpu m.memory) m.memory)
+    (Some (brk_nmi m.cpu (at_access m)))
+    (step m.cpu (at_access m)))

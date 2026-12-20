@@ -1,0 +1,15 @@
+# IH1: interrupt hijacking (BRK and the IRQ sequence take the NMI vector when an NMI is pending after
+# their first four cycles; BRK does not poll at its end). Each must be refused by `bazel build //core:nes`.
+file: core/src/timing.rt
+target: //core:nes
+ih1-brk-hijack-at-5|/fn hijack_cycles/,/^}/ s/        4$/        5/
+ih1-brk-hijack-at-3|/fn hijack_cycles/,/^}/ s/        4$/        3/
+ih1-brk-hijack-any-opcode|/fn advance_hijack/,/^}/ s/let hijack = opcode == 0 \&\& pending_of(memory);/let hijack = pending_of(memory);/
+ih1-brk-hijack-keeps-nmi|/fn advance_hijack/,/^}/ s/        take_nmi(memory);/        advance(memory, 0);/
+ih1-brk-polls-at-end|/pub fn tick/,/^}/ s/let pending = pending_of(memory) \&\& opcode != 0;/let pending = pending_of(memory);/
+ih1-brk-hijack-ignored|/pub fn tick/,/^}/ s/    if hijack {/    if false {/
+ih1-irq-hijack-at-5|/fn with_irq/,/^}/ s/        advance(memory, 12);/        advance(memory, 15);/
+ih1-irq-hijack-keeps-nmi|/fn with_irq/,/^}/ s/            take_nmi(memory);/            advance(memory, 0);/
+ih1-irq-hijack-wrong-vector|/fn with_irq/,/^}/ s/irq_through(cpu, memory, 0xFFFA);/irq_through(cpu, memory, 0xFFFE);/
+ih1-irq-rest-short|/fn with_irq/,/^}/ s/        advance(memory, 9);/        advance(memory, 6);/
+ih1-take-nmi-noop|/fn take_nmi/,/^}/ s/nes.ppu.nmi_pending = false/nes.ppu.nmi_pending = nes.ppu.nmi_pending/

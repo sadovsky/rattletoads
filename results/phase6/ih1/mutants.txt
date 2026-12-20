@@ -1,0 +1,17 @@
+== core/mutants-ih1.txt
+ih1-brk-hijack-at-5: refused with open goals
+ih1-brk-hijack-at-3: refused with open goals
+ih1-brk-hijack-any-opcode: refused with open goals
+ih1-brk-hijack-keeps-nmi: refused with open goals
+ih1-brk-polls-at-end: refused with open goals
+ih1-brk-hijack-ignored: refused with open goals
+ih1-irq-hijack-at-5: refused with open goals
+ih1-irq-hijack-keeps-nmi: refused with open goals
+ih1-irq-hijack-wrong-vector: refused with open goals
+ih1-irq-rest-short: refused with open goals
+ih1-take-nmi-noop: refused with open goals
+exit 0
+== core/mutants-ih1-stack.txt
+ih1-brk-nmi-b-clear: refused with open goals
+ih1-brk-nmi-return-pc1: refused with open goals
+exit 0

@@ -1,0 +1,5 @@
+# IH1, stack side: the hijacked BRK.
+file: core/src/stack.rt
+target: //core:nes
+ih1-brk-nmi-b-clear|/pub fn brk_nmi/,/^}/ s/enter(cpu, memory, back, true, 0xFFFA);/enter(cpu, memory, back, false, 0xFFFA);/
+ih1-brk-nmi-return-pc1|/pub fn brk_nmi/,/^}/ s/cpu.pc.wrapping_add(2)/cpu.pc.wrapping_add(1)/

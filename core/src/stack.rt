@@ -137,7 +137,7 @@ pub fn rts(cpu: &mut Cpu, memory: &Memory)
 
 /// Pushes the return address and the status, sets I and jumps through the vector.
 #[total]
-fn enter(cpu: &mut Cpu, memory: &mut Memory, back: u16, b: bool, vector: u16)
+pub fn enter(cpu: &mut Cpu, memory: &mut Memory, back: u16, b: bool, vector: u16)
     requires { cpu.old.cycles < 2 ^ 63 }
     requires { vector < 65535 }
     ensures state { cpu.new ≡ (stack.entered cpu.old memory.old back b vector).cpu }
@@ -159,6 +159,29 @@ pub fn brk(cpu: &mut Cpu, memory: &mut Memory)
 {
     let back = cpu.pc.wrapping_add(2);
     enter(cpu, memory, back, true, 0xFFFE);
+}
+
+/// IH1: BRK hijacked by an NMI (spec `brk_nmi`).
+#[total]
+pub fn brk_nmi(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures state { cpu.new ≡ (stack.brk_nmi cpu.old memory.old).cpu }
+    ensures written { memory.new ≡ (stack.brk_nmi cpu.old memory.old).memory }
+{
+    let back = cpu.pc.wrapping_add(2);
+    enter(cpu, memory, back, true, 0xFFFA);
+}
+
+/// IH1: the IRQ sequence's entry through a given vector (spec `entered`).
+#[total]
+pub fn irq_through(cpu: &mut Cpu, memory: &mut Memory, vector: u16)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    requires { vector < 65535 }
+    ensures state { cpu.new ≡ (stack.entered cpu.old memory.old cpu.old.pc false vector).cpu }
+    ensures written { memory.new ≡ (stack.entered cpu.old memory.old cpu.old.pc false vector).memory }
+{
+    let back = cpu.pc;
+    enter(cpu, memory, back, false, vector);
 }
 
 #[total]

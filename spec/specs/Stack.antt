@@ -95,6 +95,12 @@ rti cpu memory = record (with_status (pulled (pulled (pulled cpu))) (top (pulled
   pc = word (top (pulled (pulled cpu)) memory) (top (pulled (pulled (pulled cpu))) memory);
   cycles = cpu.cycles + 6 }
 
+-- IH1: BRK hijacked by an NMI. NESdev "CPU interrupts" (interrupt hijacking): an NMI asserted during
+-- the first four ticks of BRK makes it fetch the NMI vector; the status is still pushed with B = 1 and
+-- the return address is still PC + 2.
+abbrev pub brk_nmi : Cpu → Memory → Machine
+brk_nmi cpu memory = entered cpu memory ((cpu.pc + 2) % 65536) true 65530
+
 -- Interrupt and reset entries, taken between instructions.
 -- NMI: push PC and the status with B = 0, set I, PC = word at $FFFA: 7 cycles.
 -- IRQ: ignored while I is set; otherwise as NMI with the vector at $FFFE.
