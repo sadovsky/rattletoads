@@ -11,6 +11,12 @@ meets in that frame, so palettes do not matter), counting pixels that disagree. 
 and largest count over the K frames and the count at the last frame; 0 at the end means the run ends
 on the same screen. A difference of a few hundred pixels usually means the same screen with a sprite
 or a timer moved; tens of thousands mean a different screen.
+
+    --save FILE.npy   also save the core's last K pictures (RGB), so two cores can be compared:
+    OURS_TAIL may be such a .npy from another core run; its RGB values then take the place of our
+    colour indices (each of its colours maps to the RGB it most often meets), and both pictures are
+    cut to the smaller centred window. Two runs of one core need two processes (one library, one
+    state), hence the file.
 """
 import os
 import sys
@@ -58,14 +64,29 @@ def main():
             else:
                 a = np.frombuffer(data, dtype=np.uint32, count=pitch * height // 4).reshape(height, pitch // 4)
                 pics.append(a[:height, :width].copy() & 0xFFFFFF)
-    raw = open(ours, "rb").read()
-    m = len(raw) // (FRAME + RAM)
+    if "--save" in rest:
+        np.save(rest[rest.index("--save") + 1], np.stack(pics))
+    report(os.path.basename(core_path).split("_")[0], ours, pics, k)
+
+
+def load(ours):
+    if ours.endswith(".npy"):
+        return list(np.load(ours))
+    if True:
+        raw = open(ours, "rb").read()
+        other = [np.frombuffer(raw, dtype=np.uint8, count=FRAME, offset=j * (FRAME + RAM)).reshape(240, 256)
+                 for j in range(len(raw) // (FRAME + RAM))]
+        return other
+
+
+def report(name, ours, pics, k):
+    other = load(ours)
     counts = []
-    for j in range(min(k, m, len(pics))):
-        t = pics[j]
-        y0, x0 = (240 - t.shape[0]) // 2, (256 - t.shape[1]) // 2       # the core's crop, centred
-        o = np.frombuffer(raw, dtype=np.uint8, count=FRAME, offset=j * (FRAME + RAM)).reshape(240, 256)
-        o = o[y0:y0 + t.shape[0], x0:x0 + t.shape[1]]
+    for j in range(min(k, len(other), len(pics))):
+        t, o = pics[j], other[j]
+        h, w = min(t.shape[0], o.shape[0]), min(t.shape[1], o.shape[1])
+        cut = lambda a: a[(a.shape[0] - h) // 2:(a.shape[0] - h) // 2 + h, (a.shape[1] - w) // 2:(a.shape[1] - w) // 2 + w]
+        t, o = cut(t), cut(o)
         key = o.astype(np.uint64) << 32 | t.astype(np.uint64)
         u, c = np.unique(key, return_counts=True)
         best = {}
@@ -73,13 +94,19 @@ def main():
             i = v >> 32
             if cnt > best.get(i, (0, 0))[0]:
                 best[i] = (cnt, v & 0xFFFFFFFF)
-        lut = np.zeros(256, dtype=np.uint64)
-        for i, (cnt, rgb) in best.items():
-            lut[i] = rgb
-        counts.append(int(np.count_nonzero(lut[o] != t)))
-    name = os.path.basename(core_path).split("_")[0]
+        mapped = np.vectorize(lambda i: best[i][1], otypes=[np.uint64])(o) if o.dtype != np.uint8 else None
+        if mapped is None:
+            lut = np.zeros(256, dtype=np.uint64)
+            for i, (cnt, rgb) in best.items():
+                lut[i] = rgb
+            mapped = lut[o]
+        counts.append(int(np.count_nonzero(mapped != t)))
     print(f"endshot {name}: last {len(counts)} frames, differing pixels min {min(counts)} max {max(counts)} "
           f"at the last frame {counts[-1]}")
 
 
-main()
+if sys.argv[1] == "compare":            # compare A.(bin|npy) B.npy: two saved runs, no core
+    b = list(np.load(sys.argv[3]))
+    report(os.path.basename(sys.argv[3]), sys.argv[2], b, len(b))
+else:
+    main()
