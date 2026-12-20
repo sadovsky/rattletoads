@@ -72,8 +72,11 @@ def main():
     run("header says mapper 1: rejected by parse", r2, pads, n, a, v)
     b = bytearray(img); b[16 + 0x100] ^= 1
     r3 = os.path.join(tmp, os.path.basename(rom)); open(r3, "wb").write(b)
-    c3 = os.path.join(tmp, "bit.cert")      # the ROM is checked first, so the pads need not be there
-    open(c3, "w").write(open(cert).read())
+    c3 = os.path.join(tmp, "bit.cert")      # names the changed copy; the ROM is checked first
+    with open(c3, "w") as out:
+        for line in open(cert):
+            w = line.split()
+            out.write(f"rom {os.path.basename(rom)}\n" if w and w[0] == "rom" else line)
     r = subprocess.run([os.path.join(ROOT, "tools/verify-cert.sh"), c3], capture_output=True, text=True)
     print(f"$ tools/verify-cert.sh (copy with one PRG bit changed)\n{r.stdout.strip()}\nexit {r.returncode}")
     run("same ROM copy, verifier only", r3, pads, n, a, v)

@@ -1,0 +1,26 @@
+# Dash Galaxy certificate checks, 2026-12-20T00:26:08Z, HEAD 35ec6e8 + working tree
+VALID
+verify-cert: 169.01 s wall, 12064 KB
+$ tools/verify-cert.sh games/dash-galaxy/dash-galaxy.cert
+VALID
+exit 0
+$ nes_replay dash.nes v7-retimed.pads 23607 056F 01   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 23608
+$ nes_replay dash.nes v7-retimed.pads 23608 056F 02   (wrong value)
+INVALID
+$ nes_replay dash.nes drop.pads 23608 056F 01   (first press cleared, frames 1-2)
+VALID
+$ nes_replay dash.nes short.pads 23608 056F 01   (trace cut at 11040 frames)
+INVALID
+$ nes_replay mapper1.nes v7-retimed.pads 23608 056F 01   (header says mapper 1: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+
+exit 1
+$ nes_replay dash.nes v7-retimed.pads 23608 056F 01   (same ROM copy, verifier only)
+INVALID
+# Note (01:26 UTC): the PRG-bit verify-cert line above printed nothing because the copied certificate's
+# relative ROM path did not resolve (a defect in tools/cert-tamper.py, fixed after this run); the proper
+# SHA check is in cert-checks-extra.txt. "First press cleared, frames 1-2" stays VALID: the boot mashing
+# tolerates one lost Start press; cert-checks-extra.txt has the stronger variants (original movie, no DG1 edits).

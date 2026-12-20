@@ -70,6 +70,23 @@ These runs are tabulated in `results/phase6/dash-galaxy/sync.md`.
 
 So at DG1, our model and Nestopia agree, and Mesen and QuickNES agree.
 
+## Checks
+
+These are recorded in `results/phase6/dash-galaxy/cert-checks.txt` and `cert-checks-extra.txt`.
+
+- **VALID:** the certificate as given, in 169 s with 12 MB. The earliest frame count at which it holds
+  is 23,608.
+- **INVALID:**
+  - one frame fewer;
+  - the wrong value;
+  - the trace cut at half;
+  - the header changed to mapper 1;
+  - one PRG bit changed (both the SHA-256 check and the verifier itself refuse it);
+  - the original v7 movie unretimed;
+  - the trace with only the power-on edit.
+- **Still VALID:** clearing the first Start press. The game takes any of the alternating presses at
+  boot, so losing one doesn't matter.
+
 ## What the certificate establishes and what it does not
 
 **Established:** valid completion under our model, from our start state (zero RAM, the Mesen-fitted

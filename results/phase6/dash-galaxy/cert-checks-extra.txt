@@ -1,0 +1,8 @@
+# extra tamper checks, 2026-12-20T01:25:38Z
+$ tools/verify-cert.sh (certificate copy naming a ROM copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/claude-1000/s/296416753525/scratchpad/dg/t/dash.nes is 39b31e17cd86b0f24e196adfa99c11170a55a2804eabfa385ae06b14620e8f5d, the certificate says aefed6e4d3ee8eea1787fcbd83db78a49792a6a7d55a16e4f3f2666e231446d8
+exit 1
+$ nes_replay dash.nes v7.pads 24000 056F 01   (the original v7 movie, not retimed)
+INVALID
+$ nes_replay dash.nes plus1.pads 24000 056F 01   (only the power-on edit (no DG1 edits))
+INVALID
