@@ -360,6 +360,66 @@ fn poke(rom: &mut Vec<u8>, i: usize, v: u8) {
     }
 }
 
+/// Five serial writes of `x` to MMC1's register at $8000 + offset (low bit first).
+fn mmc1_load(c: &mut Cartridge, offset: u16, x: u8)
+    requires { offset < 32768 }
+{
+    let mut k: u8 = 0;
+    let mut y = x;
+    while k < 5 {
+        cart_write(c, offset, y % 2);
+        y = y / 2;
+        k += 1;
+    }
+}
+
+/// MMC1 (R8): 8 PRG banks of 16 KiB and 4 CHR banks of 8 KiB, with markers at the start of each bank
+/// (and of each 4 KiB CHR half); the serial load, the PRG and CHR modes, mirroring and the reset bit.
+#[test]
+fn mmc1() {
+    let mut rom = image(8, 4, 0x10, 0, 16 + 8 * 16384 + 4 * 8192);
+    let mut k: usize = 0;
+    while k < 8 {
+        poke(&mut rom, 16 + 16384 * k, (k + 1) as u8);
+        poke(&mut rom, 16 + 8 * 16384 + 4096 * k, (k + 20) as u8);
+        k += 1;
+    }
+    match parse(rom) {
+        Ok(mut c) => {
+            // Power-on: PRG mode 3 (bank 0 at $8000, the last at $C000), 8 KiB CHR bank 0, one screen.
+            check(c.mapper == 1 && c.control == 12 && c.single && c.page == 0);
+            check(prg_byte(&c, 0) == 1 && prg_byte(&c, 0x4000) == 8 && chr_byte(&c, 0) == 20);
+            mmc1_load(&mut c, 0x6000, 5); // PRG bank 5 at $8000
+            check(prg_byte(&c, 0) == 6 && prg_byte(&c, 0x4000) == 8 && c.count == 0);
+            mmc1_load(&mut c, 0x0000, 0x0A); // control: mirroring 2 (vertical), PRG mode 2, 8 KiB CHR
+            check(!c.single && c.vertical && prg_byte(&c, 0) == 1 && prg_byte(&c, 0x4000) == 6);
+            mmc1_load(&mut c, 0x0000, 0x03); // mode 0: 32 KiB bank 5 / 2 = 2; horizontal
+            check(!c.vertical && !c.single && prg_byte(&c, 0) == 5 && prg_byte(&c, 0x4000) == 6);
+            mmc1_load(&mut c, 0x2000, 3); // CHR bank 0 = 3: 8 KiB bank 1
+            check(chr_byte(&c, 0) == 22 && chr_byte(&c, 0x1000) == 23);
+            mmc1_load(&mut c, 0x0000, 0x11); // 4 KiB CHR mode, one screen upper
+            mmc1_load(&mut c, 0x4000, 6); // CHR bank 1 = 6
+            check(c.single && c.page == 1 && chr_byte(&c, 0) == 23 && chr_byte(&c, 0x1000) == 26);
+            cart_write(&mut c, 0x0000, 1);
+            cart_write(&mut c, 0x0000, 1);
+            check(c.count == 2);
+            cart_write(&mut c, 0x0000, 0x80); // reset: shift register cleared, PRG mode 3
+            check(c.count == 0 && c.control == 0x1D && prg_byte(&c, 0x4000) == 8);
+        }
+        Err(_) => check(false),
+    }
+    // CHR RAM in 4 KiB mode: each half is the 4 KiB RAM bank of its register's low bit.
+    match parse(image(2, 0, 0x10, 0, 16 + 2 * 16384)) {
+        Ok(mut c) => {
+            check(c.chr_ram && chr_ram_index(&c, 0x0010) == 0x0010);
+            mmc1_load(&mut c, 0x0000, 0x10);
+            mmc1_load(&mut c, 0x2000, 1);
+            check(chr_ram_index(&c, 0x0010) == 0x1010 && chr_ram_index(&c, 0x1010) == 0x0010);
+        }
+        Err(_) => check(false),
+    }
+}
+
 /// The discrete mappers (R7): UxROM, AxROM, Color Dreams, NINA-03/06 and Camerica, each with markers
 /// at the start of every PRG (and CHR) bank.
 #[test]

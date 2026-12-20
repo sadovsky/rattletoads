@@ -103,7 +103,7 @@ pub fn pattern_byte(ppu: &Ppu, image: &Cartridge, a: u16) -> u8
     requires { a < 8192 }
     ensures { result ≡ video.pattern_byte ppu.now image.now a }
 {
-    if image.chr_ram { ppu.chr_ram[a as usize] } else { chr_byte(image, a) }
+    if image.chr_ram { ppu.chr_ram[chr_ram_index(image, a)] } else { chr_byte(image, a) }
 }
 
 /// A write of PPU memory below $4000.
@@ -114,7 +114,7 @@ pub fn vram_write(ppu: &mut Ppu, image: &Cartridge, a: u16, value: u8)
 {
     if a < 8192 {
         if image.chr_ram {
-            ppu.chr_ram[a as usize] = value;
+            ppu.chr_ram[chr_ram_index(image, a)] = value;
         }
     } else if a < 16128 {
         ppu.vram[nametable_index(image, a)] = value;

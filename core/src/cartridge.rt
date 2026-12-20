@@ -20,12 +20,16 @@ pub struct Cartridge {
     pub prg_bank: u8,
     pub single: bool,
     pub page: u8,
-    ghost sized: { 1 ≤ prg_units × prg_units ≤ 16 × length rom ≡ 16 + 16384 * prg_units + cond chr_ram 0 (8192 * chr_units) × (not (eqb mapper 3) || ltb 0 chr_units) ≡ true },
+    pub shift: u8,
+    pub count: u8,
+    pub control: u8,
+    pub chr_bank2: u8,
+    ghost sized: { 1 ≤ prg_units × prg_units ≤ 16 × length rom ≡ 16 + 16384 * prg_units + cond chr_ram 0 (8192 * chr_units) × (not (eqb mapper 3) || ltb 0 chr_units) ≡ true × count ≤ 4 },
 }
 
 impl Model for Cartridge {
     ghost Value = { cart.Cartridge };
-    ghost Cartridge = { λ rom prg_units vertical battery chr_ram mapper chr_units chr_bank prg_bank single page. record { rom = rom; prg_units = prg_units; vertical = vertical; battery = battery; chr_ram = chr_ram; mapper = mapper; chr_units = chr_units; chr_bank = chr_bank; prg_bank = prg_bank; single = single; page = page } };
+    ghost Cartridge = { λ rom prg_units vertical battery chr_ram mapper chr_units chr_bank prg_bank single page shift count control chr_bank2. record { rom = rom; prg_units = prg_units; vertical = vertical; battery = battery; chr_ram = chr_ram; mapper = mapper; chr_units = chr_units; chr_bank = chr_bank; prg_bank = prg_bank; single = single; page = page; shift = shift; count = count; control = control; chr_bank2 = chr_bank2 } };
 }
 
 /// Why an image was refused; the spec's `Rejection`, variant for variant.
@@ -61,7 +65,7 @@ impl Model for Rejection {
 fn mapper_ok(m: u8) -> bool
     ensures { result ≡ cart.mapper_ok m }
 {
-    m == 0 || m == 3 || m == 2 || m == 7 || m == 11 || m == 79 || m == 71
+    m == 0 || m == 3 || m == 2 || m == 7 || m == 11 || m == 79 || m == 71 || m == 1
 }
 
 #[total]
@@ -91,6 +95,8 @@ fn chr_size_ok(m: u8, units: u8) -> bool
 {
     if m == 0 {
         units == 0 || units == 1
+    } else if m == 1 {
+        units == 0 || pow2_upto(16, units)
     } else if m == 2 || m == 7 || m == 71 {
         units == 0
     } else {
@@ -138,7 +144,7 @@ pub fn parse(rom: Vec<u8>) -> Result<Cartridge, Rejection>
     if n != 16 + 16384 * (prg as usize) + 8192 * (chr as usize) {
         return Err(Rejection::WrongLength(n));
     }
-    Ok(Cartridge { rom, prg_units: prg, vertical: f6 % 2 == 1, battery: f6 / 2 % 2 == 1, chr_ram: chr == 0, mapper, chr_units: chr, chr_bank: 0, prg_bank: 0, single: mapper == 7, page: 0 })
+    Ok(Cartridge { rom, prg_units: prg, vertical: f6 % 2 == 1, battery: f6 / 2 % 2 == 1, chr_ram: chr == 0, mapper, chr_units: chr, chr_bank: 0, prg_bank: 0, single: mapper == 7 || mapper == 1, page: 0, shift: 0, count: 0, control: 12, chr_bank2: 0 })
 }
 
 /// Where CPU address $8000 + offset lies in PRG ROM (spec `prg_index`): mirrored NROM/CNROM images,
@@ -152,7 +158,19 @@ fn prg_index(image: &Cartridge, offset: u16) -> usize
 {
     let m = image.mapper;
     let o = offset as usize;
-    if m == 2 || m == 71 {
+    if m == 1 {
+        let mode = image.control / 4 % 4;
+        let bank = wrap(image.prg_bank % 16, image.prg_units) as usize;
+        if mode < 2 {
+            32768 * (wrap(image.prg_bank % 16 / 2, image.prg_units / 2) as usize) + o
+        } else if mode == 2 {
+            if o < 16384 { o } else { 16384 * bank + (o - 16384) }
+        } else if o < 16384 {
+            16384 * bank + o
+        } else {
+            16384 * (image.prg_units as usize - 1) + (o - 16384)
+        }
+    } else if m == 2 || m == 71 {
         if o < 16384 {
             16384 * (image.prg_bank as usize) + o
         } else {
@@ -182,8 +200,84 @@ pub fn chr_byte(image: &Cartridge, offset: u16) -> u8
     requires { offset < 8192 }
     ensures { result ≡ cart.chr_byte image.now offset }
 {
-    let i = 16 + 16384 * (image.prg_units as usize) + 8192 * (image.chr_bank as usize) + (offset as usize);
+    let i = 16 + 16384 * (image.prg_units as usize) + chr_index(image, offset);
     if i < image.rom.len() { image.rom[i] } else { 0 }
+}
+
+/// Where PPU address offset lies in CHR ROM (spec `chr_index`): the 8 KiB bank, or MMC1's banks (R8).
+#[total]
+fn chr_index(image: &Cartridge, offset: u16) -> usize
+    requires { offset < 8192 }
+    ensures { result ≡ cart.chr_index image.now offset }
+    ensures bounded { result < 2 ^ 24 }
+{
+    let o = offset as usize;
+    if image.mapper == 1 {
+        if image.control / 16 % 2 == 1 {
+            let b = (if o < 4096 { image.chr_bank } else { image.chr_bank2 }) as usize;
+            let n = 2 * (image.chr_units as usize);
+            4096 * (if n == 0 { 0 } else { b % n }) + o % 4096
+        } else {
+            8192 * (wrap(image.chr_bank / 2, image.chr_units) as usize) + o
+        }
+    } else {
+        8192 * (image.chr_bank as usize) + o
+    }
+}
+
+/// Where PPU address offset lies in the PPU's 8 KiB of CHR RAM (spec `chr_ram_index`, R8).
+#[total]
+pub fn chr_ram_index(image: &Cartridge, offset: u16) -> usize
+    requires { offset < 8192 }
+    ensures { result ≡ cart.chr_ram_index image.now offset }
+    ensures bounded { result < 8192 }
+{
+    let o = offset as usize;
+    if image.mapper == 1 && image.control / 16 % 2 == 1 {
+        let b = if o < 4096 { image.chr_bank } else { image.chr_bank2 };
+        4096 * ((b % 2) as usize) + o % 4096
+    } else {
+        o
+    }
+}
+
+/// MMC1's register store on the fifth serial write (spec `mmc1_store`, R8).
+#[total]
+fn mmc1_store(image: &mut Cartridge, r: u16, x: u8)
+    ensures { image.new ≡ cart.mmc1_store image.old r x }
+{
+    if r == 0 {
+        image.control = x;
+        image.single = x % 4 < 2;
+        image.page = x % 2;
+        image.vertical = x % 4 == 2;
+    } else if r == 1 {
+        image.chr_bank = x;
+    } else if r == 2 {
+        image.chr_bank2 = x;
+    } else {
+        image.prg_bank = x;
+    }
+}
+
+/// MMC1's load register (spec `mmc1_write`, R8).
+#[total]
+fn mmc1_write(image: &mut Cartridge, offset: u16, v: u8)
+    ensures { image.new ≡ cart.mmc1_write image.old offset v }
+{
+    if v / 128 % 2 == 1 {
+        image.shift = 0;
+        image.count = 0;
+        image.control = image.control / 16 * 16 + 12 + image.control % 4;
+    } else if image.count == 4 {
+        let x = image.shift / 2 + 16 * (v % 2);
+        mmc1_store(image, offset / 8192 % 4, x);
+        image.shift = 0;
+        image.count = 0;
+    } else {
+        image.shift = image.shift / 2 + 16 * (v % 2);
+        image.count = image.count + 1;
+    }
 }
 
 /// `x` mod `n`, 0 when n is 0 (spec `wrap`).
@@ -202,7 +296,9 @@ pub fn cart_write(image: &mut Cartridge, offset: u16, v: u8)
     ensures { image.new ≡ cart.cart_write image.old offset v }
 {
     let m = image.mapper;
-    if m == 3 {
+    if m == 1 {
+        mmc1_write(image, offset, v);
+    } else if m == 3 {
         let rom_byte = prg_byte(image, offset);
         image.chr_bank = (v & rom_byte) % image.chr_units;
     } else if m == 2 {

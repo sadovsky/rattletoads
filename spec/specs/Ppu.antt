@@ -25,7 +25,7 @@
 
 from RattleGenerated.Prelude use Bool, List, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, set
-from Rattle.hardware.specs.Cartridge use Cartridge, chr_byte
+from Rattle.hardware.specs.Cartridge use Cartridge, chr_byte, chr_ram_index
 
 pub record Ppu : Type 0 where
   pub ctrl : ℕ
@@ -85,7 +85,7 @@ palette_index a = cond (eqb (a % 4) 0) (a % 16) (a % 32)
 
 -- Pattern memory ($0000-$1FFF): CHR ROM, or the 8 KiB CHR RAM when the cartridge has no CHR ROM.
 abbrev pub pattern_byte : Ppu → Cartridge → ℕ → ℕ
-pattern_byte ppu cart a = cond cart.chr_ram (get_or ppu.chr_ram a 0) (chr_byte cart a)
+pattern_byte ppu cart a = cond cart.chr_ram (get_or ppu.chr_ram (chr_ram_index cart a) 0) (chr_byte cart a)
 
 -- A read of PPU memory at an address below 16384, without the buffer: the byte stored there.
 abbrev pub vram_read : Ppu → Cartridge → ℕ → ℕ
@@ -98,7 +98,7 @@ vram_read ppu cart a =
 -- writes; CHR RAM stores them.
 abbrev pub vram_write : Ppu → Cartridge → ℕ → ℕ → Ppu
 vram_write ppu cart a value =
-  cond (ltb a 8192) (cond cart.chr_ram (record ppu { chr_ram = set ppu.chr_ram a value }) ppu)
+  cond (ltb a 8192) (cond cart.chr_ram (record ppu { chr_ram = set ppu.chr_ram (chr_ram_index cart a) value }) ppu)
   (cond (ltb a 16128) (record ppu { vram = set ppu.vram (nametable_index cart a) value })
   (record ppu { palette = set ppu.palette (palette_index a) (value % 64) }))
 
