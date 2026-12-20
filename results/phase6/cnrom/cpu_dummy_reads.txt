@@ -1,0 +1,4 @@
+# cpu_dummy_reads.nes (blargg, CNROM, reports on screen): nes_frames 1500 frames vs refcompare.py, 2026-12-20T00:11:20Z
+mesen: pictures of the last 10 frames: 0 differ; RAM 1500/1500 frames match within 3 frames; last frame: no byte differs
+nestopia: pictures of the last 10 frames: 0 differ; RAM 1494/1500 match within 3 frames (first unmatched 41); last frame: no byte differs
+screen text (proved frame, cpu_dummy_reads-ours.png): cpu_dummy_reads / Passed

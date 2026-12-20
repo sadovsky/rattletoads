@@ -1,4 +1,5 @@
--- iNES cartridge images, NROM (mapper 0) only. AWAITING HUMAN REVIEW (docs/review-queue.md).
+-- iNES cartridge images: NROM (mapper 0) and CNROM (mapper 3, review queue R6). AWAITING HUMAN REVIEW
+-- (docs/review-queue.md).
 --
 -- An iNES file is a 16-byte header, then PRG ROM (16 KiB units), then CHR ROM (8 KiB units).
 -- Header: bytes 0-3 "NES" $1A; 4 PRG units; 5 CHR units; 6 flags: bit 0 vertical mirroring, bit 1
@@ -6,13 +7,14 @@
 -- 7 flags: bits 0-1 VS System / PlayChoice-10, bits 2-3 = 2 for NES 2.0, bits 4-7 mapper high nibble.
 -- Bytes 8-15 are not read.
 --
--- Accepted: mapper 0, 1 or 2 PRG units, 0 or 1 CHR units (0: the board has 8 KiB of CHR RAM, which
--- the PPU holds; see Ppu.antt), no trainer, not NES 2.0, not VS/PlayChoice, not
+-- Accepted: mapper 0 with 1 or 2 PRG units and 0 or 1 CHR units (0: the board has 8 KiB of CHR RAM,
+-- which the PPU holds; see Ppu.antt); mapper 3 (CNROM) with 1 or 2 PRG units and 1, 2 or 4 CHR units
+-- (CHR ROM, 8 KiB banks, selected by `cart_write`); no trainer, not NES 2.0, not VS/PlayChoice, not
 -- four-screen, and a file exactly as long as the header says. Everything else is rejected with the
 -- first reason in this order: too short, bad magic, NES 2.0, console type, trainer, four-screen, mapper,
 -- PRG size, CHR size, length.
 
-from RattleGenerated.Prelude use Bool, List, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌&&◌, ◌||◌
+from RattleGenerated.Prelude use Bool, List, bit_and, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, length
 
 pub record Cartridge : Type 0 where
@@ -21,6 +23,9 @@ pub record Cartridge : Type 0 where
   pub vertical : Bool
   pub battery : Bool
   pub chr_ram : Bool
+  pub mapper : ℕ
+  pub chr_units : ℕ
+  pub chr_bank : ℕ
 
 pub data Rejection : Type 0 where
   too_short : Rejection
@@ -53,6 +58,10 @@ mapper_of rom = header rom 6 / 16 + 16 * (header rom 7 / 16)
 abbrev pub expected_length : List ℕ → ℕ
 expected_length rom = 16 + 16384 * header rom 4 + 8192 * header rom 5
 
+-- CHR units allowed: NROM 0 (CHR RAM) or 1; CNROM 1, 2 or 4 (NESdev CNROM: up to four 8 KiB banks).
+abbrev pub chr_size_ok : ℕ → ℕ → Bool
+chr_size_ok m units = cond (eqb m 0) (eqb units 0 || eqb units 1) (eqb units 1 || eqb units 2 || eqb units 4)
+
 abbrev pub parse : List ℕ → Parsed
 parse rom =
   cond (ltb (length rom) 16) (rejected too_short)
@@ -61,19 +70,27 @@ parse rom =
   (cond (not (eqb (header rom 7 % 4) 0)) (rejected console)
   (cond (bit_set (header rom 6) 4) (rejected trainer)
   (cond (bit_set (header rom 6) 8) (rejected four_screen)
-  (cond (not (eqb (mapper_of rom) 0)) (rejected (mapper (mapper_of rom)))
+  (cond (not (eqb (mapper_of rom) 0 || eqb (mapper_of rom) 3)) (rejected (mapper (mapper_of rom)))
   (cond (not (eqb (header rom 4) 1 || eqb (header rom 4) 2)) (rejected (prg_size (header rom 4)))
-  (cond (not (eqb (header rom 5) 0 || eqb (header rom 5) 1)) (rejected (chr_size (header rom 5)))
+  (cond (not (chr_size_ok (mapper_of rom) (header rom 5))) (rejected (chr_size (header rom 5)))
   (cond (not (eqb (length rom) (expected_length rom))) (rejected (wrong_length (length rom)))
   (accepted record {
     rom = rom; prg_units = header rom 4;
     vertical = bit_set (header rom 6) 1; battery = bit_set (header rom 6) 2;
-    chr_ram = eqb (header rom 5) 0 }))))))))))
+    chr_ram = eqb (header rom 5) 0; mapper = mapper_of rom; chr_units = header rom 5; chr_bank = 0 }))))))))))
 
 -- The PRG byte for CPU address $8000 + offset (offset < 32768): 16 KiB images are mirrored.
 abbrev pub prg_byte : Cartridge → ℕ → ℕ
 prg_byte cart offset = get_or cart.rom (16 + offset % (16384 * cart.prg_units)) 0
 
--- The CHR ROM byte at PPU address offset (< 8192); with CHR RAM the PPU's copy is used instead.
+-- The CHR ROM byte at PPU address offset (< 8192), in the selected 8 KiB bank (always 0 on NROM);
+-- with CHR RAM the PPU's copy is used instead.
 abbrev pub chr_byte : Cartridge → ℕ → ℕ
-chr_byte cart offset = get_or cart.rom (16 + 16384 * cart.prg_units + offset) 0
+chr_byte cart offset = get_or cart.rom (16 + 16384 * cart.prg_units + 8192 * cart.chr_bank + offset) 0
+
+-- A CPU write of v to $8000 + offset (R6). CNROM: the bank register takes v ANDed with the PRG byte
+-- at that address (the board's AND-type bus conflict, NESdev "CNROM"), modulo the number of banks
+-- (the unused bank line is not connected). NROM: nothing happens.
+abbrev pub cart_write : Cartridge → ℕ → ℕ → Cartridge
+cart_write cart offset v =
+  cond (eqb cart.mapper 3) (record cart { chr_bank = bit_and v (prg_byte cart offset) % cart.chr_units }) cart

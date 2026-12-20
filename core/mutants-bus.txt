@@ -17,3 +17,5 @@ prg-ram-from-5000|/pub fn bus_read/,/^}/ s/} else if a < 0x6000 {/} else if a < 
 ppu-read-no-side-effect|/pub fn bus_touch/,/^}/ s/register_touch(\&mut nes.ppu, \&nes.cart, a % 8);//
 dma-not-requested|/pub fn bus_write/,/^}/ s/nes.dma_pending = true;//
 dma-wrong-page|/pub fn bus_write/,/^}/ s/nes.dma_page = v;/nes.dma_page = v \/ 2;/
+cnrom-write-dropped|/pub fn bus_write/,/^}/ s/cart_write(\&mut nes.cart, a - 0x8000, v);//
+cnrom-write-offset|/pub fn bus_write/,/^}/ s/cart_write(\&mut nes.cart, a - 0x8000, v);/cart_write(\&mut nes.cart, a - 0x8001, v);/

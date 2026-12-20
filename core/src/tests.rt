@@ -353,6 +353,54 @@ fn rejected_as(rom: Vec<u8>, reason: u8) -> bool {
     }
 }
 
+/// CNROM (R6): mapper 3 is accepted with 1, 2 or 4 CHR units; a write to $8000-$FFFF selects the
+/// 8 KiB CHR bank, ANDed with the PRG byte at the written address (bus conflict), modulo the banks.
+#[test]
+fn cnrom() {
+    let size = 16 + 32768 + 4 * 8192;
+    let mut rom = image(2, 4, 0x30, 0, size);
+    let mut k: usize = 0;
+    while k < 4 {
+        if 16 + 32768 + 8192 * k < rom.len() {
+            rom[16 + 32768 + 8192 * k] = (k + 1) as u8;
+        }
+        k += 1;
+    }
+    if 16 + 0x200 < rom.len() {
+        rom[16 + 0x100] = 0xFF;
+        rom[16 + 0x200] = 0x01;
+    }
+    match parse(rom) {
+        Ok(mut c) => {
+            check(c.mapper == 3 && c.chr_units == 4 && c.chr_bank == 0 && !c.chr_ram);
+            check(chr_byte(&c, 0) == 1);
+            cart_write(&mut c, 0x100, 2);
+            check(c.chr_bank == 2 && chr_byte(&c, 0) == 3);
+            cart_write(&mut c, 0x200, 3); // 3 AND 1 = 1
+            check(c.chr_bank == 1 && chr_byte(&c, 0) == 2);
+            cart_write(&mut c, 0x100, 7); // 7 mod 4 = 3
+            check(c.chr_bank == 3 && chr_byte(&c, 0) == 4);
+        }
+        Err(_) => check(false),
+    }
+    match parse(image(2, 3, 0x30, 0, 16 + 32768 + 3 * 8192)) {
+        Err(Rejection::ChrSize(n)) => check(n == 3),
+        _ => check(false),
+    }
+    match parse(image(2, 0, 0x30, 0, 16 + 32768)) {
+        Err(Rejection::ChrSize(n)) => check(n == 0),
+        _ => check(false),
+    }
+    // On NROM a write to ROM changes nothing.
+    match parse(image(1, 1, 0, 0, 16 + 16384 + 8192)) {
+        Ok(mut c) => {
+            cart_write(&mut c, 0x100, 1);
+            check(c.chr_bank == 0);
+        }
+        Err(_) => check(false),
+    }
+}
+
 #[test]
 fn ines_headers() {
     let size = 16 + 16384 + 8192;

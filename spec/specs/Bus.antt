@@ -1,4 +1,4 @@
--- The NES CPU bus with an NROM cartridge. AWAITING HUMAN REVIEW (docs/review-queue.md).
+-- The NES CPU bus with an NROM or CNROM cartridge. AWAITING HUMAN REVIEW (docs/review-queue.md).
 --
 -- CPU address map (NESdev wiki "CPU memory map", "Controller reading", "Standard controller"):
 --   $0000-$1FFF  2 KiB internal RAM, mirrored four times (address mod 2048)
@@ -8,7 +8,8 @@
 --   $4018-$5FFF  nothing on an NROM board: reads give 0, writes do nothing
 --   $6000-$7FFF  8 KiB PRG RAM (present on some NROM boards, e.g. Family BASIC, and assumed by test
 --                ROMs that report there); always mapped here, whatever the header says
---   $8000-$FFFF  PRG ROM (16 KiB images mirrored); writes do nothing
+--   $8000-$FFFF  PRG ROM (16 KiB images mirrored); writes go to the cartridge (`cart_write`: the CNROM
+--                bank register; nothing on NROM)
 --
 -- PPU registers ($2000-$3FFF, register = address mod 8): Ppu.antt (Phase 3; replaces the Phase 2
 -- abstraction that stored writes and read $2002 from a host-set value).
@@ -28,7 +29,7 @@
 
 from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, ltb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌++◌
 from native.List use get_or, set
-from Rattle.hardware.specs.Cartridge use Cartridge, prg_byte
+from Rattle.hardware.specs.Cartridge use Cartridge, cart_write, prg_byte
 from Rattle.hardware.specs.Ppu use Ppu, register_read, register_touch, register_write
 
 pub record Bus : Type 0 where
@@ -105,7 +106,7 @@ write_effect bus a v =
   (cond (ltb a 16408) (record bus { apu = set bus.apu (a - 16384) v })
   (cond (ltb a 24576) bus
   (cond (ltb a 32768) (record bus { prg_ram = set bus.prg_ram (a - 24576) v })
-  bus))))))
+  (record bus { cart = cart_write bus.cart (a - 32768) v })))))))
 
 abbrev pub bus_write : Bus → ℕ → ℕ → Bus
 bus_write bus a v = write_effect (logged bus 1 a v) a v

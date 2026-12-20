@@ -1,10 +1,12 @@
-// iNES parsing for NROM cartridges, with an explicit reason for each rejection.
+// iNES parsing for NROM and CNROM cartridges, with an explicit reason for each rejection; the CNROM
+// CHR bank register.
 
 use super::*;
 
 ghost { use Rattle.hardware.specs.Cartridge as cart };
 
-/// An accepted NROM image. The bytes are kept whole; PRG and CHR are read at their offsets.
+/// An accepted NROM or CNROM image. The bytes are kept whole; PRG and CHR are read at their offsets.
+/// `chr_bank` is the CNROM bank register (always 0 on NROM).
 #[derive(Drop)]
 pub struct Cartridge {
     pub rom: Vec<u8>,
@@ -12,12 +14,15 @@ pub struct Cartridge {
     pub vertical: bool,
     pub battery: bool,
     pub chr_ram: bool,
-    ghost sized: { 1 ≤ prg_units × prg_units ≤ 2 × length rom ≡ 16 + 16384 * prg_units + cond chr_ram 0 8192 },
+    pub mapper: u8,
+    pub chr_units: u8,
+    pub chr_bank: u8,
+    ghost sized: { 1 ≤ prg_units × prg_units ≤ 2 × length rom ≡ 16 + 16384 * prg_units + cond chr_ram 0 (8192 * chr_units) × (eqb mapper 0 || ltb 0 chr_units) ≡ true },
 }
 
 impl Model for Cartridge {
     ghost Value = { cart.Cartridge };
-    ghost Cartridge = { λ rom prg_units vertical battery chr_ram. record { rom = rom; prg_units = prg_units; vertical = vertical; battery = battery; chr_ram = chr_ram } };
+    ghost Cartridge = { λ rom prg_units vertical battery chr_ram mapper chr_units chr_bank. record { rom = rom; prg_units = prg_units; vertical = vertical; battery = battery; chr_ram = chr_ram; mapper = mapper; chr_units = chr_units; chr_bank = chr_bank } };
 }
 
 /// Why an image was refused; the spec's `Rejection`, variant for variant.
@@ -75,7 +80,7 @@ pub fn parse(rom: Vec<u8>) -> Result<Cartridge, Rejection>
         return Err(Rejection::FourScreen);
     }
     let mapper = f6 / 16 + f7 / 16 * 16;
-    if mapper != 0 {
+    if mapper != 0 && mapper != 3 {
         return Err(Rejection::Mapper(mapper));
     }
     let prg = rom[4];
@@ -83,13 +88,17 @@ pub fn parse(rom: Vec<u8>) -> Result<Cartridge, Rejection>
         return Err(Rejection::PrgSize(prg));
     }
     let chr = rom[5];
-    if chr != 0 && chr != 1 {
+    if mapper == 0 {
+        if chr != 0 && chr != 1 {
+            return Err(Rejection::ChrSize(chr));
+        }
+    } else if chr != 1 && chr != 2 && chr != 4 {
         return Err(Rejection::ChrSize(chr));
     }
     if n != 16 + 16384 * (prg as usize) + 8192 * (chr as usize) {
         return Err(Rejection::WrongLength(n));
     }
-    Ok(Cartridge { rom, prg_units: prg, vertical: f6 % 2 == 1, battery: f6 / 2 % 2 == 1, chr_ram: chr == 0 })
+    Ok(Cartridge { rom, prg_units: prg, vertical: f6 % 2 == 1, battery: f6 / 2 % 2 == 1, chr_ram: chr == 0, mapper, chr_units: chr, chr_bank: 0 })
 }
 
 /// The PRG byte at CPU address $8000 + offset; a 16 KiB image appears twice.
@@ -101,13 +110,25 @@ pub fn prg_byte(image: &Cartridge, offset: u16) -> u8
     image.rom[16 + (offset as usize) % size]
 }
 
-/// The CHR ROM byte at an offset below 8 KiB; 0 past the end of the image (a CHR RAM cartridge has no
+/// The CHR ROM byte at an offset below 8 KiB, in the selected bank; 0 past the end of the image (a CHR RAM cartridge has no
 /// CHR ROM; the PPU reads its own CHR RAM instead).
 #[total]
 pub fn chr_byte(image: &Cartridge, offset: u16) -> u8
     requires { offset < 8192 }
     ensures { result ≡ cart.chr_byte image.now offset }
 {
-    let i = 16 + 16384 * (image.prg_units as usize) + (offset as usize);
+    let i = 16 + 16384 * (image.prg_units as usize) + 8192 * (image.chr_bank as usize) + (offset as usize);
     if i < image.rom.len() { image.rom[i] } else { 0 }
+}
+
+/// A CPU write of v to $8000 + offset: on CNROM the bank register takes v AND the PRG byte there (the
+/// bus conflict), modulo the number of banks; on NROM nothing happens.
+#[total]
+pub fn cart_write(image: &mut Cartridge, offset: u16, v: u8)
+    ensures { image.new ≡ cart.cart_write image.old offset v }
+{
+    if image.mapper == 3 {
+        let rom_byte = prg_byte(image, offset);
+        image.chr_bank = (v & rom_byte) % image.chr_units;
+    }
 }

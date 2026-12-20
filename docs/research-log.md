@@ -447,3 +447,15 @@
 - **Trusted base:** the bootstrapped compiler and Bazel drop out of a `nes_check-rechecked` verdict.
   AnTT, the logic, the x86/Linux model and the claim (with our unreviewed spec) stay. Details in
   `docs/toolchain.md`.
+
+## 2026-12-19 — CNROM (mapper 3) and the palette decision
+
+- **TG2b (user decision):** palette RAM starts as Mesen2's power-on table. Both certificates hold
+  unchanged. Thwaite's first frames now match Mesen's picture.
+- **CNROM:** spec first (queue R6), proved at the first build.
+  - Bus conflicts are modelled as AND, as NESdev states for the original board. iNES 1.0 has no
+    submapper to say otherwise.
+  - Power-on bank 0 is a modelling choice: NESdev does not state it.
+  - blargg's cpu_dummy_reads is a CNROM ROM. Rejected until now, it now runs and passes, with pictures
+    identical to Mesen and Nestopia.
+  - NROM results are unchanged.
