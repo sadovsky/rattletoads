@@ -1,0 +1,22 @@
+INFO: Invocation ID: fb2590a4-d59c-4458-a6ce-454d22e960d5
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+   --> core/proofs/Lib.antt:116:37
+    |
+116 | cartridge-chr_index-returns known = grind (default_tactic)
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `get_or known.args.image.now.regs ((known.args.offset / 1024 + 4 * (known.args.image.now.select / 128 % 2)) % 8 / 2) 0`
+      `get_or known.args.image.now.regs ((known.args.offset / 1024 + 4 * (known.args.image.now.select / 128 % 2)) % 8 - 2) 0`, `usize_bits`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `cartridge-chr_index-ensures-value {𝓁} record {} known.this-call known.args.image known.args.offset known.if-mapper-eq4.value`
+      at `chr_index known.args.image.now known.args.offset` = `1`, `known.if-mapper-eq4.value` = `1025`, `known.args.image.now.mapper` = `4`, `compare known.args.image.now.mapper 4` = `eq`, `eqb known.args.image.now.mapper 4` = `true`, `known.args.image.now.chr_units` = `2`, `compare (8 * known.args.image.now.chr_units) 0` = `gt`, `eqb (8 * known.args.image.now.chr_units) 0` = `false`,
+        `known.args.offset` = `3073`, `known.args.offset / 1024` = `3`, `known.args.image.now.select` = `128`, `known.args.image.now.select / 128` = `1`, and 137 more terms
+      the first search took no instance of `known.ranges-fields_of-image.image-rom-facts.1` (if the goal needs one, list it with its arguments)
+      (to paste this, add: from Prim.Native.Nat use compare, eq, gt; from Rattle.nes.crate.contracts use cartridge-chr_index-ensures-value; from RattleGenerated.Prelude use usize_bits)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 23.358s, Critical Path: 23.08s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

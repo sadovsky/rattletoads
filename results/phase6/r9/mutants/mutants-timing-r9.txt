@@ -1,0 +1,12 @@
+a12-dot-261-missing: refused with open goals
+a12-dot-259: refused with open goals
+a12-dot-sprite-table-ignored: refused with open goals
+a12-dot-324-as-260: refused with open goals
+a12-dot-rendering-off: refused with open goals
+irq-clock-reload-ignored: refused by a handwritten proof
+irq-clock-reload-kept: refused by a handwritten proof
+irq-clock-enable-ignored: refused by a handwritten proof
+irq-clock-flag-replaced: refused by a handwritten proof
+irq-clock-after-step: refused by a handwritten proof
+irq-flag-not-written: refused with open goals
+irq-line-no-cart: refused with open goals

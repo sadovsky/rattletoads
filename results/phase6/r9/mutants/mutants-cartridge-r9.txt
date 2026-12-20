@@ -1,0 +1,15 @@
+mmc3-rejected: refused with open goals
+mmc3-prg-64: ACCEPTED, so a contract is too weak
+mmc3-last-is-second-last: refused with open goals
+mmc3-r7-bits: refused with open goals
+mmc3-mode-ignored: refused with open goals
+mmc3-r6-r7-swapped: refused with open goals
+mmc3-chr-no-invert: refused by a handwritten proof
+mmc3-chr-2k-low-bit: refused with open goals
+mmc3-chr-1k-off-by-one: refused by a handwritten proof
+mmc3-select-not-masked: refused with open goals
+mmc3-mirror-flipped: refused with open goals
+mmc3-reload-keeps-counter: refused with open goals
+mmc3-disable-keeps-flag: refused with open goals
+mmc3-latch-odd: refused with open goals
+mmc3-power-on-reload: refused with open goals

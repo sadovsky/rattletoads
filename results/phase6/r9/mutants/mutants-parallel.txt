@@ -1,0 +1,3 @@
+worker 0: mutants-cartridge-r9 done (14 refused) at 08:55:52
+worker 0: mutants-timing-r9 done (12 refused) at 09:00:09
+all lists: 26 refused, 1 accepted, 614 s with 1 workers

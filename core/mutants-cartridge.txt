@@ -71,3 +71,20 @@ mmc1-fourth-write|/fn mmc1_write/,/^}/ s/} else if image.count == 4 {/} else if 
 mmc1-address-bits-12|/fn mmc1_write/,/^}/ s/offset \/ 8192 % 4/offset \/ 4096 % 4/
 mmc1-count-not-cleared|/mmc1_store(image, offset/,/} else {/ s/image.count = 0;/image.count = image.count;/
 mmc1-cart-write-skipped|/pub fn cart_write/,/^}/ s/        mmc1_write(image, offset, v);/        let _ = v;/
+
+# R9 MMC3 banking and registers.
+mmc3-rejected|/fn mapper_ok/,/^}/ s/ || m == 4$//
+mmc3-prg-16|/fn prg_size_ok/,/^}/ s/else if m == 4 { 32 }/else if m == 4 { 16 }/
+mmc3-last-is-second-last|/fn mmc3_prg/,/^}/ s/        n - 1$/        n - 2/
+mmc3-r7-bits|/fn mmc3_prg/,/^}/ s/wrap(image.regs\[7\] % 64, n)/wrap(image.regs[7], n)/
+mmc3-mode-ignored|/fn mmc3_prg/,/^}/ s/w \/ 2 == (image.select \/ 64 % 2) as u16/w \/ 2 == 0/
+mmc3-r6-r7-swapped|/fn mmc3_prg/,/^}/ s/wrap(image.regs\[6\] % 64, n)/wrap(image.regs[7] % 64, n)/
+mmc3-chr-no-invert|/fn chr_index/,/^}/ s/+ 4 \* (image.select \/ 128 % 2)) % 8/) % 8/
+mmc3-chr-2k-low-bit|/fn chr_index/,/^}/ s/image.regs\[(s \/ 2) as usize\] \/ 2 \* 2 + s % 2/image.regs[(s \/ 2) as usize] + s % 2/
+mmc3-chr-1k-off-by-one|/fn chr_index/,/^}/ s/image.regs\[(s - 2) as usize\]/image.regs[(s - 3) as usize]/
+mmc3-select-not-masked|/fn mmc3_write/,/^}/ s/image.regs\[(image.select % 8) as usize\] = v;/image.regs[(image.select % 4) as usize] = v;/
+mmc3-mirror-flipped|/fn mmc3_write/,/^}/ s/image.vertical = v % 2 == 0;/image.vertical = v % 2 == 1;/
+mmc3-reload-keeps-counter|/fn mmc3_write/,/^}/ s/            image.counter = 0;/            image.counter = image.counter;/
+mmc3-disable-keeps-flag|/fn mmc3_write/,/^}/ s/        image.irq_flag = false;/        image.irq_flag = image.irq_flag;/
+mmc3-latch-odd|/fn mmc3_write/,/^}/ s/            image.latch = v;/            image.latch = v \/ 2;/
+mmc3-power-on-reload|/pub fn parse/,/^}/ s/reload: false, irq_enabled/reload: true, irq_enabled/
