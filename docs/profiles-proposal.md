@@ -70,6 +70,8 @@ identical. Hundreds of pixels usually means a moved sprite. Tens of thousands me
 | Vice: Project Doom (QuickNES) | SC2 (on main) | **No** (6,104-6,327 px; 19-frame debug movie) | ending not known | ending not known |
 | Addams (FCEUmm), Bartman | untraced split (624; 1,715) | Addams yes (0 px against FCEUmm) | not yet | not yet |
 | Peter Pan, Muppet Adventure | T-G fix / DMC first | No (30,912 px; 8,350 px) | after fixes | after fixes |
+| Peter Pan (update 2026-12-20, main at f356ebc, after DMC and OF1) | RP12 | RAM matches Mesen2 to frame 265 (was 51; the DMC moved it, OF1 did not). The first bus difference is at frame 58, scanline 240, dot about 250: the game reads controller 1 between scanlines 240 and 241, so ours holds pad byte 58 ($08) and Mesen2 still holds byte 57 ($01) (`InputScanline = 241`). Its remaining split is RP12's convention, not a defect. | depends on RP12 | depends on RP12 |
+| Muppet Adventure (update 2026-12-20) | ? | after the DMC, median 5 bytes a frame differ (was 21); lasting split at 18,171; not traced | - | - |
 
 The exp3/rp12/sc4 RAM runs behind the "Needs" column are the previous agent's scratch runs. Their
 configuration comes from the queue entries, and the current agent has not rerun them.
