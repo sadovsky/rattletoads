@@ -1,0 +1,17 @@
+# Replay certificate (spec/specs/Replay.antt, valid, two controllers, RP9): The Adventures of Rocky and
+# Bullwinkle and Friends (NES, THQ / Radical 1992, MMC3, R9), the user's debug-code run (1,712 frames
+# to the last input, BizHawk quickerNES: the hidden controller 2 code and its stage skip), retimed by
+# the one-frame boot shift (retimed.map). GameWon ($0783) becomes $FF when the line of stage 11's
+# last screen is crossed with no button held (the user's README: frame 1,862 counted from 1 on
+# QuickNES; one later here), and is never set earlier.
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/rocky-bullwinkle/rocky-bullwinkle.cert
+rom ../../fixtures/tas/rocky-bullwinkle/game.nes
+sha256 9785d5458bd1ca4b5dea335ecb1ffa8c84d0c5d685d3b51d370ad43860c79988
+pads retimed.pads
+pads_sha256 cd4e90f5905f9d8c5c9c5857630df05e86c22b777778e64d382f4d63b591a12e
+pads2 retimed.pads2
+pads2_sha256 77bfc32a09cf3eb8a1ef63e63e84590e75a3ef188fa80e223fbe31c5f408842e
+frames 1863
+address 0783
+value FF

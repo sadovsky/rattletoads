@@ -1,0 +1,21 @@
+$ tools/verify-cert.sh games/rocky-bullwinkle/rocky-bullwinkle.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 1862 0783 FF retimed.pads2   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 1863
+$ nes_replay game.nes retimed.pads 1863 0783 00 retimed.pads2   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 1863 0783 FF retimed.pads2   (first press cleared, frames 1361-1361)
+VALID
+$ nes_replay game.nes retimed.pads 1863 0783 FF blank2.pads   (controller 2 trace all zero)
+INVALID
+$ nes_replay game.nes short.pads 1863 0783 FF retimed.pads2   (trace cut at 856 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 1863 0783 FF retimed.pads2   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-tahyo_o6/game.nes is 9f78d5d25191e854d3e246d7ff2a7d40b7bd4fc6e9cd38fac0f2dfbb5ac46978, the certificate says 9785d5458bd1ca4b5dea335ecb1ffa8c84d0c5d685d3b51d370ad43860c79988
+exit 1
+$ nes_replay game.nes retimed.pads 1863 0783 FF retimed.pads2   (same ROM copy, verifier only)
+VALID
