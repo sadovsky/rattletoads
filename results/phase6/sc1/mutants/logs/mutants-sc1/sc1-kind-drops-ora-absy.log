@@ -1,0 +1,45 @@
+INFO: Invocation ID: e2b7d7c7-fedc-4cce-b849-714d448b9367
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-cross_kind` has goals that its tactic doesn't prove
+  --> core/src/timing.rt:29:1
+   |
+29 | pub fn cross_kind(op: u8) -> u8
+   | ^
+      this-call : ThisCall
+      args : { op : ℕ; }
+      ranges : { op : args.op < (2 ^ 8); }
+      match-op : { value : ℕ; branch :
+      | inl way
+        in_28 : { is : IsOneOf (int_sort u8) (28 ∷ (29 ∷ (60 ∷ (61 ∷ (92 ∷ (93 ∷ (124 ∷ (125 ∷ (188 ∷ (189 ∷ (220 ∷ (221 ∷ (252 ∷ (253 ∷ [])))))))))))))) args.op; }
+        value-is : match-op.value ≡ 1
+      | inr (inl way)
+        in_57 : { is : IsOneOf (int_sort u8) (57 ∷ (89 ∷ (121 ∷ (185 ∷ (190 ∷ (191 ∷ (217 ∷ (249 ∷ [])))))))) args.op; }
+        value-is : match-op.value ≡ 2
+      | inr (inr (inl way))
+        in_17 : { is : IsOneOf (int_sort u8) (17 ∷ (49 ∷ (81 ∷ (113 ∷ (177 ∷ (179 ∷ (209 ∷ (241 ∷ [])))))))) args.op; }
+        value-is : match-op.value ≡ 3
+      | inr (inr (inr way))
+        in_default : { is : IsNoneOf (int_sort u8) (28 ∷ (29 ∷ (60 ∷ (61 ∷ (92 ∷ (93 ∷ (124 ∷ (125 ∷ (188 ∷ (189 ∷ (220 ∷ (221 ∷ (252 ∷ (253 ∷ (57 ∷ (89 ∷ (121 ∷ (185 ∷ (190 ∷ (191 ∷ (217 ∷ (249 ∷ (17 ∷ (49 ∷ (81 ∷ (113 ∷ (177 ∷ (179 ∷ (209 ∷ (241 ∷ [])))))))))))))))))))))))))))))) args.op; }
+        value-is : match-op.value ≡ 0
+      }
+      ranges-match-op : { value : match-op.value < (2 ^ 8); }
+    goal returns, line 39 : ⟦result ≡ timing.cross_of op⟧ where op = args.op, result = match-op.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.timing-cross_kind-ensures-as-written {𝓁} record {} known.this-call known.args.op known.match-op.value`
+      -- at `Rattle.hardware.specs.Timing.cross_of known.args.op` = `2`, `known.match-op.value` = `0`, `known.args.op` = `25`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-cross_kind-returns-goal
+      pub timing-cross_kind-returns {𝓁} : timing-cross_kind-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-cross_kind-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 20.395s, Critical Path: 20.11s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

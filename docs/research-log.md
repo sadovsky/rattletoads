@@ -527,3 +527,5 @@ write-up of why it is out of reach). Also approved: the sub-cycle timing model.
 06:27 (rattletoads): R8 MMC1 pushed (be3a80c); mutants running (results/phase6/r8/mutants), MMC1 survey running (run-mmc1.log, list-mmc1.txt).
 07:53 (rattletoads): G1 reachability certificate VALID (7db5bb2); glitch absence for warp-fixed assessed as out of reach now, plan written (results/phase6/g1/absence.md); MMC1 survey on superman-anypercent; Barbie cert tamper checks running.
 09:17 (rattletoads): MMC1 and MMC3 surveyed (docs/tas-survey.md section); certificates Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races; G.I. Joe 2 still running; next: goal bytes for Shingen, Motor City, Terminator, Last Ninja, then fidelity (the 14 D movies).
+09:31 (rattletoads): SC1 code proved (build3 exit 0), uncommitted; checks running in background (results/phase6/sc1/: blargg, screen, nestest, dormann, certs).
+10:06 (rattletoads): SC1 committed (proved, 12 mutants refused, checks unchanged); D-game splits unmoved. Next: what differs at the D games' first splits (interrupt entry timing).

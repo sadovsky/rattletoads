@@ -116,7 +116,10 @@ def impl_block(table):
 
 
 def splice(path, begin, end, block, indent=""):
-    text = path.read_text()
+    return splice_text(path.read_text(), begin, end, block, indent)
+
+
+def splice_text(text, begin, end, block, indent=""):
     start = text.index(begin)
     stop = text.index(end, start) + len(end)
     line_start = text.rfind("\n", 0, start) + 1
@@ -161,11 +164,50 @@ def cycles_impl(base):
     return "\n".join(lines)
 
 
+XBEGIN, XEND = "-- BEGIN GENERATED CROSS", "-- END GENERATED CROSS"
+RXBEGIN, RXEND = "// BEGIN GENERATED CROSS", "// END GENERATED CROSS"
+CROSS_KIND = {"abx": 1, "aby": 2, "izy": 3}
+
+
+def cross():
+    """SC1: the indexed mode (1 abs,X, 2 abs,Y, 3 (zp),Y) of each supported read with a page-cross
+    penalty, 0 for the rest."""
+    kind = [0] * 256
+    for row in all_rows():
+        if row["mnemonic"] in SUPPORTED and row["page_cross_penalty"] == "1":
+            kind[int(row["opcode"], 16)] = CROSS_KIND[row["mode"]]
+    return kind
+
+
+def cross_spec(kind):
+    lines = [XBEGIN + " by tools/gen_decode.py: SC1 page-cross reads, 1 abs,X, 2 abs,Y, 3 (zp),Y, 0 none.",
+             "abbrev pub cross_kinds : List ℕ",
+             "cross_kinds = ["]
+    for high in range(16):
+        sep = "," if high < 15 else ""
+        lines.append("  " + ", ".join(str(c) for c in kind[16 * high:16 * high + 16]) + sep + f" -- {16 * high:02X}")
+    lines += ["  ]", XEND]
+    return "\n".join(lines)
+
+
+def cross_impl(kind):
+    lines = [RXBEGIN + " by tools/gen_decode.py."]
+    for value in (1, 2, 3):
+        ops = [op for op in range(256) if kind[op] == value]
+        lines.append("        " + " | ".join(f"0x{op:02X}" for op in ops) + f" => {value},")
+    lines.append("        _ => 0,")
+    lines.append("        " + RXEND)
+    return "\n".join(lines)
+
+
 def main():
     table = rows()
     base = cycles()
+    kind = cross()
     new_timing = splice(TIMING, CBEGIN, CEND, cycles_spec(base))
+    new_timing = splice_text(new_timing, XBEGIN, XEND, cross_spec(kind))
     new_timpl = splice(TIMPL, RCBEGIN, RCEND, cycles_impl(base), "        ")
+    new_timpl = splice_text(new_timpl, RXBEGIN, RXEND, cross_impl(kind), "        ")
     new_spec = splice(SPEC, BEGIN, END, spec_block(table))
     new_impl = splice(IMPL, RBEGIN, REND, impl_block(table), "        ")
     if "--check" in sys.argv:

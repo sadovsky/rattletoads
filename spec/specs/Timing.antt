@@ -7,15 +7,16 @@
 --
 -- The model of one system step (`tick`), which replaces Phase 2's `run` of bare instructions on the
 -- NES:
---   1. k = the instruction's base cycle count (from spec/opcodes.csv) minus 1. The PPU runs 3k dots
---      (and the APU frame counter k cycles, AF2; every `advance` below runs both):
---      the instruction's data access then happens at the start of its last base cycle, where loads,
+--   1. k = the instruction's base cycle count (from spec/opcodes.csv) minus 1, plus 1 for an indexed
+--      read that crosses a page and 2 for a taken branch to another page (SC1, `access_cycles`). The
+--      PPU runs 3k dots (and the APU frame counter k cycles, AF2; every `advance` below runs both):
+--      the instruction's data access then happens at the start of its last cycle, where loads,
 --      stores and the write of read-modify-write instructions do it on the 6502.
 --   2. The NMI edge and the IRQ line (the APU frame flag, AF5) are sampled: an edge raised before this point is taken after this instruction; one
 --      raised later waits for the next instruction (the CPU polls interrupts before the last cycle).
 --   3. The instruction runs (`step`, unchanged from Phases 1-2), including its data access.
---   4. The PPU runs 3 dots for each remaining cycle (the last base cycle, plus any page-cross or
---      branch cycles; those extra cycles therefore come after the access, a known simplification).
+--   4. The PPU runs 3 dots for each remaining cycle (the last cycle; for a taken branch on the same
+--      page, its third cycle too, since such a branch polls interrupts before its operand fetch only).
 --   5. If the instruction wrote $4014, OAM DMA copies the 256 bytes of that page to OAM, starting at
 --      oam_addr, and takes 513 cycles, or 514 when the cycle count after the write is odd; the PPU runs
 --      3 dots per cycle.
@@ -42,6 +43,8 @@ from Rattle.hardware.specs.Render use render_line, scrolled
 from Rattle.hardware.specs.Bus use Bus, bus_read
 from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, flat, machine, nes
 from Rattle.hardware.specs.Stack use irq_entry, nmi
+from Rattle.hardware.specs.Modes use absolute_x, absolute_y, crosses, indirect_y
+from Rattle.hardware.specs.Flow use after_branch, branch_target, other_page
 from Rattle.hardware.specs.Decode use step
 
 abbrev pub vblank_of : ℕ → Bool
@@ -231,9 +234,56 @@ base_cycles = [
 abbrev pub base_of : ℕ → ℕ
 base_of opcode = get_or base_cycles opcode 0
 
--- The cycles before the instruction's data access: its base cycles less 1.
+-- BEGIN GENERATED CROSS by tools/gen_decode.py: SC1 page-cross reads, 1 abs,X, 2 abs,Y, 3 (zp),Y, 0 none.
+abbrev pub cross_kinds : List ℕ
+cross_kinds = [
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 00
+  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, -- 10
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 20
+  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, -- 30
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 40
+  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, -- 50
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 60
+  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, -- 70
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 80
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 90
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- A0
+  0, 3, 0, 3, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 2, 2, -- B0
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- C0
+  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, -- D0
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- E0
+  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0 -- F0
+  ]
+-- END GENERATED CROSS
+
+abbrev pub cross_of : ℕ → ℕ
+cross_of opcode = get_or cross_kinds opcode 0
+
+-- SC1 (a): an indexed read that crosses a page takes the extra cycle before its data access.
+abbrev pub read_crosses : ℕ → Cpu → Memory → Bool
+read_crosses kind cpu memory =
+  cond (eqb kind 1) (crosses absolute_x cpu memory)
+  (cond (eqb kind 2) (crosses absolute_y cpu memory)
+  (cond (eqb kind 3) (crosses indirect_y cpu memory) false))
+
+-- SC1 (b): a branch (opcode mod 32 = 16) is taken when the flag picked by opcode bits 7-6 (N, V, C,
+-- Z) equals bit 5; taken to another page than the address after it, it polls interrupts again
+-- before its fourth cycle (the PCH fixup), so the sample is after 3 cycles.
+abbrev pub branch_flag : ℕ → Cpu → Bool
+branch_flag opcode cpu = cond (eqb (opcode / 64) 0) cpu.n
+  (cond (eqb (opcode / 64) 1) cpu.v (cond (eqb (opcode / 64) 2) cpu.c cpu.z))
+
+abbrev pub far_branch : ℕ → Cpu → Memory → Bool
+far_branch opcode cpu memory = eqb (opcode % 32) 16
+  && cond (eqb (opcode / 32 % 2) 1) (branch_flag opcode cpu) (not (branch_flag opcode cpu))
+  && other_page (after_branch cpu) (branch_target cpu memory)
+
+-- The cycles before the instruction's data access (and its interrupt sample): its base cycles less
+-- 1, plus 1 for an indexed read that crosses a page, plus 2 for a taken branch to another page.
 abbrev pub access_cycles : Cpu → Memory → ℕ
 access_cycles cpu memory = base_of (byte_at memory cpu.pc) - 1
+  + cond (read_crosses (cross_of (byte_at memory cpu.pc)) cpu memory) 1 0
+  + cond (far_branch (byte_at memory cpu.pc) cpu memory) 2 0
 
 abbrev pub with_irq : Bool → Machine → Machine
 with_irq go m = cond go

@@ -20,3 +20,4 @@ Times are UTC, wall clock, on the shared 16-core machine (other sessions loaded 
 | R9 MMC3 step 2 (IRQ clocking) | 08:40 | 08:52 | about 12 min | 2 (1) | a missing `false` import; then proved with a loop invariant, 3 small lemmas and 3 one-line answers. 27 mutants: 26 refused, 1 equivalent (replaced, refused). |
 | MMC1 and MMC3 survey (36 movies) and 5 certificates | 06:27 | 09:20 | about 3 h, mostly background runs | 0 | goal bytes chosen from the user's notes; tamper checks of the 44k-frame Barbie certificate took about 70 min |
 | G1 glitch detection (homebrew, certificate, absence assessment) | 07:44 | 08:00 | about 15 min | 0 | the reachability certificate is VALID on the first build of the homebrew |
+| SC1 page-cross and far-branch timing | 09:28 | 10:05 | about 15 min to the proved build, 37 min with the checks and mutants | 3 (2) | `eqb` on Bools; a bound the prover could not see. 0 handwritten proof lines; 12 mutants refused (306 s). |

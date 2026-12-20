@@ -79,7 +79,7 @@ pub fn nop(cpu: &mut Cpu)
 
 /// Where a branch goes: the address after it plus the signed offset.
 #[total]
-fn branch_target(cpu: &Cpu, memory: &Memory) -> u16
+pub fn branch_target(cpu: &Cpu, memory: &Memory) -> u16
     ensures { result ≡ flow.branch_target cpu.now memory.now }
 {
     let offset = operand(cpu, memory, 1);

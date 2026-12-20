@@ -24,6 +24,21 @@ pub fn base_cycles(op: u8) -> u8
     }
 }
 
+/// SC1: the indexed mode of a read with a page-cross penalty (1 abs,X, 2 abs,Y, 3 (zp),Y; 0 none).
+#[total]
+pub fn cross_kind(op: u8) -> u8
+    ensures { result ≡ timing.cross_of op }
+{
+    match op {
+        // BEGIN GENERATED CROSS by tools/gen_decode.py.
+        0x1C | 0x1D | 0x3C | 0x3D | 0x5C | 0x5D | 0x7C | 0x7D | 0xBC | 0xBD | 0xDC | 0xDD | 0xFC | 0xFD => 1,
+        0x19 | 0x39 | 0x59 | 0x79 | 0xB9 | 0xBE | 0xBF | 0xD9 | 0xF9 => 2,
+        0x11 | 0x31 | 0x51 | 0x71 | 0xB1 | 0xB3 | 0xD1 | 0xF1 => 3,
+        _ => 0,
+        // END GENERATED CROSS
+    }
+}
+
 /// The line drawn at its dot 1.
 #[total]
 fn rendered(ppu: &mut Ppu, image: &Cartridge)
@@ -338,6 +353,51 @@ fn with_irq(go: bool, cpu: &mut Cpu, memory: &mut Memory)
     }
 }
 
+/// SC1: the cycles before the instruction's data access and its interrupt sample (spec
+/// `access_cycles`): base cycles less 1, plus 1 for an indexed read that crosses a page, plus 2 for a
+/// taken branch to another page.
+#[total]
+fn access_cycles(cpu: &Cpu, memory: &Memory, opcode: u8) -> u64
+    requires { opcode ≡ hw.byte_at memory.now cpu.now.pc }
+    ensures { result ≡ timing.access_cycles cpu.now memory.now }
+    ensures bounded { result ≤ 258 }
+{
+    let base = base_cycles(opcode) as u64;
+    let mut k = if base > 0 { base - 1 } else { 0 };
+    let kind = cross_kind(opcode);
+    let crossed = if kind == 1 {
+        absolute_indexed(cpu, memory, cpu.x).1
+    } else if kind == 2 {
+        absolute_indexed(cpu, memory, cpu.y).1
+    } else if kind == 3 {
+        indirect_y(cpu, memory).1
+    } else {
+        false
+    };
+    if crossed {
+        k = k + 1;
+    }
+    if opcode % 32 == 16 {
+        let flag = if opcode / 64 == 0 {
+            cpu.n
+        } else if opcode / 64 == 1 {
+            cpu.v
+        } else if opcode / 64 == 2 {
+            cpu.c
+        } else {
+            cpu.z
+        };
+        if flag == (opcode / 32 % 2 == 1) {
+            let next = cpu.pc.wrapping_add(2);
+            let target = branch_target(cpu, memory);
+            if next / 256 != target / 256 {
+                k = k + 2;
+            }
+        }
+    }
+    k
+}
+
 /// One system step (spec `tick`): the PPU to the instruction's data access, the instruction, the rest
 /// of its cycles, OAM DMA, then an NMI sampled at the access. Returns false at an opcode `step` does
 /// not define; the PPU has then run to the access point and nothing else has changed.
@@ -351,8 +411,7 @@ pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
     let start = cpu.cycles;
     let opcode = read(memory, cpu.pc);
     let before = cpu.i;
-    let base = base_cycles(opcode) as u64;
-    let k = if base > 0 { base - 1 } else { 0 };
+    let k = access_cycles(cpu, memory, opcode);
     advance(memory, 3 * k);
     let pending = pending_of(memory);
     let line = irq_line(memory);
