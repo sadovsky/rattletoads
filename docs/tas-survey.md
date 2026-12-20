@@ -119,14 +119,14 @@ the split.
 | Little Ninja Brothers (debug) | 4 | 2,410 | quickerNES | | break at 3 | 3 / 249 | 276 / 2,362 | D | |
 | The Immortal | 4 | 5,671 | quickerNES | | boot +1 | 541 / none | 195 / 200 | D | |
 | The Punisher (debug) | 4 | 5,781 | quickerNES | yes | 6 edits | 615 / 1,655 | 247 / 261 | D | |
-| Noah's Ark (debug) | 4 | 2,462 | NesHawk (Mesen as ref) | | none | 873 / 1,394 | 873 / 1,394 | D | |
-| Trolls in Crazyland (debug) | 4 | 3,634 | NesHawk (Mesen as ref) | | none | none / 1,471 | none / 1,471 | D | |
+| Noah's Ark (debug) | 4 | 2,462 | NesHawk, PAL (Mesen NTSC as ref) | | none | 873 / 1,394 | 873 / 1,394 | (b) PAL: the movie header says PAL 1; found after the run | |
+| Trolls in Crazyland (debug) | 4 | 3,634 | NesHawk, PAL (Mesen NTSC as ref) | | none | none / 1,471 | none / 1,471 | (b) PAL (the European ROM; header PAL 1) | |
 | Bartman Meets Radioactive Man (debug) | 4 | 6,667 | NesHawk (Mesen as ref) | | none | 1,459 / 1,715 | 1,459 / 1,715 | D | |
 | G.I. Joe: The Atlantis Factor (password) | 4 | 8,956 | quickerNES | | break at 814, no fix | none / 814 | 209 / 6,770 | D | |
 
 Summary.
 
-- **Counts over the 33 meaningful movies** (Ghoul School rejected, the two Reset movies set aside): 12 S, 4 Q, 2 P and 15 D.
+- **Counts over the 31 meaningful movies** (Ghoul School rejected, the two Reset movies and the two PAL movies, Noah's Ark and Trolls in Crazyland, set aside): 12 S, 4 Q, 2 P and 13 D.
 - **In sync to the end (S): 12 movies.**
   - 7 MMC1: Shingen, Predator, Motor City Patrol, Palamedes, Rocketeer, Superman password, Barbie.
   - 5 MMC3: Rocky and Bullwinkle, Wacky Races, Terminator, Last Ninja, Whomp 'Em.
@@ -139,9 +139,14 @@ Summary.
     here models.
   - Kid Niki, Space Shuttle Project and Rocky and Bullwinkle differ between QuickNES's own power-on RAM
     and zeroed RAM. Rocky's certificate holds from zeroed RAM, the spec's power-on state.
-- **Fidelity gaps (D): 15 movies.**
-  - Of these, 3 are NesHawk movies where ours leaves Mesen: Noah's Ark, Trolls in Crazyland and
-    Bartman.
+- **Fidelity gaps (D): 13 movies.**
+  - One is a NesHawk movie where ours leaves Mesen: Bartman. Noah's Ark and Trolls in Crazyland
+    looked like two more, but their movies are PAL, so they were moved to (b).
+  - In most D games the first differences against Mesen are stack bytes: return addresses pushed by
+    an NMI or IRQ that lands a few cycles apart. Several games keep a random byte stepped by a spin
+    loop that waits for the NMI (Trolls in Crazyland's `Rng` $0074), so a few cycles of difference
+    per frame grows into a split. That points at timing inside an instruction (TG1, DG1), which is
+    the approved sub-cycle work.
   - None was investigated in this pass. The next fidelity work (sub-cycle timing, the open bus, the
     DMC) is where they point.
 
