@@ -11,6 +11,8 @@ equal frame: a game that has desynced practically never matches exactly again. P
   ours_vs_mesen: equal frames, compared frames, last equal frame (both on the original inputs, frame k
     against frame k);
   retimed_vs_ref: the same for our retimed run against the reference core, with the map's offsets;
+  split: the first frame of 60 in a row where 16 or more bytes differ (a lasting desync, where the
+    last equal frame can be early only because scratch or random-number bytes never settle);
   native_vs_zero (with NATIVE.bin, the reference core with its own power-on RAM, REF.bin being the same
     core with RAM zeroed): equal frames counting only bytes that differ from their frame-0 value in
     either run (untouched power-on fill is ignored), and the last equal frame. A low value means the
@@ -31,15 +33,22 @@ def measure(a, b, offset):
     keep = np.ones(2048, dtype=bool)
     keep[0x100:0x200] = False
     eq, n, last = 0, 0, None
+    counts = {}
     for k in range(3, len(b)):
         m = k + offset(k)
         if not (0 <= m < len(a)):
             continue
         n += 1
-        if not ((a[m] != b[k]) & keep).any():
+        counts[k] = int(((a[m] != b[k]) & keep).sum())
+        if counts[k] == 0:
             eq += 1
             last = k
-    return eq, n, last
+    split = None                # first frame of 60 in a row with 16 or more bytes differing
+    for k in sorted(counts):
+        if all(counts.get(j, 0) >= 16 for j in range(k, k + 60)):
+            split = k
+            break
+    return eq, n, last, split
 
 
 def main():
@@ -53,8 +62,8 @@ def main():
 
     def off(k):
         return sum(s for e, s in edits if e <= k)
-    print("ours_vs_mesen: equal %d of %d, last equal %s" % measure(o, me, lambda k: 0))
-    print("retimed_vs_ref: equal %d of %d, last equal %s" % measure(t, r, off))
+    print("ours_vs_mesen: equal %d of %d, last equal %s, split %s" % measure(o, me, lambda k: 0))
+    print("retimed_vs_ref: equal %d of %d, last equal %s, split %s" % measure(t, r, off))
     print(f"edits {len(edits)}: {' '.join(f'{e}{s:+d}' for e, s in edits)}")
     if len(sys.argv) > 6:
         nat = load(sys.argv[6], 2050)

@@ -10,3 +10,9 @@ wrote fixtures/tas/crystal-mines/retimed.pads (3339 frames) and fixtures/tas/cry
 ours_vs_mesen: equal 4268 of 4268, last equal 4270
 retimed_vs_ref: equal 599 of 4268, last equal 780
 edits 1: 0+1
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 7589 max 7589 at the last frame 7589
+end ours-retimed vs quicknes: endshot crystal-mines-native.npy: last 30 frames, differing pixels min 7584 max 7589 at the last frame 7584
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot crystal-mines-zero.npy: last 30 frames, differing pixels min 7584 max 7589 at the last frame 7584
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot crystal-mines-native.npy: last 30 frames, differing pixels min 7589 max 7589 at the last frame 7589

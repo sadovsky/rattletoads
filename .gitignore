@@ -10,3 +10,6 @@ homebrew/maze/maze.nes
 
 # Thwaite: built by games/thwaite/build.sh from pinned sources (the certificate pins the SHA-256)
 games/thwaite/thwaite.nes
+
+# unoffcheck: rebuilt by homebrew/unoffcheck/build.py
+homebrew/unoffcheck/unoffcheck.nes
