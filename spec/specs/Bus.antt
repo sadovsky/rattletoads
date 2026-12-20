@@ -57,6 +57,10 @@ pub record Bus : Type 0 where
   pub apu_odd : Bool
   pub dma_alt : Bool
   pub dmc : Dmc
+  pub branch_nmi : Bool
+  pub input_241 : Bool
+  pub held : ℕ
+  pub waiting : Bool
 
 abbrev pub pad_bit : Bool → ℕ → ℕ → ℕ
 pad_bit strobe pad shift = cond strobe (pad % 2) (shift % 2)

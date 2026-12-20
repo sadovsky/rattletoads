@@ -11,13 +11,14 @@
 //! certificate replays it, and the picture and RAM are appended after each frame. With a fifth word
 //! `ram`, only the RAM is appended (2,048 bytes a frame); `ram2 PADS2` does the same with controller 2
 //! holding PADS2 byte k (RP9). `tail K [PADS2]` writes picture and RAM for the last K frames only. `ramimg FILE` (2,048 bytes) after OUT, in any of the PADS modes, starts from `boot_ram` with that CPU RAM (RP10). `nes_frames ROM FRAMES OUT PADS trace FROM` (columns: frame, PC, A, X, Y, I, cycles, scanline, dot, the three bytes at PC, S)
+//! Options anywhere after OUT: `phase1` (AP1) and `profile documented|mesen-2.1.1` (PR1) start from `boot_full`.
 //! replays the same way but, from frame FROM on, prints one line per instruction to OUT:
 //! `frame PC A X Y I cycles scanline dot` (hex, then the I flag and decimals), by the same loop as the proved `frame`
 //! (pad set, `tick`, boundary at the first instruction boundary with scanline ≥ 240 after one below).
 
 #![targets("x86_64-linux")]
 
-use nes::{boot, boot_ram, frame, parse, power_on, ppu_power_on, dmc_power_on, read, tick, Bus, Memory};
+use nes::{boot, boot_full, boot_ram, frame, parse, power_on, ppu_power_on, dmc_power_on, read, tick, Bus, Memory};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -33,9 +34,22 @@ fn main() -> ExitCode {
     // `ramimg FILE` anywhere after OUT: CPU RAM at power-on from a 2,048-byte file (RP10 `boot_ram`).
     let mut words: Vec<String> = Vec::new();
     let mut image: Vec<u8> = Vec::new();
+    let mut phase = false;
+    let mut profile: u8 = 0;
     let mut i: usize = 0;
     while i < all.len() {
-        if all[i] == "ramimg" && i + 1 < all.len() {
+        if all[i] == "phase1" {
+            phase = true;
+            i += 1;
+        } else if all[i] == "profile" && i + 1 < all.len() {
+            if all[i + 1] == "mesen-2.1.1" {
+                profile = 1;
+            } else if all[i + 1] != "documented" {
+                fail("error: profile must be documented or mesen-2.1.1");
+                return ExitCode::FAILURE;
+            }
+            i += 2;
+        } else if all[i] == "ramimg" && i + 1 < all.len() {
             let Ok(b) = fs::read(&all[i + 1]) else {
                 fail("error: can't read the ramimg file");
                 return ExitCode::FAILURE;
@@ -74,7 +88,7 @@ fn main() -> ExitCode {
         }
     };
     if words.len() == 6 && words[4] == "trace" {
-        return trace_frames(cart, &words, &image);
+        return trace_frames(cart, &words, &image, phase, profile);
     }
     let tail_mode = (words.len() == 6 || words.len() == 7) && words[4] == "tail";
     if words.len() == 4 || (words.len() == 5 && words[4] == "ram") || (words.len() == 6 && words[4] == "ram2") || tail_mode {
@@ -92,7 +106,7 @@ fn main() -> ExitCode {
             };
             pads2 = p2;
         }
-        let (mut cpu, mut memory) = start(cart, &image);
+        let (mut cpu, mut memory) = start(cart, &image, phase, profile);
         let mut out: Vec<u8> = Vec::new();
         let mut done: u64 = 0;
         let mut stopped = false;
@@ -142,7 +156,7 @@ fn main() -> ExitCode {
     }
     let bus = Bus {
         ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu, apu: [0u8; 24],
-        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dma_alt: false, dmc: dmc_power_on(),
+        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dma_alt: false, dmc: dmc_power_on(), branch_nmi: false, input_241: false, held: 0, waiting: false,
     };
     let (mut cpu, mut memory) = power_on(Memory::Nes(bus));
     let mut out: Vec<u8> = Vec::new();
@@ -182,10 +196,21 @@ fn fail(text: &str) {
     let _ = io::stderr().write_all(format!("{text}\n").as_bytes());
 }
 
-/// `boot`, or `boot_ram` when a RAM image was given.
+/// `boot`, or `boot_ram` when a RAM image was given, or `boot_full` with a stated APU phase or profile
+/// (AP1, PR1; zero RAM unless an image was given).
 #[unconfined]
-fn start(cart: nes::Cartridge, image: &Vec<u8>) -> (nes::Cpu, Memory) {
-    if image.len() == 2048 {
+fn start(cart: nes::Cartridge, image: &Vec<u8>, phase: bool, profile: u8) -> (nes::Cpu, Memory) {
+    if phase || profile != 0 {
+        let mut ram = [0u8; 2048];
+        if image.len() == 2048 {
+            let mut i: usize = 0;
+            while i < 2048 {
+                ram[i] = image[i];
+                i += 1;
+            }
+        }
+        boot_full(cart, ram, phase, profile)
+    } else if image.len() == 2048 {
         let mut ram = [0u8; 2048];
         let mut i: usize = 0;
         while i < 2048 {
@@ -198,7 +223,7 @@ fn start(cart: nes::Cartridge, image: &Vec<u8>) -> (nes::Cpu, Memory) {
     }
 }
 
-fn trace_frames(cart: nes::Cartridge, words: &Vec<String>, image: &Vec<u8>) -> ExitCode {
+fn trace_frames(cart: nes::Cartridge, words: &Vec<String>, image: &Vec<u8>, phase: bool, profile: u8) -> ExitCode {
     let Ok(frames) = words[1].parse::<u64>() else {
         fail("error: FRAMES must be a number");
         return ExitCode::FAILURE;
@@ -211,7 +236,7 @@ fn trace_frames(cart: nes::Cartridge, words: &Vec<String>, image: &Vec<u8>) -> E
         fail("error: can't read PADS");
         return ExitCode::FAILURE;
     };
-    let (mut cpu, mut memory) = start(cart, image);
+    let (mut cpu, mut memory) = start(cart, image, phase, profile);
     let mut out = String::new();
     let mut k: u64 = 0;
     while k < frames && cpu.cycles < 1 << 61 {

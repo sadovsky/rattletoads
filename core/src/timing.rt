@@ -65,8 +65,10 @@ fn status_after(ppu: &Ppu) -> u8
 {
     let status = if ppu.scanline == 241 && ppu.dot == 1 && !ppu.suppress {
         ppu.status % 128 + 128
+    } else if ppu.clear_at_0 && ppu.scanline == 261 && ppu.dot == 0 {
+        ppu.status / 128 * 128 + ppu.status % 32
     } else if ppu.scanline == 261 && ppu.dot == 1 {
-        ppu.status % 32
+        if ppu.clear_at_0 { ppu.status % 128 } else { ppu.status % 32 }
     } else {
         ppu.status
     };
@@ -440,6 +442,39 @@ fn access_cycles(cpu: &Cpu, memory: &Memory, opcode: u8) -> u64
     k
 }
 
+/// PR2 (profile flag `branch_nmi`): 1 for a taken branch on the same page when the flag is set (its
+/// NMI sample is a cycle later), else 0 (spec `nmi_extra`).
+#[total]
+fn nmi_extra(cpu: &Cpu, memory: &Memory, opcode: u8) -> u64
+    requires { opcode ≡ hw.byte_at memory.now cpu.now.pc }
+    ensures { result ≡ timing.nmi_extra cpu.now memory.now }
+    ensures bounded { result ≤ 1 }
+{
+    let on = match memory {
+        Memory::Flat(_) => false,
+        Memory::Nes(nes) => nes.branch_nmi,
+    };
+    if on && opcode % 32 == 16 {
+        let flag = if opcode / 64 == 0 {
+            cpu.n
+        } else if opcode / 64 == 1 {
+            cpu.v
+        } else if opcode / 64 == 2 {
+            cpu.c
+        } else {
+            cpu.z
+        };
+        if flag == (opcode / 32 % 2 == 1) {
+            let next = cpu.pc.wrapping_add(2);
+            let target = branch_target(cpu, memory);
+            if next / 256 == target / 256 {
+                return 1;
+            }
+        }
+    }
+    0
+}
+
 /// One system step (spec `tick`): the PPU to the instruction's data access, the instruction, the rest
 /// of its cycles, OAM DMA, then an NMI sampled at the access. Returns false at an opcode `step` does
 /// not define; the PPU has then run to the access point and nothing else has changed.
@@ -454,14 +489,16 @@ pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
     let opcode = read(memory, cpu.pc);
     let before = cpu.i;
     let k = access_cycles(cpu, memory, opcode);
+    let e = nmi_extra(cpu, memory, opcode);
     advance(memory, 3 * k);
-    let pending = pending_of(memory);
     let line = irq_line(memory);
+    advance(memory, 3 * e);
+    let pending = pending_of(memory);
     if !step(cpu, memory) {
         return false;
     }
     let polled = if opcode == 0x58 || opcode == 0x78 || opcode == 0x28 { before } else { cpu.i };
-    let mark = start + k;
+    let mark = start + k + e;
     let rest = if cpu.cycles > mark { cpu.cycles - mark } else { 0 };
     advance(memory, 3 * rest);
     with_dma(cpu, memory);

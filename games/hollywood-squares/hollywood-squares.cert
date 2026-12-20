@@ -4,8 +4,10 @@
 # shift (retimed.map). The game seeds its random numbers from uncleared RAM, so the movie needs the
 # power-on RAM its emulator had: quicknes-power-on.ram is the fixed image libretro QuickNES writes at
 # load (2,044 bytes $FF), dumped from the core. This certificate holds for that start state only.
-# RP11: it also states QuickNES's OAM DMA alignment (`dma_parity quicknes`, 514 cycles when the count
-# after the $4014 write is odd); with Mesen's alignment (SC2) the game leaves QuickNES at its frame 260.
+# AP1: it also states the CPU/APU power-on alignment (`apu_phase 1`: the OAM DMA takes 514 cycles when
+# the count after the $4014 write is odd, and the APU's odd cycle is flipped with it; NESdev "DMA": the
+# CPU and APU "randomly power into either of 2 alignments"). With phase 0 the game leaves the movie at
+# its frame 260.
 # Money ($0056/$0057, low/high) becomes $B89C = 47,260 when the car is won; $0057 = $B8 marks it.
 # The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
 # Check with: tools/verify-cert.sh games/hollywood-squares/hollywood-squares.cert
@@ -15,7 +17,7 @@ pads retimed.pads
 pads_sha256 cf9ca22deb50fd660ffbdeead44c4bc65984850d0587af2b69e473a51286c1e0
 ram quicknes-power-on.ram
 ram_sha256 8d593545e2ec664c051170d60d6f8c5c34b4fe185b42b446136ef2be51312238
-dma_parity quicknes
+apu_phase 1
 frames 3281
 address 0057
 value B8

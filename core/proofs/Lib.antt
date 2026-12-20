@@ -31,7 +31,7 @@ from Rattle.hardware.specs.Render use draw, evaluated, in_range, ninth, put, spr
 from Rattle.hardware.specs.Timing use a12_dot, clocked, irq_clock, dot_core, dot_step, dots, dma_byte, dma_copy, nmi_output, rendered, rendering, status_after, tick, v_after
 from Rattle.hardware.specs.Render use scrolled
 from Rattle.hardware.specs.Cpu use Machine, machine
-from Rattle.hardware.specs.Replay use frame, frame_from, replay, scanline_of
+from Rattle.hardware.specs.Replay use frame, frame_from, latch, replay, scanline_of
 from RattleGenerated.Prelude use Bool, List, Option, Some, true, ◌&&◌, ◌||◌
 from Prim.Native.Nat use ◌≤◌
 from native.List use get_or
@@ -372,7 +372,7 @@ render-ninth-returns known = grind_qf (ninth-zero known.loop-i.i known.loop-i.se
 -- The replay recursions (Replay.antt), unfoldable.
 pub frame_from-suc-some : (f : ℕ) → (v : Bool) → (m : Machine) →
   frame_from (suc f) v (Some m) ≡
-    cond (v && not (ltb (scanline_of m.memory) 240)) (Some m) (frame_from f (ltb (scanline_of m.memory) 240) (tick m))
+    cond (v && not (ltb (scanline_of m.memory) 240)) (Some m) (frame_from f (ltb (scanline_of m.memory) 240) (tick (latch m)))
 unfolding frame_from
 frame_from-suc-some f v m = refl
 

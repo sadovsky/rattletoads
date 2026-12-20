@@ -14,6 +14,8 @@
 --      stores and the write of read-modify-write instructions do it on the 6502.
 --   2. The NMI edge and the IRQ line (the APU frame flag, AF5) are sampled: an edge raised before this point is taken after this instruction; one
 --      raised later waits for the next instruction (the CPU polls interrupts before the last cycle).
+--      Under profile flag `branch_nmi` (PR2), in a taken branch on the same page the PPU then runs 3
+--      more dots before the NMI edge is sampled (the IRQ line keeps the earlier sample).
 --   3. The instruction runs (`step`, unchanged from Phases 1-2), including its data access.
 --   4. The PPU runs 3 dots for each remaining cycle (the last cycle; for a taken branch on the same
 --      page, its third cycle too, since such a branch polls interrupts before its operand fetch only).
@@ -58,13 +60,15 @@ abbrev pub rendering : Ppu → Bool
 rendering ppu = not (eqb (ppu.mask / 8 % 4) 0)
 
 -- The flags after running the dot (scanline, dot): vblank set at (241, 1) unless suppressed; vblank,
--- sprite 0 hit and overflow cleared at (261, 1); on visible lines, sprite 0 hit set at the line's
+-- sprite 0 hit and overflow cleared at (261, 1) (at (261, 0) under profile flag `clear_at_0`, PR3,
+-- with vblank still at (261, 1)); on visible lines, sprite 0 hit set at the line's
 -- hit dot and overflow at its overflow dot (0: none).
 abbrev pub status_base : Ppu → ℕ
 status_base ppu =
   cond (eqb ppu.scanline 241 && eqb ppu.dot 1 && not ppu.suppress) (ppu.status % 128 + 128)
-  (cond (eqb ppu.scanline 261 && eqb ppu.dot 1) (ppu.status % 32)
-  ppu.status)
+  (cond (ppu.clear_at_0 && eqb ppu.scanline 261 && eqb ppu.dot 0) (ppu.status / 128 * 128 + ppu.status % 32)
+  (cond (eqb ppu.scanline 261 && eqb ppu.dot 1) (cond ppu.clear_at_0 (ppu.status % 128) (ppu.status % 32))
+  ppu.status))
 
 abbrev pub with_hit : Ppu → ℕ → ℕ
 with_hit ppu st = cond (ltb ppu.scanline 240 && ltb 0 ppu.hit_dot && eqb ppu.dot ppu.hit_dot)
@@ -311,10 +315,23 @@ abbrev pub branch_flag : ℕ → Cpu → Bool
 branch_flag opcode cpu = cond (eqb (opcode / 64) 0) cpu.n
   (cond (eqb (opcode / 64) 1) cpu.v (cond (eqb (opcode / 64) 2) cpu.c cpu.z))
 
-abbrev pub far_branch : ℕ → Cpu → Memory → Bool
-far_branch opcode cpu memory = eqb (opcode % 32) 16
+abbrev pub taken_branch : ℕ → Cpu → Bool
+taken_branch opcode cpu = eqb (opcode % 32) 16
   && cond (eqb (opcode / 32 % 2) 1) (branch_flag opcode cpu) (not (branch_flag opcode cpu))
+
+abbrev pub far_branch : ℕ → Cpu → Memory → Bool
+far_branch opcode cpu memory = taken_branch opcode cpu
   && other_page (after_branch cpu) (branch_target cpu memory)
+
+-- Profile flag `branch_nmi` (PR2, Mesen2 2.1.1; not NESdev): a taken branch on the same page samples
+-- the NMI edge one cycle after the IRQ line, after its second cycle. Off in the documented profile.
+abbrev pub branch_nmi_of : Memory → Bool
+branch_nmi_of (flat bytes) = false
+branch_nmi_of (nes bus) = bus.branch_nmi
+
+abbrev pub nmi_extra : Cpu → Memory → ℕ
+nmi_extra cpu memory = cond (branch_nmi_of memory && taken_branch (byte_at memory cpu.pc) cpu
+  && not (other_page (after_branch cpu) (branch_target cpu memory))) 1 0
 
 -- The cycles before the instruction's data access (and its interrupt sample): its base cycles less
 -- 1, plus 1 for an indexed read that crosses a page, plus 2 for a taken branch to another page.
@@ -346,8 +363,8 @@ ticked start pending line opcode before (Some m) =
 
 -- One system step. `None` when the opcode is one `step` does not define (nothing changes then).
 abbrev pub tick : Machine → Option Machine
-tick m = ticked (m.cpu.cycles + access_cycles m.cpu m.memory)
-  (pending_of (advance (3 * access_cycles m.cpu m.memory) m.memory))
+tick m = ticked (m.cpu.cycles + access_cycles m.cpu m.memory + nmi_extra m.cpu m.memory)
+  (pending_of (advance (3 * nmi_extra m.cpu m.memory) (advance (3 * access_cycles m.cpu m.memory) m.memory)))
   (irq_line (advance (3 * access_cycles m.cpu m.memory) m.memory))
   (byte_at m.memory m.cpu.pc) m.cpu.i
-  (step m.cpu (advance (3 * access_cycles m.cpu m.memory) m.memory))
+  (step m.cpu (advance (3 * nmi_extra m.cpu m.memory) (advance (3 * access_cycles m.cpu m.memory) m.memory)))

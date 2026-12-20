@@ -6,14 +6,18 @@
 //! `verify_pads2` instead, with trace entry k = PADS byte k + 256 × PADS2 byte k (0 past either end).
 //! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE [PADS2]` asks `verify_ram` (RP10): CPU RAM at
 //! power-on is RAMFILE (exactly 2,048 bytes), controller 2 from PADS2 if given.
-//! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE quicknes|mesen [PADS2]` asks `verify_with`
-//! (RP11): the same with the OAM DMA alignment stated (quicknes: `dma_alt` true; mesen: false).
+//! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE phase0|phase1 [PADS2]` asks `verify_with`
+//! (AP1, supersedes RP11): the same with the APU phase stated (phase1 flips the OAM DMA alignment and
+//! the APU's odd cycle together; phase0 is the default).
+//! `nes_replay ROM PADS FRAMES ADDRESS VALUE full RAMFILE|zero phase0|phase1 PROFILE [PADS2]` asks
+//! `verify_full` (PR1): power-on RAM from RAMFILE (or all zero), the APU phase, and the named profile
+//! (`documented` or `mesen-2.1.1`); prints "VALID under profile PROFILE" or INVALID.
 //! I/O glue only: reading the files and the numbers is not proved. tools/verify-cert.sh checks the
 //! certificate's SHA-256 before calling this.
 
 #![targets("x86_64-linux")]
 
-use nes::{verify, verify_pads2, verify_ram, verify_with};
+use nes::{verify, verify_full, verify_pads2, verify_ram, verify_with};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -50,7 +54,57 @@ fn main() -> ExitCode {
         say("error: VALUE is not a hex number below 100");
         return ExitCode::FAILURE;
     };
-    let ok = if words.len() >= 7 && words[5] == "ram" {
+    let mut label = String::new();
+    let ok = if words.len() >= 9 && words[5] == "full" {
+        let mut ram = [0u8; 2048];
+        if words[6] != "zero" {
+            let Ok(image) = fs::read(&words[6]) else {
+                say("error: can't read RAMFILE");
+                return ExitCode::FAILURE;
+            };
+            if image.len() != 2048 {
+                say("error: RAMFILE must be 2048 bytes");
+                return ExitCode::FAILURE;
+            }
+            let mut i: usize = 0;
+            while i < 2048 {
+                ram[i] = image[i];
+                i += 1;
+            }
+        }
+        if words[7] != "phase0" && words[7] != "phase1" {
+            say("error: the APU phase must be phase0 or phase1");
+            return ExitCode::FAILURE;
+        }
+        let phase = words[7] == "phase1";
+        let profile: u8 = if words[8] == "documented" {
+            0
+        } else if words[8] == "mesen-2.1.1" {
+            1
+        } else {
+            say("error: PROFILE must be documented or mesen-2.1.1");
+            return ExitCode::FAILURE;
+        };
+        label = format!(" under profile {}", words[8]);
+        let mut pads2: Vec<u8> = Vec::new();
+        if words.len() > 9 {
+            let Ok(p2) = fs::read(&words[9]) else {
+                say("error: can't read PADS2");
+                return ExitCode::FAILURE;
+            };
+            pads2 = p2;
+        }
+        let n = if pads.len() > pads2.len() { pads.len() } else { pads2.len() };
+        let mut trace: Vec<u16> = Vec::new();
+        let mut k: usize = 0;
+        while k < n {
+            let p1 = if k < pads.len() { pads[k] as u16 } else { 0 };
+            let p2 = if k < pads2.len() { pads2[k] as u16 } else { 0 };
+            trace.push(p1 + 256 * p2);
+            k += 1;
+        }
+        verify_full(rom, ram, phase, profile, &trace, frames, address, value)
+    } else if words.len() >= 7 && words[5] == "ram" {
         // RP10: stated power-on RAM, a 2,048-byte file; the trace is 16-bit (controller 2 optional).
         let Ok(image) = fs::read(&words[6]) else {
             say("error: can't read RAMFILE");
@@ -66,8 +120,8 @@ fn main() -> ExitCode {
             ram[i] = image[i];
             i += 1;
         }
-        let stated = words.len() >= 8 && (words[7] == "quicknes" || words[7] == "mesen");
-        let alt = stated && words[7] == "quicknes";
+        let stated = words.len() >= 8 && (words[7] == "phase0" || words[7] == "phase1");
+        let phase = stated && words[7] == "phase1";
         let p2_at: usize = if stated { 8 } else { 7 };
         let mut pads2: Vec<u8> = Vec::new();
         if words.len() > p2_at {
@@ -87,7 +141,7 @@ fn main() -> ExitCode {
             k += 1;
         }
         if stated {
-            verify_with(rom, ram, alt, &trace, frames, address, value)
+            verify_with(rom, ram, phase, &trace, frames, address, value)
         } else {
             verify_ram(rom, ram, &trace, frames, address, value)
         }
@@ -111,7 +165,7 @@ fn main() -> ExitCode {
         verify(rom, &pads, frames, address, value)
     };
     if ok {
-        let _ = io::stdout().write_all(b"VALID\n");
+        let _ = io::stdout().write_all(format!("VALID{label}\n").as_bytes());
         ExitCode::SUCCESS
     } else {
         let _ = io::stdout().write_all(b"INVALID\n");

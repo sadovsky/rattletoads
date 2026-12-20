@@ -9,7 +9,8 @@ one frame fewer (INVALID unless the predicate held earlier; --earliest searches 
 count at which it holds, by bisection, and reports it); the wrong value (value + 1); the trace with
 its first non-zero pad byte and every later byte of that run of presses cleared; the trace cut at half
 its length; with a controller 2 trace (`pads2`), that trace set to all zero; the header's mapper changed to 5 (MMC5; parse rejects it); one PRG byte changed (the SHA-256
-check refuses it, and the verifier is run on it too). Temporary files go to a scratch folder.
+check refuses it, and the verifier is run on it too); with a `profile` line (PR1), the other profile
+and the other APU phase. Temporary files go to a scratch folder.
 """
 import os
 import subprocess
@@ -49,10 +50,13 @@ def main():
     d = os.path.dirname(cert)
     rom, pads = os.path.join(d, f["rom"]), os.path.join(d, f["pads"])
     n, a, v = int(f["frames"]), f["address"], f["value"]
-    if "ram" in f:
+    prof = f.get("profile")
+    if prof:
+        PADS2.extend(["full", os.path.join(d, f["ram"]) if "ram" in f else "zero", "phase" + f.get("apu_phase", "0"), prof])
+    elif "ram" in f:
         PADS2.extend(["ram", os.path.join(d, f["ram"])])
-        if "dma_parity" in f:
-            PADS2.append(f["dma_parity"])
+        if "apu_phase" in f:
+            PADS2.append("phase" + f["apu_phase"])
     if "pads2" in f:
         PADS2.append(os.path.join(d, f["pads2"]))
         P2ONLY.append(PADS2[-1])
@@ -76,14 +80,20 @@ def main():
         j += 1
     p2 = os.path.join(tmp, "drop.pads"); open(p2, "wb").write(data)
     run(f"first press cleared, frames {k}-{j - 1}", rom, p2, n, a, v)
-    if "ram" in f:
+    if prof:
+        for k, w in ((3, "documented" if prof != "documented" else "mesen-2.1.1"),
+                     (2, "phase1" if PADS2[2] == "phase0" else "phase0")):
+            alt = list(PADS2); alt[k] = w
+            r = subprocess.run([BIN, rom, pads, str(n), a, v] + alt, capture_output=True, text=True)
+            print(f"$ nes_replay ... full {os.path.basename(alt[1])} {alt[2]} {alt[3]}   (another {'profile' if k == 3 else 'APU phase'})\n{r.stdout.strip()}")
+    elif "ram" in f:
         zr = os.path.join(tmp, "zero.ram"); open(zr, "wb").write(bytes(2048))
-        par = [f["dma_parity"]] if "dma_parity" in f else []
+        par = ["phase" + f["apu_phase"]] if "apu_phase" in f else []
         r = subprocess.run([BIN, rom, pads, str(n), a, v, "ram", zr] + par + P2ONLY, capture_output=True, text=True)
         print(f"$ nes_replay ... ram zero.ram   (power-on RAM all zero instead of the stated image)\n{r.stdout.strip()}")
-        other = "mesen" if f.get("dma_parity", "mesen") == "quicknes" else "quicknes"
+        other = "phase0" if f.get("apu_phase", "0") == "1" else "phase1"
         r = subprocess.run([BIN, rom, pads, str(n), a, v, "ram", os.path.join(d, f["ram"]), other] + P2ONLY, capture_output=True, text=True)
-        print(f"$ nes_replay ... ram {f['ram']} {other}   (the other OAM DMA alignment, RP11)\n{r.stdout.strip()}")
+        print(f"$ nes_replay ... ram {f['ram']} {other}   (the other APU phase, AP1)\n{r.stdout.strip()}")
     if P2ONLY:
         z = os.path.join(tmp, "blank2.pads"); open(z, "wb").write(bytes(len(open(P2ONLY[0], "rb").read())))
         run("controller 2 trace all zero", rom, pads, n, a, v, pads2=z)
