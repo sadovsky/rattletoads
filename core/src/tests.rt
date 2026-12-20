@@ -360,6 +360,52 @@ fn poke(rom: &mut Vec<u8>, i: usize, v: u8) {
     }
 }
 
+/// MMC3 (R9): 4 PRG units (eight 8 KiB banks) and 1 CHR unit (eight 1 KiB units), with a marker at the
+/// start of each bank and unit; the PRG and CHR modes, the 2 KiB banks' ignored bit 0, mirroring and
+/// the IRQ registers (the counter is not clocked in this step).
+#[test]
+fn mmc3() {
+    let mut rom = image(4, 1, 0x40, 0, 16 + 4 * 16384 + 8192);
+    let mut k: usize = 0;
+    while k < 8 {
+        poke(&mut rom, 16 + 8192 * k, (k + 1) as u8);
+        poke(&mut rom, 16 + 4 * 16384 + 1024 * k, (k + 20) as u8);
+        k += 1;
+    }
+    match parse(rom) {
+        Ok(mut c) => {
+            check(c.mapper == 4 && !c.single);
+            // Power-on: R6 = R7 = 0; mode 0: 0, 0, 6, 7.
+            check(prg_byte(&c, 0) == 1 && prg_byte(&c, 0x2000) == 1 && prg_byte(&c, 0x4000) == 7 && prg_byte(&c, 0x6000) == 8);
+            cart_write(&mut c, 0x0000, 6);
+            cart_write(&mut c, 0x0001, 3);
+            cart_write(&mut c, 0x0000, 7);
+            cart_write(&mut c, 0x0001, 0x44); // bits 6-7 dropped: 4
+            check(prg_byte(&c, 0) == 4 && prg_byte(&c, 0x2000) == 5 && prg_byte(&c, 0x4000) == 7);
+            cart_write(&mut c, 0x0000, 0x40); // PRG mode 1
+            check(prg_byte(&c, 0) == 7 && prg_byte(&c, 0x2000) == 5 && prg_byte(&c, 0x4000) == 4 && prg_byte(&c, 0x6000) == 8);
+            cart_write(&mut c, 0x0000, 0); // R0 = 3: 2 KiB at $0000 is units 2-3
+            cart_write(&mut c, 0x0001, 3);
+            cart_write(&mut c, 0x0000, 5); // R5 = 9: unit 1 (mod 8) at $1C00
+            cart_write(&mut c, 0x0001, 9);
+            check(chr_byte(&c, 0) == 22 && chr_byte(&c, 0x0400) == 23 && chr_byte(&c, 0x1C00) == 21);
+            cart_write(&mut c, 0x0000, 0x80); // A12 inversion
+            check(chr_byte(&c, 0x1000) == 22 && chr_byte(&c, 0x0C00) == 21);
+            cart_write(&mut c, 0x2000, 1);
+            check(!c.vertical);
+            cart_write(&mut c, 0x2000, 0);
+            check(c.vertical);
+            cart_write(&mut c, 0x4000, 0x20);
+            cart_write(&mut c, 0x4001, 0);
+            cart_write(&mut c, 0x6001, 0);
+            check(c.latch == 0x20 && c.reload && c.irq_enabled);
+            cart_write(&mut c, 0x6000, 0);
+            check(!c.irq_enabled && !c.irq_flag);
+        }
+        Err(_) => check(false),
+    }
+}
+
 /// Five serial writes of `x` to MMC1's register at $8000 + offset (low bit first).
 fn mmc1_load(c: &mut Cartridge, offset: u16, x: u8)
     requires { offset < 32768 }

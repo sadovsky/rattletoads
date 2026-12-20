@@ -1,5 +1,5 @@
 -- iNES cartridge images: NROM (0), CNROM (3, review queue R6), UxROM (2), AxROM (7), Color Dreams (11),
--- NINA-03/06 (79) and Camerica (71) (R7), MMC1 (1, R8). AWAITING HUMAN REVIEW
+-- NINA-03/06 (79) and Camerica (71) (R7), MMC1 (1, R8), MMC3 (4, R9). AWAITING HUMAN REVIEW
 -- (docs/review-queue.md).
 --
 -- An iNES file is a 16-byte header, then PRG ROM (16 KiB units), then CHR ROM (8 KiB units).
@@ -13,13 +13,14 @@
 -- (CHR ROM, 8 KiB banks, selected by `cart_write`); mappers 2, 7 and 71 with 2, 4, 8 or 16 PRG units
 -- and CHR RAM; mapper 11 with 2, 4 or 8 PRG units and 1, 2, 4, 8 or 16 CHR units; mapper 79 with 2 or
 -- 4 PRG units and 1, 2, 4 or 8 CHR units (R7); mapper 1 (MMC1) with 2, 4, 8 or 16 PRG units and 0 or
--- 1, 2, 4, 8 or 16 CHR units (R8). Also required: no trainer, not NES 2.0, not VS/PlayChoice, not
+-- 1, 2, 4, 8 or 16 CHR units (R8); mapper 4 (MMC3) with 2, 4, 8, 16 or 32 PRG units and 0 or 1, 2, 4, 8,
+-- 16 or 32 CHR units (R9). Also required: no trainer, not NES 2.0, not VS/PlayChoice, not
 -- four-screen, and a file exactly as long as the header says. Everything else is rejected with the
 -- first reason in this order: too short, bad magic, NES 2.0, console type, trainer, four-screen, mapper,
 -- PRG size, CHR size, length.
 
 from RattleGenerated.Prelude use Bool, List, bit_and, cond, eqb, false, leb, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
-from native.List use get_or, length
+from native.List use get_or, length, replicate, set
 
 pub record Cartridge : Type 0 where
   pub rom : List ℕ
@@ -37,6 +38,13 @@ pub record Cartridge : Type 0 where
   pub count : ℕ
   pub control : ℕ
   pub chr_bank2 : ℕ
+  pub regs : List ℕ
+  pub select : ℕ
+  pub latch : ℕ
+  pub counter : ℕ
+  pub reload : Bool
+  pub irq_enabled : Bool
+  pub irq_flag : Bool
 
 pub data Rejection : Type 0 where
   too_short : Rejection
@@ -70,26 +78,27 @@ abbrev pub expected_length : List ℕ → ℕ
 expected_length rom = 16 + 16384 * header rom 4 + 8192 * header rom 5
 
 abbrev pub mapper_ok : ℕ → Bool
-mapper_ok m = eqb m 0 || eqb m 3 || eqb m 2 || eqb m 7 || eqb m 11 || eqb m 79 || eqb m 71 || eqb m 1
+mapper_ok m = eqb m 0 || eqb m 3 || eqb m 2 || eqb m 7 || eqb m 11 || eqb m 79 || eqb m 71 || eqb m 1 || eqb m 4
 
 abbrev pub pow2_upto : ℕ → ℕ → Bool
 pow2_upto top units = eqb units 1 && leb 1 top || eqb units 2 && leb 2 top || eqb units 4 && leb 4 top
-  || eqb units 8 && leb 8 top || eqb units 16 && leb 16 top
+  || eqb units 8 && leb 8 top || eqb units 16 && leb 16 top || eqb units 32 && leb 32 top
 
 -- PRG units allowed: NROM and CNROM 1 or 2; UxROM, AxROM and Camerica 2-16; Color Dreams 2-8;
--- NINA 2 or 4; MMC1 2-16 (powers of two).
+-- NINA 2 or 4; MMC1 2-16; MMC3 2-32 (powers of two).
 abbrev pub prg_size_ok : ℕ → ℕ → Bool
 prg_size_ok m units = cond (eqb m 0 || eqb m 3) (pow2_upto 2 units)
-  (not (eqb units 1) && pow2_upto (cond (eqb m 11) 8 (cond (eqb m 79) 4 16)) units)
+  (not (eqb units 1) && pow2_upto (cond (eqb m 11) 8 (cond (eqb m 79) 4 (cond (eqb m 4) 32 16))) units)
 
 -- CHR units allowed: NROM 0 (CHR RAM) or 1; CNROM 1, 2 or 4 (NESdev CNROM: up to four 8 KiB banks);
 -- UxROM, AxROM and Camerica 0 (CHR RAM); Color Dreams up to 16; NINA up to 8; MMC1 0 (CHR RAM) or up
--- to 16.
+-- to 16; MMC3 0 (CHR RAM) or up to 32.
 abbrev pub chr_size_ok : ℕ → ℕ → Bool
 chr_size_ok m units = cond (eqb m 0) (eqb units 0 || eqb units 1)
   (cond (eqb m 1) (eqb units 0 || pow2_upto 16 units)
+  (cond (eqb m 4) (eqb units 0 || pow2_upto 32 units)
   (cond (eqb m 2 || eqb m 7 || eqb m 71) (eqb units 0)
-    (pow2_upto (cond (eqb m 3) 4 (cond (eqb m 11) 16 8)) units)))
+    (pow2_upto (cond (eqb m 3) 4 (cond (eqb m 11) 16 8)) units))))
 
 abbrev pub parse : List ℕ → Parsed
 parse rom =
@@ -108,7 +117,8 @@ parse rom =
     vertical = bit_set (header rom 6) 1; battery = bit_set (header rom 6) 2;
     chr_ram = eqb (header rom 5) 0; mapper = mapper_of rom; chr_units = header rom 5; chr_bank = 0;
     prg_bank = 0; single = eqb (mapper_of rom) 7 || eqb (mapper_of rom) 1; page = 0;
-    shift = 0; count = 0; control = 12; chr_bank2 = 0 }))))))))))
+    shift = 0; count = 0; control = 12; chr_bank2 = 0; regs = replicate 8 0; select = 0;
+    latch = 0; counter = 0; reload = false; irq_enabled = false; irq_flag = false }))))))))))
 
 -- x mod n, and 0 when n is 0 (bank numbers wrap modulo the banks present).
 abbrev pub wrap : ℕ → ℕ → ℕ
@@ -123,9 +133,20 @@ wrap x n = cond (eqb n 0) 0 (x % n)
 abbrev pub mmc1_bank : Cartridge → ℕ
 mmc1_bank cart = wrap (cart.prg_bank % 16) cart.prg_units
 
+-- MMC3 (R9): four 8 KiB windows; with PRG mode 0 (bank select bit 6 clear) R6, R7, the second-last
+-- and the last bank; with mode 1 the second-last, R7, R6 and the last. R6 and R7 use bits 0-5; banks
+-- are taken modulo the 8 KiB banks present.
+abbrev pub mmc3_prg : Cartridge → ℕ → ℕ
+mmc3_prg cart w =
+  cond (eqb w 3) (2 * cart.prg_units - 1)
+  (cond (eqb w 1) (wrap (get_or cart.regs 7 0 % 64) (2 * cart.prg_units))
+  (cond (eqb (w / 2) (cart.select / 64 % 2)) (wrap (get_or cart.regs 6 0 % 64) (2 * cart.prg_units))
+    (2 * cart.prg_units - 2)))
+
 abbrev pub prg_index : Cartridge → ℕ → ℕ
 prg_index cart offset =
-  cond (eqb cart.mapper 1)
+  cond (eqb cart.mapper 4) (8192 * mmc3_prg cart (offset / 8192) + offset % 8192)
+  (cond (eqb cart.mapper 1)
     (cond (ltb (cart.control / 4 % 4) 2) (32768 * wrap (cart.prg_bank % 16 / 2) (cart.prg_units / 2) + offset)
     (cond (eqb (cart.control / 4 % 4) 2)
       (cond (ltb offset 16384) offset (16384 * mmc1_bank cart + (offset - 16384)))
@@ -133,7 +154,7 @@ prg_index cart offset =
   (cond (eqb cart.mapper 2 || eqb cart.mapper 71)
     (cond (ltb offset 16384) (16384 * cart.prg_bank + offset) (16384 * (cart.prg_units - 1) + (offset - 16384)))
   (cond (eqb cart.mapper 7 || eqb cart.mapper 11 || eqb cart.mapper 79) (32768 * cart.prg_bank + offset)
-    (offset % (16384 * cart.prg_units))))
+    (offset % (16384 * cart.prg_units)))))
 
 abbrev pub prg_byte : Cartridge → ℕ → ℕ
 prg_byte cart offset = get_or cart.rom (16 + prg_index cart offset) 0
@@ -142,13 +163,24 @@ prg_byte cart offset = get_or cart.rom (16 + prg_index cart offset) 0
 -- (always 0 on NROM); MMC1 (R8) in 4 KiB mode (control bit 4) CHR bank 0 at $0000 and CHR bank 1 at
 -- $1000, each a 4 KiB bank modulo the 4 KiB banks present, and in 8 KiB mode the 8 KiB bank
 -- CHR bank 0 / 2.
-abbrev pub chr_index : Cartridge → ℕ → ℕ
+-- MMC3 (R9): eight 1 KiB slots; with CHR A12 inversion (bank select bit 7) slot s shows what slot
+-- (s + 4) mod 8 shows without it. Without inversion, slots 0-1 are the 2 KiB bank R0 (bit 0 ignored),
+-- slots 2-3 R1 (likewise) and slots 4-7 R2-R5. Units are taken modulo the 1 KiB units present.
+abbrev pub mmc3_chr_unit : Cartridge → ℕ → ℕ
+mmc3_chr_unit cart s =
+  cond (ltb s 4) (get_or cart.regs (s / 2) 0 / 2 * 2 + s % 2) (get_or cart.regs (s - 2) 0)
+
+-- `unfoldable` so that proofs about rendering see it only when they ask (`unfolding chr_index`).
+unfoldable pub chr_index : Cartridge → ℕ → ℕ
 chr_index cart offset =
-  cond (eqb cart.mapper 1)
+  cond (eqb cart.mapper 4)
+    (1024 * wrap (mmc3_chr_unit cart ((offset / 1024 + 4 * (cart.select / 128 % 2)) % 8)) (8 * cart.chr_units)
+      + offset % 1024)
+  (cond (eqb cart.mapper 1)
     (cond (eqb (cart.control / 16 % 2) 1)
       (4096 * wrap (cond (ltb offset 4096) cart.chr_bank cart.chr_bank2) (2 * cart.chr_units) + offset % 4096)
       (8192 * wrap (cart.chr_bank / 2) cart.chr_units + offset))
-    (8192 * cart.chr_bank + offset)
+    (8192 * cart.chr_bank + offset))
 
 -- The CHR ROM byte at PPU address offset (< 8192); with CHR RAM the PPU's copy is used instead.
 abbrev pub chr_byte : Cartridge → ℕ → ℕ
@@ -189,9 +221,24 @@ mmc1_write cart offset v =
   (cond (eqb cart.count 4) (record (mmc1_store cart (offset / 8192 % 4) (cart.shift / 2 + 16 * (v % 2))) { shift = 0; count = 0 })
     (record cart { shift = cart.shift / 2 + 16 * (v % 2); count = cart.count + 1 }))
 
+-- R9, MMC3's registers at $8000 + offset, chosen by offset / 8192 and bit 0: bank select; bank data
+-- (stored in the selected R0-R7 as written; the bits used are taken when banks are looked up);
+-- mirroring (bit 0 clear: vertical); PRG RAM protect (not modeled: nothing happens); IRQ latch; IRQ
+-- reload (counter cleared, reload flag set); IRQ disable (and the IRQ flag cleared); IRQ enable.
+abbrev pub mmc3_write : Cartridge → ℕ → ℕ → Cartridge
+mmc3_write cart offset v =
+  cond (eqb (offset / 8192) 0)
+    (cond (eqb (offset % 2) 0) (record cart { select = v }) (record cart { regs = set cart.regs (cart.select % 8) v }))
+  (cond (eqb (offset / 8192) 1)
+    (cond (eqb (offset % 2) 0) (record cart { vertical = eqb (v % 2) 0 }) cart)
+  (cond (eqb (offset / 8192) 2)
+    (cond (eqb (offset % 2) 0) (record cart { latch = v }) (record cart { counter = 0; reload = true }))
+    (cond (eqb (offset % 2) 0) (record cart { irq_enabled = false; irq_flag = false }) (record cart { irq_enabled = true }))))
+
 abbrev pub cart_write : Cartridge → ℕ → ℕ → Cartridge
 cart_write cart offset v =
-  cond (eqb cart.mapper 1) (mmc1_write cart offset v)
+  cond (eqb cart.mapper 4) (mmc3_write cart offset v)
+  (cond (eqb cart.mapper 1) (mmc1_write cart offset v)
   (cond (eqb cart.mapper 3) (record cart { chr_bank = bit_and v (prg_byte cart offset) % cart.chr_units })
   (cond (eqb cart.mapper 2) (record cart { prg_bank = wrap (bit_and v (prg_byte cart offset)) cart.prg_units })
   (cond (eqb cart.mapper 7) (record cart { prg_bank = wrap (v % 8) (cart.prg_units / 2); page = v / 16 % 2 })
@@ -199,7 +246,7 @@ cart_write cart offset v =
       prg_bank = wrap (bit_and v (prg_byte cart offset) % 4) (cart.prg_units / 2);
       chr_bank = wrap (bit_and v (prg_byte cart offset) / 16) cart.chr_units })
   (cond (eqb cart.mapper 71 && leb 16384 offset) (record cart { prg_bank = wrap v cart.prg_units })
-  cart)))))
+  cart))))))
 
 -- R7, at writes to $4000-$5FFF: NINA's register answers where A8 is set ($41xx, $43xx, ... $5Fxx): the
 -- 32 KiB bank is (v / 8 mod 2) mod (PRG units / 2), the CHR bank (v mod 8) mod CHR units.

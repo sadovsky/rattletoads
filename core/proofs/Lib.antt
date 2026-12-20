@@ -8,7 +8,7 @@ from native.Bits use
     bit_and-one, bit_and-two-pow, bit_and-zero, bit_or-add-bit_and, bit_or-zero, test_bit, test_bit-bit_and,
     test_bit-bit_xor, test_bit_def
 from Rattle.nes.crate.needs use
-    arith-overflow-returns-goal, logic-test_bits-returns-goal, modify-asl_value-returns-clause-out-goal,
+    cartridge-chr_index-returns-goal, arith-overflow-returns-goal, logic-test_bits-returns-goal, modify-asl_value-returns-clause-out-goal,
     modify-lsr_value-returns-clause-out-goal, modify-rol_value-returns-clause-byte-goal,
     modify-ror_value-returns-clause-byte-goal, modify-rol_value-returns-clause-out-goal,
     modify-ror_value-returns-clause-out-goal, timing-dots-loop-done-init-goal,
@@ -23,7 +23,7 @@ from Rattle.nes.crate.needs use
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Ppu use Ppu
 from Rattle.hardware.specs.Bus use Bus
-from Rattle.hardware.specs.Cartridge use Cartridge
+from Rattle.hardware.specs.Cartridge use Cartridge, chr_index
 from Rattle.hardware.specs.Render use draw, evaluated, in_range, ninth, put, sprite_found, sprite_pixel, sprite_scan
 from Rattle.hardware.specs.Timing use dot_core, dot_step, dots, dma_byte, dma_copy, nmi_output, rendered, rendering, status_after, tick, v_after
 from Rattle.hardware.specs.Render use scrolled
@@ -108,6 +108,11 @@ modify-rol_value-returns-clause-out known = grind_qf (mask7 known.args.value kno
 
 pub modify-ror_value-returns-clause-out {𝓁} : modify-ror_value-returns-clause-out-goal {𝓁}
 modify-ror_value-returns-clause-out known = grind_qf (mask0 known.args.value)
+
+-- `chr_index` is unfoldable (R9) so that the rendering proofs don't unroll it; its function opens it.
+pub cartridge-chr_index-returns {𝓁} : cartridge-chr_index-returns-goal {𝓁}
+unfolding chr_index
+cartridge-chr_index-returns known = grind (default_tactic)
 
 -- `dots` and `dma_copy` are unfoldable (so that a tactic never unrolls them over a concrete count);
 -- their two defining equations, for the loops that compute them.
