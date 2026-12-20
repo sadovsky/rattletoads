@@ -16,16 +16,15 @@ during Phases 0-5. Every number links to the file it comes from.
   proved against an AnTT specification. Also proved:
   - a replay verifier;
   - a bus access log.
-- **Certificates.** 14 certificates verify, plus 1 provisional (2026-12-20):
+- **Certificates.** 15 certificates verify (2026-12-20):
   - Maze, our own homebrew game: won;
   - Thwaite, a third-party GPL game built from source: level 1 survived;
   - the warp homebrew's planted glitch (G1);
   - 11 of the user's TAS movies (Dash Galaxy, Shockwave, Dudes With Attitude, Fun House, Commando,
     Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races, The Last Ninja);
-  - **provisional:** Hollywood Squares, which states QuickNES's power-on RAM (RP10) and QuickNES's OAM
-    DMA alignment (RP11). The lead declined RP11's shape (emulator-named, DMA-only, can disagree with
-    the $4017 parity driven by the same APU clock phase) pending the user's decision on profiles
-    (`docs/profiles-proposal.md`).
+  - Hollywood Squares, which states two power-on conditions: a RAM image (RP10, QuickNES's pattern) and
+    `apu_phase 1` (AP1). The phase bit drives the OAM DMA alignment and the $4017 parity together. The
+    claim holds only from that RAM and that phase; from zero RAM or phase 0 it is INVALID.
 - **Independent checks the proved code passes:**
   - nestest;
   - Klaus Dormann's functional test (binary part);
@@ -195,7 +194,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | MMC1 (R8) and MMC3 (R9) | Proved, MMC3's scanline IRQ included (clocked at the fetch schedule's A12 rise); 23 + 27 mutants refused (one equivalent MMC3 mutant replaced); a survey of 36 movies: 12 in sync to the end | `results/phase6/r8/`, `results/phase6/r9/`, `docs/tas-survey.md` |
 | Certificates on MMC1 and MMC3 | Predator (4,721 frames), Palamedes (20,001), Barbie (44,128, inputs unmodified), Rocky and Bullwinkle (1,863, two controllers), Wacky Races (5,437), The Last Ninja (2,008, inputs unmodified): VALID, earliest frame; tampered variants INVALID (one expected exception) | `games/*/`, `results/phase6/certs/` |
 | SC1 sub-cycle timing, step 1 | Indexed reads take their page-cross cycle before the access, and taken branches to another page poll interrupts after 3 cycles (NESdev). Proved, 12 mutants refused, every earlier check and certificate unchanged; no class-D survey game's first split from Mesen moved | `results/phase6/sc1/` |
-| SC2 OAM DMA parity and RP11 stated alignment | SC2 (514 cycles when the count after the $4014 write is even; found by a Mesen2 bus trace, consistent with the $4017 parity): proved, 109 mutants refused, blargg/nestest/Dormann unchanged, Vice no longer splits from Mesen. RP11 (`dma_parity quicknes` certificate line): **provisional**, shape declined by the lead pending the profiles decision; Hollywood Squares VALID only under it | `results/phase6/sc2/README.md` |
+| SC2 OAM DMA parity and RP11 stated alignment | SC2 (514 cycles when the count after the $4014 write is even; found by a Mesen2 bus trace, consistent with the $4017 parity): proved, 109 mutants refused, blargg/nestest/Dormann unchanged, Vice no longer splits from Mesen. RP11 (`dma_parity quicknes` certificate line) was superseded by AP1 (`apu_phase 0|1`, one power-on bit driving DMA alignment and the $4017 parity): proved, 4 mutants refused, all checks unchanged, Hollywood Squares VALID with `apu_phase 1` and INVALID with phase 0 (`results/phase6/apuphase/`) | `results/phase6/sc2/README.md` |
 | APU DMC channel (DM1-DM7) | Proved, 51 mutants refused; blargg apu_test 7-dmc_basics and 8-dmc_rates now pass; everything else unchanged (nestest, Dormann, blargg, 15 certificates); The Immortal matches Mesen2 RAM over its whole movie (split at 200 before); dmc_dma_during_read4 (extra reads) and sprdma_and_dmc_dma (2-cycle DMA inside OAM DMA) fail by design | `results/phase6/dmc/` |
 | Odd-frame skip (OF1, replaces T-G) | Proved, 10 mutants refused; blargg ppu_vbl_nmi 10-even_odd_timing now passes (all ten ppu_vbl_nmi pass); nothing else changed (nestest, Dormann, blargg, 15 certificates); Peter Pan's early split turned out to be the DMC's, not the skip's | `results/phase6/oddframe/` |
 | Glitch detection (G1) | Warp homebrew (MIT) with a planted out-of-range room index: the glitch-reachability certificate is VALID at 20 frames (earliest), and the fixed build refuses it. Proof of glitch absence for the fixed build: not proved (out of reach with the current tools; plan written) | `homebrew/warp/`, `results/phase6/g1/` |

@@ -25,13 +25,13 @@
 > inserted frames, `docs/dash-galaxy.md`). A sync survey of the user's 27 movies on these mappers
 > (`docs/tas-survey.md`) found 11 that reach the recording emulator's ending on the model; four of
 > them now have certificates: Shockwave (unmodified movie), Dudes With Attitude, Fun House (67,333
-> frames) and Commando (both controllers). A fifth, Hollywood Squares, needs the emulator's power-on
-> RAM and is certified from a stated RAM image (RP10) and QuickNES's OAM DMA alignment (RP11, after
-> SC2 moved our default to Mesen2's). **That certificate is provisional:** the lead declined RP11's
-> shape (emulator-named, DMA-only, and it can disagree with the $4017 parity driven by the same APU
-> clock phase) pending the user's decision on reference-core profiles (`docs/profiles-proposal.md`). MMC1 and MMC3 (with its scanline IRQ) followed:
+> frames) and Commando (both controllers). A fifth, Hollywood Squares, is certified from two stated
+> power-on conditions: a RAM image (RP10) and the APU clock phase (`apu_phase 1`, AP1, which replaced
+> RP11's emulator-named DMA line). One phase bit drives both the OAM DMA alignment and the $4017
+> parity, as on hardware (NESdev "DMA"). The certificate claims the win only from that RAM and that
+> phase. MMC1 and MMC3 (with its scanline IRQ) followed:
 > six more certificates, for Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races and The
-> Last Ninja. In all: **14 certificates verify, plus 1 provisional** (Hollywood Squares). Glitch
+> Last Ninja. In all: **15 certificates verify** (Hollywood Squares from its stated RAM and APU phase). Glitch
 > detection has its first certificate: a planted out-of-range room index in an MIT homebrew,
 > `homebrew/warp/`. Proof of glitch absence for its fixed build is still open. So the tagline is still
 > the goal, not the current state.

@@ -126,17 +126,19 @@ checked_ram ram (rejected why) trace n address value = false
 abbrev pub valid_ram : List ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → Bool
 valid_ram ram rom trace n address value = checked_ram ram (parse rom) trace n address value
 
--- RP11: the same with the OAM DMA alignment stated too (`alt`: QuickNES's parity, Timing.antt
--- `dma_cycles`); with alt false it is `valid_ram`.
+-- AP1 (supersedes RP11): the same with the APU phase stated too. The CPU and APU power into one of
+-- two alignments (NESdev "DMA"); phase 1 (`phase` true) flips both things that depend on it: the OAM
+-- DMA alignment (`dma_alt`, Timing.antt `dma_cycles`) and the APU's odd cycle (`apu_odd`, the $4017
+-- delay, AF4). With phase 0 it is `valid_ram`.
 abbrev pub bus_start_with : List ℕ → Bool → Cartridge → Bus
-bus_start_with ram alt cart = record (bus_start cart) { ram = ram; dma_alt = alt }
+bus_start_with ram phase cart = record (bus_start cart) { ram = ram; dma_alt = phase; apu_odd = phase }
 
 abbrev pub boot_with : List ℕ → Bool → Cartridge → Machine
-boot_with ram alt cart = power_on (nes (bus_start_with ram alt cart))
+boot_with ram phase cart = power_on (nes (bus_start_with ram phase cart))
 
 abbrev pub checked_with : List ℕ → Bool → Parsed → List ℕ → ℕ → ℕ → ℕ → Bool
-checked_with ram alt (accepted cart) trace n address value = holds (replay n trace 0 (Some (boot_with ram alt cart))) address value
-checked_with ram alt (rejected why) trace n address value = false
+checked_with ram phase (accepted cart) trace n address value = holds (replay n trace 0 (Some (boot_with ram phase cart))) address value
+checked_with ram phase (rejected why) trace n address value = false
 
 abbrev pub valid_with : List ℕ → Bool → List ℕ → List ℕ → ℕ → ℕ → ℕ → Bool
-valid_with ram alt rom trace n address value = checked_with ram alt (parse rom) trace n address value
+valid_with ram phase rom trace n address value = checked_with ram phase (parse rom) trace n address value

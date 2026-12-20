@@ -1,0 +1,40 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/blargg:blargg_run (0 packages loaded, 0 targets configured)
+Analyzing: target //harness/blargg:blargg_run (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/blargg:blargg_run (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //harness/blargg:blargg_run up-to-date:
+  bazel-bin/harness/blargg/blargg_run
+INFO: Elapsed time: 0.931s, Critical Path: 0.00s
+INFO: 1 process: 1 internal.
+INFO: Build completed successfully, 1 total action
+vbl_nmi_timing/1.frame_basics.nes                    RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+vbl_nmi_timing/2.vbl_timing.nes                      RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+vbl_nmi_timing/3.even_odd_frames.nes                 RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+vbl_nmi_timing/4.vbl_clear_timing.nes                RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+vbl_nmi_timing/5.nmi_suppression.nes                 RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+vbl_nmi_timing/6.nmi_disable.nes                     RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+vbl_nmi_timing/7.nmi_timing.nes                      RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_hit_tests_2005.10.05/01.basics.nes            RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_hit_tests_2005.10.05/02.alignment.nes         RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_hit_tests_2005.10.05/03.corners.nes           RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_hit_tests_2005.10.05/04.flip.nes              RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_hit_tests_2005.10.05/05.left_clip.nes         RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_hit_tests_2005.10.05/06.right_edge.nes        RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_hit_tests_2005.10.05/07.screen_bottom.nes     RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_hit_tests_2005.10.05/08.double_height.nes     RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_hit_tests_2005.10.05/09.timing_basics.nes     RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_hit_tests_2005.10.05/10.timing_order.nes      RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_hit_tests_2005.10.05/11.edge_timing.nes       RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_overflow_tests/1.Basics.nes                   RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_overflow_tests/2.Details.nes                  RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_overflow_tests/3.Timing.nes                   RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_overflow_tests/4.Obscure.nes                  RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+sprite_overflow_tests/5.Emulator.nes                 RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+branch_timing_tests/1.Branch_Basics.nes              RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+branch_timing_tests/2.Backward_Branch.nes            RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+branch_timing_tests/3.Forward_Branch.nes             RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent
+cpu_timing_test6/cpu_timing_test.nes                 RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent

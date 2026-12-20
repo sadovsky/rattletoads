@@ -6,8 +6,9 @@
 //! `verify_pads2` instead, with trace entry k = PADS byte k + 256 × PADS2 byte k (0 past either end).
 //! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE [PADS2]` asks `verify_ram` (RP10): CPU RAM at
 //! power-on is RAMFILE (exactly 2,048 bytes), controller 2 from PADS2 if given.
-//! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE quicknes|mesen [PADS2]` asks `verify_with`
-//! (RP11): the same with the OAM DMA alignment stated (quicknes: `dma_alt` true; mesen: false).
+//! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE phase0|phase1 [PADS2]` asks `verify_with`
+//! (AP1, supersedes RP11): the same with the APU phase stated (phase1 flips the OAM DMA alignment and
+//! the APU's odd cycle together; phase0 is the default).
 //! I/O glue only: reading the files and the numbers is not proved. tools/verify-cert.sh checks the
 //! certificate's SHA-256 before calling this.
 
@@ -66,8 +67,8 @@ fn main() -> ExitCode {
             ram[i] = image[i];
             i += 1;
         }
-        let stated = words.len() >= 8 && (words[7] == "quicknes" || words[7] == "mesen");
-        let alt = stated && words[7] == "quicknes";
+        let stated = words.len() >= 8 && (words[7] == "phase0" || words[7] == "phase1");
+        let phase = stated && words[7] == "phase1";
         let p2_at: usize = if stated { 8 } else { 7 };
         let mut pads2: Vec<u8> = Vec::new();
         if words.len() > p2_at {
@@ -87,7 +88,7 @@ fn main() -> ExitCode {
             k += 1;
         }
         if stated {
-            verify_with(rom, ram, alt, &trace, frames, address, value)
+            verify_with(rom, ram, phase, &trace, frames, address, value)
         } else {
             verify_ram(rom, ram, &trace, frames, address, value)
         }

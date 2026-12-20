@@ -1,0 +1,4 @@
+ap1-phase-ignored: refused with open goals
+ap1-drives-dma-only: refused with open goals
+ap1-drives-apu-only: refused with open goals
+ap1-phase-inverted: refused with open goals
