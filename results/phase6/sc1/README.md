@@ -27,3 +27,21 @@ Queue entry SC1 in `docs/review-queue.md` was written before the code (it replac
   "Fixes branch_delays_irq test"). It polls NMI at the end of the branch's second cycle, where NESdev
   says interrupts are polled before the operand fetch. That is one place where matching Mesen
   exactly would mean leaving NESdev.
+
+## Experiment: Mesen's NMI poll in taken branches (not adopted)
+
+In most class-D games the first difference from Mesen is a return address on the stack that is 2 or 3
+bytes off: the NMI lands one instruction apart. Mesen polls NMI one cycle later than NESdev in a
+taken branch on the same page, which could explain that. A scratch tree outside the repository
+(spec and code changed together, proved) sampled taken same-page branches after 2 cycles, as Mesen
+does.
+
+Result: the stack differences stayed, some with the sign flipped. Punisher's $01F4 went from $62/$65
+to $65/$62. No game's first split moved earlier than its old frame in a useful way:
+- Little Ninja Brothers 258 → 261; Superman 118 → 129;
+- Bartman 830 → 798; Godzilla 1018 → 998; Robin Hood 1655 → 1635;
+- the rest unchanged.
+
+So the NMI difference against Mesen is not only this rule. Finding its cause needs an
+instruction-level trace from Mesen, which the libretro core does not give us. The spec keeps NESdev's
+rule.
