@@ -214,6 +214,31 @@ channels, length counters and audio output stay out.
 | DM6 | `Timing.antt` | `irq_line` | The IRQ line is the frame flag, MMC3's flag, or the DMC flag. | NESdev "IRQ", "APU DMC" | proved 2026-12-20 (build 4); 51 DMC mutants refused; apu_test 7 and 8 pass; `results/phase6/dmc/` |
 | DM7 | - | not modelled | The DMA's extra reads of $2007, $4016 and $4017 (NESdev "DMA", register conflicts); the 2A03 DMA bugs (aborted and unexpected DMAs); the $4011 write racing an output clock; audio output (`level` is state only); reset leaves the DMC unchanged (the model's reset is CPU-only, as today; NESdev: reset acts like writing $00 to $4015). Expected to fail by design: blargg dmc_dma_during_read4 dma_2007_read, dma_4016_read, double_2007_read (extra reads), sprdma_and_dmc_dma (2-cycle DMA within OAM DMA). | - | as predicted: dma_2007_read, double_2007_read, dma_4016_read and sprdma_and_dmc_dma fail; dma_2007_write and read_write_2007 pass (`results/phase6/dmc/`) |
 
+### Console Reset in replays (RS1-RS5; proposed 2026-12-20 18:20 UTC; changes the certificate claim, so WAITING for the lead's reply before any code)
+
+Owed item: movies that press the console Reset button. In the survey these are Jungle Book (1 press,
+quickerNES) and Zombie Nation (25 presses, QuickNES); there are also the tas repo's debug-code runs,
+whose category allows Reset. Today a certificate has no way to say "Reset pressed", and the model's
+reset entry (T-I) resets only the CPU. Sources: NESdev "CPU power up state", "PPU power up state" and
+"CPU pinout" (fetched 2026-12-20).
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| RS1 | `Replay.antt`, certificate format | `resets`, `frame_from`, `replay`, `valid` | **Changes the claim's shape.** A certificate may carry a list of frame numbers at which Reset is pressed (empty by default, so every existing certificate means what it does today). The reset is applied at the start of that frame, before its first instruction and after the frame boundary that ends the previous frame. This is BizHawk's frame-level button; when within the frame a real press lands is not modelled. The verifier prints the list, and the tamper check gains "a reset added, removed or moved" cases. | BizHawk input log (console "r" column); NESdev | - |
+| RS2 | `Stack.antt` `reset` (unchanged), `Replay.antt` | CPU side | As today: S -= 3, I set, PC from $FFFC, 7 cycles; A, X, Y and the other flags unchanged; RAM unchanged. The PPU and APU run through the 7 cycles. | NESdev CPU power up state ("After reset"), CPU pinout | - |
+| RS3 | `Ppu.antt`, `Timing.antt` | PPU side (front-loader NES-001, the console TASVideos movies stand for) | $2000 and $2001 become 0. The $2005/$2006 toggle w is cleared and t's scroll bits are 0. The read buffer becomes 0. Odd frame: no. OAM, palette, VRAM, CHR RAM, OAMADDR, v and the position are unchanged (choice RS-a: NESdev says nothing about the dot counter). **New field `resetting`**: while it is set, writes to $2000, $2001, $2005 and $2006 are ignored. It is cleared at the end of vblank, (261, 1), as NESdev says the internal reset signal is ("cleared at the end of VBlank", about 29,658 CPU cycles when the reset comes at power-on timing). | NESdev PPU power up state ("After reset"; "On front-loading consoles (NES-001), the Reset button ... resets both the CPU and PPU") | - |
+| RS4 | `Dmc.antt`, `Bus.antt`, `Timing.antt` | APU side | $4015 = 0: the DMC stops (left = 0) and its IRQ flag is cleared (choice RS-b: NESdev lists no IRQ flags under reset; clearing follows a $4015 write). The DMC level keeps only bit 0 ("[$4011] &= 1"). $4010, $4012, $4013 and $4017 are unchanged. The frame counter restarts as if $4017 were written with its stored value (NESdev: "as if the APU's $4017 were written 10 clocks before the first code starts executing"; modelled as written at the reset, choice RS-c, which keeps it a whole number of cycles from the reset entry). | NESdev CPU power up state, PPU power up state | - |
+| RS5 | `cartridge` | mappers | The cartridge does not see Reset: MMC1, MMC3 and the discrete mappers keep their registers (the cartridge connector has no reset line). | NESdev mapper pages: none mentions a reset input | - |
+
+Checks planned once approved:
+- blargg cpu_reset (both ROMs) and the reset-using screen tests still pass.
+- Jungle Book and Zombie Nation: run against QuickNES and Mesen2 at each reset, noting which of
+  them reset the PPU (QuickNES's soft reset is not documented).
+- Existing certificates: unchanged byte for byte, since the list is empty.
+- A homebrew certificate that presses Reset, to exercise the claim.
+
+T-I is replaced by RS3/RS4 if this is approved.
+
 ### Rechecked verifier claim (`harness/check/specs/Lib.antt`; proposed 2026-12-19 23:05 UTC, before it was built on)
 
 | # | File | Item | Claim | Source | Evidence |
