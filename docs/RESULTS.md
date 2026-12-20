@@ -257,7 +257,10 @@ What must be right for a proof or a certificate to mean what it says:
   - simplifications listed in the queue: accesses at the start of the last cycle, extra cycles after
     the access, no open bus.
 - **Rattle and its AnTT checker** at commit `3237c149` (research preview, not audited), bootstrapped
-  locally (stages 4 and 5 byte-equal), plus Bazel.
+  locally (stages 4 and 5 byte-equal), plus Bazel. For the rechecked verifier `nes_check-rechecked`
+  (`harness/check`, `tools/recheck-check.sh`), the bootstrapped compiler, its front end and Bazel drop
+  out: AnTT alone rechecks the claim, the caches, the backend's proof and the MIR, and what stays is
+  AnTT, the logic, the x86-64 and Linux model and the claim (`docs/toolchain.md`, "Rechecked verifier").
 - **Generated tables.** `tools/gen_decode.py` turns `spec/opcodes.csv` into the decode and cycle
   tables, which become part of the spec.
 - **Unproved glue:**

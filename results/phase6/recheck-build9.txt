@@ -1,0 +1,23 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/check:nes_check (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //harness/check:nes_check; 1s linux-sandbox
+ERROR: /home/sadovsky/code/rattletoads/harness/check/BUILD.bazel:7:14: Checking the theorem of //harness/check:nes_check failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //harness/check:nes_check) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes_check --output bazel-out/k8-fastbuild/bin/harness/check/nes_check.theorem --threads 12 --logic-hashes ... (remaining 117 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `data` is a reserved word and cannot name a binder; choose another name, or write it escaped wherever it is a name: `«data»`
+   --> harness/check/proofs/Lib.antt:195:7
+    |
+195 |   let data = known.split_at-data.result.0.now in
+    |       ^^^^
+
+found 1 error
+Target //harness/check:nes_check failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.644s, Critical Path: 3.10s
+INFO: 3 processes: 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

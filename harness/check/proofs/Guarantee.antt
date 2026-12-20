@@ -1,0 +1,23 @@
+-- What the verdict claims (the same record as the recheck claim, docs/toolchain.md). This fails if
+-- `main` loses a mark or a clause.
+from RattleGenerated.Prelude use ThisTarget
+mod Guarantee ⦃this_target : ThisTarget⦄ where
+
+from Rattle.nes_check.contracts use main-guarantee
+use Rattle.nes_check.specs as specs
+from Rattle.std.specs.Lemmas.Claims use AlwaysOfCalls, EndsOfCalls
+from RattleGenerated.Logic.Special use Both
+from std.Bool use false, true
+from std.Option use none
+from RattleGuarantees.Guarantee use apart_from_reports
+from std.Path use refl, ◌≡◌
+
+its_claim {𝓁} : main-guarantee {𝓁} ≡ λ _. apart_from_reports {0, 0} (record {
+  always = AlwaysOfCalls specs.Reading;
+  ensures = EndsOfCalls specs.Reading λ status calls. Both {𝓁, _, _} (Unit {0}) (specs.Exits status calls);
+  may_panic = true;
+  total = none;
+  detaches = true;
+  limit = none;
+})
+its_claim = refl

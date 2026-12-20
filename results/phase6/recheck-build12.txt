@@ -1,0 +1,26 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/check:nes_check (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //harness/check:nes_check; 1s linux-sandbox
+ERROR: /home/sadovsky/code/rattletoads/harness/check/BUILD.bazel:7:14: Checking the theorem of //harness/check:nes_check failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //harness/check:nes_check) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes_check --output bazel-out/k8-fastbuild/bin/harness/check/nes_check.theorem --threads 12 --logic-hashes ... (remaining 117 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: replace the `_` at 192:28 with the term it stands for — `grind`: the value of the hypothesis `rom_eq` is not yet determined
+   --> harness/check/proofs/Lib.antt:205:36
+    |
+205 |       let accepted : Accepted bs = grind (valid, rom_eq, trace_eq, get_elem?-eq-get_or bs 0 {n = 0} (omega), get_elem?-eq-get_or bs 0 {n = 1} (omega), get_elem?-eq-get_or bs 0 {n = 2} (omega), get_elem?-eq-get_or bs 0 {n = 3} (omega), get_elem?-eq-get_or bs 0 {n = 4} (omega), get_elem?-eq-get_or bs 0 {n = 5} (omega), get_elem?-eq-get_or bs 0 {n = 6} (omega), get_elem?-eq-get_or bs 0 {n = 7} (omega), get_elem?-eq-get_or bs 0 {n = 8} (omega), get_elem?-eq-get_or bs 0 {n = 9} (omega), get_elem?-eq-get_or bs 0 {n = 10} (omega)) in
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it mentions ?4 (the term `read_adds_input r2.0 ∙ ap (◌++◌ (bytes_in 0 _)) empty2 ∙ app…`, whose type antt has not confirmed), which waits for ?0 (`_`). `grind`
+      goes by that, and waits until it is known
+      (open too, and to be written unless that decides them: the `_` at 193:49, the `_` at 198:77, the `_` at 198:79, the `_` at 198:81)
+
+found 1 error
+Target //harness/check:nes_check failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 9.078s, Critical Path: 8.27s
+INFO: 3 processes: 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

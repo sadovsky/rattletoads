@@ -1,0 +1,23 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/check:nes_check (1 packages loaded, 0 targets configured)
+Analyzing: target //harness/check:nes_check (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/check:nes_check (1 packages loaded, 5 targets configured).
+[6 / 10] Checking the theorem of //harness/check:nes_check; 1s linux-sandbox
+ERROR: /home/sadovsky/code/rattletoads/harness/check/BUILD.bazel:7:14: Checking the theorem of //harness/check:nes_check failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //harness/check:nes_check) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes_check --output bazel-out/k8-fastbuild/bin/harness/check/nes_check.theorem --threads 12 --logic-hashes ... (remaining 117 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: missing field(s) of `main-needs`: read-requires, read-always, returns-in-Err, read-2-requires, read-2-always, returns-else-read, split_at-data-requires, returns-then-len-lt11, in_bounds-data, cast-frames, in_bounds-data-2, cast-frames-2, overflow_mul-frames, overflow_add-frames, in_bounds-data-3, cast-frames-3, overflow_mul-frames-2, overflow_add-frames-2, in_bounds-data-4, cast-frames-4, overflow_mul-frames-3, overflow_add-frames-3, in_bounds-data-5, cast-address, in_bounds-data-6, cast-address-2, overflow_mul-address, overflow_add-address, in_bounds-data-7, in_bounds-data-8, cast-t, in_bounds-data-9, cast-t-2, overflow_mul-t, overflow_add-t, in_bounds-data-10, cast-t-3, overflow_mul-t-2, overflow_add-t-2, in_bounds-data-11, cast-t-4, overflow_mul-t-3, overflow_add-t-3, split_at-rest-requires, returns-then-t-len, split_at-trace-requires, returns
+ --> harness/check/proofs/Lib.antt:7:8
+  |
+7 | main = record {}
+  |        ^^^^^^^^^
+
+found 1 error
+Target //harness/check:nes_check failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 4.142s, Critical Path: 3.69s
+INFO: 3 processes: 4 action cache hit, 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

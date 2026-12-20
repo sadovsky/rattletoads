@@ -1,0 +1,25 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/check:nes_check (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //harness/check:nes_check; 1s linux-sandbox
+ERROR: /home/sadovsky/code/rattletoads/harness/check/BUILD.bazel:7:14: Checking the theorem of //harness/check:nes_check failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //harness/check:nes_check) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes_check --output bazel-out/k8-fastbuild/bin/harness/check/nes_check.theorem --threads 12 --logic-hashes ... (remaining 117 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: record `Rattle.nes_check.crate.needs.main-known-36` has no field `probe`
+   --> harness/check/proofs/Lib.antt:194:8
+    |
+194 |   known.probe })
+    |        ^^^^^^
+      the fields that can be named here are `before`, `ranges-if-verify`, `if-verify`, `verify`, `drop-value`, `to_vec`, `to_vec-2`, `at-split_at-trace-requires`, `split_at-trace`, `if-t-len`, `len-2`, `at-split_at-rest-requires`, `split_at-rest`, `at-cast-t-4`, `t`, `at-cast-t-3`, `element-data-11`, `ranges-data-10`, `at-cast-t-2`, `element-data-10`, `ranges-data-9`, `at-cast-t`, `element-data-9`,
+        `ranges-data-8`, `at-in_bounds-data-8`, `element-data-8`, `ranges-data-7`, `at-in_bounds-data-7`, `element-data-7`, `ranges-value`, `at-cast-address-2`, `address`, `at-cast-address`, `element-data-6`, `ranges-data-6`, `at-in_bounds-data-5`, `element-data-5`, `ranges-data-5`, `at-cast-frames-4`, `frames`, and 35 more
+
+found 1 error
+Target //harness/check:nes_check failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 5.071s, Critical Path: 4.56s
+INFO: 3 processes: 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

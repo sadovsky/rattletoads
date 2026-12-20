@@ -1,0 +1,14 @@
+# nes_check: the replay verifier as a proved program with a claim, so that it can be rechecked with
+# AnTT alone (tools/recheck-program.sh). It reads a certificate from standard input (see src/main.rt)
+# and exits 0 only if the proved `verify` accepts it.
+
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "nes_check",
+    deps = [
+        "//core:nes",
+        "//spec:hardware",
+        "@rattle//library/std",
+    ],
+)

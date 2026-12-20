@@ -114,6 +114,39 @@ A verified program may still abort from stack or heap exhaustion.
 To these Rattletoads adds its own: the specification in `spec/` (which is what "correct" means and
 must be reviewed by a person), and everything in `host/`.
 
+## Rechecked verifier (`harness/check`, 2026-12-19)
+
+`nes_check` reads one input on stdin: frames (u32 LE), address (u16 LE), value (u8), trace length t
+(u32 LE), then t trace bytes, then the iNES image. It exits 0 when the certificate is valid, 1 when it
+is not, and 2 when the input is malformed. It is proved like the core, and its claim
+(`harness/check/claim/nes_check.antt`, the same record as `proofs/Guarantee.antt` `its_claim`) says:
+
+- **while running:** its only system calls are reads of stdin (`specs.Reading`);
+- **at exit:** if the status is 0, then stdin was read to its end (the last call was a read that
+  returned 0 bytes), and the bytes read satisfy `Replay.valid` (`specs.Accepted`): the image parses,
+  and after `frames` frames of the trace from `boot`, RAM[address] = value;
+- statuses 1 and 2 claim nothing (rejecting is always safe); it may panic (`may_panic = true`, the
+  compiler's choice for `main`), and a panic is not exit 0.
+
+`tools/pack-cert.py` packs a certificate into that input. `tools/recheck-check.sh` (after `bazel build`) runs upstream's `bootstrap/recheck/recheck.sh` with our
+caches. AnTT alone rechecks the claim from source, the logic, the x86 model, the backend's proof and
+the program's MIR; then the bootstrap backend compiles that MIR. Measured: 9 min 1 s wall, 941 s user
+CPU, peak 3.5 GB, with `KERNEL` at its default (AnTT's own kernel only, not `both`). The rechecked
+binary gives the same verdicts as the Bazel build on every test input, but about 17 times slower (its
+backend does not optimise): Maze 104 s against 6 s, Thwaite 427 s against 22 s (`results/phase6/recheck-binary-tests.txt`).
+
+**What this removes from the trusted base, for a verdict of `nes_check-rechecked`:** the bootstrapped
+`rattle` executable, its front end, its code generator and the Bazel build. The proofs of the core
+(`//core:nes`), the spec crate and the library crates come in as caches and are rechecked by AnTT.
+
+**What stays trusted:** AnTT and `antt-core` (and the toolchain that built them); the logic's
+definitions, the model of x86-64 and Linux, and the statement of the backend's theorem; the claim and
+the specs it cites (our `spec/` and `harness/check/specs`, unreviewed); upstream's recheck scripts and
+`assemble.sh`; and below them the OS and CPU (upstream `bootstrap/recheck/README.md`, "What is
+trusted"). For a certificate file as well: `tools/verify-cert.sh`'s SHA-256 checks and its packing of
+the input, which are outside the claim. Not done: `KERNEL=both` (it adds AnTT's proved kernel), and
+running the recheck in a sandbox or a fresh checkout (upstream's advice against a hostile compiler).
+
 ## Test fixtures (downloaded, not committed)
 
 `fixtures/` is gitignored. Downloads are untrusted data: the harness only reads the ROM's bytes, and
@@ -144,6 +177,9 @@ Downloaded 2026-12-19. `tools/nestest.sh` fetches the first two if missing and c
       rechecked and rebuilt by the bootstrap backend, 2026-12-19 (`results/phase0/recheck-cat.txt`).
 - [ ] Recheck the compiler itself (`verified`). Upstream gives 33 GB for the last step (41 GB with
       `KERNEL=both`), more than this machine's 23 GiB, so it was not attempted.
-- [ ] Recheck Rattletoads' own code. Only a program with a claim in `bootstrap/recheck/claims/` can be
-      rechecked; the core is a library, so this needs a `rattle_binary` and a claim of our own.
+- [x] Recheck Rattletoads' own code (2026-12-19): the replay verifier as a program, `harness/check`
+      (`nes_check`), with its claim in `harness/check/claim/`. `tools/recheck-check.sh` copies the
+      claim into upstream's `claims/` and runs `recheck.sh` on our caches: "nes_check-rechecked meets
+      claims/nes_check.antt", 9 min 1 s wall, 3.5 GB peak (`results/phase6/recheck-nes_check.txt`).
+      See "Rechecked verifier" below.
 - [ ] Measure how proof time grows with the size of a dispatch function.

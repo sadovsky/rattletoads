@@ -424,3 +424,26 @@
     Thwaite traces are byte-identical.
 - **Mutants:** 25 written (21 in `core/mutants-unofficial.txt`, 4 appended to `mutants-step.txt`).
   Not yet run: the worker tree is busy with the full rerun. They will be reported separately.
+
+## 2026-12-19 — Rechecking the replay verifier with AnTT alone
+
+- **Program:** the replay verifier, packaged as a program (`harness/check`, `nes_check`). It reads a
+  packed certificate on stdin and exits 0 only if `Replay.valid` holds for those bytes.
+  - Spec and claim in `harness/check/specs` and `claim/`; queue RC1, written before its build.
+  - Proved at build 13, after 12 failed builds (imports, `replicate` unfolding, reserved word `data`,
+    explicit implicits).
+- **Guarantee:** the claim record did not match the compiler's `main-guarantee` by `refl` (builds 14
+  and 15). Reading the contracts cache showed why: the compiler wraps the record in
+  `apart_from_reports` and sets `may_panic = true`. Build 16 proved.
+- **Recheck:** `tools/recheck-check.sh` ran upstream's `recheck.sh` on our caches. Result:
+  "nes_check-rechecked meets claims/nes_check.antt".
+  - Cost: 9 min 1 s wall, 941 s user CPU, peak RSS 3.5 GB (`cat`: 2:49, 3.9 GB).
+- **Testing the rechecked binary:** same verdicts as the Bazel build, about 17 times slower.
+  - Maze: exit 0 in 104 s (Bazel build 6 s).
+  - Maze one frame short: exit 1.
+  - Maze with the wrong value: exit 1.
+  - Truncated input: exit 2.
+  - Thwaite: exit 0 in 427 s (Bazel build 22 s); one frame short: exit 1.
+- **Trusted base:** the bootstrapped compiler and Bazel drop out of a `nes_check-rechecked` verdict.
+  AnTT, the logic, the x86/Linux model and the claim (with our unreviewed spec) stay. Details in
+  `docs/toolchain.md`.

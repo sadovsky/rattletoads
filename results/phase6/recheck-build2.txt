@@ -1,0 +1,154 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/check:nes_check (0 packages loaded, 0 targets configured).
+[4 / 8] Checking the theorem of //harness/check:nes_check; 1s linux-sandbox
+ERROR: /home/sadovsky/code/rattletoads/harness/check/BUILD.bazel:7:14: Checking the theorem of //harness/check:nes_check failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //harness/check:nes_check) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes_check --output bazel-out/k8-fastbuild/bin/harness/check/nes_check.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `main` has goals that proofs/ doesn't answer
+  --> harness/check/src/main.rt:17:1
+   |
+17 | fn main() -> u8
+   | ^
+      this-call : ThisCall
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      borrow-read : { new : List ℕ; }
+    goal read-requires, line 22 : io-read-io-requires-as-written { } no_events this-call 0 { old = replicate 65536 0; new = borrow-read.new; }
+    goal read-always, line 22 : AtEveryEvent (λ now. io-read-io-always-as-written { } no_events now this-call 0 { old = replicate 65536 0; new = borrow-read.new; }) (λ now. main-io-always-as-written { } no_events now this-call)
+      read : { result : result-Result-Value ℕ io-Errno-Value; io : Events; ensures : io-read-io-ensures-as-written { } no_events read.io (at_return this-call) 0 { old = replicate 65536 0; new = borrow-read.new; } read.result; range-variants : { Ok : (this-field-0 : ℕ) → (read.result ≡ result-Result-make-Ok ℕ io-Errno-Value this-field-0) → this-field-0 < (address_space target); .. }; }
+      ranges-returned-buffer : { buffer-length : length borrow-read.new ≡ 65536; buffer-items : EachItem ℕ (λ item. item < (2 ^ 8)) borrow-read.new; }
+      in-Err : { field-0 : io-Errno-Value; is : read.result ≡ result-Result-make-Err ℕ io-Errno-Value in-Err.field-0; }
+    goal returns-in-Err, line 24 : main-io-ensures-as-written { } no_events read.io (at_return this-call) 2
+      -- no longer known: in-Err
+      in-Ok : { field-0 : ℕ; is : read.result ≡ result-Result-make-Ok ℕ io-Errno-Value in-Ok.field-0; }
+      ranges-count : { count : in-Ok.field-0 < (address_space target); }
+      borrow-read-2 : { new : List ℕ; }
+    goal read-2-requires, line 27 : io-read-io-requires-as-written { } read.io this-call 0 { old = 0 ∷ []; new = borrow-read-2.new; }
+    goal read-2-always, line 27 : AtEveryEvent (λ now. io-read-io-always-as-written { } read.io now this-call 0 { old = 0 ∷ []; new = borrow-read-2.new; }) (λ now. main-io-always-as-written { } no_events now this-call)
+      read-2 : { result : result-Result-Value ℕ io-Errno-Value; io : Events; ensures : io-read-io-ensures-as-written { } read.io read-2.io (at_return this-call) 0 { old = 0 ∷ []; new = borrow-read-2.new; } read-2.result; range-variants; }
+      ranges-returned-probe : { probe-length : length borrow-read-2.new ≡ 1; probe-items : EachItem ℕ (λ item. item < (2 ^ 8)) borrow-read-2.new; }
+      not-in-Ok : { branch :
+      | inl way
+        in-Err-read : { field-0 : io-Errno-Value; is : read-2.result ≡ result-Result-make-Err ℕ io-Errno-Value in-Err-read.field-0; }
+      | inr way
+        in-Ok-read : { field-0 : ℕ; is : read-2.result ≡ result-Result-make-Ok ℕ io-Errno-Value in-Ok-read.field-0; }
+        ranges-value-field-0 : { value : in-Ok-read.field-0 < (address_space target); }
+        if-read-eq0 : { is : ¬ (in-Ok-read.field-0 ≡ 0); }
+      }
+    goal returns-else-read, line 29 : main-io-ensures-as-written { } no_events read-2.io (at_return this-call) 2
+      -- no longer known: not-in-Ok
+      in-Ok-read : { field-0 : ℕ; is : read-2.result ≡ result-Result-make-Ok ℕ io-Errno-Value in-Ok-read.field-0; }
+      ranges-value-field-0 : { value : in-Ok-read.field-0 < (address_space target); }
+      if-read-eq0 : { is : in-Ok-read.field-0 ≡ 0; }
+    goal split_at-data-requires, line 31 : ⟦middle ≤ length self.now⟧ where self = { now = borrow-read.new; }, middle = in-Ok.field-0
+      split_at-data : { result : TupleOf (cons (slice-RefSlice-Value ℕ) (cons (slice-RefSlice-Value ℕ) nil)); ensures : ⟦front : result.0.now ≡ take middle self.now; rest : result.1.now ≡ drop middle self.now⟧ where self = { now = borrow-read.new; }, middle = in-Ok.field-0, result = split_at-data.result; range-field-0-length : (2 * (length split_at-data.result.0.now)) < (address_space target); range-field-0-items : EachItem ℕ (λ item. item < (2 ^ 8)) split_at-data.result.0.now; range-field-1-length : (2 * (length split_at-data.result.1.now)) < (address_space target); range-field-1-items : EachItem ℕ (λ item. item < (2 ^ 8)) split_at-data.result.1.now; }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = split_at-data.result.0, result = len.result; }; range : len.result < (address_space target); }
+      if-len-lt11 : { is : len.result < 11; }
+    goal returns-then-len-lt11, line 33 : main-io-ensures-as-written { } no_events read-2.io (at_return this-call) 2
+      -- no longer known: if-len-lt11
+      if-len-lt11 : { is : 11 ≤ len.result; }
+    goal in_bounds-data, line 35 : 0 < (length split_at-data.result.0.now)
+      element-data : { value : ℕ; is : get_elem? split_at-data.result.0.now 0 ≡ Some element-data.value; }
+      ranges-data : { value : element-data.value < (2 ^ 8); }
+    goal cast-frames, line 35 : element-data.value < (2 ^ 64)
+    goal in_bounds-data-2, line 35 : 1 < (length split_at-data.result.0.now)
+      element-data-2 : { value : ℕ; is : get_elem? split_at-data.result.0.now 1 ≡ Some element-data-2.value; }
+      ranges-data-2 : { value : element-data-2.value < (2 ^ 8); }
+    goal cast-frames-2, line 35 : element-data-2.value < (2 ^ 64)
+    goal overflow_mul-frames, line 35 : (element-data-2.value * 256) < (2 ^ 64)
+    goal overflow_add-frames, line 35 : (element-data.value + (element-data-2.value * 256)) < (2 ^ 64)
+    goal in_bounds-data-3, line 35 : 2 < (length split_at-data.result.0.now)
+      element-data-3 : { value : ℕ; is : get_elem? split_at-data.result.0.now 2 ≡ Some element-data-3.value; }
+      ranges-data-3 : { value : element-data-3.value < (2 ^ 8); }
+    goal cast-frames-3, line 35 : element-data-3.value < (2 ^ 64)
+    goal overflow_mul-frames-2, line 35 : (element-data-3.value * 65536) < (2 ^ 64)
+    goal overflow_add-frames-2, line 35 : ((element-data.value + (element-data-2.value * 256)) + (element-data-3.value * 65536)) < (2 ^ 64)
+    goal in_bounds-data-4, line 35 : 3 < (length split_at-data.result.0.now)
+      element-data-4 : { value : ℕ; is : get_elem? split_at-data.result.0.now 3 ≡ Some element-data-4.value; }
+      ranges-data-4 : { value : element-data-4.value < (2 ^ 8); }
+    goal cast-frames-4, line 35 : element-data-4.value < (2 ^ 64)
+    goal overflow_mul-frames-3, line 35 : (element-data-4.value * 16777216) < (2 ^ 64)
+    goal overflow_add-frames-3, line 35 : (((element-data.value + (element-data-2.value * 256)) + (element-data-3.value * 65536)) + (element-data-4.value * 16777216)) < (2 ^ 64)
+      frames : { result : ℕ; is : frames.result ≡ ((element-data.value + (element-data-2.value * 256)) + (element-data-3.value * 65536)) + (element-data-4.value * 16777216); range : frames.result < (2 ^ 64); }
+    goal in_bounds-data-5, line 36 : 4 < (length split_at-data.result.0.now)
+      element-data-5 : { value : ℕ; is : get_elem? split_at-data.result.0.now 4 ≡ Some element-data-5.value; }
+      ranges-data-5 : { value : element-data-5.value < (2 ^ 8); }
+    goal cast-address, line 36 : element-data-5.value < (2 ^ 16)
+    goal in_bounds-data-6, line 36 : 5 < (length split_at-data.result.0.now)
+      element-data-6 : { value : ℕ; is : get_elem? split_at-data.result.0.now 5 ≡ Some element-data-6.value; }
+      ranges-data-6 : { value : element-data-6.value < (2 ^ 8); }
+    goal cast-address-2, line 36 : element-data-6.value < (2 ^ 16)
+    goal overflow_mul-address, line 36 : (element-data-6.value * 256) < (2 ^ 16)
+    goal overflow_add-address, line 36 : (element-data-5.value + (element-data-6.value * 256)) < (2 ^ 16)
+      address : { result : ℕ; is : address.result ≡ element-data-5.value + (element-data-6.value * 256); range : address.result < (2 ^ 16); }
+    goal in_bounds-data-7, line 37 : 6 < (length split_at-data.result.0.now)
+      element-data-7 : { value : ℕ; is : get_elem? split_at-data.result.0.now 6 ≡ Some element-data-7.value; }
+      ranges-value : { value : element-data-7.value < (2 ^ 8); }
+    goal in_bounds-data-8, line 38 : 7 < (length split_at-data.result.0.now)
+      element-data-8 : { value : ℕ; is : get_elem? split_at-data.result.0.now 7 ≡ Some element-data-8.value; }
+      ranges-data-7 : { value : element-data-8.value < (2 ^ 8); }
+    goal cast-t, line 38 : element-data-8.value < (address_space target)
+    goal in_bounds-data-9, line 38 : 8 < (length split_at-data.result.0.now)
+      element-data-9 : { value : ℕ; is : get_elem? split_at-data.result.0.now 8 ≡ Some element-data-9.value; }
+      ranges-data-8 : { value : element-data-9.value < (2 ^ 8); }
+    goal cast-t-2, line 38 : element-data-9.value < (address_space target)
+    goal overflow_mul-t, line 38 : (element-data-9.value * 256) < (address_space target)
+    goal overflow_add-t, line 38 : (element-data-8.value + (element-data-9.value * 256)) < (address_space target)
+    goal in_bounds-data-10, line 38 : 9 < (length split_at-data.result.0.now)
+      element-data-10 : { value : ℕ; is : get_elem? split_at-data.result.0.now 9 ≡ Some element-data-10.value; }
+      ranges-data-9 : { value : element-data-10.value < (2 ^ 8); }
+    goal cast-t-3, line 38 : element-data-10.value < (address_space target)
+    goal overflow_mul-t-2, line 38 : (element-data-10.value * 65536) < (address_space target)
+    goal overflow_add-t-2, line 38 : ((element-data-8.value + (element-data-9.value * 256)) + (element-data-10.value * 65536)) < (address_space target)
+    goal in_bounds-data-11, line 38 : 10 < (length split_at-data.result.0.now)
+      element-data-11 : { value : ℕ; is : get_elem? split_at-data.result.0.now 10 ≡ Some element-data-11.value; }
+      ranges-data-10 : { value : element-data-11.value < (2 ^ 8); }
+    goal cast-t-4, line 38 : element-data-11.value < (address_space target)
+    goal overflow_mul-t-3, line 38 : (element-data-11.value * 16777216) < (address_space target)
+    goal overflow_add-t-3, line 38 : (((element-data-8.value + (element-data-9.value * 256)) + (element-data-10.value * 65536)) + (element-data-11.value * 16777216)) < (address_space target)
+      t : { result : ℕ; is : t.result ≡ ((element-data-8.value + (element-data-9.value * 256)) + (element-data-10.value * 65536)) + (element-data-11.value * 16777216); range : t.result < (address_space target); }
+    goal split_at-rest-requires, line 39 : ⟦middle ≤ length self.now⟧ where self = split_at-data.result.0, middle = 11
+      split_at-rest : { result : TupleOf (cons (slice-RefSlice-Value ℕ) (cons (slice-RefSlice-Value ℕ) nil)); ensures : ⟦front : result.0.now ≡ take middle self.now; rest : result.1.now ≡ drop middle self.now⟧ where self = split_at-data.result.0, middle = 11, result = split_at-rest.result; range-field-0-length; range-field-0-items; range-field-1-length; range-field-1-items; }
+      len-2 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = split_at-rest.result.1, result = len-2.result; }; range : len-2.result < (address_space target); }
+      if-t-len : { is : len-2.result < t.result; }
+    goal returns-then-t-len, line 41 : main-io-ensures-as-written { } no_events read-2.io (at_return this-call) 2
+      -- no longer known: if-t-len
+      if-t-len : { is : t.result ≤ len-2.result; }
+    goal split_at-trace-requires, line 43 : ⟦middle ≤ length self.now⟧ where self = split_at-rest.result.1, middle = t.result
+      split_at-trace : { result : TupleOf (cons (slice-RefSlice-Value ℕ) (cons (slice-RefSlice-Value ℕ) nil)); ensures : ⟦front : result.0.now ≡ take middle self.now; rest : result.1.now ≡ drop middle self.now⟧ where self = split_at-rest.result.1, middle = t.result, result = split_at-trace.result; range-field-0-length; range-field-0-items; range-field-1-length; range-field-1-items; }
+      to_vec : { result : vec-Vec-Value ℕ alloc-Global-Value; ensures : { value : ⟦to_vec_gives self result⟧ where self = split_at-trace.result.1, result = to_vec.result; }; range-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) to_vec.result; }
+      to_vec-2 : { result : vec-Vec-Value ℕ alloc-Global-Value; ensures : { value : ⟦to_vec_gives self result⟧ where self = split_at-trace.result.0, result = to_vec-2.result; }; range-facts; }
+      verify : { result : Bool; ensures : { value : ⟦result ≡ true → replay.valid rom trace.now n address value ≡ true⟧ where rom = to_vec.result, trace = { now = to_vec-2.result; }, n = frames.result, address = address.result, value = element-data-7.value, result = verify.result; }; }
+      drop-value : ⟦dropped self⟧ where self = to_vec-2.result
+      if-verify : { value : ℕ; branch :
+      | inl way
+        if-verify : { is : verify.result ≡ true; }
+        value-is : if-verify.value ≡ 0
+      | inr way
+        if-verify : { is : verify.result ≡ false; }
+        value-is : if-verify.value ≡ 1
+      }
+      ranges-if-verify : { value : if-verify.value < (2 ^ 8); }
+    goal returns, line 44 : main-io-ensures-as-written { } no_events read-2.io (at_return this-call) if-verify.value
+    to have the default tactic try every goal, put this line in proofs/Lib.antt:
+      pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+    or answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes_check.crate.needs use main-read-requires-goal
+      pub main-read-requires {𝓁} : main-read-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-read-requires known = grind_qf
+
+found 1 error
+Target //harness/check:nes_check failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 8.446s, Critical Path: 7.24s
+INFO: 3 processes: 2 action cache hit, 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

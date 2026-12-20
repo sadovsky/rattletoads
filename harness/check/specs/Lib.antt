@@ -1,0 +1,53 @@
+-- What `nes_check` claims of its system calls. AWAITING HUMAN REVIEW (docs/review-queue.md, RC1).
+--
+-- Input (standard input, file 0), little-endian: bytes 0-3 the frame count, 4-5 the RAM address, 6 the
+-- value, 7-10 the trace length t, then t trace bytes, then the iNES image (the rest).
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌
+pub from Rattle.std.specs.System.Io use Own, all_calls
+from Rattle.std.specs.System.Io use Exchange, bytes_in, is_transfer
+from Rattle.hardware.specs.Replay use valid
+from RattleIntegers.Integer use pos
+from RattleLanguage.Options use all
+from native.List use drop, get_or, take
+from std.Bool use Bool, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ◌≡◌
+
+-- Every call so far was a read of standard input.
+abbrev pub Reading : List Exchange → Type 0
+Reading calls = all (is_transfer "read" 0) calls ≡ true
+
+abbrev pub byte : List ℕ → ℕ → ℕ
+byte bytes i = get_or bytes i 0
+
+abbrev pub frames_of : List ℕ → ℕ
+frames_of bytes = byte bytes 0 + 256 * byte bytes 1 + 65536 * byte bytes 2 + 16777216 * byte bytes 3
+
+abbrev pub address_of : List ℕ → ℕ
+address_of bytes = byte bytes 4 + 256 * byte bytes 5
+
+abbrev pub value_of : List ℕ → ℕ
+value_of bytes = byte bytes 6
+
+abbrev pub length_of : List ℕ → ℕ
+length_of bytes = byte bytes 7 + 256 * byte bytes 8 + 65536 * byte bytes 9 + 16777216 * byte bytes 10
+
+abbrev pub trace_of : List ℕ → List ℕ
+trace_of bytes = take (length_of bytes) (drop 11 bytes)
+
+abbrev pub rom_of : List ℕ → List ℕ
+rom_of bytes = drop (11 + length_of bytes) bytes
+
+-- The bytes are a certificate that the spec's `valid` accepts.
+abbrev pub Accepted : List ℕ → Type 0
+Accepted bytes = valid (rom_of bytes) (trace_of bytes) (frames_of bytes) (address_of bytes) (value_of bytes) ≡ true
+
+-- The last call was a read of standard input that gave 0: the input had ended.
+abbrev pub Ended : List Exchange → Type 0
+Ended calls = (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls)
+  × (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0)
+
+-- Exit status 0: the input had ended, and all of it is an accepted certificate.
+abbrev pub Exits : ℕ → List Exchange → Type 0
+Exits status calls = (status ≡ 0) → Ended calls × Accepted (bytes_in 0 calls)

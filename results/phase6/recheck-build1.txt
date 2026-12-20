@@ -1,0 +1,48 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/check:nes_check (1 packages loaded, 0 targets configured)
+Analyzing: target //harness/check:nes_check (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/check:nes_check (1 packages loaded, 4 targets configured).
+[42 / 52] [Prepa] Checking the theorem of //harness/check:nes_check
+[46 / 52] Checking the theorem of //harness/check:nes_check; 1s linux-sandbox
+ERROR: /home/sadovsky/code/rattletoads/harness/check/BUILD.bazel:7:14: Checking the theorem of //harness/check:nes_check failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //harness/check:nes_check) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes_check --output bazel-out/k8-fastbuild/bin/harness/check/nes_check.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `+` is not in scope; it is a name part of the operator `◌+◌`, which module `Prim.Native.Nat` has but no `use` line brings in: add `from Prim.Native.Nat use ◌+◌`
+  --> harness/check/specs/Lib.antt:25:32
+   |
+25 | frames_of bytes = byte bytes 0 + 256 * byte bytes 1 + 65536 * byte bytes 2 + 16777216 * byte bytes 3
+   |                                ^
+
+error: `*` is not in scope; it is a name part of the operator `◌*◌`, which module `Prim.Native.Nat` has but no `use` line brings in: add `from Prim.Native.Nat use ◌*◌`
+  --> harness/check/specs/Lib.antt:25:38
+   |
+25 | frames_of bytes = byte bytes 0 + 256 * byte bytes 1 + 65536 * byte bytes 2 + 16777216 * byte bytes 3
+   |                                      ^
+
+error: `+` is not in scope; it is a name part of the operator `◌+◌`, which module `Prim.Native.Nat` has but no `use` line brings in: add `from Prim.Native.Nat use ◌+◌`
+  --> harness/check/specs/Lib.antt:28:33
+   |
+28 | address_of bytes = byte bytes 4 + 256 * byte bytes 5
+   |                                 ^
+
+error: `+` is not in scope; it is a name part of the operator `◌+◌`, which module `Prim.Native.Nat` has but no `use` line brings in: add `from Prim.Native.Nat use ◌+◌`
+  --> harness/check/specs/Lib.antt:34:32
+   |
+34 | length_of bytes = byte bytes 7 + 256 * byte bytes 8 + 65536 * byte bytes 9 + 16777216 * byte bytes 10
+   |                                ^
+
+error: `+` is not in scope; it is a name part of the operator `◌+◌`, which module `Prim.Native.Nat` has but no `use` line brings in: add `from Prim.Native.Nat use ◌+◌`
+  --> harness/check/specs/Lib.antt:40:25
+   |
+40 | rom_of bytes = drop (11 + length_of bytes) bytes
+   |                         ^
+
+found 5 errors
+Target //harness/check:nes_check failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 6.094s, Critical Path: 3.97s
+INFO: 7 processes: 40 action cache hit, 5 internal, 2 linux-sandbox.
+ERROR: Build did NOT complete successfully

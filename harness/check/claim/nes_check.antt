@@ -1,0 +1,21 @@
+-- What harness/check (`nes_check`) claims, for upstream's bootstrap/recheck/recheck.sh. Copied into
+-- third_party/rattle/rattle/bootstrap/recheck/claims/ by tools/recheck-check.sh. The same record as
+-- harness/check/proofs/Guarantee.antt `its_claim`.
+
+from Rattle.nes_check.specs use Exits, Reading
+from Rattle.std.specs.Lemmas.Claims use AlwaysOfCalls, EndsOfCalls
+from RattleGenerated.Logic.Special use Both
+from RattleGuarantees.Guarantee use Claim, apart_from_reports
+from RattleLinuxInputs.Inputs use Inputs
+from std.Bool use false, true
+from std.Option use none
+
+abbrev pub claim : Inputs → Claim {0, 0}
+claim _ = apart_from_reports {0, 0} (record {
+  always = AlwaysOfCalls Reading;
+  ensures = EndsOfCalls Reading λ status calls. Both {0, _, _} (Unit {0}) (Exits status calls);
+  may_panic = true;
+  total = none;
+  detaches = true;
+  limit = none;
+})

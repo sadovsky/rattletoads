@@ -1,0 +1,23 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/check:nes_check (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //harness/check:nes_check; 1s linux-sandbox
+ERROR: /home/sadovsky/code/rattletoads/harness/check/BUILD.bazel:7:14: Checking the theorem of //harness/check:nes_check failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //harness/check:nes_check) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes_check --output bazel-out/k8-fastbuild/bin/harness/check/nes_check.theorem --threads 12 --logic-hashes ... (remaining 117 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `+` is not in scope; it is a name part of the operator `◌+◌`, which module `RattleGenerated.Prelude` has but no `use` line brings in: add `from RattleGenerated.Prelude use ◌+◌`
+   --> harness/check/proofs/Lib.antt:196:47
+    |
+196 |   let rom_eq : known.to_vec.result ≡ drop (11 + known.t.result) bs =
+    |                                               ^
+
+found 1 error
+Target //harness/check:nes_check failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 9.235s, Critical Path: 7.84s
+INFO: 3 processes: 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

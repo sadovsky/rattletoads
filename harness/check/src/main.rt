@@ -1,0 +1,45 @@
+//! `nes_check < CERT.bin` asks the proved verifier `verify` (core/src/replay.rt, spec `Replay.valid`)
+//! about a certificate given on standard input, little-endian: frames (4 bytes), RAM address (2),
+//! value (1), trace length t (4), t trace bytes, then the iNES image. It exits 0 only if the input has
+//! ended and `verify` accepts it; 1 if `verify` rejects it; 2 if the input is malformed, too big
+//! (over 65,535 bytes) or not a regular file read in one go. It prints nothing.
+//!
+//! Unlike `nes_replay`, this program is proved as a whole, with a claim (specs/Lib.antt `Exits`), so
+//! the compiled binary can be rechecked with AnTT alone (tools/recheck-program.sh).
+
+#![targets("x86_64-linux")]
+
+use nes::verify;
+use std::io;
+
+const INPUT: u32 = 0;
+
+fn main() -> u8
+    always io { specs.Own specs.Reading io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    let mut buffer = [0u8; 65536];
+    let count = match io::read(INPUT, &mut buffer) {
+        Ok(count) => count,
+        Err(_) => return 2,
+    };
+    let mut probe = [0u8; 1];
+    match io::read(INPUT, &mut probe) {
+        Ok(0) => {}
+        _ => return 2,
+    }
+    let data = buffer.split_at(count).0;
+    if data.len() < 11 {
+        return 2;
+    }
+    let frames = (data[0] as u64) + (data[1] as u64) * 256 + (data[2] as u64) * 65536 + (data[3] as u64) * 16777216;
+    let address = (data[4] as u16) + (data[5] as u16) * 256;
+    let value = data[6];
+    let t = (data[7] as usize) + (data[8] as usize) * 256 + (data[9] as usize) * 65536 + (data[10] as usize) * 16777216;
+    let rest = data.split_at(11).1;
+    if t > rest.len() {
+        return 2;
+    }
+    let (trace, rom) = rest.split_at(t);
+    if verify(rom.to_vec(), &trace.to_vec(), frames, address, value) { 0 } else { 1 }
+}

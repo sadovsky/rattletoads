@@ -1,0 +1,17 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/check:nes_check (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //harness/check:nes_check; 0s linux-sandbox
+[3 / 6] [Prepa] Checking the verdict of //harness/check:nes_check
+[3 / 6] Checking the verdict of //harness/check:nes_check; 1s linux-sandbox
+[4 / 6] [Prepa] RattlePublish harness/check/nes_check
+INFO: Found 1 target...
+Target //harness/check:nes_check up-to-date:
+  bazel-bin/harness/check/nes_check
+INFO: Elapsed time: 14.350s, Critical Path: 12.15s
+INFO: 6 processes: 2 internal, 4 linux-sandbox.
+INFO: Build completed successfully, 6 total actions

@@ -1,0 +1,14 @@
+# nes_check-rechecked (bootstrap backend, rechecked with AnTT alone) on packed inputs, 2026-12-20T00:01:17Z
+# input: frames u32 LE, address u16 LE, value u8, trace length u32 LE, trace, iNES image
+maze.bin exit 0 104.36 s 1296 KB
+maze-1215.bin exit 1 Command exited with non-zero status 1
+101.05 s 1296 KB
+maze-v2.bin exit 1 Command exited with non-zero status 1
+89.03 s 1324 KB
+short.bin exit 2 Command exited with non-zero status 2
+0.00 s 400 KB
+thwaite.bin exit 0 426.75 s 1296 KB
+thwaite-3427.bin exit 1 Command exited with non-zero status 1
+428.17 s 1296 KB
+pipe exit 0
+# Bazel-built nes_check on the same inputs (build 13, earlier): maze 0 in 6.12 s, thwaite 0 in 21.74 s, maze-1215 1, thwaite-3427 1, maze-v2 1, short 2
