@@ -26,7 +26,8 @@
 > them now have certificates: Shockwave (unmodified movie), Dudes With Attitude, Fun House (67,333
 > frames) and Commando (both controllers). A fifth, Hollywood Squares, needs the emulator's power-on
 > RAM and is certified from a stated RAM image (RP10). MMC1 and MMC3 (with its scanline IRQ) followed:
-> five more certificates, for Predator, Palamedes, Barbie, Rocky and Bullwinkle and Wacky Races. Glitch
+> six more certificates, for Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races and The
+> Last Ninja. Glitch
 > detection has its first certificate: a planted out-of-range room index in an MIT homebrew,
 > `homebrew/warp/`. Proof of glitch absence for its fixed build is still open. So the tagline is still
 > the goal, not the current state.

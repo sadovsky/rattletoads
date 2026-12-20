@@ -108,7 +108,7 @@ the split.
 | Rocky and Bullwinkle (debug) | 4 | 1,712 | quickerNES | yes | boot +1 | end / none | end / none | S | `games/rocky-bullwinkle/` (pads 1 and 2) |
 | Wacky Races (debug) | 4 | 5,427 | quickerNES | | boot +1 | end / none | end / none | S | `games/wacky-races/` |
 | The Terminator (debug) | 4 | 3,315 | quickerNES | yes | boot +1 | end / none | end / none | S | eligible, no goal byte chosen yet |
-| The Last Ninja (password) | 4 | 1,994 | quickerNES | | none | end / none | end / none | S | eligible, no goal byte chosen yet |
+| The Last Ninja (password) | 4 | 1,994 | quickerNES | | none | end / none | end / none | S | `games/last-ninja/` (inputs unmodified) |
 | Whomp 'Em (debug) | 4 | 2,577 | quickerNES | yes | +2 at 4 | end / none | 1,270 / none | S, edit not yet explained | |
 | Zombie Nation (debug) | 4 | 572 | QuickNes | | boot +1 | end / none | end / none | not meaningful: the movie presses the console Reset 25 times, and replays (ours and the survey's cores) don't model Reset | |
 | The Jungle Book (debug) | 4 | 1,139 | quickerNES | | boot +1 | end / none | end / none | not meaningful: one console Reset | |
@@ -131,8 +131,8 @@ Summary.
   - 5 MMC3: Rocky and Bullwinkle, Wacky Races, Terminator, Last Ninja, Whomp 'Em.
   - The scanline IRQ is exercised: Rocky and Bullwinkle, Wacky Races and Terminator are MMC3 games
     with status bars.
-- **Certified: Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races.**
-  - Shingen, Motor City Patrol, Terminator and Last Ninja are eligible. They wait only for a RAM byte
+- **Certified: Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races, Last Ninja.**
+  - Shingen, Motor City Patrol and Terminator are eligible. They wait only for a RAM byte
     whose meaning is checked in the game's notes.
   - Zombie Nation and The Jungle Book can't be judged: they press the console Reset, which no replay
     here models.
@@ -229,8 +229,8 @@ certificate VALID, because the game does not read the pad during those boot fram
 deletes no input the run needs. With these, seven certificates exist: Maze, Thwaite, Dash Galaxy and
 these four.
 
-With MMC1 and MMC3, five more were made: Predator, Palamedes and Barbie (MMC1), and Rocky and
-Bullwinkle and Wacky Races (MMC3). Each has its tamper checks in `results/phase6/certs/`.
+With MMC1 and MMC3, six more were made: Predator, Palamedes and Barbie (MMC1), and Rocky and
+Bullwinkle, Wacky Races and The Last Ninja (MMC3). Each has its tamper checks in `results/phase6/certs/`.
 - All variants are INVALID except one expected case. Clearing Rocky and Bullwinkle's single pad-1
   press at frame 1,361 leaves it VALID, because the run doesn't need that press.
 - The "bad mapper" variant now uses mapper 5. Mapper 1 is accepted since R8.
