@@ -10,3 +10,9 @@ ours_vs_mesen: equal 259 of 2527, last equal 276, split 2362
 retimed_vs_ref: equal 1 of 2527, last equal 3, split 249
 edits 0: 
 native_vs_zero: equal 2527 of 2527, last equal 2529
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes: endshot little-ninja-brothers-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot little-ninja-brothers-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 1662 max 2168 at the last frame 2040
+end mesen vs quicknes: endshot little-ninja-brothers-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0

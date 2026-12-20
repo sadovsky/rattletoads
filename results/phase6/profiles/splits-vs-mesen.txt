@@ -1,0 +1,37 @@
+# RAM outside the stack page against Mesen2 (libretro, original inputs), frame k vs frame k; split = first of 30 differing frames in a row
+# <game>: our model at survey time (before SC1 and SC2; survey/<game>-ours.ram). exp3-: SC2+SC3; rp12-: SC2+SC3+RP12; sc4-: SC2+SC3+RP12+SC4.
+# The exp3/rp12/sc4 RAM files are the previous agent's scratch runs (~/big/rattletoads/*.ram); their configuration is as recorded in queue entries SC3, RP12, SC4, not rerun by the current agent.
+# Measured with split.py here, 2026-12-20.
+godzilla: frames 24078 equal 1925 last_equal 2024 split30 2025
+kid-niki: frames 35241 equal 464 last_equal 554 split30 555
+robin-hood: frames 81379 equal 1762 last_equal 1764 split30 1765
+superman-anypercent: frames 74658 equal 9917 last_equal 14693 split30 1974
+punisher: frames 5901 equal 248 last_equal 247 split30 248
+little-ninja-brothers: frames 2530 equal 262 last_equal 276 split30 277
+gi-joe-2: frames 9076 equal 163 last_equal 209 split30 210
+vice-project-doom: frames 139 equal 10 last_equal 9 split30 10
+addams-family: frames 32687 equal 272 last_equal 425 split30 346
+flintstones-2: frames 498 equal 182 last_equal 215 split30 216
+exp3-gi-joe-2: frames 9076 equal 8238 last_equal 9074 split30 None
+exp3-godzilla: frames 24078 equal 4091 last_equal 4110 split30 4111
+exp3-kid-niki: frames 35241 equal 5043 last_equal 5319 split30 5320
+exp3-little-ninja-brothers: frames 2530 equal 2530 last_equal 2529 split30 None
+exp3-punisher: frames 5901 equal 5901 last_equal 5900 split30 None
+exp3-robin-hood: frames 81379 equal 17415 last_equal 17503 split30 17504
+exp3-superman-anypercent: frames 74658 equal 73123 last_equal 74657 split30 None
+exp3-vice-project-doom: frames 139 equal 139 last_equal 138 split30 None
+rp12-addams-family: frames 32687 equal 579 last_equal 7528 split30 624
+rp12-flintstones-2: frames 498 equal 207 last_equal 215 split30 216
+rp12-gi-joe-2: frames 9076 equal 8238 last_equal 9074 split30 None
+rp12-godzilla: frames 24078 equal 24039 last_equal 24077 split30 None
+rp12-kid-niki: frames 35241 equal 5043 last_equal 5319 split30 5320
+rp12-little-ninja-brothers: frames 2530 equal 2530 last_equal 2529 split30 None
+rp12-punisher: frames 5901 equal 5901 last_equal 5900 split30 None
+rp12-robin-hood: frames 81379 equal 81020 last_equal 81378 split30 None
+rp12-superman-anypercent: frames 74658 equal 73123 last_equal 74657 split30 None
+rp12-vice-project-doom: frames 139 equal 139 last_equal 138 split30 None
+sc4-addams-family: frames 32687 equal 579 last_equal 7528 split30 624
+sc4-flintstones-2: frames 498 equal 207 last_equal 215 split30 216
+sc4-godzilla: frames 24078 equal 24039 last_equal 24077 split30 None
+sc4-kid-niki: frames 35241 equal 35098 last_equal 35240 split30 None
+sc4-robin-hood: frames 81379 equal 81020 last_equal 81378 split30 None

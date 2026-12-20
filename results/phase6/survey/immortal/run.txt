@@ -11,3 +11,9 @@ ours_vs_mesen: equal 50 of 5788, last equal 195, split 200
 retimed_vs_ref: equal 196 of 5788, last equal 541, split None
 edits 1: 0+1
 native_vs_zero: equal 5788 of 5788, last equal 5790
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 9719 max 9899 at the last frame 9899
+end ours-retimed vs quicknes: endshot immortal-native.npy: last 30 frames, differing pixels min 0 max 38 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot immortal-zero.npy: last 30 frames, differing pixels min 0 max 38 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 7494 max 7504 at the last frame 7494
+end mesen vs quicknes: endshot immortal-native.npy: last 30 frames, differing pixels min 9719 max 9899 at the last frame 9899

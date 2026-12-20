@@ -1,0 +1,32 @@
+diff --git a/core/src/timing.rt b/core/src/timing.rt
+index 347afd2..4b728f2 100644
+--- a/core/src/timing.rt
++++ b/core/src/timing.rt
+@@ -65,8 +65,10 @@ fn status_after(ppu: &Ppu) -> u8
+ {
+     let status = if ppu.scanline == 241 && ppu.dot == 1 && !ppu.suppress {
+         ppu.status % 128 + 128
++    } else if ppu.scanline == 261 && ppu.dot == 0 {
++        ppu.status / 128 * 128 + ppu.status % 32
+     } else if ppu.scanline == 261 && ppu.dot == 1 {
+-        ppu.status % 32
++        ppu.status % 128
+     } else {
+         ppu.status
+     };
+diff --git a/spec/specs/Timing.antt b/spec/specs/Timing.antt
+index c325c7f..38e3a08 100644
+--- a/spec/specs/Timing.antt
++++ b/spec/specs/Timing.antt
+@@ -59,8 +59,9 @@ rendering ppu = not (eqb (ppu.mask / 8 % 4) 0)
+ abbrev pub status_base : Ppu → ℕ
+ status_base ppu =
+   cond (eqb ppu.scanline 241 && eqb ppu.dot 1 && not ppu.suppress) (ppu.status % 128 + 128)
+-  (cond (eqb ppu.scanline 261 && eqb ppu.dot 1) (ppu.status % 32)
+-  ppu.status)
++  (cond (eqb ppu.scanline 261 && eqb ppu.dot 0) (ppu.status / 128 * 128 + ppu.status % 32)
++  (cond (eqb ppu.scanline 261 && eqb ppu.dot 1) (ppu.status % 128)
++  ppu.status))
+ 
+ abbrev pub with_hit : Ppu → ℕ → ℕ
+ with_hit ppu st = cond (ltb ppu.scanline 240 && ltb 0 ppu.hit_dot && eqb ppu.dot ppu.hit_dot)

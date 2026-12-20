@@ -10,3 +10,9 @@ ours_vs_mesen: equal 160 of 9073, last equal 209, split 6770
 retimed_vs_ref: equal 0 of 9073, last equal None, split 814
 edits 0: 
 native_vs_zero: equal 9073 of 9073, last equal 9075
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 26528 max 39085 at the last frame 26659
+end ours-retimed vs quicknes: endshot gi-joe-2-native.npy: last 30 frames, differing pixels min 26528 max 39085 at the last frame 26659
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot gi-joe-2-zero.npy: last 30 frames, differing pixels min 26528 max 39085 at the last frame 26659
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot gi-joe-2-native.npy: last 30 frames, differing pixels min 26528 max 39085 at the last frame 26659

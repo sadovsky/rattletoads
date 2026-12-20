@@ -15,3 +15,9 @@ ours_vs_mesen: equal 245 of 5898, last equal 247, split 261
 retimed_vs_ref: equal 600 of 5898, last equal 615, split 1655
 edits 6: 0+2 173-1 225-1 356+1 500-1 558+1
 native_vs_zero: equal 5898 of 5898, last equal 5900
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 2181 max 2181 at the last frame 2181
+end ours-retimed vs quicknes: endshot punisher-native.npy: last 30 frames, differing pixels min 2181 max 2181 at the last frame 2181
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot punisher-zero.npy: last 30 frames, differing pixels min 2181 max 2181 at the last frame 2181
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot punisher-native.npy: last 30 frames, differing pixels min 2181 max 2181 at the last frame 2181

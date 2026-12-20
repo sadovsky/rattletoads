@@ -10,3 +10,9 @@ ours_vs_mesen: equal 179 of 495, last equal 215, split None
 retimed_vs_ref: equal 146 of 495, last equal 151, split None
 edits 0: 
 native_vs_zero: equal 495 of 495, last equal 497
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes: endshot flintstones-2-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot flintstones-2-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot flintstones-2-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0

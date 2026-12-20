@@ -10,3 +10,9 @@ ours_vs_mesen: equal 7 of 136, last equal 9, split None
 retimed_vs_ref: equal 0 of 136, last equal None, split 7
 edits 0: 
 native_vs_zero: equal 136 of 136, last equal 138
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 6104 max 6327 at the last frame 6327
+end ours-retimed vs quicknes: endshot vice-project-doom-native.npy: last 30 frames, differing pixels min 6104 max 6327 at the last frame 6327
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot vice-project-doom-zero.npy: last 30 frames, differing pixels min 6104 max 6327 at the last frame 6327
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot vice-project-doom-native.npy: last 30 frames, differing pixels min 6104 max 6327 at the last frame 6327

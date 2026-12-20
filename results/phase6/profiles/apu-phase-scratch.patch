@@ -1,0 +1,39 @@
+diff --git a/core/src/replay.rt b/core/src/replay.rt
+index a2c3c03..3fa47d7 100644
+--- a/core/src/replay.rt
++++ b/core/src/replay.rt
+@@ -171,7 +171,7 @@ pub fn boot_with(cart: Cartridge, ram: [u8; 2048], alt: bool) -> (Cpu, Memory)
+ {
+     let bus = Bus {
+         ram, prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
+-        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dma_alt: alt,
++        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: alt, dma_alt: alt,
+     };
+     power_on(Memory::Nes(bus))
+ }
+diff --git a/harness/blargg/src/main.rt b/harness/blargg/src/main.rt
+index 8977cc2..f4f889c 100644
+--- a/harness/blargg/src/main.rt
++++ b/harness/blargg/src/main.rt
+@@ -55,7 +55,7 @@ fn main() -> ExitCode {
+     };
+     let bus = Bus {
+         ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
+-        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dma_alt: false,
++        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: true, dma_alt: true,
+     };
+     let (mut cpu, mut memory) = power_on(Memory::Nes(bus));
+     let mut total: u64 = 0;
+diff --git a/spec/specs/Replay.antt b/spec/specs/Replay.antt
+index 064c0d5..9d7ca20 100644
+--- a/spec/specs/Replay.antt
++++ b/spec/specs/Replay.antt
+@@ -127,7 +127,7 @@ valid_ram ram rom trace n address value = checked_ram ram (parse rom) trace n ad
+ -- RP11: the same with the OAM DMA alignment stated too (`alt`: QuickNES's parity, Timing.antt
+ -- `dma_cycles`); with alt false it is `valid_ram`.
+ abbrev pub bus_start_with : List ℕ → Bool → Cartridge → Bus
+-bus_start_with ram alt cart = record (bus_start cart) { ram = ram; dma_alt = alt }
++bus_start_with ram alt cart = record (bus_start cart) { ram = ram; dma_alt = alt; apu_odd = alt }
+ 
+ abbrev pub boot_with : List ℕ → Bool → Cartridge → Machine
+ boot_with ram alt cart = power_on (nes (bus_start_with ram alt cart))
