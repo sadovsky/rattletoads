@@ -1,0 +1,18 @@
+# destination-earthstar: 2026-12-20T05:45:55Z
+rom destination-earthstar.nes sha256 21c81dcad4b4d9339042fcc6998cef5216f611dbfc84dda1e9b358e265d5d7bc size 65552
+movie /home/sadovsky/code/rob-data/sources/tas/destination-earthstar/run/destination-earthstar-debug.bk2
+movie: frames 6213 core quickerNES p2_frames 30 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 6333 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+in sync up to reference frame 6333 with 1 edits
+wrote fixtures/tas/destination-earthstar/retimed.pads (6214 frames) and fixtures/tas/destination-earthstar/retimed.map
+ours_vs_mesen: equal 5387 of 6330, last equal 5404, split 5432
+retimed_vs_ref: equal 6281 of 6330, last equal 6332, split None
+edits 1: 0+1
+native_vs_zero: equal 6330 of 6330, last equal 6332
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 5911 max 6159 at the last frame 5911
+end ours-retimed vs quicknes: endshot destination-earthstar-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot destination-earthstar-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 35 max 46 at the last frame 46
+end mesen vs quicknes: endshot destination-earthstar-native.npy: last 30 frames, differing pixels min 5911 max 6159 at the last frame 5911

@@ -1,0 +1,12 @@
+# Replay certificate (spec/specs/Replay.antt, valid): Shockwave (NES, mapper 11), the user's debug-code
+# TAS (level-51 code; 160 frames, BizHawk QuickNes), unmodified: retimed.map has no edits. The main
+# loop runs the ending when Level ($00B6) reaches 51 ($33); it does so at frame 160 (docs/tas-survey.md).
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/shockwave/shockwave.cert
+rom ../../fixtures/tas/shockwave/game.nes
+sha256 f888092d1ca098d5b21fc95574652272383639fb91d7ab682177bc0700fe1d64
+pads retimed.pads
+pads_sha256 97f06fb2d0aa51be43fac9dcf67bec8a23daab940fb6958493e001f327853a24
+frames 160
+address 00B6
+value 33

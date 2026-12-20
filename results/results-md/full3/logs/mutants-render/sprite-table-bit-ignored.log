@@ -1,0 +1,91 @@
+INFO: Invocation ID: 48500f62-74c4-41bf-8d1d-9fd74b6de949
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-sprite_pixel` has goals that its tactic doesn't prove
+  --> core/src/render.rt:87:1
+   |
+87 | fn sprite_pixel(ppu: &Ppu, image: &Cartridge, i: u16, s: u16, x: u16) -> u16
+   | ^
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; i : ℕ; s : ℕ; x : ℕ; }
+      requires : ⟦i < 64 × render.in_range ppu.now i s ≡ true⟧ where ppu = args.ppu, i = args.i, s = args.s
+      ranges : { i : args.i < (2 ^ 16); s : args.s < (2 ^ 16); x : args.x < (2 ^ 16); }
+      oam_byte-sx : { result : ℕ; ensures : { value : ⟦result ≡ render.oam_byte ppu.now i k × result < 256⟧ where ppu = args.ppu, i = args.i, k = 3, result = oam_byte-sx.result; }; range : oam_byte-sx.result < (2 ^ 16); }
+      if-x-sx : { is : oam_byte-sx.result ≤ args.x; }
+      -- no longer known: if-x-sx
+      after-if-x-sx-2 : { branch :
+      | inl way
+        if-x-sx : { is : args.x < oam_byte-sx.result; }
+      | inr way
+        if-x-sx : { is : oam_byte-sx.result ≤ args.x; }
+        if-not-x-sx : { is : (oam_byte-sx.result + 8) ≤ args.x; }
+      }
+      -- no longer known: after-if-x-sx-2
+      if-x-sx : { is : oam_byte-sx.result ≤ args.x; }
+      if-not-x-sx : { is : args.x < (oam_byte-sx.result + 8); }
+      oam_byte-attribute : { result : ℕ; ensures : { value : ⟦result ≡ render.oam_byte ppu.now i k × result < 256⟧ where ppu = args.ppu, i = args.i, k = 2, result = oam_byte-attribute.result; }; range : oam_byte-attribute.result < (2 ^ 16); }
+      oam_byte-tile : { result : ℕ; ensures : { value : ⟦result ≡ render.oam_byte ppu.now i k × result < 256⟧ where ppu = args.ppu, i = args.i, k = 1, result = oam_byte-tile.result; }; range : oam_byte-tile.result < (2 ^ 16); }
+      oam_byte : { result : ℕ; ensures : { value : ⟦result ≡ render.oam_byte ppu.now i k × result < 256⟧ where ppu = args.ppu, i = args.i, k = 0, result = oam_byte.result; }; range : oam_byte.result < (2 ^ 16); }
+      line : { result : ℕ; is : line.result ≡ args.s - (oam_byte.result + 1); range : line.result < (2 ^ 16); }
+      if-attribute-eq1 : { is : oam_byte-attribute.result / 128 ≡ 1; }
+      height : { result : ℕ; ensures : { value : ⟦result ≡ render.height ppu.now⟧ where ppu = args.ppu, result = height.result; }; range : height.result < (2 ^ 16); }
+      -- no longer known: if-attribute-eq1, height
+      if-attribute-eq1 : { row : ℕ; branch :
+      | inl way
+        if-attribute-eq1 : { is : oam_byte-attribute.result / 128 ≡ 1; }
+        height : { result : ℕ; ensures : { value : ⟦result ≡ render.height ppu.now⟧ where ppu = args.ppu, result = height.result; }; range : height.result < (2 ^ 16); }
+        row : { result : ℕ; is : row.result ≡ (height.result - 1) - line.result; range : row.result < (2 ^ 16); }
+        row-is : if-attribute-eq1.row ≡ row.result
+      | inr way
+        if-attribute-eq1 : { is : ¬ (oam_byte-attribute.result / 128 ≡ 1); }
+        row-is : if-attribute-eq1.row ≡ line.result
+      }
+      ranges-if-attribute-eq1 : { row : if-attribute-eq1.row < (2 ^ 16); }
+      height-2 : { result : ℕ; ensures : { value : ⟦result ≡ render.height ppu.now⟧ where ppu = args.ppu, result = height-2.result; }; range : height-2.result < (2 ^ 16); }
+      if-height-eq16 : { is : height-2.result ≡ 16; }
+      -- no longer known: if-height-eq16
+      if-height-eq16 : { is : ¬ (height-2.result ≡ 16); }
+      -- no longer known: if-height-eq16
+      if-height-eq16 : { address : ℕ; branch :
+      | inl way
+        if-height-eq16 : { is : height-2.result ≡ 16; }
+        address : { result : ℕ; is : address.result ≡ (((oam_byte-tile.result % 2) * 4096) + ((((oam_byte-tile.result / 2) * 2) + (if-attribute-eq1.row / 8)) * 16)) + (if-attribute-eq1.row % 8); range : address.result < (2 ^ 16); }
+        address-is : if-height-eq16.address ≡ address.result
+      | inr way
+        if-height-eq16 : { is : ¬ (height-2.result ≡ 16); }
+        address : { result : ℕ; is : address.result ≡ (oam_byte-tile.result * 16) + if-attribute-eq1.row; range : address.result < (2 ^ 16); }
+        address-is : if-height-eq16.address ≡ address.result
+      }
+      ranges-if-height-eq16 : { address : if-height-eq16.address < (2 ^ 16); }
+      if-attribute-eq1-2 : { is : (oam_byte-attribute.result / 64) % 2 ≡ 1; }
+      -- no longer known: if-attribute-eq1-2
+      if-attribute-eq1-2 : { is : ¬ ((oam_byte-attribute.result / 64) % 2 ≡ 1); }
+      -- no longer known: if-attribute-eq1-2
+      if-attribute-eq1-2 : { column : ℕ; branch :
+      | inl way
+        if-attribute-eq1-2 : { is : (oam_byte-attribute.result / 64) % 2 ≡ 1; }
+        column : { result : ℕ; is : column.result ≡ 7 - (args.x - oam_byte-sx.result); range : column.result < (2 ^ 16); }
+        column-is : if-attribute-eq1-2.column ≡ column.result
+      | inr way
+        if-attribute-eq1-2 : { is : ¬ ((oam_byte-attribute.result / 64) % 2 ≡ 1); }
+        column : { result : ℕ; is : column.result ≡ args.x - oam_byte-sx.result; range : column.result < (2 ^ 16); }
+        column-is : if-attribute-eq1-2.column ≡ column.result
+      }
+      ranges-if-attribute-eq1-2 : { column : if-attribute-eq1-2.column < (2 ^ 16); }
+      pattern_pixel : { result : ℕ; ensures : { value : ⟦result ≡ render.pattern_pixel ppu.now image.now a k × result < 4⟧ where ppu = args.ppu, image = args.image, a = if-height-eq16.address, k = if-attribute-eq1-2.column, result = pattern_pixel.result; }; range : pattern_pixel.result < (2 ^ 16); }
+    goal returns, line 105 : ⟦result ≡ render.sprite_pixel ppu.now image.now i s x⟧ where ppu = args.ppu, image = args.image, i = args.i, s = args.s, x = args.x, result = pattern_pixel.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-sprite_pixel-returns-goal
+      pub render-sprite_pixel-returns {𝓁} : render-sprite_pixel-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-sprite_pixel-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 24.550s, Critical Path: 24.23s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,3 @@
+worker 0: mutants-cartridge-rewritten done (6 refused) at 05:50:02
+worker 0: mutants-replay-rewritten done (1 refused) at 05:50:25
+all lists: 7 refused, 0 accepted, 166 s with 1 workers

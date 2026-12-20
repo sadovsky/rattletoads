@@ -1,0 +1,18 @@
+# pesterminator: 2026-12-20T04:55:03Z
+rom pesterminator.nes sha256 8f102f64e171d1743d8740d2c0378b14c475d1c71a90e9b5d132ca807531d880 size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/pesterminator/pesterminator-debug.bk2
+movie: frames 83 core quickerNES p2_frames 6 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 203 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+in sync up to reference frame 203 with 1 edits
+wrote fixtures/tas/pesterminator/retimed.pads (84 frames) and fixtures/tas/pesterminator/retimed.map
+ours_vs_mesen: equal 200 of 200, last equal 202, split None
+retimed_vs_ref: equal 171 of 200, last equal 202, split None
+edits 1: 0+1
+native_vs_zero: equal 0 of 200, last equal None
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 13152 max 13152 at the last frame 13152
+end ours-retimed vs quicknes: endshot pesterminator-native.npy: last 30 frames, differing pixels min 20858 max 21095 at the last frame 20963
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 11940 max 11992 at the last frame 11940
+end ours-retimed vs quicknes-zero: endshot pesterminator-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot pesterminator-native.npy: last 30 frames, differing pixels min 13152 max 13152 at the last frame 13152

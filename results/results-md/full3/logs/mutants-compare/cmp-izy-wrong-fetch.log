@@ -1,0 +1,42 @@
+INFO: Invocation ID: 0dbd339b-d7ec-4d13-aedb-75819acd93bb
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `compare-cmp_izy` has goals that its tactic doesn't prove
+  --> core/src/compare.rt:90:1
+   |
+90 | pub fn cmp_izy(cpu: &mut Cpu, memory: &Memory)
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fetch_izx-value : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : ⟦value : result.0 ≡ modes.fetch modes.indirect_x cpu.now memory.now; taken : result.1 ≡ modes.read_taken modes.indirect_x cpu.now memory.now; small : result.1 < 7⟧ where cpu = { now = args.cpu.old; }, memory = args.memory, result = fetch_izx-value.result; range-field-0 : fetch_izx-value.result.0 < (2 ^ 8); range-field-1 : fetch_izx-value.result.1 < (2 ^ 64); }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      borrow-compare : { new : Cpu-Value; }
+      compare : { result : ⊤; ensures : { value : ⟦cpu.new ≡ compare.compare cpu.old register value⟧ where cpu = { old = args.cpu.old; new = borrow-compare.new; }, register = fields_of-cpu.a, value = fetch_izx-value.result.0; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-compare.new; new = args.cpu.new; }, size = 2, taken = fetch_izx-value.result.1; }; }
+    goal returns, line 96 : ⟦cpu.new ≡ compare.cmp modes.indirect_y cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.compare-cmp_izy-ensures-as-written {𝓁} record {} known.this-call known.args.cpu known.args.memory record {}`
+      -- at `known.args.cpu.old.i` = `std.Bool.false`, `known.args.cpu.old.d` = `std.Bool.true`, `known.args.cpu.old.v` = `std.Bool.false`, `known.args.cpu.old.a` = `129`, `known.args.cpu.old.x` = `2`, `known.args.cpu.old.y` = `2`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.pc 2) 65536`
+      -- = `2`, `known.args.memory.now` = `Rattle.hardware.specs.Cpu.flat (std.List.◌∷◌ 0 std.List.[])`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ (Rattle.hardware.specs.Cpu.operand known.args.cpu.old known.args.memory.now 1) 1) 256` = `1`
+      -- `Prim.Native.Nat.compare (Rattle.hardware.specs.Modes.fetch Rattle.hardware.specs.Modes.indirect_y known.args.cpu.old known.args.memory.now) known.args.cpu.old.a` = `Prim.Native.Nat.lt`
+      -- `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.a 256) (Rattle.hardware.specs.Modes.fetch Rattle.hardware.specs.Modes.indirect_y known.args.cpu.old known.args.memory.now)`
+      -- = `385`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.a 256) (Rattle.hardware.specs.Modes.fetch Rattle.hardware.specs.Modes.indirect_y known.args.cpu.old known.args.memory.now)) 256`
+      -- = `129`, and 71 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use compare-cmp_izy-returns-goal
+      pub compare-cmp_izy-returns {𝓁} : compare-cmp_izy-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      compare-cmp_izy-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 21.825s, Critical Path: 21.51s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

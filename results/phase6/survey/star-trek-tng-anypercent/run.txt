@@ -1,0 +1,18 @@
+# star-trek-tng-anypercent: 2026-12-20T04:20:34Z
+rom star-trek-tng.nes sha256 ebae3c57bd936b4e6aa499251fee4582920f351952aad241d28310410da34d5f size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/star-trek-tng/star-trek-tng-anypercent.bk2
+movie: frames 33011 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 33131 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/star-trek-tng-anypercent/retimed.pads (33011 frames) and fixtures/tas/star-trek-tng-anypercent/retimed.map
+ours_vs_mesen: equal 33058 of 33128, last equal 33130, split None
+retimed_vs_ref: equal 0 of 33128, last equal None, split 262
+edits 0: 
+native_vs_zero: equal 33128 of 33128, last equal 33130
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 20888 max 21611 at the last frame 21611
+end ours-retimed vs quicknes: endshot star-trek-tng-anypercent-native.npy: last 30 frames, differing pixels min 20888 max 21611 at the last frame 21611
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot star-trek-tng-anypercent-zero.npy: last 30 frames, differing pixels min 20888 max 21611 at the last frame 21611
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot star-trek-tng-anypercent-native.npy: last 30 frames, differing pixels min 20888 max 21611 at the last frame 21611

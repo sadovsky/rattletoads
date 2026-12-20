@@ -1,0 +1,36 @@
+INFO: Invocation ID: a40a539c-ea31-4f8f-b0b1-783a9c75364e
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `unofficial-ign_imm` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:638:1
+    |
+638 | pub fn ign_imm(cpu: &mut Cpu, memory: &Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fetch_imm-value : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : ⟦value : result.0 ≡ modes.fetch modes.immediate cpu.now memory.now; taken : result.1 ≡ modes.read_taken modes.immediate cpu.now memory.now; small : result.1 < 7⟧ where cpu = { now = args.cpu.old; }, memory = args.memory, result = fetch_imm-value.result; range-field-0 : fetch_imm-value.result.0 < (2 ^ 8); range-field-1 : fetch_imm-value.result.1 < (2 ^ 64); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = args.cpu.old; new = borrow-set_zn.new; }, value = fetch_imm-value.result.0; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = fetch_imm-value.result.1; }; }
+    goal returns, line 644 : ⟦cpu.new ≡ unofficial.ign modes.immediate cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.unofficial-ign_imm-ensures-as-written {𝓁} record {} known.this-call known.args.cpu known.args.memory record {}`
+      -- at `known.args.cpu.old.a` = `5`, `known.args.cpu.old.x` = `6`, `known.args.cpu.old.y` = `7`, `known.args.cpu.old.s` = `8`, `known.args.cpu.old.c` = `std.Bool.false`, `known.args.cpu.old.z` = `std.Bool.true`, `known.args.cpu.old.i` = `std.Bool.false`, `known.args.cpu.old.d` = `std.Bool.true`, `known.args.cpu.old.v` = `std.Bool.false`, `known.args.cpu.old.n` = `std.Bool.true`,
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.pc 2) 65536`
+      -- = `2`, `known.args.cpu.old.pc` = `0`, and 23 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-ign_imm-returns-goal
+      pub unofficial-ign_imm-returns {𝓁} : unofficial-ign_imm-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-ign_imm-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 22.800s, Critical Path: 22.51s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

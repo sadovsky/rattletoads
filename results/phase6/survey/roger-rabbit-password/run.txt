@@ -1,0 +1,18 @@
+# roger-rabbit-password: 2026-12-20T03:56:43Z
+rom roger-rabbit.nes sha256 c826ca6e525c8157eb107c64ed78f862442eabc23ef31f072ca0f28eb24f5dc4 size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/roger-rabbit/roger-rabbit-password-v2.bk2
+movie: frames 7365 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 7485 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/roger-rabbit-password/retimed.pads (7365 frames) and fixtures/tas/roger-rabbit-password/retimed.map
+ours_vs_mesen: equal 9 of 7482, last equal 13
+retimed_vs_ref: equal 0 of 7482, last equal None
+edits 0: 
+native_vs_zero: equal 7478 of 7482, last equal 7484
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 33448 max 33471 at the last frame 33471
+end ours-retimed vs quicknes: endshot roger-rabbit-password-native.npy: last 30 frames, differing pixels min 33448 max 33471 at the last frame 33471
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot roger-rabbit-password-zero.npy: last 30 frames, differing pixels min 33448 max 33471 at the last frame 33471
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 2159 max 2159 at the last frame 2159
+end mesen vs quicknes: endshot roger-rabbit-password-native.npy: last 30 frames, differing pixels min 32780 max 32807 at the last frame 32803

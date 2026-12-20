@@ -1,0 +1,6 @@
+accepts-prg-3: refused with open goals
+accepts-chr-2: refused with open goals
+cnrom-rejected: refused with open goals
+accepts-mapper-4: refused with open goals
+cnrom-accepts-chr-3: refused with open goals
+cnrom-on-nrom: refused with open goals

@@ -1,0 +1,18 @@
+# king-neptunes-adventure: 2026-12-20T04:54:57Z
+rom king-neptunes-adventure.nes sha256 3caf0d439e71fee9a5e1a575ecb9534fba5fef186a5bb558fe3146b6fbf3bba6 size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/king-neptunes-adventure/run/king-neptunes-adventure-debug.bk2
+movie: frames 15 core quickerNES p2_frames 1 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 135 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+in sync up to reference frame 135 with 1 edits
+wrote fixtures/tas/king-neptunes-adventure/retimed.pads (16 frames) and fixtures/tas/king-neptunes-adventure/retimed.map
+ours_vs_mesen: equal 132 of 132, last equal 134, split None
+retimed_vs_ref: equal 125 of 132, last equal 134, split None
+edits 1: 0+1
+native_vs_zero: equal 0 of 132, last equal None
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 1529 max 1529 at the last frame 1529
+end ours-retimed vs quicknes: endshot king-neptunes-adventure-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot king-neptunes-adventure-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot king-neptunes-adventure-native.npy: last 30 frames, differing pixels min 1529 max 1529 at the last frame 1529

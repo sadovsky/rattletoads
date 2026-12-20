@@ -1,15 +1,16 @@
-# crystal-mines: 2026-12-20T03:28:50Z
+# crystal-mines: 2026-12-20T04:57:46Z
 rom crystal-mines.nes sha256 affc64f86ed4e00eac7cbfdc0b56946b555bcf4100b194a2ab2a8454c3c40fde size 81936
 movie /home/sadovsky/code/tas/nes/crystal-mines/run/crystal-mines-any-v7.bk2
 movie: frames 4151 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
-reference: quicknes, 4271 frames (movie + 120)
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 4271 frames (movie + 120)
 break at reference frame 3 (our frame 3): shift 1
 break at reference frame 781 (our frame 782): shift None
 no shift fixes it
 wrote fixtures/tas/crystal-mines/retimed.pads (3339 frames) and fixtures/tas/crystal-mines/retimed.map
-ours_vs_mesen: equal 4268 of 4268, last equal 4270
-retimed_vs_ref: equal 599 of 4268, last equal 780
+ours_vs_mesen: equal 4268 of 4268, last equal 4270, split None
+retimed_vs_ref: equal 599 of 4268, last equal 780, split 956
 edits 1: 0+1
+native_vs_zero: equal 4268 of 4268, last equal 4270
 end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 7589 max 7589 at the last frame 7589
 end ours-retimed vs quicknes: endshot crystal-mines-native.npy: last 30 frames, differing pixels min 7584 max 7589 at the last frame 7584
 end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0

@@ -1,0 +1,18 @@
+# dudes-with-attitude: 2026-12-20T04:56:11Z
+rom dudes-with-attitude.nes sha256 8668043095c107f1fca8a0b4869867b71a56075563faf8ffda1daf4835a95692 size 65552
+movie /home/sadovsky/code/rob-data/sources/tas/dudes-with-attitude/dudes-with-attitude-debug.bk2
+movie: frames 1267 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 1387 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+in sync up to reference frame 1387 with 1 edits
+wrote fixtures/tas/dudes-with-attitude/retimed.pads (1268 frames) and fixtures/tas/dudes-with-attitude/retimed.map
+ours_vs_mesen: equal 1380 of 1384, last equal 1386, split None
+retimed_vs_ref: equal 1348 of 1384, last equal 1386, split None
+edits 1: 0+1
+native_vs_zero: equal 335 of 1384, last equal 337
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 3496 max 3496 at the last frame 3496
+end ours-retimed vs quicknes: endshot dudes-with-attitude-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot dudes-with-attitude-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot dudes-with-attitude-native.npy: last 30 frames, differing pixels min 3496 max 3496 at the last frame 3496

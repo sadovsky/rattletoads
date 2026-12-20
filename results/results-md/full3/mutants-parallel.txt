@@ -1,0 +1,18 @@
+worker 0: mutants-timing done (50 refused) at 03:00:42
+worker 0: mutants-render done (37 refused) at 03:16:31
+worker 0: mutants-bus done (26 refused) at 03:25:57
+worker 0: mutants-ppu done (24 refused) at 03:34:06
+worker 0: mutants-cartridge done (22 refused) at 03:43:12
+worker 0: mutants-unofficial done (21 refused) at 03:51:34
+worker 0: mutants-step done (14 refused) at 03:58:22
+worker 0: mutants-replay done (13 refused) at 04:03:41
+worker 0: mutants-stack done (12 refused) at 04:08:55
+worker 0: mutants-modify done (12 refused) at 04:14:13
+worker 0: mutants-store done (7 refused) at 04:17:11
+worker 0: mutants-flow done (7 refused) at 04:19:51
+worker 0: mutants-arith done (7 refused) at 04:22:53
+worker 0: mutants-system done (6 refused) at 04:25:31
+worker 0: mutants-logic done (6 refused) at 04:28:15
+worker 0: mutants-interrupts done (6 refused) at 04:31:13
+worker 0: mutants-compare done (4 refused) at 04:32:45
+all lists: 291 refused, 0 accepted, 6915 s with 1 workers

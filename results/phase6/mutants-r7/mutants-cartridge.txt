@@ -1,0 +1,44 @@
+accepts-short: refused with open goals
+magic-unchecked-byte3: refused with open goals
+nes2-wrong-bits: refused with open goals
+accepts-trainer: refused with open goals
+mapper-low-only: refused with open goals
+accepts-prg-3: the edit no longer applies
+length-without-chr: refused with open goals
+mirroring-flipped: refused with open goals
+wrong-reason: refused with open goals
+chr-at-prg: refused with open goals
+accepts-chr-2: the edit no longer applies
+chr-ram-flag-inverted: refused with open goals
+chr-past-end-reads-rom: refused with open goals
+cnrom-rejected: the edit no longer applies
+cnrom-accepts-mapper-2: the edit no longer applies
+cnrom-accepts-chr-3: the edit no longer applies
+cnrom-no-bus-conflict: refused with open goals
+cnrom-or-conflict: refused with open goals
+cnrom-no-mask: refused with open goals
+cnrom-on-nrom: the edit no longer applies
+cnrom-bank-ignored: refused with open goals
+cnrom-bank-unit-4k: refused with open goals
+uxrom-rejected: refused with open goals
+mapper79-rejected: refused with open goals
+prg-16-units-refused: refused with open goals
+dreams-prg-16-allowed: refused with open goals
+uxrom-chr-rom-allowed: refused with open goals
+axrom-not-single: refused with open goals
+uxrom-fixed-first-bank: refused with open goals
+uxrom-bank-ignored: refused with open goals
+axrom-16k-banks: refused with open goals
+camerica-as-nrom: refused with open goals
+nina-as-nrom: refused with open goals
+uxrom-no-conflict: refused with open goals
+axrom-bank-4-bits: refused with open goals
+axrom-page-bit3: refused with open goals
+dreams-no-conflict: refused with open goals
+dreams-chr-low-bits: refused with open goals
+dreams-prg-3-bits: refused with open goals
+camerica-at-8000: refused with open goals
+nina-any-address: refused with open goals
+nina-prg-bit2: refused with open goals
+nina-chr-2-bits: refused with open goals
+wrap-off-by-one: refused with open goals

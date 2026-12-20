@@ -1,0 +1,19 @@
+# robodemons: 2026-12-20T04:54:52Z
+rom robodemons.nes sha256 fa51b9c9623f3e5b3780fe34e863b971872a198f224cf8ee24a81ce9f58efa46 size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/robodemons/run/robodemons-debug.bk2
+movie: frames 54 core quickerNES p2_frames 1 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 174 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 2
+break at reference frame 50 (our frame 52): shift None
+no shift fixes it
+wrote fixtures/tas/robodemons/retimed.pads (56 frames) and fixtures/tas/robodemons/retimed.map
+ours_vs_mesen: equal 162 of 171, last equal 173, split None
+retimed_vs_ref: equal 31 of 171, last equal 49, split 61
+edits 1: 0+2
+native_vs_zero: equal 0 of 171, last equal None
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 7027 max 7027 at the last frame 7027
+end ours-retimed vs quicknes: endshot robodemons-native.npy: last 30 frames, differing pixels min 5762 max 5762 at the last frame 5762
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot robodemons-zero.npy: last 30 frames, differing pixels min 5762 max 5762 at the last frame 5762
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot robodemons-native.npy: last 30 frames, differing pixels min 7027 max 7027 at the last frame 7027

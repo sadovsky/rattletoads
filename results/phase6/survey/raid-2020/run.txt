@@ -1,0 +1,20 @@
+# raid-2020: 2026-12-20T04:55:07Z
+rom raid-2020.nes sha256 6dc6778f2490468fe18b431f05d46658064e7d4d3dd99d81ff9f34603034d239 size 98320
+movie /home/sadovsky/code/rob-data/sources/tas/raid-2020/run/raid-2020-debug.bk2
+movie: frames 103 core QuickNes p2_frames 1 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 223 frames (movie + 120)
+break at reference frame 4 (our frame 4): shift 1
+break at reference frame 36 (our frame 37): shift 2
+break at reference frame 99 (our frame 102): shift 1
+in sync up to reference frame 223 with 3 edits
+wrote fixtures/tas/raid-2020/retimed.pads (107 frames) and fixtures/tas/raid-2020/retimed.map
+ours_vs_mesen: equal 220 of 220, last equal 222, split None
+retimed_vs_ref: equal 196 of 220, last equal 222, split None
+edits 3: 4+1 36+2 99+1
+native_vs_zero: equal 1 of 220, last equal 3
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 6246 max 6246 at the last frame 6246
+end ours-retimed vs quicknes: endshot raid-2020-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot raid-2020-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot raid-2020-native.npy: last 30 frames, differing pixels min 6246 max 6246 at the last frame 6246

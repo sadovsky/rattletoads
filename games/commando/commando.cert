@@ -1,0 +1,16 @@
+# Replay certificate (spec/specs/Replay.antt, valid, with controller 2 per RP9): Commando (NES, mapper 2),
+# the user's debug-code TAS (pad-2 code on the title, area select to area 16; 8,014 frames to the last
+# input, BizHawk QuickNes, pads 1 and 2), retimed by the known one-frame boot shift (retimed.map: one
+# frame inserted at frame 0, on both controllers). $0701 = $43 is the first letter (C) of the ending's
+# CONGRATULATIONS sprite text, written once the fortress of area 16 is cleared (docs/tas-survey.md).
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/commando/commando.cert
+rom ../../fixtures/tas/commando/game.nes
+sha256 42664d5b34381a00f6d92214620a73ab851c8679c7a805a1f4239b8e9b1726e5
+pads retimed.pads
+pads_sha256 457c024321de789fde67cb18f25aab2f79b24d698720e14fa660fde580bc7d71
+pads2 retimed.pads2
+pads2_sha256 b4ce3de3b5f485bf1c9dba541b546d09b3e436302e01668dada1db21cb823f0a
+frames 8622
+address 0701
+value 43

@@ -1,0 +1,192 @@
+# TAS sync survey: the user's movies for the discrete mappers
+
+Written 2026-12-20 for the lead's list item 3 ("A sync survey over the user's TAS library for those
+mappers"). Unproved measurements, except the four certificates, whose verdicts come from the proved
+verifier.
+
+## What was run
+
+- **Movies.** Every BizHawk movie in the user's library (`~/code/rob-data/sources/tas/`,
+  `~/code/tas/nes/`, read-only) for a game on a mapper the model now has: NROM, CNROM (3), UxROM (2),
+  AxROM (7), Color Dreams (11), NINA-03/06 (79) and Camerica (71).
+- **Inputs.** 27 movies in all, 13 of them pressing controller 2 (RP9).
+- **Skipped.**
+  - Four movies are PAL (BizHawk region override 2): Asterix, The Smurfs, Aladdin and The Lion King. The
+    model is NTSC only (class b, PAL timing).
+  - One needs the Reset button (Linus Spacehead, password-reset); its no-reset movie is surveyed.
+  - Challenge of the Dragon has no movie.
+- **References.**
+  - The recording core: libretro QuickNES for the QuickNes and quickerNES movies.
+  - For NesHawk movies: Mesen for Roger Rabbit any%, and FCEUmm for Back to the Future, because that
+    movie presses opposite directions and Mesen's libretro core has no option to pass them.
+  - QuickNES fills power-on RAM with a pattern, while our spec's power-on RAM is zero. So every reference
+    core was also run with RAM zeroed before frame 0 (`coreram.py --zero-ram`), which is the retime
+    reference.
+  - Mesen is the cross-check for accuracy.
+- **Tools** (all unproved; ROMs and pads are under gitignored `fixtures/tas/`; RAM and pictures are in
+  `~/big/rattletoads/survey/`):
+  - `tools/survey-game.sh` and `tools/survey-all.sh` run each movie.
+  - `tools/bk2pads.py` reads the movie.
+  - `tools/coreram.py` runs the reference cores.
+  - `tools/retime.py` finds up to 5 inserted or dropped frames against the zeroed reference.
+  - `tools/survey-compare.py` gives the RAM measures.
+  - `tools/survey-end.sh` and `tools/endshot.py` compare the end screens of the last 30 frames, with
+    colours matched per frame.
+  - `tools/survey-table.py` collects the per-game files.
+  - Per-game output is in `results/phase6/survey/<game>/run.txt`.
+- **Measures.**
+  - *Last equal frame*: the last frame whose RAM, outside the stack page, is equal.
+  - *Split*: the first of 60 frames in a row with 16 or more bytes different. Some games stir random
+    numbers in scratch bytes every frame, so a last-equal frame can be early without a real desync.
+  - *End screen*: differing pixels at the last compared frame. 0 means the same screen.
+
+## Results
+
+"Ours retimed = ref end" is 0 when our model, on the retimed inputs, ends on exactly the recording
+core's screen. "Ours = Mesen" gives the last equal RAM frame and the split, original inputs, frame k
+against frame k. Frame counts are to the movie's last input.
+
+| Game | Mapper | Frames | Core | P2 | Retime edits | Ours retimed vs ref, end px | Ours vs Mesen (last equal / split) | Mesen vs ref, end px | Class | Certificate |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Shockwave | 11 | 160 | quickerNES | | none | 0 | 279 / none | 0 | S | `games/shockwave/` (unmodified movie) |
+| Dudes With Attitude | 79 | 1,267 | quickerNES | | boot +1 | 0 | 1,386 / none | 3,496 | S | `games/dudes-with-attitude/` |
+| Fun House (any% v3) | 2 | 66,962 | quickerNES | | boot +1 (at frame 4) | 0 | 67,081 / none | 9,840 | S | `games/fun-house/` |
+| Commando (debug code) | 2 | 8,014 | quickerNES | yes | boot +1 | 0 | 8,133 / none | 29,243 | S | `games/commando/` (pads 1 and 2) |
+| Trolls on Treasure Island | 79 | 655 | quickerNES | | none | 0 (original inputs) | 647 / 648 (Mesen drops Up+Down) | 3,473 | S | eligible, not made (limit) |
+| Destination Earthstar | 3 | 6,213 | quickerNES | yes | boot +1 | 0 | 5,404 / 5,432 | 5,911 | S | eligible, not made (limit) |
+| Championship Pool | 2 | 18,042 | quickerNES | | boot +1 | 0 | 18,161 / none | 8,046 | S (RAM differs for a while from 554, then agrees again) | eligible, not made (limit) |
+| Castle of Deceit | 11 | 56 | quickerNES | yes | boot +1 | 0 | 175 / none | 12,851 | S | eligible, not made (limit) |
+| King Neptune's Adventure | 11 | 15 | quickerNES | yes | boot +1 | 0 | 134 / none | 1,529 | S | eligible, not made (limit) |
+| Secret Scout | 11 | 188 | quickerNES | yes | +1 at 139, -1 at 189 | 0 | 109 / 110 | 10,160 | S, edits not yet explained | not made |
+| Raid 2020 | 11 | 103 | QuickNes | yes | +1 at 4, +2 at 36, +1 at 99 | 0 | 222 / none | 6,246 | S, edits not yet explained | not made |
+| Crystal Mines | 11 | 4,151 | quickerNES | | boot +1, then a break at 781 that no shift fixes | 7,584 | 4,270 / none (equal in every frame) | 7,589 | Q | |
+| Linus Spacehead | 71 | 618 | quickerNES | | break at 36, no fix | 11,327 | 737 / none | 11,327 | Q | |
+| Ultimate League Soccer | 79 | 20 | QuickNes | | break at 4, no fix | 16,588 | 34 / none, same end screen | 16,607 | Q (the code is not taken; title screen) | |
+| Star Trek TNG (Borg) | 2 | 1,606 | quickerNES | | break at 3, no fix | 18,787 | 1,725 / none | 18,787 | Q | |
+| Star Trek TNG (Vash) | 2 | 4,907 | quickerNES | | break at 3, no fix | 21,704 | 5,026 / none | 21,704 | Q | |
+| Star Trek TNG (any%) | 2 | 33,011 | quickerNES | | break at 3, no fix | 21,611 | 33,130 / none | 21,611 | Q | |
+| Robodemons | 11 | 54 | quickerNES | yes | +2 at 3, break at 50 | 5,762 | 173 / none | 7,027 | Q | |
+| Hollywood Squares | 7 | 3,047 | quickerNES | | boot +1, -1 at 1199 | 3,108 (0 against zeroed QuickNES) | 2,734 / none | 3,108 | P | |
+| Pesterminator | 11 | 83 | quickerNES | yes | boot +1 | 20,963 (0 against zeroed QuickNES) | 202 / none | 13,152 | P | |
+| Moon Ranger | 11 | 1,212 | quickerNES | yes | break at 3, no fix | 34,400 | 1,331 / none | 34,400 | P and Q (zeroed QuickNES ends 30,368 px away from native) | |
+| Metal Fighter | 11 | 684 | quickerNES | | break at 3, no fix | 5,007 | 85 / none (511 px at the end) | 5,007 | A, then Q | |
+| Roger Rabbit (password) | 7 | 7,365 | quickerNES | | none found | 33,471 | 13 / none (2,159 px) | 32,803 | A, then Q | |
+| Roger Rabbit (any%) | 7 | 13,515 | NesHawk (Mesen as ref) | | none found | 3,915 against Mesen | 13 / 729 | (Mesen is the ref) | A | |
+| Menace Beach | 11 | 188 | quickerNES | yes | break at 13, no fix | 29,958 | 50 / 61 | 30,225 | D (ours one frame behind Mesen from 51) | |
+| Robo Warrior | 2 | 4,351 | quickerNES | yes | break at 12, no fix | 30,737 | 12 / 26 | 28,155 | D (ours one frame behind Mesen from 12) | |
+| Back to the Future (TASVideos 5002M) | 3 | 61,807 | NesHawk (FCEUmm as ref) | | running | | | | | |
+
+## Cause classes
+
+The lead's classes are (a) sub-cycle timing, (b) missing hardware, (c) spec defect and (d) unknown.
+Three more came out of the data: Q, P and S.
+
+| Class | Meaning | Games | Count |
+|---|---|---|---|
+| S | Syncs: on the retimed inputs our model ends on exactly the recording core's screen | Shockwave, Dudes With Attitude, Fun House, Commando, Trolls, Destination Earthstar, Championship Pool, Castle of Deceit, King Neptune's Adventure, Secret Scout, Raid 2020 | 11 |
+| Q | QuickNES-specific: our model ends where Mesen ends, and Mesen does not reach the recording core's ending | Crystal Mines, Linus Spacehead, Ultimate League Soccer, Star Trek TNG ×3, Robodemons (and Moon Ranger, Metal Fighter, Roger Rabbit password after their own causes) | 7 |
+| P | Power-on RAM: the movie needs the recording core's power-on RAM fill; with RAM zeroed, as in our spec, QuickNES itself misses the ending | Hollywood Squares, Pesterminator, Moon Ranger | 3 |
+| (a) | Timing inside one CPU instruction; ours differs from Mesen | Metal Fighter, Roger Rabbit ×2 | 3 |
+| (b) | Missing hardware: PAL | Asterix, The Smurfs, Aladdin, The Lion King (skipped) | 4 |
+| (c) | Spec defect | none found | 0 |
+| (d) | Unknown after the bounded look (parked) | Menace Beach, Robo Warrior | 2 |
+
+### Notes on the causes
+
+- **The boot shift is a QuickNES trait, not ours.**
+  - The "boot +1" edit is one blank frame at the start. It appears in 9 of the 11 synced games.
+  - Our model without the edit ends where Mesen ends: Commando, Fun House, Dudes, Castle of Deceit and
+    Championship Pool all show 0 px between ours-original and Mesen.
+  - So Mesen boots the way our model does, and QuickNES takes the first input one frame earlier.
+- **QuickNES-specific (Q).**
+  - Our model equals Mesen frame for frame, or ends on the same screen:
+    - Crystal Mines: RAM equal in all 4,268 frames.
+    - Star Trek TNG any%: 33,130 frames.
+  - Mesen also misses the ending the movie reaches on QuickNES, and no retime of 5 frames or fewer
+    repairs it. Most of these break within the first frames (Star Trek ×3 and Metal Fighter at frame 3,
+    Ultimate League Soccer at 4), where QuickNES's power-on timing differs from Mesen's and ours.
+  - A more Mesen-like model cannot fix this class. What would fix it is re-syncing those movies on an
+    accurate emulator, or on our model, which is TAS work rather than verification.
+- **Power-on RAM (P).**
+  - Hollywood Squares seeds its random numbers from uncleared RAM. With zeroed RAM even QuickNES lands
+    on a different board (`$5e/$5f` handler `c7cf` at frame 3,046 instead of the car screen `f61d`).
+  - Our retimed run equals zeroed QuickNES at the end (0 px), so our model is faithful to the RAM it is
+    given.
+  - Pesterminator is the same: 0 px against zeroed QuickNES, and zeroed QuickNES ends 11,940 px from
+    native.
+- **(a), read from the traces.**
+  - **Metal Fighter**: ours and Mesen part at `Sprite0WaitCount` (`$000F`) in frame 87. It counts the
+    iterations of the NMI's sprite-0 wait loop ($82C5-$82CC). Ours counts one fewer: the hit is seen at
+    190/26, one loop pass apart.
+    - `MainLoopCounter` (`$053F`), which the game uses as a random index, then follows.
+    - This is where the read happens inside the `BIT/LDA $2002` cycle, the TG1/DG1 kind.
+  - **Roger Rabbit**: `IdleLoop` (00:84df) calls `Random` (00:8539) until the NMI comes, so `Rng`
+    (`$12-$15`) depends on the exact CPU cycles left in each frame. Ours differs from Mesen in those
+    bytes from frame 16.
+    - The listing notes that the published movies do not sync in FCEUmm or rob either, for the same
+      reason.
+- **Trolls was a harness error, now fixed.**
+  - The movie presses Up+Down at frame 648. libretro QuickNES drops opposite directions unless
+    `quicknes_up_down_allowed` is set, and Mesen's libretro core always drops them.
+  - With the option set (`coreram.py`, `endshot.py`), QuickNES takes the press exactly as our model does,
+    and our model on the unmodified movie ends on QuickNES's screen (0 px).
+  - The divergence from Mesen at 648 is Mesen's input filter.
+- **(d), bounded look of about 20 minutes each.**
+  - In Menace Beach and Robo Warrior our model falls one frame behind Mesen (a lag frame) at frame 51
+    and frame 12. Ours[k] equals Mesen[k-1] for a while, then they part.
+  - Menace Beach runs its logic every 3 frames; Robo Warrior is in its start-up code (`SelectBank`,
+    `$0014`). No single racing read was pinned. Parked.
+- **No spec defect (c) was found.** The tooling defects found and fixed along the way:
+  - opposite directions in the reference cores;
+  - the retime trace losing controller-2 input after controller 1's last press (Destination Earthstar);
+  - `mutants-parallel.sh` counting its own lines in its total.
+
+## Certificates
+
+Four certificates, the lead's limit. Each needs at most the one-frame boot shift, so there are no other
+edits to explain. Each is checked by `tools/verify-cert.sh` and by `tools/cert-tamper.py`
+(`results/phase6/certs/`). The ROMs are the user's dumps: not committed, pinned by SHA-256.
+
+| Certificate | Frames | Goal (RAM byte = value) | What it means |
+|---|---|---|---|
+| `games/shockwave/shockwave.cert` | 160 (earliest; 159 INVALID) | `$00B6` = `$33` | Level reaches 51: the main loop runs the ending. The movie's inputs unmodified. |
+| `games/dudes-with-attitude/dudes-with-attitude.cert` | 1,268 (earliest) | `$0024` = `$0E` | GameMode $0E, the ending |
+| `games/fun-house/fun-house.cert` | 67,333 (67,332 INVALID) | `$03D5` = `$49` | Room 73, the ending, reached with no input after the key in room 72 |
+| `games/commando/commando.cert` | 8,622 | `$0701` = `$43` | The C of the ending's CONGRATULATIONS sprite text. Two controllers (RP9). |
+
+Every tampered variant is INVALID (one frame fewer, a wrong value, the trace cut in half, a mapper-1
+header, a changed PRG bit refused by the SHA-256 check, and for Commando the controller-2 trace set to
+zero), with one expected exception. In Fun House, clearing the first press (frames 0-1) leaves the
+certificate VALID, because the game does not read the pad during those boot frames; that variant
+deletes no input the run needs. With these, seven certificates exist: Maze, Thwaite, Dash Galaxy and
+these four.
+
+## What blocks more games, ranked
+
+Counted over the surveyed games and, for the mappers, over the 75 games in the library with an iNES ROM
+and a movie (mapper 4: 29, mapper 1: 18, the discrete mappers: 28).
+
+| Blocker | Surveyed games it would unblock | Library games | Cost |
+|---|---|---|---|
+| MMC3 (mapper 4) | (not surveyed) | 29 | Large: banking plus a scanline IRQ clocked by PPU A12, which our line renderer does not model per dot |
+| MMC1 (mapper 1) | (not surveyed) | 18 | Medium: serial shift register, PRG/CHR modes, mirroring; no IRQ |
+| Power-on RAM as a stated parameter (a certificate names the RAM image, e.g. QuickNES's fill) | 2-3 (Hollywood Squares, Pesterminator, Moon Ranger in part) | | Small spec extension |
+| Sub-cycle timing (approved) | 0-1 directly: Metal Fighter and Roger Rabbit (password) still miss on Mesen; Roger Rabbit any% was made on NesHawk and might sync on a cycle-exact model | | 1-2 days. Also fixes TG1/DG1 (Dash Galaxy's inserted frames), blargg's cpu_interrupts_v2 2-5 and ppu_vbl_nmi 10, and movies made on accurate cores |
+| Re-syncing QuickNES-only movies on an accurate core | 7 | | TAS work (the user's tools), outside verification |
+| PAL timing | 4 | | A second timing table; not asked |
+
+Since S is about 40% of the surveyed movies, the mappers are where most new certificates would come
+from: with MMC1 and MMC3, 47 more library games could be tried.
+
+The glitch-detection homebrew (approved after this write-up) does not unblock games, but it opens a new
+objective.
+
+Proposed order:
+1. power-on RAM parameter (small);
+2. MMC1;
+3. the glitch-detection homebrew;
+4. MMC3;
+5. sub-cycle timing.
+
+Sub-cycle timing could move earlier if the user wants the fidelity results (blargg, Dash Galaxy without
+inserted frames) first.

@@ -1,0 +1,19 @@
+$ tools/verify-cert.sh games/dudes-with-attitude/dudes-with-attitude.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 1267 0024 0E   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 1268
+$ nes_replay game.nes retimed.pads 1268 0024 0F   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 1268 0024 0E   (first press cleared, frames 331-337)
+INVALID
+$ nes_replay game.nes short.pads 1268 0024 0E   (trace cut at 634 frames)
+INVALID
+$ nes_replay mapper1.nes retimed.pads 1268 0024 0E   (header says mapper 1: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-qhes5ody/game.nes is c65cf337efb4488807d88f00adedaff310925a42c6624b73a73473b02329b973, the certificate says 8668043095c107f1fca8a0b4869867b71a56075563faf8ffda1daf4835a95692
+exit 1
+$ nes_replay game.nes retimed.pads 1268 0024 0E   (same ROM copy, verifier only)
+VALID

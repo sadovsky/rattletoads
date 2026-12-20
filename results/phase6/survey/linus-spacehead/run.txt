@@ -1,0 +1,18 @@
+# linus-spacehead: 2026-12-20T03:49:16Z
+rom linus-spacehead.nes sha256 a107f3099546946883895f3a39445fa01596896f0cd8e363005fa292b7b27ba6 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/linus-spacehead/linus-password-noreset.bk2
+movie: frames 618 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 738 frames (movie + 120)
+break at reference frame 36 (our frame 36): shift None
+no shift fixes it
+wrote fixtures/tas/linus-spacehead/retimed.pads (618 frames) and fixtures/tas/linus-spacehead/retimed.map
+ours_vs_mesen: equal 685 of 735, last equal 737
+retimed_vs_ref: equal 15 of 735, last equal 35
+edits 0: 
+native_vs_zero: equal 707 of 735, last equal 737
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 11302 max 11328 at the last frame 11327
+end ours-retimed vs quicknes: endshot linus-spacehead-native.npy: last 30 frames, differing pixels min 11302 max 11328 at the last frame 11327
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot linus-spacehead-zero.npy: last 30 frames, differing pixels min 11302 max 11328 at the last frame 11327
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot linus-spacehead-native.npy: last 30 frames, differing pixels min 11302 max 11328 at the last frame 11327

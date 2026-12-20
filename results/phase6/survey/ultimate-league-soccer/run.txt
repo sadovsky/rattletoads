@@ -1,0 +1,18 @@
+# ultimate-league-soccer: 2026-12-20T03:49:04Z
+rom ultimate-league-soccer.nes sha256 cea89e4023542b77eb5700ca471b5053cfe01de7bfe84940541de05ee979b138 size 98320
+movie /home/sadovsky/code/rob-data/sources/tas/ultimate-league-soccer/run/ultimate-league-soccer-debug.bk2
+movie: frames 20 core QuickNes p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 140 frames (movie + 120)
+break at reference frame 4 (our frame 4): shift None
+no shift fixes it
+wrote fixtures/tas/ultimate-league-soccer/retimed.pads (20 frames) and fixtures/tas/ultimate-league-soccer/retimed.map
+ours_vs_mesen: equal 11 of 137, last equal 34
+retimed_vs_ref: equal 1 of 137, last equal 3
+edits 0: 
+native_vs_zero: equal 4 of 137, last equal 6
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 16525 max 16588 at the last frame 16588
+end ours-retimed vs quicknes: endshot ultimate-league-soccer-native.npy: last 30 frames, differing pixels min 16525 max 16588 at the last frame 16588
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot ultimate-league-soccer-zero.npy: last 30 frames, differing pixels min 16525 max 16588 at the last frame 16588
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot ultimate-league-soccer-native.npy: last 30 frames, differing pixels min 16566 max 16607 at the last frame 16607

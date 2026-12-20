@@ -1,0 +1,19 @@
+$ tools/verify-cert.sh games/shockwave/shockwave.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 159 00B6 33   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 160
+$ nes_replay game.nes retimed.pads 160 00B6 34   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 160 00B6 33   (first press cleared, frames 52-137)
+INVALID
+$ nes_replay game.nes short.pads 160 00B6 33   (trace cut at 80 frames)
+INVALID
+$ nes_replay mapper1.nes retimed.pads 160 00B6 33   (header says mapper 1: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-y6yb4qa4/game.nes is 3a9e890ea2d0f8c882edd8f9d3137d3bf736f88278e2c85c7a1c90888b52135c, the certificate says f888092d1ca098d5b21fc95574652272383639fb91d7ab682177bc0700fe1d64
+exit 1
+$ nes_replay game.nes retimed.pads 160 00B6 33   (same ROM copy, verifier only)
+VALID

@@ -1,0 +1,18 @@
+# castle-of-deceit: 2026-12-20T04:55:00Z
+rom castle-of-deceit.nes sha256 21566d97b454acf5a3f19537b8f986614596a060cf08811f49b737573ff24f56 size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/castle-of-deceit/run/castle-of-deceit-debug.bk2
+movie: frames 56 core quickerNES p2_frames 1 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 176 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+in sync up to reference frame 176 with 1 edits
+wrote fixtures/tas/castle-of-deceit/retimed.pads (57 frames) and fixtures/tas/castle-of-deceit/retimed.map
+ours_vs_mesen: equal 173 of 173, last equal 175, split None
+retimed_vs_ref: equal 157 of 173, last equal 175, split None
+edits 1: 0+1
+native_vs_zero: equal 0 of 173, last equal None
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 12851 max 12899 at the last frame 12851
+end ours-retimed vs quicknes: endshot castle-of-deceit-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot castle-of-deceit-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot castle-of-deceit-native.npy: last 30 frames, differing pixels min 12851 max 12899 at the last frame 12851

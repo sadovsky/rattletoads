@@ -1,0 +1,18 @@
+# robo-warrior: 2026-12-20T04:55:50Z
+rom robo-warrior.nes sha256 463f9803e82ff60cf4d2a30b8cb59abdf96e13d463f4e36d34353c3befbde5bb size 131088
+movie /home/sadovsky/code/tas/nes/robo-warrior/run/robo-warrior-debug.bk2
+movie: frames 4351 core quickerNES p2_frames 727 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 4471 frames (movie + 120)
+break at reference frame 12 (our frame 12): shift None
+no shift fixes it
+wrote fixtures/tas/robo-warrior/retimed.pads (4351 frames) and fixtures/tas/robo-warrior/retimed.map
+ours_vs_mesen: equal 10 of 4468, last equal 12, split 26
+retimed_vs_ref: equal 1 of 4468, last equal 11, split 27
+edits 0: 
+native_vs_zero: equal 4468 of 4468, last equal 4470
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 30643 max 30740 at the last frame 30737
+end ours-retimed vs quicknes: endshot robo-warrior-native.npy: last 30 frames, differing pixels min 30643 max 30740 at the last frame 30737
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot robo-warrior-zero.npy: last 30 frames, differing pixels min 30643 max 30740 at the last frame 30737
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 12265 max 12265 at the last frame 12265
+end mesen vs quicknes: endshot robo-warrior-native.npy: last 30 frames, differing pixels min 28155 max 28155 at the last frame 28155

@@ -1,0 +1,18 @@
+# star-trek-tng-borg: 2026-12-20T03:51:07Z
+rom star-trek-tng.nes sha256 ebae3c57bd936b4e6aa499251fee4582920f351952aad241d28310410da34d5f size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/star-trek-tng/star-trek-tng-borg.bk2
+movie: frames 1606 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 1726 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/star-trek-tng-borg/retimed.pads (1606 frames) and fixtures/tas/star-trek-tng-borg/retimed.map
+ours_vs_mesen: equal 1716 of 1723, last equal 1725
+retimed_vs_ref: equal 0 of 1723, last equal None
+edits 0: 
+native_vs_zero: equal 1723 of 1723, last equal 1725
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 18556 max 18800 at the last frame 18787
+end ours-retimed vs quicknes: endshot star-trek-tng-borg-native.npy: last 30 frames, differing pixels min 18556 max 18800 at the last frame 18787
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot star-trek-tng-borg-zero.npy: last 30 frames, differing pixels min 18556 max 18800 at the last frame 18787
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot star-trek-tng-borg-native.npy: last 30 frames, differing pixels min 18556 max 18800 at the last frame 18787

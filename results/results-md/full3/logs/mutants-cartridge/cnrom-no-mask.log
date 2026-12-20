@@ -1,0 +1,41 @@
+INFO: Invocation ID: 0cd0baf3-36fc-402b-8b1a-c823467a7bb0
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-cart_write` has goals that its tactic doesn't prove
+   --> core/src/cartridge.rt:127:1
+    |
+127 | pub fn cart_write(image: &mut Cartridge, offset: u16, v: u8)
+    | ^
+      this-call : ThisCall
+      args : { image : MutValue cartridge-Cartridge-Value; offset : ℕ; v : ℕ; }
+      ranges : { offset : args.offset < (2 ^ 16); v : args.v < (2 ^ 8); }
+      fields_of-image : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; is : args.image.old ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank; }
+      ranges-fields_of-image : { image-prg_units : fields_of-image.prg_units < (2 ^ 8); image-mapper : fields_of-image.mapper < (2 ^ 8); image-chr_units : fields_of-image.chr_units < (2 ^ 8); image-chr_bank : fields_of-image.chr_bank < (2 ^ 8); }
+      invariant_of-image : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank
+      if-mapper-eq3 : { image-chr_bank : ℕ; branch :
+      | inl way
+        if-mapper-eq3 : { is : fields_of-image.mapper ≡ 3; }
+        prg_byte-rom_byte : { result : ℕ; ensures : { value : ⟦result ≡ cart.prg_byte image.now offset⟧ where image = { now = args.image.old; }, offset = args.offset, result = prg_byte-rom_byte.result; }; range : prg_byte-rom_byte.result < (2 ^ 8); }
+        image-chr_bank-is : if-mapper-eq3.image-chr_bank ≡ (bit_and args.v prg_byte-rom_byte.result) % 4
+      | inr way
+        if-mapper-eq3 : { is : ¬ (fields_of-image.mapper ≡ 3); }
+        image-chr_bank-is : if-mapper-eq3.image-chr_bank ≡ fields_of-image.chr_bank
+      }
+      ranges-if-mapper-eq3 : { image-chr_bank : if-mapper-eq3.image-chr_bank < (2 ^ 8); }
+      end-image : args.image.new ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units if-mapper-eq3.image-chr_bank
+    goal returns, line 133 : ⟦image.new ≡ cart.cart_write image.old offset v⟧ where image = args.image, offset = args.offset, v = args.v
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-cart_write-returns-goal
+      pub cartridge-cart_write-returns {𝓁} : cartridge-cart_write-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-cart_write-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 22.315s, Critical Path: 22.04s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

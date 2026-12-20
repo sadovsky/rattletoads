@@ -1,0 +1,18 @@
+# menace-beach: 2026-12-20T04:55:13Z
+rom menace-beach.nes sha256 50c1408a3877f57754d6f3755454fc2fe5291f16a545ac715334755746877baa size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/menace-beach/run/menace-beach-debug.bk2
+movie: frames 188 core quickerNES p2_frames 1 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 308 frames (movie + 120)
+break at reference frame 13 (our frame 13): shift None
+no shift fixes it
+wrote fixtures/tas/menace-beach/retimed.pads (188 frames) and fixtures/tas/menace-beach/retimed.map
+ours_vs_mesen: equal 36 of 305, last equal 50, split 61
+retimed_vs_ref: equal 8 of 305, last equal 12, split 61
+edits 0: 
+native_vs_zero: equal 7 of 305, last equal 9
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 29749 max 30106 at the last frame 29958
+end ours-retimed vs quicknes: endshot menace-beach-native.npy: last 30 frames, differing pixels min 29749 max 30106 at the last frame 29958
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 19 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot menace-beach-zero.npy: last 30 frames, differing pixels min 29749 max 30106 at the last frame 29958
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 22181 max 22386 at the last frame 22181
+end mesen vs quicknes: endshot menace-beach-native.npy: last 30 frames, differing pixels min 29870 max 30231 at the last frame 30225

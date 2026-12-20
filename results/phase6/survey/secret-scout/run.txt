@@ -1,0 +1,19 @@
+# secret-scout: 2026-12-20T04:55:19Z
+rom secret-scout.nes sha256 5864da9930bc6c374b8fd290164e02308e5016a33062fd9515f1be9d8df5eb84 size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/secret-scout/secret-scout-debug.bk2
+movie: frames 188 core quickerNES p2_frames 2 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 308 frames (movie + 120)
+break at reference frame 139 (our frame 139): shift 1
+break at reference frame 189 (our frame 190): shift -1
+in sync up to reference frame 308 with 2 edits
+wrote fixtures/tas/secret-scout/retimed.pads (189 frames) and fixtures/tas/secret-scout/retimed.map
+ours_vs_mesen: equal 101 of 305, last equal 109, split 110
+retimed_vs_ref: equal 193 of 305, last equal 307, split None
+edits 2: 139+1 189-1
+native_vs_zero: equal 7 of 305, last equal 9
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 10156 max 10160 at the last frame 10160
+end ours-retimed vs quicknes: endshot secret-scout-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot secret-scout-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 31663 max 31710 at the last frame 31665
+end mesen vs quicknes: endshot secret-scout-native.npy: last 30 frames, differing pixels min 10160 max 10160 at the last frame 10160

@@ -1,0 +1,19 @@
+# hollywood-squares: 2026-12-20T03:51:58Z
+rom hollywood-squares.nes sha256 35444f7ee6e6da4f22a371af26a742d11f25fee81b1a206cda69372501aedff2 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/hollywood-squares/hollywood-squares-3047.bk2
+movie: frames 3047 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 3167 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+break at reference frame 1199 (our frame 1200): shift -1
+in sync up to reference frame 3167 with 2 edits
+wrote fixtures/tas/hollywood-squares/retimed.pads (3047 frames) and fixtures/tas/hollywood-squares/retimed.map
+ours_vs_mesen: equal 2718 of 3164, last equal 2734
+retimed_vs_ref: equal 3136 of 3164, last equal 3166
+edits 2: 0+1 1199-1
+native_vs_zero: equal 269 of 3164, last equal 281
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 3108 max 3108 at the last frame 3108
+end ours-retimed vs quicknes: endshot hollywood-squares-native.npy: last 30 frames, differing pixels min 3108 max 3108 at the last frame 3108
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 20402 max 20472 at the last frame 20402
+end ours-retimed vs quicknes-zero: endshot hollywood-squares-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 14 at the last frame 0
+end mesen vs quicknes: endshot hollywood-squares-native.npy: last 30 frames, differing pixels min 3108 max 3108 at the last frame 3108

@@ -1,0 +1,18 @@
+# moon-ranger: 2026-12-20T04:55:28Z
+rom moon-ranger.nes sha256 5cab40af93a3ad5d3091ce6fd716715202b1ef26da555770df8b0fdc19ae7d1a size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/moon-ranger/run/moon-ranger-debug.bk2
+movie: frames 1212 core quickerNES p2_frames 1 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 1332 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/moon-ranger/retimed.pads (1212 frames) and fixtures/tas/moon-ranger/retimed.map
+ours_vs_mesen: equal 1096 of 1329, last equal 1331, split None
+retimed_vs_ref: equal 0 of 1329, last equal None, split 4
+edits 0: 
+native_vs_zero: equal 0 of 1329, last equal None
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 34269 max 34402 at the last frame 34400
+end ours-retimed vs quicknes: endshot moon-ranger-native.npy: last 30 frames, differing pixels min 34269 max 34402 at the last frame 34400
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 30368 max 30434 at the last frame 30368
+end ours-retimed vs quicknes-zero: endshot moon-ranger-zero.npy: last 30 frames, differing pixels min 32315 max 32367 at the last frame 32328
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot moon-ranger-native.npy: last 30 frames, differing pixels min 34269 max 34402 at the last frame 34400

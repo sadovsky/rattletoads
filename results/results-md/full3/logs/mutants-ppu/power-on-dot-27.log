@@ -1,0 +1,26 @@
+INFO: Invocation ID: 5c5b96d4-61d3-44f2-ae73-f667aac2d7c0
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `ppu-ppu_power_on` has goals that its tactic doesn't prove
+  --> core/src/ppu.rt:45:1
+   |
+45 | pub fn ppu_power_on() -> Ppu
+   | ^
+      this-call : ThisCall
+    goal returns, line 53 : ⟦result ≡ replay.ppu_start⟧ where result = ppu-Ppu-make-Ppu 0 0 0 0 (replicate 256 0) 0 0 0 false 0 0 (replicate 2048 0) (9 ∷ (1 ∷ (0 ∷ (1 ∷ (0 ∷ (2 ∷ (2 ∷ (13 ∷ (8 ∷ (16 ∷ (8 ∷ (36 ∷ (0 ∷ (0 ∷ (4 ∷ (44 ∷ (9 ∷ (1 ∷ (52 ∷ (3 ∷ (0 ∷ (4 ∷ (0 ∷ (20 ∷ (8 ∷ (58 ∷ (0 ∷ (2 ∷ (0 ∷ (32 ∷ (44 ∷ (8 ∷ [])))))))))))))))))))))))))))))))) (replicate 8192 0) 0 27 false false false false (replicate 61440 0) 0 0
+      -- `grind_qf`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `Path Prim.Native.Nat.ℕ 27 28`; change the statement, or bring in a hypothesis that makes it hold
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use ppu-ppu_power_on-returns-goal
+      pub ppu-ppu_power_on-returns {𝓁} : ppu-ppu_power_on-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      ppu-ppu_power_on-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 18.744s, Critical Path: 18.50s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

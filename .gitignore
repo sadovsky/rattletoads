@@ -13,3 +13,6 @@ games/thwaite/thwaite.nes
 
 # unoffcheck: rebuilt by homebrew/unoffcheck/build.py
 homebrew/unoffcheck/unoffcheck.nes
+
+# per-mutant build logs written by direct tools/mutants.sh runs (summaries are committed; parallel runs keep logs under their OUTDIR)
+results/phase3/mutants/*.log

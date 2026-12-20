@@ -1,0 +1,19 @@
+# shockwave: 2026-12-20T03:49:09Z
+rom shockwave.nes sha256 f888092d1ca098d5b21fc95574652272383639fb91d7ab682177bc0700fe1d64 size 65552
+movie /home/sadovsky/code/rob-data/sources/tas/shockwave/run/shockwave-debug.bk2
+movie: frames 160 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 280 frames (movie + 120)
+in sync up to reference frame 280 with 0 edits
+wrote fixtures/tas/shockwave/retimed.pads (160 frames) and fixtures/tas/shockwave/retimed.map
+ours_vs_mesen: equal 276 of 277, last equal 279
+retimed_vs_ref: equal 269 of 277, last equal 279
+edits 0: 
+native_vs_zero: equal 111 of 277, last equal 161
+retimed endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+original endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes: endshot shockwave-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot shockwave-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot shockwave-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0

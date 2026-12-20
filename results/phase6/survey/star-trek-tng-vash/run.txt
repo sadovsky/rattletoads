@@ -1,0 +1,18 @@
+# star-trek-tng-vash: 2026-12-20T03:54:36Z
+rom star-trek-tng.nes sha256 ebae3c57bd936b4e6aa499251fee4582920f351952aad241d28310410da34d5f size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/star-trek-tng/star-trek-tng-vash.bk2
+movie: frames 4907 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 5027 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/star-trek-tng-vash/retimed.pads (4907 frames) and fixtures/tas/star-trek-tng-vash/retimed.map
+ours_vs_mesen: equal 4995 of 5024, last equal 5026
+retimed_vs_ref: equal 0 of 5024, last equal None
+edits 0: 
+native_vs_zero: equal 5024 of 5024, last equal 5026
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 21024 max 21750 at the last frame 21704
+end ours-retimed vs quicknes: endshot star-trek-tng-vash-native.npy: last 30 frames, differing pixels min 21024 max 21750 at the last frame 21704
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot star-trek-tng-vash-zero.npy: last 30 frames, differing pixels min 21024 max 21750 at the last frame 21704
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot star-trek-tng-vash-native.npy: last 30 frames, differing pixels min 21024 max 21750 at the last frame 21704

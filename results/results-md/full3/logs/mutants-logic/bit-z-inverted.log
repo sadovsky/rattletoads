@@ -1,0 +1,19 @@
+INFO: Invocation ID: 3f7a9d97-5a27-4950-8a88-2eccb1a1736b
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> core/proofs/Lib.antt:63:33
+   |
+63 | logic-test_bits-returns known = grind_qf (mask7 known.args.value known.ranges.value, mask6 known.args.value known.ranges.value)
+   |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `known.args.cpu.new.z ≡ eqb (bit_and known.args.cpu.old.a known.args.value) 0`
+      at `eqb (bit_and known.args.cpu.old.a known.args.value) 0` = `false`, `known.args.cpu.new.z` = `true`, `known.args.value` = `193`, `known.args.cpu.old.a` = `0`, `eqb (bit_and known.args.value 128) 0` = `false`, `not (eqb (bit_and known.args.value 128) 0)` = `true`, `leb 128 known.args.value` = `true`, `eqb (bit_and known.args.value 64) 0` = `false`, `not (eqb (bit_and known.args.value 64) 0)` =
+        `true`, `known.args.value % 128` = `65`, `compare 64 (known.args.value % 128)` = `Prim.Native.Nat.lt`, `leb 64 (known.args.value % 128)` = `true`, and 22 more terms
+      (to paste this, add: from Prim.Native.Nat use compare; from RattleGenerated.Prelude use false; from RattleLanguage.Target use Target)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 31.185s, Critical Path: 30.78s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,18 @@
+# metal-fighter: 2026-12-20T03:50:05Z
+rom metal-fighter.nes sha256 2db831235367b0795aa3fb29ea2ed55dcd0a4589f898c0f3b311cc1a3a3fb557 size 65552
+movie /home/sadovsky/code/rob-data/sources/tas/metal-fighter/run/metal-fighter-debug.bk2
+movie: frames 684 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 804 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/metal-fighter/retimed.pads (684 frames) and fixtures/tas/metal-fighter/retimed.map
+ours_vs_mesen: equal 59 of 801, last equal 85
+retimed_vs_ref: equal 0 of 801, last equal None
+edits 0: 
+native_vs_zero: equal 801 of 801, last equal 803
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 4820 max 5333 at the last frame 5007
+end ours-retimed vs quicknes: endshot metal-fighter-native.npy: last 30 frames, differing pixels min 4820 max 5333 at the last frame 5007
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot metal-fighter-zero.npy: last 30 frames, differing pixels min 4820 max 5333 at the last frame 5007
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 59 max 1881 at the last frame 511
+end mesen vs quicknes: endshot metal-fighter-native.npy: last 30 frames, differing pixels min 4574 max 5286 at the last frame 5007

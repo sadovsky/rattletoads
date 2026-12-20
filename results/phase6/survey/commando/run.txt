@@ -1,0 +1,19 @@
+# commando: 2026-12-20T05:03:37Z
+rom commando.nes sha256 42664d5b34381a00f6d92214620a73ab851c8679c7a805a1f4239b8e9b1726e5 size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/commando/run/commando-debug.bk2
+movie: frames 8014 core quickerNES p2_frames 7 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 8134 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+break at reference frame 4720 (our frame 4721): shift None
+no shift fixes it
+wrote fixtures/tas/commando/retimed.pads (8015 frames) and fixtures/tas/commando/retimed.map
+ours_vs_mesen: equal 8124 of 8131, last equal 8133, split None
+retimed_vs_ref: equal 7772 of 8131, last equal 8133, split None
+edits 1: 0+1
+native_vs_zero: equal 32 of 8131, last equal 7967
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 29152 max 29359 at the last frame 29243
+end ours-retimed vs quicknes: endshot commando-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot commando-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot commando-native.npy: last 30 frames, differing pixels min 29190 max 29359 at the last frame 29243

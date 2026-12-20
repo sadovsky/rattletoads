@@ -1,0 +1,41 @@
+INFO: Invocation ID: 7840d612-7535-45e1-982e-bd84a0017786
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `step-step` has goals that its tactic doesn't prove
+  --> core/src/step.rt:12:1
+   |
+12 | pub fn step(cpu: &mut Cpu, memory: &mut Memory) -> bool
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      read-opcode : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = fields_of-cpu.pc, result = read-opcode.result; }; range : read-opcode.result < (2 ^ 8); }
+      in_0 : { is : read-opcode.result ≡ 0; }
+      brk : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.brk cpu.old memory.old).cpu; written : memory.new ≡ (stack.brk cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory; }
+      -- no longer known: in_0, brk
+      in_1 : { is : read-opcode.result ≡ 1; }
+      indirect_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.indirect_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = indirect_x-address.result; }; range : indirect_x-address.result < (2 ^ 16); }
+      ora_izx : { result : ⊤; ensures : { value : ⟦cpu.new ≡ logic.ora modes.indirect_x cpu.old memory.now⟧ where cpu = args.cpu, memory = { now = args.memory.old; }; }; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = indirect_x-address.result; }; }
+      -- no longer known: in_1, indirect_x-address, ora_izx, touch
+      in_2 : { is : read-opcode.result ≡ 2; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = args.memory, address = 0, value = 1; }; }
+      end-cpu : args.cpu.new ≡ args.cpu.old
+    goal returns-in_2-clause-unknown, line 25 : ⟦result ≡ false → (decode.step cpu.old memory.old ≡ None) × (cpu.new ≡ cpu.old) × (memory.new ≡ memory.old)⟧ where cpu = args.cpu, memory = args.memory, result = false
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use step-step-returns-in_2-clause-unknown-goal
+      pub step-step-returns-in_2-clause-unknown {𝓁} : step-step-returns-in_2-clause-unknown-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      step-step-returns-in_2-clause-unknown known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 22.480s, Critical Path: 22.22s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

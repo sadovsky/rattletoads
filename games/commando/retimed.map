@@ -1,0 +1,3 @@
+# retimed trace for our model; reference frames 8134; original 8014 frames, retimed 8015
+# edit REF_FRAME SHIFT: +s inserts s copies of the previous input before reference frame REF_FRAME; -s drops the inputs of the s frames before it
+edit 0 +1

@@ -1,0 +1,12 @@
+# Replay certificate (spec/specs/Replay.antt, valid): Dudes With Attitude (NES, mapper 79), the user's
+# debug-code TAS (1,267 frames to the last input, BizHawk QuickNes), retimed by the known one-frame boot
+# shift (retimed.map: one frame inserted at frame 0). GameMode ($0024) = $0E is the ending (docs/tas-survey.md).
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/dudes-with-attitude/dudes-with-attitude.cert
+rom ../../fixtures/tas/dudes-with-attitude/game.nes
+sha256 8668043095c107f1fca8a0b4869867b71a56075563faf8ffda1daf4835a95692
+pads retimed.pads
+pads_sha256 55c78fb22167d3a2a5bdcb0ecac8e49fb6d62edb0ba57f4b58ee94dd17ce731d
+frames 1268
+address 0024
+value 0E

@@ -1,0 +1,108 @@
+INFO: Invocation ID: 4f588861-5d50-455c-8033-9e9541e813b7
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `ppu-register_touch` has goals that its tactic doesn't prove
+   --> core/src/ppu.rt:161:1
+    |
+161 | pub fn register_touch(ppu: &mut Ppu, image: &Cartridge, r: u16)
+    | ^
+      this-call : ThisCall
+      args : { ppu : MutValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; r : ℕ; }
+      ranges : { r : args.r < (2 ^ 16); }
+      register_read-value : { result : ℕ; ensures : { value : ⟦result ≡ video.register_read ppu.now image.now r⟧ where ppu = { now = args.ppu.old; }, image = args.image, r = args.r, result = register_read-value.result; }; range : register_read-value.result < (2 ^ 8); }
+      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+      ranges-fields_of-ppu : { ppu-ctrl : fields_of-ppu.ctrl < (2 ^ 8); ppu-mask : fields_of-ppu.mask < (2 ^ 8); ppu-status : fields_of-ppu.status < (2 ^ 8); ppu-oam_addr : fields_of-ppu.oam_addr < (2 ^ 8); ppu-oam-length : length fields_of-ppu.oam ≡ 256; ppu-oam-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.oam; ppu-v : fields_of-ppu.v < (2 ^ 16); ppu-t : fields_of-ppu.t < (2 ^ 16); ppu-x : fields_of-ppu.x < (2 ^ 8); ppu-buffer : fields_of-ppu.buffer < (2 ^ 8); ppu-latch : fields_of-ppu.latch < (2 ^ 8); ppu-vram-length : length fields_of-ppu.vram ≡ 2048; ppu-vram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.vram; ppu-palette-length : length fields_of-ppu.palette ≡ 32; ppu-palette-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.palette; ppu-chr_ram-length : length fields_of-ppu.chr_ram ≡ 8192; ppu-chr_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.chr_ram; ppu-scanline : fields_of-ppu.scanline < (2 ^ 16); ppu-dot : fields_of-ppu.dot < (2 ^ 16); ppu-frame-length : length fields_of-ppu.frame ≡ 61440; ppu-frame-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.frame; ppu-hit_dot : fields_of-ppu.hit_dot < (2 ^ 16); ppu-overflow_dot : fields_of-ppu.overflow_dot < (2 ^ 16); }
+      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+      if-r-eq2 : { is : ¬ (args.r ≡ 2); }
+      if-r-eq7 : { is : args.r ≡ 7; }
+      a : { result : ℕ; is : a.result ≡ fields_of-ppu.v % 16384; range : a.result < (2 ^ 16); }
+      if-a-lt16128 : { is : a.result < 16128; }
+      -- no longer known: if-a-lt16128
+      if-a-lt16128 : { is : 16128 ≤ a.result; }
+      -- no longer known: if-a-lt16128
+      if-a-lt16128 : { next : ℕ; branch :
+      | inl way
+        if-a-lt16128 : { is : a.result < 16128; }
+        vram_read-next : { result : ℕ; ensures : { value : ⟦result ≡ video.vram_read ppu.now image.now a⟧ where ppu = { now = args.ppu.old; }, image = args.image, a = a.result, result = vram_read-next.result; }; range : vram_read-next.result < (2 ^ 8); }
+        next-is : if-a-lt16128.next ≡ vram_read-next.result
+      | inr way
+        if-a-lt16128 : { is : 16128 ≤ a.result; }
+        vram_read-next-else-a-lt16128 : { result : ℕ; ensures : { value : ⟦result ≡ video.vram_read ppu.now image.now a⟧ where ppu = { now = args.ppu.old; }, image = args.image, a = a.result - 4096, result = vram_read-next-else-a-lt16128.result; }; range : vram_read-next-else-a-lt16128.result < (2 ^ 8); }
+        next-is : if-a-lt16128.next ≡ vram_read-next-else-a-lt16128.result
+      }
+      ranges-if-a-lt16128 : { next : if-a-lt16128.next < (2 ^ 8); }
+      -- no longer known: if-r-eq2, if-r-eq7, a, if-a-lt16128, ranges-if-a-lt16128
+      if-r-eq2 : { ppu-status : ℕ; ppu-v : ℕ; ppu-w : Bool; ppu-buffer : ℕ; ppu-suppress : Bool; branch :
+      | inl way
+        if-r-eq2 : { is : args.r ≡ 2; }
+        after-if-scanline-eq241 : { value : Bool; branch :
+        | inl way
+          if-scanline-eq241 : { is : fields_of-ppu.scanline ≡ 241; }
+          if-dot-eq1 : { is : fields_of-ppu.dot ≡ 1; }
+          value-is : after-if-scanline-eq241.value ≡ true
+        | inr way
+          not-then-scanline-eq241 : { branch :
+          | inl way
+            if-scanline-eq241 : { is : ¬ (fields_of-ppu.scanline ≡ 241); }
+          | inr way
+            if-scanline-eq241 : { is : fields_of-ppu.scanline ≡ 241; }
+            if-dot-eq1 : { is : ¬ (fields_of-ppu.dot ≡ 1); }
+          }
+          value-is : after-if-scanline-eq241.value ≡ false
+        }
+        ppu-status-is : if-r-eq2.ppu-status ≡ fields_of-ppu.status % 64
+        ppu-v-is : if-r-eq2.ppu-v ≡ fields_of-ppu.v
+        ppu-w-is : if-r-eq2.ppu-w ≡ false
+        ppu-buffer-is : if-r-eq2.ppu-buffer ≡ fields_of-ppu.buffer
+        ppu-suppress-is : if-r-eq2.ppu-suppress ≡ after-if-scanline-eq241.value
+      | inr way
+        if-r-eq2 : { is : ¬ (args.r ≡ 2); }
+        if-r-eq7 : { ppu-v : ℕ; ppu-buffer : ℕ; branch :
+        | inl way
+          if-r-eq7 : { is : args.r ≡ 7; }
+          a : { result : ℕ; is : a.result ≡ fields_of-ppu.v % 16384; range : a.result < (2 ^ 16); }
+          if-a-lt16128 : { next : ℕ; branch :
+          | inl way
+            if-a-lt16128 : { is : a.result < 16128; }
+            vram_read-next : { result : ℕ; ensures : { value : ⟦result ≡ video.vram_read ppu.now image.now a⟧ where ppu = { now = args.ppu.old; }, image = args.image, a = a.result, result = vram_read-next.result; }; range : vram_read-next.result < (2 ^ 8); }
+            next-is : if-a-lt16128.next ≡ vram_read-next.result
+          | inr way
+            if-a-lt16128 : { is : 16128 ≤ a.result; }
+            vram_read-next-else-a-lt16128 : { result : ℕ; ensures : { value : ⟦result ≡ video.vram_read ppu.now image.now a⟧ where ppu = { now = args.ppu.old; }, image = args.image, a = a.result - 4096, result = vram_read-next-else-a-lt16128.result; }; range : vram_read-next-else-a-lt16128.result < (2 ^ 8); }
+            next-is : if-a-lt16128.next ≡ vram_read-next-else-a-lt16128.result
+          }
+          ranges-if-a-lt16128 : { next : if-a-lt16128.next < (2 ^ 8); }
+          stepped-v : { result : ℕ; ensures : { value : ⟦result ≡ video.stepped ppu.now⟧ where ppu = { now = ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w if-a-lt16128.next fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }, result = stepped-v.result; }; range : stepped-v.result < (2 ^ 16); }
+          invariant_of-ppu-2 : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w if-a-lt16128.next fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+          ppu-v-is : if-r-eq7.ppu-v ≡ stepped-v.result
+          ppu-buffer-is : if-r-eq7.ppu-buffer ≡ if-a-lt16128.next
+        | inr way
+          if-r-eq7 : { is : ¬ (args.r ≡ 7); }
+          ppu-v-is : if-r-eq7.ppu-v ≡ fields_of-ppu.v
+          ppu-buffer-is : if-r-eq7.ppu-buffer ≡ fields_of-ppu.buffer
+        }
+        ranges-if-r-eq7 : { ppu-v; ppu-buffer; }
+        ppu-status-is : if-r-eq2.ppu-status ≡ fields_of-ppu.status
+        ppu-v-is : if-r-eq2.ppu-v ≡ if-r-eq7.ppu-v
+        ppu-w-is : if-r-eq2.ppu-w ≡ fields_of-ppu.w
+        ppu-buffer-is : if-r-eq2.ppu-buffer ≡ if-r-eq7.ppu-buffer
+        ppu-suppress-is : if-r-eq2.ppu-suppress ≡ fields_of-ppu.suppress
+      }
+      ranges-if-r-eq2 : { ppu-status; ppu-v; ppu-buffer; }
+      end-ppu : args.ppu.new ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask if-r-eq2.ppu-status fields_of-ppu.oam_addr fields_of-ppu.oam if-r-eq2.ppu-v fields_of-ppu.t fields_of-ppu.x if-r-eq2.ppu-w if-r-eq2.ppu-buffer register_read-value.result fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending if-r-eq2.ppu-suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+    goal returns, line 175 : ⟦ppu.new ≡ video.register_touch ppu.old image.now r⟧ where ppu = args.ppu, image = args.image, r = args.r
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use ppu-register_touch-returns-goal
+      pub ppu-register_touch-returns {𝓁} : ppu-register_touch-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      ppu-register_touch-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 21.256s, Critical Path: 20.98s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

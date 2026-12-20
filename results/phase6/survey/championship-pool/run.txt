@@ -1,0 +1,19 @@
+# championship-pool: 2026-12-20T04:10:04Z
+rom championship-pool.nes sha256 2707303df6c360f64c8e56a558e32ca074c5148bfba6964799f8eb8811ae1c3e size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/championship-pool/championship-pool-v4.bk2
+movie: frames 18042 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 18162 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+break at reference frame 554 (our frame 555): shift None
+no shift fixes it
+wrote fixtures/tas/championship-pool/retimed.pads (18043 frames) and fixtures/tas/championship-pool/retimed.map
+ours_vs_mesen: equal 10884 of 18159, last equal 18161, split None
+retimed_vs_ref: equal 3027 of 18159, last equal 16738, split 804
+edits 1: 0+1
+native_vs_zero: equal 18159 of 18159, last equal 18161
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 8031 max 8050 at the last frame 8046
+end ours-retimed vs quicknes: endshot championship-pool-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot championship-pool-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot championship-pool-native.npy: last 30 frames, differing pixels min 8031 max 8050 at the last frame 8046

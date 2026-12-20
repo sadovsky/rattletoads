@@ -1,0 +1,511 @@
+INFO: Invocation ID: c72a7105-4f64-4b68-8370-421d8dd4cbab
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `ppu-register_write` has goals that its tactic doesn't prove
+   --> core/src/ppu.rt:180:1
+    |
+180 | pub fn register_write(ppu: &mut Ppu, image: &Cartridge, r: u16, value: u8)
+    | ^
+      this-call : ThisCall
+      args : { ppu : MutValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; r : ℕ; value : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { r : args.r < (2 ^ 16); value : args.value < (2 ^ 8); }
+      if-r-eq0 : { is : args.r ≡ 0; }
+      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+      ranges-fields_of-ppu : { ppu-ctrl : fields_of-ppu.ctrl < (2 ^ 8); ppu-mask : fields_of-ppu.mask < (2 ^ 8); ppu-status : fields_of-ppu.status < (2 ^ 8); ppu-oam_addr : fields_of-ppu.oam_addr < (2 ^ 8); ppu-oam-length : length fields_of-ppu.oam ≡ 256; ppu-oam-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.oam; ppu-v : fields_of-ppu.v < (2 ^ 16); ppu-t : fields_of-ppu.t < (2 ^ 16); ppu-x : fields_of-ppu.x < (2 ^ 8); ppu-buffer : fields_of-ppu.buffer < (2 ^ 8); ppu-latch : fields_of-ppu.latch < (2 ^ 8); ppu-vram-length : length fields_of-ppu.vram ≡ 2048; ppu-vram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.vram; ppu-palette-length : length fields_of-ppu.palette ≡ 32; ppu-palette-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.palette; ppu-chr_ram-length : length fields_of-ppu.chr_ram ≡ 8192; ppu-chr_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.chr_ram; ppu-scanline : fields_of-ppu.scanline < (2 ^ 16); ppu-dot : fields_of-ppu.dot < (2 ^ 16); ppu-frame-length : length fields_of-ppu.frame ≡ 61440; ppu-frame-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.frame; ppu-hit_dot : fields_of-ppu.hit_dot < (2 ^ 16); ppu-overflow_dot : fields_of-ppu.overflow_dot < (2 ^ 16); }
+      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+      -- no longer known: if-r-eq0, fields_of-ppu, ranges-fields_of-ppu, invariant_of-ppu
+      if-r-eq0 : { is : ¬ (args.r ≡ 0); }
+      if-r-eq1 : { is : ¬ (args.r ≡ 1); }
+      if-r-eq3 : { is : ¬ (args.r ≡ 3); }
+      if-r-eq4 : { is : args.r ≡ 4; }
+      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+      ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+      element-ppu-oam : { value : ℕ; is : get_elem? fields_of-ppu.oam fields_of-ppu.oam_addr ≡ Some element-ppu-oam.value; }
+      -- no longer known: if-r-eq4, fields_of-ppu, ranges-fields_of-ppu, invariant_of-ppu, element-ppu-oam
+      if-r-eq4 : { is : ¬ (args.r ≡ 4); }
+      if-r-eq5 : { is : args.r ≡ 5; }
+      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+      ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+      if-w : { is : fields_of-ppu.w ≡ true; }
+      -- no longer known: if-w
+      if-w : { is : fields_of-ppu.w ≡ false; }
+      -- no longer known: if-r-eq5, fields_of-ppu, ranges-fields_of-ppu, invariant_of-ppu, if-w
+      if-r-eq5 : { is : ¬ (args.r ≡ 5); }
+      if-r-eq6 : { is : args.r ≡ 6; }
+      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+      ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+      if-w-then-r-eq6 : { is : fields_of-ppu.w ≡ true; }
+      -- no longer known: if-w-then-r-eq6
+      if-w-then-r-eq6 : { is : fields_of-ppu.w ≡ false; }
+      -- no longer known: if-r-eq6, fields_of-ppu, ranges-fields_of-ppu, invariant_of-ppu, if-w-then-r-eq6
+      if-r-eq6 : { is : ¬ (args.r ≡ 6); }
+      if-r-eq7 : { is : args.r ≡ 7; }
+      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+      ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+      a : { result : ℕ; is : a.result ≡ fields_of-ppu.v % 16384; range : a.result < (2 ^ 16); }
+      stepped-next : { result : ℕ; ensures : { value : ⟦result ≡ video.stepped ppu.now⟧ where ppu = { now = args.ppu.old; }, result = stepped-next.result; }; range : stepped-next.result < (2 ^ 16); }
+      borrow-vram_write : { new : ppu-Ppu-Value; }
+      -- no longer known: if-r-eq0, if-r-eq1, if-r-eq3, if-r-eq4, if-r-eq5, if-r-eq6, if-r-eq7, fields_of-ppu, ranges-fields_of-ppu, invariant_of-ppu, a, stepped-next, borrow-vram_write
+      if-r-eq0 : { ppu : ppu-Ppu-Value; ppu-ctrl : ℕ; ppu-mask : ℕ; ppu-status : ℕ; ppu-oam_addr : ℕ; ppu-oam : List ℕ; ppu-v : ℕ; ppu-t : ℕ; ppu-x : ℕ; ppu-w : Bool; ppu-buffer : ℕ; ppu-latch : ℕ; ppu-vram : List ℕ; ppu-palette : List ℕ; ppu-chr_ram : List ℕ; ppu-scanline : ℕ; ppu-dot : ℕ; ppu-odd : Bool; ppu-nmi_line : Bool; ppu-nmi_pending : Bool; ppu-suppress : Bool; ppu-frame : List ℕ; ppu-hit_dot : ℕ; ppu-overflow_dot : ℕ; ppu-is_built : if-r-eq0.ppu ≡ ppu-Ppu-make-Ppu if-r-eq0.ppu-ctrl if-r-eq0.ppu-mask if-r-eq0.ppu-status if-r-eq0.ppu-oam_addr if-r-eq0.ppu-oam if-r-eq0.ppu-v if-r-eq0.ppu-t if-r-eq0.ppu-x if-r-eq0.ppu-w if-r-eq0.ppu-buffer if-r-eq0.ppu-latch if-r-eq0.ppu-vram if-r-eq0.ppu-palette if-r-eq0.ppu-chr_ram if-r-eq0.ppu-scanline if-r-eq0.ppu-dot if-r-eq0.ppu-odd if-r-eq0.ppu-nmi_line if-r-eq0.ppu-nmi_pending if-r-eq0.ppu-suppress if-r-eq0.ppu-frame if-r-eq0.ppu-hit_dot if-r-eq0.ppu-overflow_dot; branch :
+      | inl way
+        if-r-eq0 : { is : args.r ≡ 0; }
+        fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+        ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+        invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+        scroll-t : { result : ℕ; ensures : { value : ⟦result ≡ video.scroll fy nt cy cx⟧ where fy = (fields_of-ppu.t / 4096) % 8, nt = args.value % 4, cy = (fields_of-ppu.t / 32) % 32, cx = fields_of-ppu.t % 32, result = scroll-t.result; }; range : scroll-t.result < (2 ^ 16); }
+        ppu-is : if-r-eq0.ppu ≡ ppu-Ppu-make-Ppu args.value fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v scroll-t.result fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+        ppu-ctrl-is : if-r-eq0.ppu-ctrl ≡ args.value
+        ppu-mask-is : if-r-eq0.ppu-mask ≡ fields_of-ppu.mask
+        ppu-status-is : if-r-eq0.ppu-status ≡ fields_of-ppu.status
+        ppu-oam_addr-is : if-r-eq0.ppu-oam_addr ≡ fields_of-ppu.oam_addr
+        ppu-oam-is : if-r-eq0.ppu-oam ≡ fields_of-ppu.oam
+        ppu-v-is : if-r-eq0.ppu-v ≡ fields_of-ppu.v
+        ppu-t-is : if-r-eq0.ppu-t ≡ scroll-t.result
+        ppu-x-is : if-r-eq0.ppu-x ≡ fields_of-ppu.x
+        ppu-w-is : if-r-eq0.ppu-w ≡ fields_of-ppu.w
+        ppu-buffer-is : if-r-eq0.ppu-buffer ≡ fields_of-ppu.buffer
+        ppu-latch-is : if-r-eq0.ppu-latch ≡ fields_of-ppu.latch
+        ppu-vram-is : if-r-eq0.ppu-vram ≡ fields_of-ppu.vram
+        ppu-palette-is : if-r-eq0.ppu-palette ≡ fields_of-ppu.palette
+        ppu-chr_ram-is : if-r-eq0.ppu-chr_ram ≡ fields_of-ppu.chr_ram
+        ppu-scanline-is : if-r-eq0.ppu-scanline ≡ fields_of-ppu.scanline
+        ppu-dot-is : if-r-eq0.ppu-dot ≡ fields_of-ppu.dot
+        ppu-odd-is : if-r-eq0.ppu-odd ≡ fields_of-ppu.odd
+        ppu-nmi_line-is : if-r-eq0.ppu-nmi_line ≡ fields_of-ppu.nmi_line
+        ppu-nmi_pending-is : if-r-eq0.ppu-nmi_pending ≡ fields_of-ppu.nmi_pending
+        ppu-suppress-is : if-r-eq0.ppu-suppress ≡ fields_of-ppu.suppress
+        ppu-frame-is : if-r-eq0.ppu-frame ≡ fields_of-ppu.frame
+        ppu-hit_dot-is : if-r-eq0.ppu-hit_dot ≡ fields_of-ppu.hit_dot
+        ppu-overflow_dot-is : if-r-eq0.ppu-overflow_dot ≡ fields_of-ppu.overflow_dot
+      | inr way
+        if-r-eq0 : { is : ¬ (args.r ≡ 0); }
+        if-r-eq1 : { ppu : ppu-Ppu-Value; ppu-ctrl : ℕ; ppu-mask : ℕ; ppu-status : ℕ; ppu-oam_addr : ℕ; ppu-oam : List ℕ; ppu-v : ℕ; ppu-t : ℕ; ppu-x : ℕ; ppu-w : Bool; ppu-buffer : ℕ; ppu-latch : ℕ; ppu-vram : List ℕ; ppu-palette : List ℕ; ppu-chr_ram : List ℕ; ppu-scanline : ℕ; ppu-dot : ℕ; ppu-odd : Bool; ppu-nmi_line : Bool; ppu-nmi_pending : Bool; ppu-suppress : Bool; ppu-frame : List ℕ; ppu-hit_dot : ℕ; ppu-overflow_dot : ℕ; ppu-is_built : if-r-eq1.ppu ≡ ppu-Ppu-make-Ppu if-r-eq1.ppu-ctrl if-r-eq1.ppu-mask if-r-eq1.ppu-status if-r-eq1.ppu-oam_addr if-r-eq1.ppu-oam if-r-eq1.ppu-v if-r-eq1.ppu-t if-r-eq1.ppu-x if-r-eq1.ppu-w if-r-eq1.ppu-buffer if-r-eq1.ppu-latch if-r-eq1.ppu-vram if-r-eq1.ppu-palette if-r-eq1.ppu-chr_ram if-r-eq1.ppu-scanline if-r-eq1.ppu-dot if-r-eq1.ppu-odd if-r-eq1.ppu-nmi_line if-r-eq1.ppu-nmi_pending if-r-eq1.ppu-suppress if-r-eq1.ppu-frame if-r-eq1.ppu-hit_dot if-r-eq1.ppu-overflow_dot; branch :
+        | inl way
+          if-r-eq1 : { is : args.r ≡ 1; }
+          fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+          ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+          invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+          ppu-is : if-r-eq1.ppu ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl args.value fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+          ppu-ctrl-is : if-r-eq1.ppu-ctrl ≡ fields_of-ppu.ctrl
+          ppu-mask-is : if-r-eq1.ppu-mask ≡ args.value
+          ppu-status-is : if-r-eq1.ppu-status ≡ fields_of-ppu.status
+          ppu-oam_addr-is : if-r-eq1.ppu-oam_addr ≡ fields_of-ppu.oam_addr
+          ppu-oam-is : if-r-eq1.ppu-oam ≡ fields_of-ppu.oam
+          ppu-v-is : if-r-eq1.ppu-v ≡ fields_of-ppu.v
+          ppu-t-is : if-r-eq1.ppu-t ≡ fields_of-ppu.t
+          ppu-x-is : if-r-eq1.ppu-x ≡ fields_of-ppu.x
+          ppu-w-is : if-r-eq1.ppu-w ≡ fields_of-ppu.w
+          ppu-buffer-is : if-r-eq1.ppu-buffer ≡ fields_of-ppu.buffer
+          ppu-latch-is : if-r-eq1.ppu-latch ≡ fields_of-ppu.latch
+          ppu-vram-is : if-r-eq1.ppu-vram ≡ fields_of-ppu.vram
+          ppu-palette-is : if-r-eq1.ppu-palette ≡ fields_of-ppu.palette
+          ppu-chr_ram-is : if-r-eq1.ppu-chr_ram ≡ fields_of-ppu.chr_ram
+          ppu-scanline-is : if-r-eq1.ppu-scanline ≡ fields_of-ppu.scanline
+          ppu-dot-is : if-r-eq1.ppu-dot ≡ fields_of-ppu.dot
+          ppu-odd-is : if-r-eq1.ppu-odd ≡ fields_of-ppu.odd
+          ppu-nmi_line-is : if-r-eq1.ppu-nmi_line ≡ fields_of-ppu.nmi_line
+          ppu-nmi_pending-is : if-r-eq1.ppu-nmi_pending ≡ fields_of-ppu.nmi_pending
+          ppu-suppress-is : if-r-eq1.ppu-suppress ≡ fields_of-ppu.suppress
+          ppu-frame-is : if-r-eq1.ppu-frame ≡ fields_of-ppu.frame
+          ppu-hit_dot-is : if-r-eq1.ppu-hit_dot ≡ fields_of-ppu.hit_dot
+          ppu-overflow_dot-is : if-r-eq1.ppu-overflow_dot ≡ fields_of-ppu.overflow_dot
+        | inr way
+          if-r-eq1 : { is : ¬ (args.r ≡ 1); }
+          if-r-eq3 : { ppu : ppu-Ppu-Value; ppu-ctrl : ℕ; ppu-mask : ℕ; ppu-status : ℕ; ppu-oam_addr : ℕ; ppu-oam : List ℕ; ppu-v : ℕ; ppu-t : ℕ; ppu-x : ℕ; ppu-w : Bool; ppu-buffer : ℕ; ppu-latch : ℕ; ppu-vram : List ℕ; ppu-palette : List ℕ; ppu-chr_ram : List ℕ; ppu-scanline : ℕ; ppu-dot : ℕ; ppu-odd : Bool; ppu-nmi_line : Bool; ppu-nmi_pending : Bool; ppu-suppress : Bool; ppu-frame : List ℕ; ppu-hit_dot : ℕ; ppu-overflow_dot : ℕ; ppu-is_built : if-r-eq3.ppu ≡ ppu-Ppu-make-Ppu if-r-eq3.ppu-ctrl if-r-eq3.ppu-mask if-r-eq3.ppu-status if-r-eq3.ppu-oam_addr if-r-eq3.ppu-oam if-r-eq3.ppu-v if-r-eq3.ppu-t if-r-eq3.ppu-x if-r-eq3.ppu-w if-r-eq3.ppu-buffer if-r-eq3.ppu-latch if-r-eq3.ppu-vram if-r-eq3.ppu-palette if-r-eq3.ppu-chr_ram if-r-eq3.ppu-scanline if-r-eq3.ppu-dot if-r-eq3.ppu-odd if-r-eq3.ppu-nmi_line if-r-eq3.ppu-nmi_pending if-r-eq3.ppu-suppress if-r-eq3.ppu-frame if-r-eq3.ppu-hit_dot if-r-eq3.ppu-overflow_dot; branch :
+          | inl way
+            if-r-eq3 : { is : args.r ≡ 3; }
+            fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+            ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+            invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+            ppu-is : if-r-eq3.ppu ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status args.value fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+            ppu-ctrl-is : if-r-eq3.ppu-ctrl ≡ fields_of-ppu.ctrl
+            ppu-mask-is : if-r-eq3.ppu-mask ≡ fields_of-ppu.mask
+            ppu-status-is : if-r-eq3.ppu-status ≡ fields_of-ppu.status
+            ppu-oam_addr-is : if-r-eq3.ppu-oam_addr ≡ args.value
+            ppu-oam-is : if-r-eq3.ppu-oam ≡ fields_of-ppu.oam
+            ppu-v-is : if-r-eq3.ppu-v ≡ fields_of-ppu.v
+            ppu-t-is : if-r-eq3.ppu-t ≡ fields_of-ppu.t
+            ppu-x-is : if-r-eq3.ppu-x ≡ fields_of-ppu.x
+            ppu-w-is : if-r-eq3.ppu-w ≡ fields_of-ppu.w
+            ppu-buffer-is : if-r-eq3.ppu-buffer ≡ fields_of-ppu.buffer
+            ppu-latch-is : if-r-eq3.ppu-latch ≡ fields_of-ppu.latch
+            ppu-vram-is : if-r-eq3.ppu-vram ≡ fields_of-ppu.vram
+            ppu-palette-is : if-r-eq3.ppu-palette ≡ fields_of-ppu.palette
+            ppu-chr_ram-is : if-r-eq3.ppu-chr_ram ≡ fields_of-ppu.chr_ram
+            ppu-scanline-is : if-r-eq3.ppu-scanline ≡ fields_of-ppu.scanline
+            ppu-dot-is : if-r-eq3.ppu-dot ≡ fields_of-ppu.dot
+            ppu-odd-is : if-r-eq3.ppu-odd ≡ fields_of-ppu.odd
+            ppu-nmi_line-is : if-r-eq3.ppu-nmi_line ≡ fields_of-ppu.nmi_line
+            ppu-nmi_pending-is : if-r-eq3.ppu-nmi_pending ≡ fields_of-ppu.nmi_pending
+            ppu-suppress-is : if-r-eq3.ppu-suppress ≡ fields_of-ppu.suppress
+            ppu-frame-is : if-r-eq3.ppu-frame ≡ fields_of-ppu.frame
+            ppu-hit_dot-is : if-r-eq3.ppu-hit_dot ≡ fields_of-ppu.hit_dot
+            ppu-overflow_dot-is : if-r-eq3.ppu-overflow_dot ≡ fields_of-ppu.overflow_dot
+          | inr way
+            if-r-eq3 : { is : ¬ (args.r ≡ 3); }
+            if-r-eq4 : { ppu : ppu-Ppu-Value; ppu-ctrl : ℕ; ppu-mask : ℕ; ppu-status : ℕ; ppu-oam_addr : ℕ; ppu-oam : List ℕ; ppu-v : ℕ; ppu-t : ℕ; ppu-x : ℕ; ppu-w : Bool; ppu-buffer : ℕ; ppu-latch : ℕ; ppu-vram : List ℕ; ppu-palette : List ℕ; ppu-chr_ram : List ℕ; ppu-scanline : ℕ; ppu-dot : ℕ; ppu-odd : Bool; ppu-nmi_line : Bool; ppu-nmi_pending : Bool; ppu-suppress : Bool; ppu-frame : List ℕ; ppu-hit_dot : ℕ; ppu-overflow_dot : ℕ; ppu-is_built : if-r-eq4.ppu ≡ ppu-Ppu-make-Ppu if-r-eq4.ppu-ctrl if-r-eq4.ppu-mask if-r-eq4.ppu-status if-r-eq4.ppu-oam_addr if-r-eq4.ppu-oam if-r-eq4.ppu-v if-r-eq4.ppu-t if-r-eq4.ppu-x if-r-eq4.ppu-w if-r-eq4.ppu-buffer if-r-eq4.ppu-latch if-r-eq4.ppu-vram if-r-eq4.ppu-palette if-r-eq4.ppu-chr_ram if-r-eq4.ppu-scanline if-r-eq4.ppu-dot if-r-eq4.ppu-odd if-r-eq4.ppu-nmi_line if-r-eq4.ppu-nmi_pending if-r-eq4.ppu-suppress if-r-eq4.ppu-frame if-r-eq4.ppu-hit_dot if-r-eq4.ppu-overflow_dot; branch :
+            | inl way
+              if-r-eq4 : { is : args.r ≡ 4; }
+              fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+              ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+              invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+              element-ppu-oam : { value : ℕ; is : get_elem? fields_of-ppu.oam fields_of-ppu.oam_addr ≡ Some element-ppu-oam.value; }
+              ppu-is : if-r-eq4.ppu ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status ((fields_of-ppu.oam_addr + 1) % 256) (set fields_of-ppu.oam fields_of-ppu.oam_addr args.value) fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+              ppu-ctrl-is : if-r-eq4.ppu-ctrl ≡ fields_of-ppu.ctrl
+              ppu-mask-is : if-r-eq4.ppu-mask ≡ fields_of-ppu.mask
+              ppu-status-is : if-r-eq4.ppu-status ≡ fields_of-ppu.status
+              ppu-oam_addr-is : if-r-eq4.ppu-oam_addr ≡ (fields_of-ppu.oam_addr + 1) % 256
+              ppu-oam-is : if-r-eq4.ppu-oam ≡ set fields_of-ppu.oam fields_of-ppu.oam_addr args.value
+              ppu-v-is : if-r-eq4.ppu-v ≡ fields_of-ppu.v
+              ppu-t-is : if-r-eq4.ppu-t ≡ fields_of-ppu.t
+              ppu-x-is : if-r-eq4.ppu-x ≡ fields_of-ppu.x
+              ppu-w-is : if-r-eq4.ppu-w ≡ fields_of-ppu.w
+              ppu-buffer-is : if-r-eq4.ppu-buffer ≡ fields_of-ppu.buffer
+              ppu-latch-is : if-r-eq4.ppu-latch ≡ fields_of-ppu.latch
+              ppu-vram-is : if-r-eq4.ppu-vram ≡ fields_of-ppu.vram
+              ppu-palette-is : if-r-eq4.ppu-palette ≡ fields_of-ppu.palette
+              ppu-chr_ram-is : if-r-eq4.ppu-chr_ram ≡ fields_of-ppu.chr_ram
+              ppu-scanline-is : if-r-eq4.ppu-scanline ≡ fields_of-ppu.scanline
+              ppu-dot-is : if-r-eq4.ppu-dot ≡ fields_of-ppu.dot
+              ppu-odd-is : if-r-eq4.ppu-odd ≡ fields_of-ppu.odd
+              ppu-nmi_line-is : if-r-eq4.ppu-nmi_line ≡ fields_of-ppu.nmi_line
+              ppu-nmi_pending-is : if-r-eq4.ppu-nmi_pending ≡ fields_of-ppu.nmi_pending
+              ppu-suppress-is : if-r-eq4.ppu-suppress ≡ fields_of-ppu.suppress
+              ppu-frame-is : if-r-eq4.ppu-frame ≡ fields_of-ppu.frame
+              ppu-hit_dot-is : if-r-eq4.ppu-hit_dot ≡ fields_of-ppu.hit_dot
+              ppu-overflow_dot-is : if-r-eq4.ppu-overflow_dot ≡ fields_of-ppu.overflow_dot
+            | inr way
+              if-r-eq4 : { is : ¬ (args.r ≡ 4); }
+              if-r-eq5 : { ppu : ppu-Ppu-Value; ppu-ctrl : ℕ; ppu-mask : ℕ; ppu-status : ℕ; ppu-oam_addr : ℕ; ppu-oam : List ℕ; ppu-v : ℕ; ppu-t : ℕ; ppu-x : ℕ; ppu-w : Bool; ppu-buffer : ℕ; ppu-latch : ℕ; ppu-vram : List ℕ; ppu-palette : List ℕ; ppu-chr_ram : List ℕ; ppu-scanline : ℕ; ppu-dot : ℕ; ppu-odd : Bool; ppu-nmi_line : Bool; ppu-nmi_pending : Bool; ppu-suppress : Bool; ppu-frame : List ℕ; ppu-hit_dot : ℕ; ppu-overflow_dot : ℕ; ppu-is_built : if-r-eq5.ppu ≡ ppu-Ppu-make-Ppu if-r-eq5.ppu-ctrl if-r-eq5.ppu-mask if-r-eq5.ppu-status if-r-eq5.ppu-oam_addr if-r-eq5.ppu-oam if-r-eq5.ppu-v if-r-eq5.ppu-t if-r-eq5.ppu-x if-r-eq5.ppu-w if-r-eq5.ppu-buffer if-r-eq5.ppu-latch if-r-eq5.ppu-vram if-r-eq5.ppu-palette if-r-eq5.ppu-chr_ram if-r-eq5.ppu-scanline if-r-eq5.ppu-dot if-r-eq5.ppu-odd if-r-eq5.ppu-nmi_line if-r-eq5.ppu-nmi_pending if-r-eq5.ppu-suppress if-r-eq5.ppu-frame if-r-eq5.ppu-hit_dot if-r-eq5.ppu-overflow_dot; branch :
+              | inl way
+                if-r-eq5 : { is : args.r ≡ 5; }
+                fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+                ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+                invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+                if-w : { ppu-t : ℕ; ppu-x : ℕ; ppu-w : Bool; branch :
+                | inl way
+                  if-w : { is : fields_of-ppu.w ≡ true; }
+                  scroll-t-then-w : { result : ℕ; ensures : { value : ⟦result ≡ video.scroll fy nt cy cx⟧ where fy = args.value % 8, nt = (fields_of-ppu.t / 1024) % 4, cy = args.value / 8, cx = fields_of-ppu.t % 32, result = scroll-t-then-w.result; }; range : scroll-t-then-w.result < (2 ^ 16); }
+                  ppu-t-is : if-w.ppu-t ≡ scroll-t-then-w.result
+                  ppu-x-is : if-w.ppu-x ≡ fields_of-ppu.x
+                  ppu-w-is : if-w.ppu-w ≡ false
+                | inr way
+                  if-w : { is : fields_of-ppu.w ≡ false; }
+                  ppu-t-is : if-w.ppu-t ≡ ((fields_of-ppu.t / 32) * 32) + (args.value / 8)
+                  ppu-x-is : if-w.ppu-x ≡ args.value % 8
+                  ppu-w-is : if-w.ppu-w ≡ true
+                }
+                ranges-if-w : { ppu-t; ppu-x; }
+                ppu-is : if-r-eq5.ppu ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v if-w.ppu-t if-w.ppu-x if-w.ppu-w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+                ppu-ctrl-is : if-r-eq5.ppu-ctrl ≡ fields_of-ppu.ctrl
+                ppu-mask-is : if-r-eq5.ppu-mask ≡ fields_of-ppu.mask
+                ppu-status-is : if-r-eq5.ppu-status ≡ fields_of-ppu.status
+                ppu-oam_addr-is : if-r-eq5.ppu-oam_addr ≡ fields_of-ppu.oam_addr
+                ppu-oam-is : if-r-eq5.ppu-oam ≡ fields_of-ppu.oam
+                ppu-v-is : if-r-eq5.ppu-v ≡ fields_of-ppu.v
+                ppu-t-is : if-r-eq5.ppu-t ≡ if-w.ppu-t
+                ppu-x-is : if-r-eq5.ppu-x ≡ if-w.ppu-x
+                ppu-w-is : if-r-eq5.ppu-w ≡ if-w.ppu-w
+                ppu-buffer-is : if-r-eq5.ppu-buffer ≡ fields_of-ppu.buffer
+                ppu-latch-is : if-r-eq5.ppu-latch ≡ fields_of-ppu.latch
+                ppu-vram-is : if-r-eq5.ppu-vram ≡ fields_of-ppu.vram
+                ppu-palette-is : if-r-eq5.ppu-palette ≡ fields_of-ppu.palette
+                ppu-chr_ram-is : if-r-eq5.ppu-chr_ram ≡ fields_of-ppu.chr_ram
+                ppu-scanline-is : if-r-eq5.ppu-scanline ≡ fields_of-ppu.scanline
+                ppu-dot-is : if-r-eq5.ppu-dot ≡ fields_of-ppu.dot
+                ppu-odd-is : if-r-eq5.ppu-odd ≡ fields_of-ppu.odd
+                ppu-nmi_line-is : if-r-eq5.ppu-nmi_line ≡ fields_of-ppu.nmi_line
+                ppu-nmi_pending-is : if-r-eq5.ppu-nmi_pending ≡ fields_of-ppu.nmi_pending
+                ppu-suppress-is : if-r-eq5.ppu-suppress ≡ fields_of-ppu.suppress
+                ppu-frame-is : if-r-eq5.ppu-frame ≡ fields_of-ppu.frame
+                ppu-hit_dot-is : if-r-eq5.ppu-hit_dot ≡ fields_of-ppu.hit_dot
+                ppu-overflow_dot-is : if-r-eq5.ppu-overflow_dot ≡ fields_of-ppu.overflow_dot
+              | inr way
+                if-r-eq5 : { is : ¬ (args.r ≡ 5); }
+                if-r-eq6 : { ppu : ppu-Ppu-Value; ppu-ctrl : ℕ; ppu-mask : ℕ; ppu-status : ℕ; ppu-oam_addr : ℕ; ppu-oam : List ℕ; ppu-v : ℕ; ppu-t : ℕ; ppu-x : ℕ; ppu-w : Bool; ppu-buffer : ℕ; ppu-latch : ℕ; ppu-vram : List ℕ; ppu-palette : List ℕ; ppu-chr_ram : List ℕ; ppu-scanline : ℕ; ppu-dot : ℕ; ppu-odd : Bool; ppu-nmi_line : Bool; ppu-nmi_pending : Bool; ppu-suppress : Bool; ppu-frame : List ℕ; ppu-hit_dot : ℕ; ppu-overflow_dot : ℕ; ppu-is_built : if-r-eq6.ppu ≡ ppu-Ppu-make-Ppu if-r-eq6.ppu-ctrl if-r-eq6.ppu-mask if-r-eq6.ppu-status if-r-eq6.ppu-oam_addr if-r-eq6.ppu-oam if-r-eq6.ppu-v if-r-eq6.ppu-t if-r-eq6.ppu-x if-r-eq6.ppu-w if-r-eq6.ppu-buffer if-r-eq6.ppu-latch if-r-eq6.ppu-vram if-r-eq6.ppu-palette if-r-eq6.ppu-chr_ram if-r-eq6.ppu-scanline if-r-eq6.ppu-dot if-r-eq6.ppu-odd if-r-eq6.ppu-nmi_line if-r-eq6.ppu-nmi_pending if-r-eq6.ppu-suppress if-r-eq6.ppu-frame if-r-eq6.ppu-hit_dot if-r-eq6.ppu-overflow_dot; branch :
+                | inl way
+                  if-r-eq6 : { is : args.r ≡ 6; }
+                  fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+                  ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+                  invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+                  if-w-then-r-eq6 : { ppu-v : ℕ; ppu-t : ℕ; ppu-w : Bool; branch :
+                  | inl way
+                    if-w-then-r-eq6 : { is : fields_of-ppu.w ≡ true; }
+                    ranges-ppu-t : { value : (((fields_of-ppu.t / 256) * 256) + args.value) < (2 ^ 16); }
+                    ppu-v-is : if-w-then-r-eq6.ppu-v ≡ ((fields_of-ppu.t / 256) * 256) + args.value
+                    ppu-t-is : if-w-then-r-eq6.ppu-t ≡ ((fields_of-ppu.t / 256) * 256) + args.value
+                    ppu-w-is : if-w-then-r-eq6.ppu-w ≡ false
+                  | inr way
+                    if-w-then-r-eq6 : { is : fields_of-ppu.w ≡ false; }
+                    ppu-v-is : if-w-then-r-eq6.ppu-v ≡ fields_of-ppu.v
+                    ppu-t-is : if-w-then-r-eq6.ppu-t ≡ ((args.value % 64) * 256) + (fields_of-ppu.t % 256)
+                    ppu-w-is : if-w-then-r-eq6.ppu-w ≡ true
+                  }
+                  ranges-if-w-then-r-eq6 : { ppu-v; ppu-t; }
+                  ppu-is : if-r-eq6.ppu ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam if-w-then-r-eq6.ppu-v if-w-then-r-eq6.ppu-t fields_of-ppu.x if-w-then-r-eq6.ppu-w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+                  ppu-ctrl-is : if-r-eq6.ppu-ctrl ≡ fields_of-ppu.ctrl
+                  ppu-mask-is : if-r-eq6.ppu-mask ≡ fields_of-ppu.mask
+                  ppu-status-is : if-r-eq6.ppu-status ≡ fields_of-ppu.status
+                  ppu-oam_addr-is : if-r-eq6.ppu-oam_addr ≡ fields_of-ppu.oam_addr
+                  ppu-oam-is : if-r-eq6.ppu-oam ≡ fields_of-ppu.oam
+                  ppu-v-is : if-r-eq6.ppu-v ≡ if-w-then-r-eq6.ppu-v
+                  ppu-t-is : if-r-eq6.ppu-t ≡ if-w-then-r-eq6.ppu-t
+                  ppu-x-is : if-r-eq6.ppu-x ≡ fields_of-ppu.x
+                  ppu-w-is : if-r-eq6.ppu-w ≡ if-w-then-r-eq6.ppu-w
+                  ppu-buffer-is : if-r-eq6.ppu-buffer ≡ fields_of-ppu.buffer
+                  ppu-latch-is : if-r-eq6.ppu-latch ≡ fields_of-ppu.latch
+                  ppu-vram-is : if-r-eq6.ppu-vram ≡ fields_of-ppu.vram
+                  ppu-palette-is : if-r-eq6.ppu-palette ≡ fields_of-ppu.palette
+                  ppu-chr_ram-is : if-r-eq6.ppu-chr_ram ≡ fields_of-ppu.chr_ram
+                  ppu-scanline-is : if-r-eq6.ppu-scanline ≡ fields_of-ppu.scanline
+                  ppu-dot-is : if-r-eq6.ppu-dot ≡ fields_of-ppu.dot
+                  ppu-odd-is : if-r-eq6.ppu-odd ≡ fields_of-ppu.odd
+                  ppu-nmi_line-is : if-r-eq6.ppu-nmi_line ≡ fields_of-ppu.nmi_line
+                  ppu-nmi_pending-is : if-r-eq6.ppu-nmi_pending ≡ fields_of-ppu.nmi_pending
+                  ppu-suppress-is : if-r-eq6.ppu-suppress ≡ fields_of-ppu.suppress
+                  ppu-frame-is : if-r-eq6.ppu-frame ≡ fields_of-ppu.frame
+                  ppu-hit_dot-is : if-r-eq6.ppu-hit_dot ≡ fields_of-ppu.hit_dot
+                  ppu-overflow_dot-is : if-r-eq6.ppu-overflow_dot ≡ fields_of-ppu.overflow_dot
+                | inr way
+                  if-r-eq6 : { is : ¬ (args.r ≡ 6); }
+                  if-r-eq7 : { ppu : ppu-Ppu-Value; ppu-ctrl : ℕ; ppu-mask : ℕ; ppu-status : ℕ; ppu-oam_addr : ℕ; ppu-oam : List ℕ; ppu-v : ℕ; ppu-t : ℕ; ppu-x : ℕ; ppu-w : Bool; ppu-buffer : ℕ; ppu-latch : ℕ; ppu-vram : List ℕ; ppu-palette : List ℕ; ppu-chr_ram : List ℕ; ppu-scanline : ℕ; ppu-dot : ℕ; ppu-odd : Bool; ppu-nmi_line : Bool; ppu-nmi_pending : Bool; ppu-suppress : Bool; ppu-frame : List ℕ; ppu-hit_dot : ℕ; ppu-overflow_dot : ℕ; ppu-is_built : if-r-eq7.ppu ≡ ppu-Ppu-make-Ppu if-r-eq7.ppu-ctrl if-r-eq7.ppu-mask if-r-eq7.ppu-status if-r-eq7.ppu-oam_addr if-r-eq7.ppu-oam if-r-eq7.ppu-v if-r-eq7.ppu-t if-r-eq7.ppu-x if-r-eq7.ppu-w if-r-eq7.ppu-buffer if-r-eq7.ppu-latch if-r-eq7.ppu-vram if-r-eq7.ppu-palette if-r-eq7.ppu-chr_ram if-r-eq7.ppu-scanline if-r-eq7.ppu-dot if-r-eq7.ppu-odd if-r-eq7.ppu-nmi_line if-r-eq7.ppu-nmi_pending if-r-eq7.ppu-suppress if-r-eq7.ppu-frame if-r-eq7.ppu-hit_dot if-r-eq7.ppu-overflow_dot; branch :
+                  | inl way
+                    if-r-eq7 : { is : args.r ≡ 7; }
+                    fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+                    ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+                    invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+                    a : { result : ℕ; is : a.result ≡ fields_of-ppu.v % 16384; range : a.result < (2 ^ 16); }
+                    stepped-next : { result : ℕ; ensures : { value : ⟦result ≡ video.stepped ppu.now⟧ where ppu = { now = args.ppu.old; }, result = stepped-next.result; }; range : stepped-next.result < (2 ^ 16); }
+                    borrow-vram_write : { new : ppu-Ppu-Value; }
+                    vram_write : { result : ⊤; ensures : { value : ⟦ppu.new ≡ video.vram_write ppu.old image.now a value⟧ where ppu = { old = args.ppu.old; new = borrow-vram_write.new; }, image = args.image, a = a.result, value = args.value; }; }
+                    fields_of-ppu-2 : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : borrow-vram_write.new ≡ ppu-Ppu-make-Ppu fields_of-ppu-2.ctrl fields_of-ppu-2.mask fields_of-ppu-2.status fields_of-ppu-2.oam_addr fields_of-ppu-2.oam fields_of-ppu-2.v fields_of-ppu-2.t fields_of-ppu-2.x fields_of-ppu-2.w fields_of-ppu-2.buffer fields_of-ppu-2.latch fields_of-ppu-2.vram fields_of-ppu-2.palette fields_of-ppu-2.chr_ram fields_of-ppu-2.scanline fields_of-ppu-2.dot fields_of-ppu-2.odd fields_of-ppu-2.nmi_line fields_of-ppu-2.nmi_pending fields_of-ppu-2.suppress fields_of-ppu-2.frame fields_of-ppu-2.hit_dot fields_of-ppu-2.overflow_dot; }
+                    ranges-fields_of-ppu-2 : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+                    invariant_of-ppu-2 : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu-2.ctrl fields_of-ppu-2.mask fields_of-ppu-2.status fields_of-ppu-2.oam_addr fields_of-ppu-2.oam fields_of-ppu-2.v fields_of-ppu-2.t fields_of-ppu-2.x fields_of-ppu-2.w fields_of-ppu-2.buffer fields_of-ppu-2.latch fields_of-ppu-2.vram fields_of-ppu-2.palette fields_of-ppu-2.chr_ram fields_of-ppu-2.scanline fields_of-ppu-2.dot fields_of-ppu-2.odd fields_of-ppu-2.nmi_line fields_of-ppu-2.nmi_pending fields_of-ppu-2.suppress fields_of-ppu-2.frame fields_of-ppu-2.hit_dot fields_of-ppu-2.overflow_dot
+                    ppu-is : if-r-eq7.ppu ≡ ppu-Ppu-make-Ppu fields_of-ppu-2.ctrl fields_of-ppu-2.mask fields_of-ppu-2.status fields_of-ppu-2.oam_addr fields_of-ppu-2.oam stepped-next.result fields_of-ppu-2.t fields_of-ppu-2.x fields_of-ppu-2.w fields_of-ppu-2.buffer fields_of-ppu-2.latch fields_of-ppu-2.vram fields_of-ppu-2.palette fields_of-ppu-2.chr_ram fields_of-ppu-2.scanline fields_of-ppu-2.dot fields_of-ppu-2.odd fields_of-ppu-2.nmi_line fields_of-ppu-2.nmi_pending fields_of-ppu-2.suppress fields_of-ppu-2.frame fields_of-ppu-2.hit_dot fields_of-ppu-2.overflow_dot
+                    ppu-ctrl-is : if-r-eq7.ppu-ctrl ≡ fields_of-ppu-2.ctrl
+                    ppu-mask-is : if-r-eq7.ppu-mask ≡ fields_of-ppu-2.mask
+                    ppu-status-is : if-r-eq7.ppu-status ≡ fields_of-ppu-2.status
+                    ppu-oam_addr-is : if-r-eq7.ppu-oam_addr ≡ fields_of-ppu-2.oam_addr
+                    ppu-oam-is : if-r-eq7.ppu-oam ≡ fields_of-ppu-2.oam
+                    ppu-v-is : if-r-eq7.ppu-v ≡ stepped-next.result
+                    ppu-t-is : if-r-eq7.ppu-t ≡ fields_of-ppu-2.t
+                    ppu-x-is : if-r-eq7.ppu-x ≡ fields_of-ppu-2.x
+                    ppu-w-is : if-r-eq7.ppu-w ≡ fields_of-ppu-2.w
+                    ppu-buffer-is : if-r-eq7.ppu-buffer ≡ fields_of-ppu-2.buffer
+                    ppu-latch-is : if-r-eq7.ppu-latch ≡ fields_of-ppu-2.latch
+                    ppu-vram-is : if-r-eq7.ppu-vram ≡ fields_of-ppu-2.vram
+                    ppu-palette-is : if-r-eq7.ppu-palette ≡ fields_of-ppu-2.palette
+                    ppu-chr_ram-is : if-r-eq7.ppu-chr_ram ≡ fields_of-ppu-2.chr_ram
+                    ppu-scanline-is : if-r-eq7.ppu-scanline ≡ fields_of-ppu-2.scanline
+                    ppu-dot-is : if-r-eq7.ppu-dot ≡ fields_of-ppu-2.dot
+                    ppu-odd-is : if-r-eq7.ppu-odd ≡ fields_of-ppu-2.odd
+                    ppu-nmi_line-is : if-r-eq7.ppu-nmi_line ≡ fields_of-ppu-2.nmi_line
+                    ppu-nmi_pending-is : if-r-eq7.ppu-nmi_pending ≡ fields_of-ppu-2.nmi_pending
+                    ppu-suppress-is : if-r-eq7.ppu-suppress ≡ fields_of-ppu-2.suppress
+                    ppu-frame-is : if-r-eq7.ppu-frame ≡ fields_of-ppu-2.frame
+                    ppu-hit_dot-is : if-r-eq7.ppu-hit_dot ≡ fields_of-ppu-2.hit_dot
+                    ppu-overflow_dot-is : if-r-eq7.ppu-overflow_dot ≡ fields_of-ppu-2.overflow_dot
+                  | inr way
+                    if-r-eq7 : { is : ¬ (args.r ≡ 7); }
+                    fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.old ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+                    ranges-fields_of-ppu : { ppu-ctrl; ppu-mask; ppu-status; ppu-oam_addr; ppu-oam-length; ppu-oam-items; ppu-v; ppu-t; ppu-x; ppu-buffer; ppu-latch; ppu-vram-length; ppu-vram-items; ppu-palette-length; ppu-palette-items; ppu-chr_ram-length; ppu-chr_ram-items; ppu-scanline; ppu-dot; ppu-frame-length; ppu-frame-items; ppu-hit_dot; ppu-overflow_dot; }
+                    invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+                    ppu-is : if-r-eq7.ppu ≡ args.ppu.old
+                    ppu-ctrl-is : if-r-eq7.ppu-ctrl ≡ fields_of-ppu.ctrl
+                    ppu-mask-is : if-r-eq7.ppu-mask ≡ fields_of-ppu.mask
+                    ppu-status-is : if-r-eq7.ppu-status ≡ fields_of-ppu.status
+                    ppu-oam_addr-is : if-r-eq7.ppu-oam_addr ≡ fields_of-ppu.oam_addr
+                    ppu-oam-is : if-r-eq7.ppu-oam ≡ fields_of-ppu.oam
+                    ppu-v-is : if-r-eq7.ppu-v ≡ fields_of-ppu.v
+                    ppu-t-is : if-r-eq7.ppu-t ≡ fields_of-ppu.t
+                    ppu-x-is : if-r-eq7.ppu-x ≡ fields_of-ppu.x
+                    ppu-w-is : if-r-eq7.ppu-w ≡ fields_of-ppu.w
+                    ppu-buffer-is : if-r-eq7.ppu-buffer ≡ fields_of-ppu.buffer
+                    ppu-latch-is : if-r-eq7.ppu-latch ≡ fields_of-ppu.latch
+                    ppu-vram-is : if-r-eq7.ppu-vram ≡ fields_of-ppu.vram
+                    ppu-palette-is : if-r-eq7.ppu-palette ≡ fields_of-ppu.palette
+                    ppu-chr_ram-is : if-r-eq7.ppu-chr_ram ≡ fields_of-ppu.chr_ram
+                    ppu-scanline-is : if-r-eq7.ppu-scanline ≡ fields_of-ppu.scanline
+                    ppu-dot-is : if-r-eq7.ppu-dot ≡ fields_of-ppu.dot
+                    ppu-odd-is : if-r-eq7.ppu-odd ≡ fields_of-ppu.odd
+                    ppu-nmi_line-is : if-r-eq7.ppu-nmi_line ≡ fields_of-ppu.nmi_line
+                    ppu-nmi_pending-is : if-r-eq7.ppu-nmi_pending ≡ fields_of-ppu.nmi_pending
+                    ppu-suppress-is : if-r-eq7.ppu-suppress ≡ fields_of-ppu.suppress
+                    ppu-frame-is : if-r-eq7.ppu-frame ≡ fields_of-ppu.frame
+                    ppu-hit_dot-is : if-r-eq7.ppu-hit_dot ≡ fields_of-ppu.hit_dot
+                    ppu-overflow_dot-is : if-r-eq7.ppu-overflow_dot ≡ fields_of-ppu.overflow_dot
+                  }
+                  ppu-is : if-r-eq6.ppu ≡ if-r-eq7.ppu
+                  ppu-ctrl-is : if-r-eq6.ppu-ctrl ≡ if-r-eq7.ppu-ctrl
+                  ppu-mask-is : if-r-eq6.ppu-mask ≡ if-r-eq7.ppu-mask
+                  ppu-status-is : if-r-eq6.ppu-status ≡ if-r-eq7.ppu-status
+                  ppu-oam_addr-is : if-r-eq6.ppu-oam_addr ≡ if-r-eq7.ppu-oam_addr
+                  ppu-oam-is : if-r-eq6.ppu-oam ≡ if-r-eq7.ppu-oam
+                  ppu-v-is : if-r-eq6.ppu-v ≡ if-r-eq7.ppu-v
+                  ppu-t-is : if-r-eq6.ppu-t ≡ if-r-eq7.ppu-t
+                  ppu-x-is : if-r-eq6.ppu-x ≡ if-r-eq7.ppu-x
+                  ppu-w-is : if-r-eq6.ppu-w ≡ if-r-eq7.ppu-w
+                  ppu-buffer-is : if-r-eq6.ppu-buffer ≡ if-r-eq7.ppu-buffer
+                  ppu-latch-is : if-r-eq6.ppu-latch ≡ if-r-eq7.ppu-latch
+                  ppu-vram-is : if-r-eq6.ppu-vram ≡ if-r-eq7.ppu-vram
+                  ppu-palette-is : if-r-eq6.ppu-palette ≡ if-r-eq7.ppu-palette
+                  ppu-chr_ram-is : if-r-eq6.ppu-chr_ram ≡ if-r-eq7.ppu-chr_ram
+                  ppu-scanline-is : if-r-eq6.ppu-scanline ≡ if-r-eq7.ppu-scanline
+                  ppu-dot-is : if-r-eq6.ppu-dot ≡ if-r-eq7.ppu-dot
+                  ppu-odd-is : if-r-eq6.ppu-odd ≡ if-r-eq7.ppu-odd
+                  ppu-nmi_line-is : if-r-eq6.ppu-nmi_line ≡ if-r-eq7.ppu-nmi_line
+                  ppu-nmi_pending-is : if-r-eq6.ppu-nmi_pending ≡ if-r-eq7.ppu-nmi_pending
+                  ppu-suppress-is : if-r-eq6.ppu-suppress ≡ if-r-eq7.ppu-suppress
+                  ppu-frame-is : if-r-eq6.ppu-frame ≡ if-r-eq7.ppu-frame
+                  ppu-hit_dot-is : if-r-eq6.ppu-hit_dot ≡ if-r-eq7.ppu-hit_dot
+                  ppu-overflow_dot-is : if-r-eq6.ppu-overflow_dot ≡ if-r-eq7.ppu-overflow_dot
+                }
+                ppu-is : if-r-eq5.ppu ≡ if-r-eq6.ppu
+                ppu-ctrl-is : if-r-eq5.ppu-ctrl ≡ if-r-eq6.ppu-ctrl
+                ppu-mask-is : if-r-eq5.ppu-mask ≡ if-r-eq6.ppu-mask
+                ppu-status-is : if-r-eq5.ppu-status ≡ if-r-eq6.ppu-status
+                ppu-oam_addr-is : if-r-eq5.ppu-oam_addr ≡ if-r-eq6.ppu-oam_addr
+                ppu-oam-is : if-r-eq5.ppu-oam ≡ if-r-eq6.ppu-oam
+                ppu-v-is : if-r-eq5.ppu-v ≡ if-r-eq6.ppu-v
+                ppu-t-is : if-r-eq5.ppu-t ≡ if-r-eq6.ppu-t
+                ppu-x-is : if-r-eq5.ppu-x ≡ if-r-eq6.ppu-x
+                ppu-w-is : if-r-eq5.ppu-w ≡ if-r-eq6.ppu-w
+                ppu-buffer-is : if-r-eq5.ppu-buffer ≡ if-r-eq6.ppu-buffer
+                ppu-latch-is : if-r-eq5.ppu-latch ≡ if-r-eq6.ppu-latch
+                ppu-vram-is : if-r-eq5.ppu-vram ≡ if-r-eq6.ppu-vram
+                ppu-palette-is : if-r-eq5.ppu-palette ≡ if-r-eq6.ppu-palette
+                ppu-chr_ram-is : if-r-eq5.ppu-chr_ram ≡ if-r-eq6.ppu-chr_ram
+                ppu-scanline-is : if-r-eq5.ppu-scanline ≡ if-r-eq6.ppu-scanline
+                ppu-dot-is : if-r-eq5.ppu-dot ≡ if-r-eq6.ppu-dot
+                ppu-odd-is : if-r-eq5.ppu-odd ≡ if-r-eq6.ppu-odd
+                ppu-nmi_line-is : if-r-eq5.ppu-nmi_line ≡ if-r-eq6.ppu-nmi_line
+                ppu-nmi_pending-is : if-r-eq5.ppu-nmi_pending ≡ if-r-eq6.ppu-nmi_pending
+                ppu-suppress-is : if-r-eq5.ppu-suppress ≡ if-r-eq6.ppu-suppress
+                ppu-frame-is : if-r-eq5.ppu-frame ≡ if-r-eq6.ppu-frame
+                ppu-hit_dot-is : if-r-eq5.ppu-hit_dot ≡ if-r-eq6.ppu-hit_dot
+                ppu-overflow_dot-is : if-r-eq5.ppu-overflow_dot ≡ if-r-eq6.ppu-overflow_dot
+              }
+              ppu-is : if-r-eq4.ppu ≡ if-r-eq5.ppu
+              ppu-ctrl-is : if-r-eq4.ppu-ctrl ≡ if-r-eq5.ppu-ctrl
+              ppu-mask-is : if-r-eq4.ppu-mask ≡ if-r-eq5.ppu-mask
+              ppu-status-is : if-r-eq4.ppu-status ≡ if-r-eq5.ppu-status
+              ppu-oam_addr-is : if-r-eq4.ppu-oam_addr ≡ if-r-eq5.ppu-oam_addr
+              ppu-oam-is : if-r-eq4.ppu-oam ≡ if-r-eq5.ppu-oam
+              ppu-v-is : if-r-eq4.ppu-v ≡ if-r-eq5.ppu-v
+              ppu-t-is : if-r-eq4.ppu-t ≡ if-r-eq5.ppu-t
+              ppu-x-is : if-r-eq4.ppu-x ≡ if-r-eq5.ppu-x
+              ppu-w-is : if-r-eq4.ppu-w ≡ if-r-eq5.ppu-w
+              ppu-buffer-is : if-r-eq4.ppu-buffer ≡ if-r-eq5.ppu-buffer
+              ppu-latch-is : if-r-eq4.ppu-latch ≡ if-r-eq5.ppu-latch
+              ppu-vram-is : if-r-eq4.ppu-vram ≡ if-r-eq5.ppu-vram
+              ppu-palette-is : if-r-eq4.ppu-palette ≡ if-r-eq5.ppu-palette
+              ppu-chr_ram-is : if-r-eq4.ppu-chr_ram ≡ if-r-eq5.ppu-chr_ram
+              ppu-scanline-is : if-r-eq4.ppu-scanline ≡ if-r-eq5.ppu-scanline
+              ppu-dot-is : if-r-eq4.ppu-dot ≡ if-r-eq5.ppu-dot
+              ppu-odd-is : if-r-eq4.ppu-odd ≡ if-r-eq5.ppu-odd
+              ppu-nmi_line-is : if-r-eq4.ppu-nmi_line ≡ if-r-eq5.ppu-nmi_line
+              ppu-nmi_pending-is : if-r-eq4.ppu-nmi_pending ≡ if-r-eq5.ppu-nmi_pending
+              ppu-suppress-is : if-r-eq4.ppu-suppress ≡ if-r-eq5.ppu-suppress
+              ppu-frame-is : if-r-eq4.ppu-frame ≡ if-r-eq5.ppu-frame
+              ppu-hit_dot-is : if-r-eq4.ppu-hit_dot ≡ if-r-eq5.ppu-hit_dot
+              ppu-overflow_dot-is : if-r-eq4.ppu-overflow_dot ≡ if-r-eq5.ppu-overflow_dot
+            }
+            ppu-is : if-r-eq3.ppu ≡ if-r-eq4.ppu
+            ppu-ctrl-is : if-r-eq3.ppu-ctrl ≡ if-r-eq4.ppu-ctrl
+            ppu-mask-is : if-r-eq3.ppu-mask ≡ if-r-eq4.ppu-mask
+            ppu-status-is : if-r-eq3.ppu-status ≡ if-r-eq4.ppu-status
+            ppu-oam_addr-is : if-r-eq3.ppu-oam_addr ≡ if-r-eq4.ppu-oam_addr
+            ppu-oam-is : if-r-eq3.ppu-oam ≡ if-r-eq4.ppu-oam
+            ppu-v-is : if-r-eq3.ppu-v ≡ if-r-eq4.ppu-v
+            ppu-t-is : if-r-eq3.ppu-t ≡ if-r-eq4.ppu-t
+            ppu-x-is : if-r-eq3.ppu-x ≡ if-r-eq4.ppu-x
+            ppu-w-is : if-r-eq3.ppu-w ≡ if-r-eq4.ppu-w
+            ppu-buffer-is : if-r-eq3.ppu-buffer ≡ if-r-eq4.ppu-buffer
+            ppu-latch-is : if-r-eq3.ppu-latch ≡ if-r-eq4.ppu-latch
+            ppu-vram-is : if-r-eq3.ppu-vram ≡ if-r-eq4.ppu-vram
+            ppu-palette-is : if-r-eq3.ppu-palette ≡ if-r-eq4.ppu-palette
+            ppu-chr_ram-is : if-r-eq3.ppu-chr_ram ≡ if-r-eq4.ppu-chr_ram
+            ppu-scanline-is : if-r-eq3.ppu-scanline ≡ if-r-eq4.ppu-scanline
+            ppu-dot-is : if-r-eq3.ppu-dot ≡ if-r-eq4.ppu-dot
+            ppu-odd-is : if-r-eq3.ppu-odd ≡ if-r-eq4.ppu-odd
+            ppu-nmi_line-is : if-r-eq3.ppu-nmi_line ≡ if-r-eq4.ppu-nmi_line
+            ppu-nmi_pending-is : if-r-eq3.ppu-nmi_pending ≡ if-r-eq4.ppu-nmi_pending
+            ppu-suppress-is : if-r-eq3.ppu-suppress ≡ if-r-eq4.ppu-suppress
+            ppu-frame-is : if-r-eq3.ppu-frame ≡ if-r-eq4.ppu-frame
+            ppu-hit_dot-is : if-r-eq3.ppu-hit_dot ≡ if-r-eq4.ppu-hit_dot
+            ppu-overflow_dot-is : if-r-eq3.ppu-overflow_dot ≡ if-r-eq4.ppu-overflow_dot
+          }
+          ppu-is : if-r-eq1.ppu ≡ if-r-eq3.ppu
+          ppu-ctrl-is : if-r-eq1.ppu-ctrl ≡ if-r-eq3.ppu-ctrl
+          ppu-mask-is : if-r-eq1.ppu-mask ≡ if-r-eq3.ppu-mask
+          ppu-status-is : if-r-eq1.ppu-status ≡ if-r-eq3.ppu-status
+          ppu-oam_addr-is : if-r-eq1.ppu-oam_addr ≡ if-r-eq3.ppu-oam_addr
+          ppu-oam-is : if-r-eq1.ppu-oam ≡ if-r-eq3.ppu-oam
+          ppu-v-is : if-r-eq1.ppu-v ≡ if-r-eq3.ppu-v
+          ppu-t-is : if-r-eq1.ppu-t ≡ if-r-eq3.ppu-t
+          ppu-x-is : if-r-eq1.ppu-x ≡ if-r-eq3.ppu-x
+          ppu-w-is : if-r-eq1.ppu-w ≡ if-r-eq3.ppu-w
+          ppu-buffer-is : if-r-eq1.ppu-buffer ≡ if-r-eq3.ppu-buffer
+          ppu-latch-is : if-r-eq1.ppu-latch ≡ if-r-eq3.ppu-latch
+          ppu-vram-is : if-r-eq1.ppu-vram ≡ if-r-eq3.ppu-vram
+          ppu-palette-is : if-r-eq1.ppu-palette ≡ if-r-eq3.ppu-palette
+          ppu-chr_ram-is : if-r-eq1.ppu-chr_ram ≡ if-r-eq3.ppu-chr_ram
+          ppu-scanline-is : if-r-eq1.ppu-scanline ≡ if-r-eq3.ppu-scanline
+          ppu-dot-is : if-r-eq1.ppu-dot ≡ if-r-eq3.ppu-dot
+          ppu-odd-is : if-r-eq1.ppu-odd ≡ if-r-eq3.ppu-odd
+          ppu-nmi_line-is : if-r-eq1.ppu-nmi_line ≡ if-r-eq3.ppu-nmi_line
+          ppu-nmi_pending-is : if-r-eq1.ppu-nmi_pending ≡ if-r-eq3.ppu-nmi_pending
+          ppu-suppress-is : if-r-eq1.ppu-suppress ≡ if-r-eq3.ppu-suppress
+          ppu-frame-is : if-r-eq1.ppu-frame ≡ if-r-eq3.ppu-frame
+          ppu-hit_dot-is : if-r-eq1.ppu-hit_dot ≡ if-r-eq3.ppu-hit_dot
+          ppu-overflow_dot-is : if-r-eq1.ppu-overflow_dot ≡ if-r-eq3.ppu-overflow_dot
+        }
+        ppu-is : if-r-eq0.ppu ≡ if-r-eq1.ppu
+        ppu-ctrl-is : if-r-eq0.ppu-ctrl ≡ if-r-eq1.ppu-ctrl
+        ppu-mask-is : if-r-eq0.ppu-mask ≡ if-r-eq1.ppu-mask
+        ppu-status-is : if-r-eq0.ppu-status ≡ if-r-eq1.ppu-status
+        ppu-oam_addr-is : if-r-eq0.ppu-oam_addr ≡ if-r-eq1.ppu-oam_addr
+        ppu-oam-is : if-r-eq0.ppu-oam ≡ if-r-eq1.ppu-oam
+        ppu-v-is : if-r-eq0.ppu-v ≡ if-r-eq1.ppu-v
+        ppu-t-is : if-r-eq0.ppu-t ≡ if-r-eq1.ppu-t
+        ppu-x-is : if-r-eq0.ppu-x ≡ if-r-eq1.ppu-x
+        ppu-w-is : if-r-eq0.ppu-w ≡ if-r-eq1.ppu-w
+        ppu-buffer-is : if-r-eq0.ppu-buffer ≡ if-r-eq1.ppu-buffer
+        ppu-latch-is : if-r-eq0.ppu-latch ≡ if-r-eq1.ppu-latch
+        ppu-vram-is : if-r-eq0.ppu-vram ≡ if-r-eq1.ppu-vram
+        ppu-palette-is : if-r-eq0.ppu-palette ≡ if-r-eq1.ppu-palette
+        ppu-chr_ram-is : if-r-eq0.ppu-chr_ram ≡ if-r-eq1.ppu-chr_ram
+        ppu-scanline-is : if-r-eq0.ppu-scanline ≡ if-r-eq1.ppu-scanline
+        ppu-dot-is : if-r-eq0.ppu-dot ≡ if-r-eq1.ppu-dot
+        ppu-odd-is : if-r-eq0.ppu-odd ≡ if-r-eq1.ppu-odd
+        ppu-nmi_line-is : if-r-eq0.ppu-nmi_line ≡ if-r-eq1.ppu-nmi_line
+        ppu-nmi_pending-is : if-r-eq0.ppu-nmi_pending ≡ if-r-eq1.ppu-nmi_pending
+        ppu-suppress-is : if-r-eq0.ppu-suppress ≡ if-r-eq1.ppu-suppress
+        ppu-frame-is : if-r-eq0.ppu-frame ≡ if-r-eq1.ppu-frame
+        ppu-hit_dot-is : if-r-eq0.ppu-hit_dot ≡ if-r-eq1.ppu-hit_dot
+        ppu-overflow_dot-is : if-r-eq0.ppu-overflow_dot ≡ if-r-eq1.ppu-overflow_dot
+      }
+      end-ppu : args.ppu.new ≡ if-r-eq0.ppu
+    goal returns, line 216 : ⟦ppu.new ≡ video.register_write ppu.old image.now r value⟧ where ppu = args.ppu, image = args.image, r = args.r, value = args.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use ppu-register_write-returns-goal
+      pub ppu-register_write-returns {𝓁} : ppu-register_write-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      ppu-register_write-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 21.434s, Critical Path: 21.14s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

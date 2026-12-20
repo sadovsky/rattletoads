@@ -1,0 +1,50 @@
+vblank-line-240: refused with open goals
+clear-at-260: refused with open goals
+clear-keeps-sprite0: refused with open goals
+nmi-no-lag: refused with open goals
+nmi-level-not-edge: refused with open goals
+skip-at-338: refused with open goals
+parity-stuck: refused with open goals
+suppress-ignored: refused with open goals
+frame-263-lines: refused with open goals
+dma-512: refused with open goals
+dma-no-parity: refused with open goals
+dma-ignores-oam-addr: refused with open goals
+dma-stays-pending: refused with open goals
+access-at-last-cycle-end: refused with open goals
+nmi-sampled-late: refused with open goals
+nmi-not-cleared: refused with open goals
+two-dots-per-cycle: refused with open goals
+brk-6-cycles: refused with open goals
+hit-not-set: refused with open goals
+scroll-when-off: refused with open goals
+line-not-drawn: refused with open goals
+hit-dot-zero-counts: refused with open goals
+overflow-not-set: refused with open goals
+overflow-wrong-bit: refused with open goals
+quiet-no-nmi-check: refused by a handwritten proof
+quiet-from-dot-2: refused by a handwritten proof
+quiet-cap-340: refused with open goals
+quiet-ignores-hit: refused by a handwritten proof
+quiet-overflow-strict: refused by a handwritten proof
+quiet-ceil-past-8: refused by a handwritten proof
+quiet-render-to-264: refused by a handwritten proof
+quiet-not-prerender: refused by a handwritten proof
+quiet-nmi-ignores-ctrl: refused by a handwritten proof
+jump-one-more: refused with open goals
+dots-counts-jump-short: refused with open goals
+frame-irq-one-late: refused with open goals
+frame-irq-two-cycles: refused with open goals
+frame-irq-period-29831: refused with open goals
+frame-irq-ignores-inhibit: refused with open goals
+frame-irq-in-5-step: refused with open goals
+apu-parity-frozen: refused with open goals
+advance-no-apu: refused with open goals
+dma-no-apu: refused with open goals
+irq-never-taken: refused with open goals
+irq-ignores-i: refused with open goals
+irq-with-nmi: refused with open goals
+irq-cli-immediate: refused with open goals
+irq-plp-immediate: refused with open goals
+irq-sei-immediate: refused with open goals
+irq-entry-cycles: refused with open goals

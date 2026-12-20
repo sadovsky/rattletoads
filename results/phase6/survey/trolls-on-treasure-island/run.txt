@@ -1,0 +1,18 @@
+# trolls-on-treasure-island: 2026-12-20T05:39:30Z
+rom trolls-on-treasure-island.nes sha256 e1ed4b9fe2928829f7952ea78379324e9f1d2b18f3c87f4f2b89d4627c56dacb size 65552
+movie /home/sadovsky/code/rob-data/sources/tas/trolls-on-treasure-island/trolls-debug.bk2
+movie: frames 655 core quickerNES p2_frames 0 reset 0 power 0 opposite 1
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 775 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/trolls-on-treasure-island/retimed.pads (655 frames) and fixtures/tas/trolls-on-treasure-island/retimed.map
+ours_vs_mesen: equal 638 of 772, last equal 647, split 648
+retimed_vs_ref: equal 0 of 772, last equal None, split None
+edits 0: 
+native_vs_zero: equal 489 of 772, last equal 492
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes: endshot trolls-on-treasure-island-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot trolls-on-treasure-island-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 12426 max 12450 at the last frame 12440
+end mesen vs quicknes: endshot trolls-on-treasure-island-native.npy: last 30 frames, differing pixels min 3473 max 3478 at the last frame 3473

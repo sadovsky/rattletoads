@@ -1,0 +1,24 @@
+04:54:52 start robodemons
+04:54:57 done robodemons: ours_vs_mesen: equal 162 of 171, last equal 173, split None retimed_vs_ref: equal 31 of 171, last equal 49, split 61 edits 1: 0+2 
+04:54:57 start king-neptunes-adventure
+04:55:00 done king-neptunes-adventure: ours_vs_mesen: equal 132 of 132, last equal 134, split None retimed_vs_ref: equal 125 of 132, last equal 134, split None edits 1: 0+1 
+04:55:00 start castle-of-deceit
+04:55:03 done castle-of-deceit: ours_vs_mesen: equal 173 of 173, last equal 175, split None retimed_vs_ref: equal 157 of 173, last equal 175, split None edits 1: 0+1 
+04:55:03 start pesterminator
+04:55:07 done pesterminator: ours_vs_mesen: equal 200 of 200, last equal 202, split None retimed_vs_ref: equal 171 of 200, last equal 202, split None edits 1: 0+1 
+04:55:07 start raid-2020
+04:55:13 done raid-2020: ours_vs_mesen: equal 220 of 220, last equal 222, split None retimed_vs_ref: equal 196 of 220, last equal 222, split None edits 3: 4+1 36+2 99+1 
+04:55:13 start menace-beach
+04:55:19 done menace-beach: ours_vs_mesen: equal 36 of 305, last equal 50, split 61 retimed_vs_ref: equal 8 of 305, last equal 12, split 61 edits 0:  
+04:55:19 start secret-scout
+04:55:28 done secret-scout: ours_vs_mesen: equal 101 of 305, last equal 109, split 110 retimed_vs_ref: equal 193 of 305, last equal 307, split None edits 2: 139+1 189-1 
+04:55:28 start moon-ranger
+04:55:50 done moon-ranger: ours_vs_mesen: equal 1096 of 1329, last equal 1331, split None retimed_vs_ref: equal 0 of 1329, last equal None, split 4 edits 0:  
+04:55:50 start robo-warrior
+04:57:46 done robo-warrior: ours_vs_mesen: equal 10 of 4468, last equal 12, split 26 retimed_vs_ref: equal 1 of 4468, last equal 11, split 27 edits 0:  
+04:57:46 start crystal-mines
+05:00:13 done crystal-mines: ours_vs_mesen: equal 4268 of 4268, last equal 4270, split None retimed_vs_ref: equal 599 of 4268, last equal 780, split 956 edits 1: 0+1 
+05:00:13 start destination-earthstar
+05:03:37 done destination-earthstar: ours_vs_mesen: equal 5387 of 6330, last equal 5404, split 5432 retimed_vs_ref: equal 528 of 6330, last equal 548, split 564 edits 1: 0+1 
+05:03:37 start commando
+05:13:10 done commando: ours_vs_mesen: equal 8124 of 8131, last equal 8133, split None retimed_vs_ref: equal 7772 of 8131, last equal 8133, split None edits 1: 0+1 

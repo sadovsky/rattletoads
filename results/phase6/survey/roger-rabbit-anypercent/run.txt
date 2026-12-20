@@ -1,0 +1,18 @@
+# roger-rabbit-anypercent: 2026-12-20T04:00:14Z
+rom roger-rabbit.nes sha256 c826ca6e525c8157eb107c64ed78f862442eabc23ef31f072ca0f28eb24f5dc4 size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/roger-rabbit/roger-rabbit-anypercent.bk2
+movie: frames 13515 core NesHawk p2_frames 0 reset 0 power 0 opposite 0
+reference: mesen (and mesen with zeroed RAM, the retime reference), 13635 frames (movie + 120)
+break at reference frame 14 (our frame 14): shift None
+no shift fixes it
+wrote fixtures/tas/roger-rabbit-anypercent/retimed.pads (13515 frames) and fixtures/tas/roger-rabbit-anypercent/retimed.map
+ours_vs_mesen: equal 9 of 13632, last equal 13, split 729
+retimed_vs_ref: equal 9 of 13632, last equal 13, split 729
+edits 0: 
+native_vs_zero: equal 13632 of 13632, last equal 13634
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 3641 max 3915 at the last frame 3915
+end ours-retimed vs mesen: endshot roger-rabbit-anypercent-native.npy: last 30 frames, differing pixels min 3641 max 3915 at the last frame 3915
+end mesen-zero vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs mesen-zero: endshot roger-rabbit-anypercent-zero.npy: last 30 frames, differing pixels min 3641 max 3915 at the last frame 3915
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 3641 max 3915 at the last frame 3915
+end mesen vs mesen: endshot roger-rabbit-anypercent-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0

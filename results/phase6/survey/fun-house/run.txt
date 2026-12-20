@@ -1,0 +1,18 @@
+# fun-house: 2026-12-20T04:34:41Z
+rom funhouse.nes sha256 5773ddbc101e14b8940bbf480a13c0dbdcc825d57bf720f526b3e1bb7f888604 size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/fun-house/funhouse-v3.bk2
+movie: frames 66962 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 67082 frames (movie + 120)
+break at reference frame 4 (our frame 4): shift 1
+in sync up to reference frame 67082 with 1 edits
+wrote fixtures/tas/fun-house/retimed.pads (66963 frames) and fixtures/tas/fun-house/retimed.map
+ours_vs_mesen: equal 67063 of 67079, last equal 67081, split None
+retimed_vs_ref: equal 66015 of 67079, last equal 67081, split None
+edits 1: 4+1
+native_vs_zero: equal 67079 of 67079, last equal 67081
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 9811 max 9943 at the last frame 9840
+end ours-retimed vs quicknes: endshot fun-house-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot fun-house-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot fun-house-native.npy: last 30 frames, differing pixels min 9811 max 9943 at the last frame 9840

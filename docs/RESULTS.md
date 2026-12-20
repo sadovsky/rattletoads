@@ -143,8 +143,25 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
   **133 of 133 refused** (`results/phase6/mutants/`).
 - **Frame IRQ (AF1-AF5):** 25 more (9 bus, 15 timing, 1 interrupt entry). Partial run of just those (one
   worker, 719 s, 2026-12-20 02:16 UTC): **25 of 25 refused** (`results/phase6/irq/mutants/`). Every
-  older mutant was checked to still change its file. So there are 295 mutants in all; the last full
-  rerun counted 231, and the next full rerun will count all 295 together.
+  older mutant was checked to still change its file. That made 295.
+- **Full rerun of the 295 (2026-12-20, one worker, `--jobs=4`):**
+  - 13 lists at commit 0361430: **274 of 274 refused**, 0 accepted, 6,915 s
+    (`results/results-md/full3/`).
+  - The run left out `core/mutants.txt` (21, the Phase 1 CPU list), and its printed total (291) counted
+    the script's own "worker … refused" lines. The script now counts only `mutants.sh` lines.
+- **R7 mappers and RP9 pad 2:** 26 mapper mutants (22 cartridge, 2 PPU, 2 bus) and 3 pad-2 mutants.
+  - Seven older mutants no longer applied to the rewritten parser and `set_pad`, so they were rewritten
+    to the new code with the same intent: `accepts-prg-3`, `accepts-chr-2`, `cnrom-rejected`,
+    `cnrom-accepts-chr-3`, `cnrom-on-nrom`, `accepts-mapper-4` (was `cnrom-accepts-mapper-2`; mapper 2
+    is now legal) and `pad1-from-high-byte` (was `pad-sets-pad2`).
+  - At commit 8f72845, `core/mutants.txt` plus the cartridge, ppu, bus and replay lists: **128 of 128
+    refused** (2,735 s, `results/phase6/mutants-r7/`), then the 7 rewritten ones **7 of 7 refused**
+    (`results/phase6/mutants-r7b/`).
+- **Now 324 mutants, every one refused.**
+  - 135 were run on the current sources (`mutants.txt`, cartridge, ppu, bus, replay).
+  - The other 189 were run at 0361430, whose files (timing, render, unofficial, step, stack, modify,
+    store, flow, arith, system, logic, interrupts, compare) are unchanged since. The specs they are
+    checked against did change (Bus, Cartridge, Ppu, Replay), so the next full rerun counts them again.
 - **Equivalent mutants:** one, `first-stops-at-63` (Phase 5), was documented and replaced by one that
   changes behaviour.
 - **Probe crate:** Phase 0 adds 4 mutants on it (`results/phase0/`).
@@ -165,6 +182,9 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Dash Galaxy (the user's any% TAS, CNROM), retimed by 3 inserted frames | Game_Completed after 23,608 frames: VALID in 169 s; Mesen also completes the game on the retimed trace (2 frames earlier); finding DG1 ($2002 race, TG1 class) | `docs/dash-galaxy.md`, `results/phase6/dash-galaxy/` |
 | Unofficial opcodes, CNROM, recheck | 85 stable opcodes proved (nestest 8,991/8,991); CNROM proved, cpu_dummy_reads passes; `nes_check` rechecked with AnTT alone in 9 min, 3.5 GB | `results/phase6/` |
 | APU frame IRQ (AF1-AF5) | apu_test 3-irq_flag, 4-jitter, 6-irq_flag_timing pass; cpu_interrupts_v2 1-cli_latency now passes; certificates, Thwaite comparison and Dash Galaxy RAM unchanged (I is never clear in Dash Galaxy) | `results/phase6/irq/README.md` |
+| Discrete mappers 2, 7, 11, 79, 71 (R7) and controller 2 in traces (RP9) | proved; unit tests `discrete_mappers`, `two_controllers`; blargg, the three earlier certificates, the Thwaite comparison and Dash Galaxy's RAM unchanged | `results/phase6/mappers/`, `results/phase6/pad2/` |
+| TAS sync survey, 27 movies on the discrete mappers | 11 sync to the recording core's end screen (9 after QuickNES's one-frame boot shift); 7 QuickNES-specific (ours ends where Mesen ends); 3 need the core's power-on RAM; 3 timing inside an instruction; 2 parked; 4 PAL skipped; no spec defect | `docs/tas-survey.md`, `results/phase6/survey/` |
+| Certificates from the survey | Shockwave (160 frames, unmodified movie), Dudes With Attitude (1,268), Fun House (67,333), Commando (8,622, two controllers): VALID; tampered variants INVALID, except clearing Fun House's first press (frames 0-1, which the game does not read) | `games/*/`, `results/phase6/certs/` |
 | Certificates | Maze VALID (1,216 frames), Thwaite VALID (3,428 frames); every tampered variant INVALID | `results/phase4/rp8/replay-checks.txt`, `results/phase4/thwaite-checks.txt` |
 
 ## Specification defects

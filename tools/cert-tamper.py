@@ -8,7 +8,7 @@ Variants: the certificate as given (expect VALID, after the SHA-256 checks of to
 one frame fewer (INVALID unless the predicate held earlier; --earliest searches for the first frame
 count at which it holds, by bisection, and reports it); the wrong value (value + 1); the trace with
 its first non-zero pad byte and every later byte of that run of presses cleared; the trace cut at half
-its length; the header's mapper changed to 1 (parse rejects it); one PRG byte changed (the SHA-256
+its length; with a controller 2 trace (`pads2`), that trace set to all zero; the header's mapper changed to 1 (parse rejects it); one PRG byte changed (the SHA-256
 check refuses it, and the verifier is run on it too). Temporary files go to a scratch folder.
 """
 import os
@@ -29,11 +29,15 @@ def fields(cert):
     return out
 
 
-def run(label, rom, pads, frames, address, value):
-    r = subprocess.run([BIN, rom, pads, str(frames), address, value], capture_output=True, text=True)
+PADS2 = []      # [path] when the certificate has a controller 2 trace (RP9), passed as the sixth word
+
+
+def run(label, rom, pads, frames, address, value, pads2=None):
+    extra = PADS2 if pads2 is None else [pads2]
+    r = subprocess.run([BIN, rom, pads, str(frames), address, value] + extra, capture_output=True, text=True)
     verdict = (r.stdout.strip() or r.stderr.strip()).splitlines()[-1]
     print(f"$ nes_replay {os.path.basename(rom)} {os.path.basename(pads)} {frames} {address} {value}"
-          + (f"   ({label})" if label else ""))
+          + "".join(f" {os.path.basename(x)}" for x in extra) + (f"   ({label})" if label else ""))
     print(verdict)
     return verdict == "VALID"
 
@@ -44,6 +48,8 @@ def main():
     d = os.path.dirname(cert)
     rom, pads = os.path.join(d, f["rom"]), os.path.join(d, f["pads"])
     n, a, v = int(f["frames"]), f["address"], f["value"]
+    if "pads2" in f:
+        PADS2.append(os.path.join(d, f["pads2"]))
     r = subprocess.run([os.path.join(ROOT, "tools/verify-cert.sh"), cert], capture_output=True, text=True)
     print(f"$ tools/verify-cert.sh {os.path.relpath(cert, ROOT)}\n{r.stdout.strip()}\nexit {r.returncode}")
     run("one frame fewer", rom, pads, n - 1, a, v)
@@ -51,7 +57,7 @@ def main():
         lo, hi = 0, n                       # predicate false at lo (assumed), true at hi
         while hi - lo > 1:
             mid = (lo + hi) // 2
-            ok = subprocess.run([BIN, rom, pads, str(mid), a, v], capture_output=True, text=True).stdout.strip() == "VALID"
+            ok = subprocess.run([BIN, rom, pads, str(mid), a, v] + PADS2, capture_output=True, text=True).stdout.strip() == "VALID"
             lo, hi = (lo, mid) if ok else (mid, hi)
         print(f"earliest frame count found by bisection (assumes the predicate stays true once true): {hi}")
     run("wrong value", rom, pads, n, a, f"{(int(v, 16) + 1) % 256:02X}")
@@ -64,6 +70,9 @@ def main():
         j += 1
     p2 = os.path.join(tmp, "drop.pads"); open(p2, "wb").write(data)
     run(f"first press cleared, frames {k}-{j - 1}", rom, p2, n, a, v)
+    if PADS2:
+        z = os.path.join(tmp, "blank2.pads"); open(z, "wb").write(bytes(len(open(PADS2[0], "rb").read())))
+        run("controller 2 trace all zero", rom, pads, n, a, v, pads2=z)
     p3 = os.path.join(tmp, "short.pads"); open(p3, "wb").write(open(pads, "rb").read()[: len(data) // 2])
     run(f"trace cut at {len(data) // 2} frames", rom, p3, n, a, v)
     img = bytearray(open(rom, "rb").read())

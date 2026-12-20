@@ -1,0 +1,18 @@
+$ tools/verify-cert.sh games/fun-house/fun-house.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 67332 03D5 49   (one frame fewer)
+INVALID
+$ nes_replay game.nes retimed.pads 67333 03D5 4A   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 67333 03D5 49   (first press cleared, frames 0-1)
+VALID
+$ nes_replay game.nes short.pads 67333 03D5 49   (trace cut at 33481 frames)
+INVALID
+$ nes_replay mapper1.nes retimed.pads 67333 03D5 49   (header says mapper 1: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-5cwu0p68/game.nes is d0606475744f23ffd8d6f226716f300f54a6445be0d4a2fd8da273201eb10fc9, the certificate says 5773ddbc101e14b8940bbf480a13c0dbdcc825d57bf720f526b3e1bb7f888604
+exit 1
+$ nes_replay game.nes retimed.pads 67333 03D5 49   (same ROM copy, verifier only)
+VALID

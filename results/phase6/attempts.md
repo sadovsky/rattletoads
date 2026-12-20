@@ -28,3 +28,21 @@ with explicit implicit arguments). Build 13 proved. Builds 14-15: the `its_claim
   Revised to three set cycles with delays 2/3, fitted to those tests; build 5 proved.
 - A wrong earlier note: `docs/dash-galaxy.md` said the game clears I. The full trace shows I set
   at every instruction boundary; corrected.
+
+## TAS survey (2026-12-20)
+
+- The first retime used QuickNES with its own power-on RAM (a pattern fill). Exact RAM matches were
+  impossible, so the reference became QuickNES with RAM zeroed, as in our spec.
+- Crystal Mines showed three retime bugs:
+  - candidate shifts were judged on the unedited run;
+  - a transient scratch byte failed the strict check;
+  - the boot edit landed at frame 3 instead of 0.
+  All were fixed (window mode, candidates replayed).
+- `survey-game.sh` was edited while a run used it, which broke Dudes With Attitude's run (exit 127). It
+  was rerun.
+- Trolls looked like a desync at the movie's Up+Down press. The reference cores were dropping opposite
+  directions; `quicknes_up_down_allowed` fixed QuickNES. Mesen's libretro core cannot pass them.
+- `retime.py` cut trailing frames by controller 1 only, so Destination Earthstar's retimed trace lost
+  controller 2 after frame 547. Fixed and rerun.
+- The full mutant rerun omitted `core/mutants.txt`, and `mutants-parallel.sh`'s total counted its own
+  lines. The list was run separately and the count fixed.

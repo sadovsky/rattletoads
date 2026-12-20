@@ -1,0 +1,169 @@
+INFO: Invocation ID: 0edd7724-3bb0-423d-a9a5-7b2a8c5a0cba
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-pow2_upto` has goals that its tactic doesn't prove
+  --> core/src/cartridge.rt:68:1
+   |
+68 | fn pow2_upto(top: u8, units: u8) -> bool
+   | ^
+      this-call : ThisCall
+      args : { top : ℕ; units : ℕ; }
+      ranges : { top : args.top < (2 ^ 8); units : args.units < (2 ^ 8); }
+      after-if-units-eq1 : { value : Bool; branch :
+      | inl way
+        after-if-units-eq1-2 : { branch :
+        | inl way
+          after-if-units-eq1-3 : { branch :
+          | inl way
+            after-if-units-eq1-4 : { branch :
+            | inl way
+              after-if-units-eq1-5 : { branch :
+              | inl way
+                if-units-eq1 : { is : args.units ≡ 1; }
+                if-top : { is : 1 ≤ args.top; }
+              | inr way
+                not-then-units-eq1 : { branch :
+                | inl way
+                  if-units-eq1 : { is : ¬ (args.units ≡ 1); }
+                | inr way
+                  if-units-eq1 : { is : args.units ≡ 1; }
+                  if-top : { is : args.top < 1; }
+                }
+                if-units-eq2 : { is : args.units ≡ 2; }
+                if-top-then-units-eq2 : { is : 2 ≤ args.top; }
+              }
+            | inr way
+              not-then-units-eq1 : { branch :
+              | inl way
+                if-units-eq1 : { is : ¬ (args.units ≡ 1); }
+              | inr way
+                if-units-eq1 : { is : args.units ≡ 1; }
+                if-top : { is : args.top < 1; }
+              }
+              not-then-units-eq2 : { branch :
+              | inl way
+                if-units-eq2 : { is : ¬ (args.units ≡ 2); }
+              | inr way
+                if-units-eq2 : { is : args.units ≡ 2; }
+                if-top-then-units-eq2 : { is : args.top < 2; }
+              }
+              if-units-eq4 : { is : args.units ≡ 4; }
+              if-top-then-units-eq4 : { is : 4 ≤ args.top; }
+            }
+          | inr way
+            not-then-units-eq1 : { branch :
+            | inl way
+              if-units-eq1 : { is : ¬ (args.units ≡ 1); }
+            | inr way
+              if-units-eq1 : { is : args.units ≡ 1; }
+              if-top : { is : args.top < 1; }
+            }
+            not-then-units-eq2 : { branch :
+            | inl way
+              if-units-eq2 : { is : ¬ (args.units ≡ 2); }
+            | inr way
+              if-units-eq2 : { is : args.units ≡ 2; }
+              if-top-then-units-eq2 : { is : args.top < 2; }
+            }
+            not-then-units-eq4 : { branch :
+            | inl way
+              if-units-eq4 : { is : ¬ (args.units ≡ 4); }
+            | inr way
+              if-units-eq4 : { is : args.units ≡ 4; }
+              if-top-then-units-eq4 : { is : args.top < 4; }
+            }
+            if-units-eq8 : { is : args.units ≡ 8; }
+            if-top-then-units-eq8 : { is : 8 ≤ args.top; }
+          }
+        | inr way
+          not-then-units-eq1 : { branch :
+          | inl way
+            if-units-eq1 : { is : ¬ (args.units ≡ 1); }
+          | inr way
+            if-units-eq1 : { is : args.units ≡ 1; }
+            if-top : { is : args.top < 1; }
+          }
+          not-then-units-eq2 : { branch :
+          | inl way
+            if-units-eq2 : { is : ¬ (args.units ≡ 2); }
+          | inr way
+            if-units-eq2 : { is : args.units ≡ 2; }
+            if-top-then-units-eq2 : { is : args.top < 2; }
+          }
+          not-then-units-eq4 : { branch :
+          | inl way
+            if-units-eq4 : { is : ¬ (args.units ≡ 4); }
+          | inr way
+            if-units-eq4 : { is : args.units ≡ 4; }
+            if-top-then-units-eq4 : { is : args.top < 4; }
+          }
+          not-then-units-eq8 : { branch :
+          | inl way
+            if-units-eq8 : { is : ¬ (args.units ≡ 8); }
+          | inr way
+            if-units-eq8 : { is : args.units ≡ 8; }
+            if-top-then-units-eq8 : { is : args.top < 8; }
+          }
+          if-units-eq16 : { is : args.units ≡ 16; }
+          if-top-then-units-eq16 : { is : 32 ≤ args.top; }
+        }
+        value-is : after-if-units-eq1.value ≡ true
+      | inr way
+        not-then-units-eq1 : { branch :
+        | inl way
+          if-units-eq1 : { is : ¬ (args.units ≡ 1); }
+        | inr way
+          if-units-eq1 : { is : args.units ≡ 1; }
+          if-top : { is : args.top < 1; }
+        }
+        not-then-units-eq2 : { branch :
+        | inl way
+          if-units-eq2 : { is : ¬ (args.units ≡ 2); }
+        | inr way
+          if-units-eq2 : { is : args.units ≡ 2; }
+          if-top-then-units-eq2 : { is : args.top < 2; }
+        }
+        not-then-units-eq4 : { branch :
+        | inl way
+          if-units-eq4 : { is : ¬ (args.units ≡ 4); }
+        | inr way
+          if-units-eq4 : { is : args.units ≡ 4; }
+          if-top-then-units-eq4 : { is : args.top < 4; }
+        }
+        not-then-units-eq8 : { branch :
+        | inl way
+          if-units-eq8 : { is : ¬ (args.units ≡ 8); }
+        | inr way
+          if-units-eq8 : { is : args.units ≡ 8; }
+          if-top-then-units-eq8 : { is : args.top < 8; }
+        }
+        not-then-units-eq16 : { branch :
+        | inl way
+          if-units-eq16 : { is : ¬ (args.units ≡ 16); }
+        | inr way
+          if-units-eq16 : { is : args.units ≡ 16; }
+          if-top-then-units-eq16 : { is : args.top < 32; }
+        }
+        value-is : after-if-units-eq1.value ≡ false
+      }
+    goal returns, line 72 : ⟦result ≡ cart.pow2_upto top units⟧ where top = args.top, units = args.units, result = after-if-units-eq1.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.cartridge-pow2_upto-ensures-as-written {𝓁} record {} known.this-call known.args.top known.args.units known.after-if-units-eq1.value`
+      -- at `Rattle.hardware.specs.Cartridge.pow2_upto known.args.top known.args.units` = `std.Bool.true`, `known.after-if-units-eq1.value` = `std.Bool.false`, `known.args.units` = `16`
+      -- `Prim.Native.Nat.compare known.args.units 1` = `Prim.Native.Nat.gt`, `native.Bool.eqb known.args.units 1` = `std.Bool.false`, `known.args.top` = `17`, `Prim.Native.Nat.compare 1 known.args.top` = `Prim.Native.Nat.lt`, `native.Bool.leb 1 known.args.top` = `std.Bool.true`, `std.Bool.◌&&◌ (native.Bool.eqb known.args.units 1) (native.Bool.leb 1 known.args.top)`
+      -- = `std.Bool.false`, `Prim.Native.Nat.compare known.args.units 2` = `Prim.Native.Nat.gt`, `native.Bool.eqb known.args.units 2` = `std.Bool.false`, `Prim.Native.Nat.compare 2 known.args.top` = `Prim.Native.Nat.lt`, and 19 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-pow2_upto-returns-goal
+      pub cartridge-pow2_upto-returns {𝓁} : cartridge-pow2_upto-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-pow2_upto-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 21.236s, Critical Path: 20.97s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

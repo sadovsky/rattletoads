@@ -1,0 +1,22 @@
+INFO: Invocation ID: 63a5b145-612f-407e-9405-a8d0a15e2a9e
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> core/proofs/Lib.antt:341:3
+    |
+341 |   grind_qf (frame_from-suc-some (known.loop-fuel.fuel - 1) known.loop-fuel.visible
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `replay-frame-known-0 {𝓁}`, and more: 86. By the other facts alone, the goal fails, where it asks for
+        `frame_from 30000 (ltb (scanline_of (machine known.args.cpu.old known.args.memory.old).memory) 240) (tick (with_pad known.args.pad (machine known.args.cpu.old known.args.memory.old))) ≡ Some record {cpu = known.args.cpu.new; memory = known.args.memory.new}`
+      at `frame_from 30000 (ltb (scanline_of (machine known.args.cpu.old known.args.memory.old).memory) 240) (tick (with_pad known.args.pad (machine known.args.cpu.old known.args.memory.old)))`
+      = `std.Option.none`, `known.args.memory.new` = `nes x5`, `known.args.memory.old` = `flat x28`, `known.args.cpu.old.i` = `false`, `known.args.pad` = `0`, `known.args.cpu.old.pc` = `0`, `known.args.cpu.old.cycles` = `0`, `known.loop-fuel.fuel` = `1`, `known.loop-fuel.visible` = `false`, `known.loop-fuel.memory` = `nes x5`, `known.borrow-tick.new` = `flat x28`, `known.start.result` = `true`, and
+        101 more terms
+      these don't unfold here, and an `unfolding` line may name them: `frame_from`
+      (to paste this, add: from Rattle.hardware.specs.Cpu use flat, nes; from Rattle.hardware.specs.Replay use with_pad; from Rattle.nes.crate.needs use replay-frame-known-0; from RattleGenerated.Prelude use false; from RattleLanguage.Target use Target)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 24.211s, Critical Path: 23.95s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

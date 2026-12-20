@@ -1,0 +1,56 @@
+INFO: Invocation ID: 4f577103-1ea0-4f5c-a5c9-09641ef59093
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `ppu-nametable_index` has goals that its tactic doesn't prove
+  --> core/src/ppu.rt:65:1
+   |
+65 | fn nametable_index(image: &Cartridge, a: u16) -> usize
+   | ^
+      this-call : ThisCall
+      args : { image : RefValue cartridge-Cartridge-Value; a : ℕ; }
+      requires : ⟦8192 ≤ a⟧ where a = args.a
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { a : args.a < (2 ^ 16); }
+      fields_of-image : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; is : args.image.now ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page; }
+      ranges-fields_of-image : { image-rom-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) fields_of-image.rom; image-prg_units : fields_of-image.prg_units < (2 ^ 8); image-mapper : fields_of-image.mapper < (2 ^ 8); image-chr_units : fields_of-image.chr_units < (2 ^ 8); image-chr_bank : fields_of-image.chr_bank < (2 ^ 8); image-prg_bank : fields_of-image.prg_bank < (2 ^ 8); image-page : fields_of-image.page < (2 ^ 8); }
+      invariant_of-image : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page
+      if-single : { is : fields_of-image.single ≡ true; }
+      -- no longer known: if-single
+      if-single : { is : fields_of-image.single ≡ false; }
+      if-vertical : { is : fields_of-image.vertical ≡ true; }
+      -- no longer known: if-vertical
+      if-vertical : { is : fields_of-image.vertical ≡ false; }
+      -- no longer known: if-single, if-vertical
+      if-single : { value : ℕ; branch :
+      | inl way
+        if-single : { is : fields_of-image.single ≡ true; }
+        value-is : if-single.value ≡ ((fields_of-image.page % 2) * 1024) + (args.a % 1024)
+      | inr way
+        if-single : { is : fields_of-image.single ≡ false; }
+        if-vertical : { branch :
+        | inl way
+          if-vertical : { is : fields_of-image.vertical ≡ true; }
+        | inr way
+          if-vertical : { is : fields_of-image.vertical ≡ false; }
+        }
+        value-is : if-single.value ≡ ((((args.a - 8192) % 4096) / 2048) * 1024) + (args.a % 1024)
+      }
+      ranges-if-single : { value : if-single.value < (address_space target); }
+    goal returns, line 75 : ⟦result ≡ video.nametable_index image.now a × result < 2048⟧ where image = args.image, a = args.a, result = if-single.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use ppu-nametable_index-returns-goal
+      pub ppu-nametable_index-returns {𝓁} : ppu-nametable_index-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      ppu-nametable_index-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 20.793s, Critical Path: 20.50s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

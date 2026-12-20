@@ -1,0 +1,21 @@
+$ tools/verify-cert.sh games/commando/commando.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 8621 0701 43 retimed.pads2   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 8622
+$ nes_replay game.nes retimed.pads 8622 0701 44 retimed.pads2   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 8622 0701 43 retimed.pads2   (first press cleared, frames 24-24)
+INVALID
+$ nes_replay game.nes retimed.pads 8622 0701 43 blank2.pads   (controller 2 trace all zero)
+INVALID
+$ nes_replay game.nes short.pads 8622 0701 43 retimed.pads2   (trace cut at 4007 frames)
+INVALID
+$ nes_replay mapper1.nes retimed.pads 8622 0701 43 retimed.pads2   (header says mapper 1: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-rpwun4z8/game.nes is c2bc105a08149f32ade7a471248dd4a7b048d9de91aa9e9ff9cbde13d23a1d06, the certificate says 42664d5b34381a00f6d92214620a73ab851c8679c7a805a1f4239b8e9b1726e5
+exit 1
+$ nes_replay game.nes retimed.pads 8622 0701 43 retimed.pads2   (same ROM copy, verifier only)
+INVALID

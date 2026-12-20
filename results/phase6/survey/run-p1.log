@@ -1,0 +1,30 @@
+03:49:04 start ultimate-league-soccer
+03:49:09 done ultimate-league-soccer: ours_vs_mesen: equal 11 of 137, last equal 34 retimed_vs_ref: equal 1 of 137, last equal 3 edits 0:  
+03:49:09 start shockwave
+03:49:16 done shockwave: ours_vs_mesen: equal 276 of 277, last equal 279 retimed_vs_ref: equal 269 of 277, last equal 279 edits 0:  
+03:49:16 start linus-spacehead
+03:49:39 done linus-spacehead: ours_vs_mesen: equal 685 of 735, last equal 737 retimed_vs_ref: equal 15 of 735, last equal 35 edits 0:  
+03:49:39 start trolls-on-treasure-island
+03:50:05 done trolls-on-treasure-island: ours_vs_mesen: equal 638 of 772, last equal 647 retimed_vs_ref: equal 0 of 772, last equal None edits 0:  
+03:50:05 start metal-fighter
+03:50:34 done metal-fighter: ours_vs_mesen: equal 59 of 801, last equal 85 retimed_vs_ref: equal 0 of 801, last equal None edits 0:  
+03:50:34 start dudes-with-attitude
+tools/survey-game.sh: line 36: retime exit 0: command not found
+dudes-with-attitude: exit 127
+03:51:07 done dudes-with-attitude: 
+03:51:07 start star-trek-tng-borg
+03:51:58 done star-trek-tng-borg: ours_vs_mesen: equal 1716 of 1723, last equal 1725 retimed_vs_ref: equal 0 of 1723, last equal None edits 0:  
+03:51:58 start hollywood-squares
+03:54:36 done hollywood-squares: ours_vs_mesen: equal 2718 of 3164, last equal 2734 retimed_vs_ref: equal 3136 of 3164, last equal 3166 edits 2: 0+1 1199-1 
+03:54:36 start star-trek-tng-vash
+03:56:43 done star-trek-tng-vash: ours_vs_mesen: equal 4995 of 5024, last equal 5026 retimed_vs_ref: equal 0 of 5024, last equal None edits 0:  
+03:56:43 start roger-rabbit-password
+04:00:14 done roger-rabbit-password: ours_vs_mesen: equal 9 of 7482, last equal 13 retimed_vs_ref: equal 0 of 7482, last equal None edits 0:  
+04:00:14 start roger-rabbit-anypercent
+04:10:04 done roger-rabbit-anypercent: ours_vs_mesen: equal 9 of 13632, last equal 13, split 729 retimed_vs_ref: equal 9 of 13632, last equal 13, split 729 edits 0:  
+04:10:04 start championship-pool
+04:20:34 done championship-pool: ours_vs_mesen: equal 10884 of 18159, last equal 18161, split None retimed_vs_ref: equal 3027 of 18159, last equal 16738, split 804 edits 1: 0+1 
+04:20:34 start star-trek-tng-anypercent
+04:34:41 done star-trek-tng-anypercent: ours_vs_mesen: equal 33058 of 33128, last equal 33130, split None retimed_vs_ref: equal 0 of 33128, last equal None, split 262 edits 0:  
+04:34:41 start fun-house
+04:54:47 done fun-house: ours_vs_mesen: equal 67063 of 67079, last equal 67081, split None retimed_vs_ref: equal 66015 of 67079, last equal 67081, split None edits 1: 4+1 
