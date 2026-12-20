@@ -71,6 +71,7 @@ identical. Hundreds of pixels usually means a moved sprite. Tens of thousands me
 | Punisher (QuickNES) | SC2+SC3 | **No** (2,181 px) | matches Mesen; ending not known | no |
 | G.I. Joe 2 (QuickNES) | SC2+SC3 | **No** (26,528-39,085 px) | matches Mesen; ending not known | no |
 | Vice: Project Doom (QuickNES) | SC2 (on main) | **No** (6,104-6,327 px; 19-frame debug movie) | ending not known | ending not known |
+| Vice, **checked 2026-12-20** | - | - | **Ending not reached on Mesen2 or ours.** Scene $92 goes to $15 at frame 5 on both and stays; the Down presses on frames 8-18 never register. QuickNES steps to $10 (the ending text) and reaches $11 (the credits) at 1,810. | - |
 | Addams (FCEUmm), Bartman | untraced split (624; 1,715) | Addams yes (0 px against FCEUmm) | not yet | not yet |
 | Peter Pan, Muppet Adventure | T-G fix / DMC first | No (30,912 px; 8,350 px) | after fixes | after fixes |
 | Peter Pan (update 2026-12-20, main at f356ebc, after DMC and OF1) | RP12 | RAM matches Mesen2 to frame 265 (was 51; the DMC moved it, OF1 did not). The first bus difference is at frame 58, scanline 240, dot about 250: the game reads controller 1 between scanlines 240 and 241, so ours holds pad byte 58 ($08) and Mesen2 still holds byte 57 ($01) (`InputScanline = 241`). Its remaining split is RP12's convention, not a defect. | depends on RP12 | depends on RP12 |
