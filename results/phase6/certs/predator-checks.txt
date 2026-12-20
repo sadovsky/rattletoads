@@ -1,0 +1,19 @@
+$ tools/verify-cert.sh games/predator/predator.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 4720 004B A4   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 4721
+$ nes_replay game.nes retimed.pads 4721 004B A5   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 4721 004B A4   (first press cleared, frames 9-24)
+INVALID
+$ nes_replay game.nes short.pads 4721 004B A4   (trace cut at 2699 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 4721 004B A4   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-5gw2e41q/game.nes is ca2baebc4a643b7b2a154691f6c1d3d3dfc7dd5eb2596f0cb5c55c26384b8be8, the certificate says 2813f4b909ce49472f8474931bea5ce809be422044d1bc2c30886fc5703b45bf
+exit 1
+$ nes_replay game.nes retimed.pads 4721 004B A4   (same ROM copy, verifier only)
+VALID

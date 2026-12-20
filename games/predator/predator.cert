@@ -1,0 +1,15 @@
+# Replay certificate (spec/specs/Replay.antt, valid): Predator (NES, Activision / Pack-In-Video 1989,
+# MMC1, R8), the user's debug-inputs run (5,397 frames to the last input, BizHawk quickerNES,
+# Left+Right and Up+Down pressed together in 3,224 frames), retimed by the one-frame boot shift
+# (retimed.map). StagePtr ($004B/$004C) becomes $FEA4 when Left+Right+A takes the last stage's exit:
+# the $FD stage command at $FEA4 starts the Ending (bank 4), which never returns (the user's
+# FINDINGS.md, "Ending"). $004B = $A4 first holds there and is never $A4 earlier in the run.
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/predator/predator.cert
+rom ../../fixtures/tas/predator/game.nes
+sha256 2813f4b909ce49472f8474931bea5ce809be422044d1bc2c30886fc5703b45bf
+pads retimed.pads
+pads_sha256 0d984bc0ce7d792a3336e921fdc8f175180523901a80db867c4dc953497482ad
+frames 4721
+address 004B
+value A4

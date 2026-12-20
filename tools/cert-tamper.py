@@ -8,7 +8,7 @@ Variants: the certificate as given (expect VALID, after the SHA-256 checks of to
 one frame fewer (INVALID unless the predicate held earlier; --earliest searches for the first frame
 count at which it holds, by bisection, and reports it); the wrong value (value + 1); the trace with
 its first non-zero pad byte and every later byte of that run of presses cleared; the trace cut at half
-its length; with a controller 2 trace (`pads2`), that trace set to all zero; the header's mapper changed to 1 (parse rejects it); one PRG byte changed (the SHA-256
+its length; with a controller 2 trace (`pads2`), that trace set to all zero; the header's mapper changed to 5 (MMC5; parse rejects it); one PRG byte changed (the SHA-256
 check refuses it, and the verifier is run on it too). Temporary files go to a scratch folder.
 """
 import os
@@ -84,9 +84,9 @@ def main():
     p3 = os.path.join(tmp, "short.pads"); open(p3, "wb").write(open(pads, "rb").read()[: len(data) // 2])
     run(f"trace cut at {len(data) // 2} frames", rom, p3, n, a, v)
     img = bytearray(open(rom, "rb").read())
-    m = bytearray(img); m[6] = (m[6] & 0x0F) | 0x10
-    r2 = os.path.join(tmp, "mapper1.nes"); open(r2, "wb").write(m)
-    run("header says mapper 1: rejected by parse", r2, pads, n, a, v)
+    m = bytearray(img); m[6] = (m[6] & 0x0F) | 0x50; m[7] = m[7] & 0x0F
+    r2 = os.path.join(tmp, "mapper5.nes"); open(r2, "wb").write(m)
+    run("header says mapper 5: rejected by parse", r2, pads, n, a, v)
     b = bytearray(img); b[16 + 0x100] ^= 1
     r3 = os.path.join(tmp, os.path.basename(rom)); open(r3, "wb").write(b)
     c3 = os.path.join(tmp, "bit.cert")      # names the changed copy; the ROM is checked first
