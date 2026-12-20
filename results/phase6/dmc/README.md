@@ -43,3 +43,10 @@ Queue entries DM1-DM7 (`docs/review-queue.md`) were written and pushed before th
 - The Immortal: no split over its 5,791 frames. Before, it split at 200.
 - Its end screen now equals Mesen's (0 px) and no longer QuickNES's (9,719 px; `survey/immortal/run.txt`).
 - Muppet Adventure: see below.
+- Muppet Adventure (83,468 frames):
+  - RAM outside the stack page now differs from Mesen in a median of 5 bytes a frame (21 before) and
+    at most 27 in the first 18,000 frames (198 before).
+  - From frame 41 the only steady difference is $000D, which looks like a spin-loop counter: a few
+    cycles a frame apart.
+  - The lasting split (16+ bytes for 60 frames) moves only from 18,094 to 18,171, so a second cause
+    remains there. It has not been traced.
