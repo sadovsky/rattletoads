@@ -16,9 +16,16 @@ during Phases 0-5. Every number links to the file it comes from.
   proved against an AnTT specification. Also proved:
   - a replay verifier;
   - a bus access log.
-- **Certificates.** The replay verifier has issued two certificates:
+- **Certificates.** 14 certificates verify, plus 1 provisional (2026-12-20):
   - Maze, our own homebrew game: won;
-  - Thwaite, a third-party GPL game built from source: level 1 survived.
+  - Thwaite, a third-party GPL game built from source: level 1 survived;
+  - the warp homebrew's planted glitch (G1);
+  - 11 of the user's TAS movies (Dash Galaxy, Shockwave, Dudes With Attitude, Fun House, Commando,
+    Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races, The Last Ninja);
+  - **provisional:** Hollywood Squares, which states QuickNES's power-on RAM (RP10) and QuickNES's OAM
+    DMA alignment (RP11). The lead declined RP11's shape (emulator-named, DMA-only, can disagree with
+    the $4017 parity driven by the same APU clock phase) pending the user's decision on profiles
+    (`docs/profiles-proposal.md`).
 - **Independent checks the proved code passes:**
   - nestest;
   - Klaus Dormann's functional test (binary part);
@@ -188,6 +195,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | MMC1 (R8) and MMC3 (R9) | Proved, MMC3's scanline IRQ included (clocked at the fetch schedule's A12 rise); 23 + 27 mutants refused (one equivalent MMC3 mutant replaced); a survey of 36 movies: 12 in sync to the end | `results/phase6/r8/`, `results/phase6/r9/`, `docs/tas-survey.md` |
 | Certificates on MMC1 and MMC3 | Predator (4,721 frames), Palamedes (20,001), Barbie (44,128, inputs unmodified), Rocky and Bullwinkle (1,863, two controllers), Wacky Races (5,437), The Last Ninja (2,008, inputs unmodified): VALID, earliest frame; tampered variants INVALID (one expected exception) | `games/*/`, `results/phase6/certs/` |
 | SC1 sub-cycle timing, step 1 | Indexed reads take their page-cross cycle before the access, and taken branches to another page poll interrupts after 3 cycles (NESdev). Proved, 12 mutants refused, every earlier check and certificate unchanged; no class-D survey game's first split from Mesen moved | `results/phase6/sc1/` |
+| SC2 OAM DMA parity and RP11 stated alignment | SC2 (514 cycles when the count after the $4014 write is even; found by a Mesen2 bus trace, consistent with the $4017 parity): proved, 109 mutants refused, blargg/nestest/Dormann unchanged, Vice no longer splits from Mesen. RP11 (`dma_parity quicknes` certificate line): **provisional**, shape declined by the lead pending the profiles decision; Hollywood Squares VALID only under it | `results/phase6/sc2/README.md` |
 | Glitch detection (G1) | Warp homebrew (MIT) with a planted out-of-range room index: the glitch-reachability certificate is VALID at 20 frames (earliest), and the fixed build refuses it. Proof of glitch absence for the fixed build: not proved (out of reach with the current tools; plan written) | `homebrew/warp/`, `results/phase6/g1/` |
 | Certificates from the survey | Shockwave (160 frames, unmodified movie), Dudes With Attitude (1,268), Fun House (67,333), Commando (8,622, two controllers): VALID; tampered variants INVALID, except clearing Fun House's first press (frames 0-1, which the game does not read) | `games/*/`, `results/phase6/certs/` |
 | Certificates | Maze VALID (1,216 frames), Thwaite VALID (3,428 frames); every tampered variant INVALID | `results/phase4/rp8/replay-checks.txt`, `results/phase4/thwaite-checks.txt` |
