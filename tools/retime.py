@@ -10,12 +10,13 @@ per frame with the original trace (tools/coreram.py output, 2,050 bytes a frame)
 proved replay (`nes_frames ROM N OUT PADS ram`) on the trace with the edits so far, maps reference
 frame k to our frame k + offset(k), and finds the first reference frame at which the RAM differs
 (outside the stack page and the --ignore addresses) for 3 frames in a row. It then looks for the shift
-s in +1, -1, +2, -2 for which our frames k + offset + s .. agree with the reference's k .. k + 7, and
-edits the trace there: s > 0 inserts s copies of the previous input before reference frame k (our
+s in +1, -1, +2, -2, +3, -3 for which our frames k + offset + s .. agree with the reference's
+k .. k + 7 (at least 6 of the 8, the last 3 among them; first on the run it has, then, if none does, by replaying each candidate edit, which matters
+when inputs come right after the break), and edits the trace there: s > 0 inserts s copies of the previous input before reference frame k (our
 game took s more frames, during which it does not use the pad, or the copy keeps what it sees
 unchanged); s < 0 drops the inputs of reference frames k - |s| .. k - 1. It reruns, and checks that
 frame k now agrees before going on. It stops when the reference's frames up to --until (default: all)
-agree, or when no shift fixes a break (it reports that break and stops).
+agree, when no shift fixes a break (it reports that break and stops), or after --max-edits edits.
 
 OUT_MAP lists every edit and, per edit, the frames around it, so a reader can map frames between the
 original movie and the retimed trace: `edit REF_FRAME +s|-s`, then `offset` lines.
@@ -61,8 +62,8 @@ def build(pads, edits, total=0):
 
 
 def run(rom, trace, frames):
-    p = os.path.join(TMP, "retime.pads")
-    o = os.path.join(TMP, "retime.ram")
+    p = os.path.join(TMP, f"retime-{os.getpid()}.pads")
+    o = os.path.join(TMP, f"retime-{os.getpid()}.ram")
     open(p, "wb").write(trace)
     subprocess.run([BIN, rom, str(frames), o, p, "ram"], check=True, capture_output=True)
     return np.fromfile(o, dtype=np.uint8).reshape(-1, 2048)
@@ -75,6 +76,12 @@ def main():
     ap.add_argument("--ignore", nargs="*", default=[])
     ap.add_argument("--until", type=int, default=None)
     ap.add_argument("--start", default=None, help="a map file to resume from (its edit lines)")
+    ap.add_argument("--window", type=int, default=None,
+                    help="anchor mode: a break is W reference frames with no exactly equal frame, placed "
+                         "after the last equal one; a shift is kept if, replayed, each third of the next W "
+                         "frames has an equal frame")
+    ap.add_argument("--max-edits", type=int, default=None,
+                    help="stop (and report the break) once this many edits are made")
     a = ap.parse_args()
     pads = open(a.pads, "rb").read()
     ref = np.fromfile(a.ref, dtype=np.uint8).reshape(-1, 2050)[:, :2048]
@@ -102,18 +109,69 @@ def main():
             m = k + offset[k] + s
             return 0 <= m < len(ours) and bool((ours[m][keep] == ref[k][keep]).all())
         brk = None
-        for k in range(checked, until - 3):
-            if not same(k) and not same(k + 1) and not same(k + 2):
-                brk = k
-                break
+        if a.window:
+            W = a.window
+            last_eq = checked - 1
+            for k in range(checked, until):
+                if same(k):
+                    last_eq = k
+                elif k - last_eq >= W:
+                    brk = last_eq + 1
+                    break
+        else:
+            for k in range(checked, until - 3):
+                if not same(k) and not same(k + 1) and not same(k + 2):
+                    brk = k
+                    break
         if brk is None:
             print(f"in sync up to reference frame {until} with {len(edits)} edits", flush=True)
             break
         fixed = None
+        if a.window:
+            W = a.window
+            for s_ in (1, -1, 2, -2, 3, -3):
+                t2, o2 = build(pads, sorted(edits + [(0 if brk <= 3 else brk, s_)]), until)
+                hi = min(brk + W, until)
+                top = hi + max(o for o in o2[:hi] if o is not None) + 10
+                run2 = run(a.rom, t2[:top], top)
+                ok = [o2[j] is not None and 0 <= j + o2[j] < len(run2)
+                      and bool((run2[j + o2[j]][keep] == ref[j][keep]).all()) for j in range(brk, hi)]
+                thirds = [ok[i * len(ok) // 3:(i + 1) * len(ok) // 3] for i in range(3)]
+                if all(any(t) for t in thirds if t):
+                    fixed = s_
+                    break
+            msg = f"break at reference frame {brk} (our frame {brk + (offset[brk] or 0)}): shift {fixed}"
+            print(msg, flush=True)
+            log.write(msg + "\n"); log.flush()
+            if fixed is None:
+                print("no shift fixes it", flush=True)
+                break
+            edits.append((0 if brk <= 3 else brk, fixed))
+            checked = max(3, brk)
+            if a.max_edits is not None and len(edits) >= a.max_edits:
+                print(f"stopped at {len(edits)} edits (--max-edits)", flush=True)
+                break
+            continue
+        def agrees(ok):
+            # 8 frames from the break: at least 6 agree, the last 3 among them (a scratch byte can
+            # differ in a single frame, because the two emulators end frames at different points).
+            return sum(ok) >= min(6, len(ok)) and all(ok[-3:])
         for s in (1, -1, 2, -2, 3, -3):
-            if all(same(j, s) for j in range(brk, min(brk + 8, until))):
+            if agrees([same(j, s) for j in range(brk, min(brk + 8, until))]):
                 fixed = s
                 break
+        if fixed is None:
+            # The shift test above uses the run without the edit, so inputs after the break are still
+            # misaligned in it; when inputs come right after the break, replay each candidate edit.
+            for s in (1, -1, 2, -2, 3, -3):
+                t2, o2 = build(pads, sorted(edits + [(brk, s)]), until)
+                hi = min(brk + 8, until)
+                run2 = run(a.rom, t2[:hi + max(o for o in o2[:hi] if o is not None) + 10],
+                           hi + max(o for o in o2[:hi] if o is not None) + 10)
+                if agrees([o2[j] is None or (0 <= j + o2[j] < len(run2)
+                           and bool((run2[j + o2[j]][keep] == ref[j][keep]).all())) for j in range(brk, hi)]):
+                    fixed = s
+                    break
         msg = f"break at reference frame {brk} (our frame {brk + (offset[brk] or 0)}): shift {fixed}"
         print(msg, flush=True)
         log.write(msg + "\n"); log.flush()
@@ -121,8 +179,12 @@ def main():
             d = np.nonzero((ours[brk + offset[brk]] != ref[brk]) & keep)[0]
             print("no shift fixes it; differing addresses:", [hex(x) for x in d[:16]], flush=True)
             break
-        edits.append((brk, fixed))
-        checked = max(0, brk - 2)
+        # A break at the first checked frame is the boot timing: the edit goes before frame 0.
+        edits.append((0 if brk <= 3 else brk, fixed))
+        checked = max(3, brk - 2)
+        if a.max_edits is not None and len(edits) >= a.max_edits:
+            print(f"stopped at {len(edits)} edits (--max-edits)", flush=True)
+            break
     trace, offset = build(pads, sorted(edits))
     trace = trace.rstrip(b"\0") if not any(trace[len(trace.rstrip(b"\0")):]) else trace
     open(a.out_pads, "wb").write(trace)

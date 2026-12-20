@@ -1,0 +1,12 @@
+# crystal-mines: 2026-12-20T03:28:50Z
+rom crystal-mines.nes sha256 affc64f86ed4e00eac7cbfdc0b56946b555bcf4100b194a2ab2a8454c3c40fde size 81936
+movie /home/sadovsky/code/tas/nes/crystal-mines/run/crystal-mines-any-v7.bk2
+movie: frames 4151 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes, 4271 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+break at reference frame 781 (our frame 782): shift None
+no shift fixes it
+wrote fixtures/tas/crystal-mines/retimed.pads (3339 frames) and fixtures/tas/crystal-mines/retimed.map
+ours_vs_mesen: equal 4268 of 4268, last equal 4270
+retimed_vs_ref: equal 599 of 4268, last equal 780
+edits 1: 0+1

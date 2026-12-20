@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Sync measures for the TAS survey (docs/tas-survey.md). Unproved tooling.
+
+    python3 -I tools/survey-compare.py OURS_ORIG.ram MESEN.bin REF.bin OURS_RETIMED.ram MAP
+
+OURS_*.ram: `nes_frames … ram` output (2,048 bytes a frame). MESEN.bin, REF.bin: tools/coreram.py
+output (2,050 bytes a frame). MAP: tools/retime.py's map (edit lines). RAM outside the stack page is
+compared. A frame is "equal" when every such byte is equal; scratch bytes can differ for a frame
+because emulators end frames at different points in the game's code, so the measure used is the last
+equal frame: a game that has desynced practically never matches exactly again. Prints:
+  ours_vs_mesen: equal frames, compared frames, last equal frame (both on the original inputs, frame k
+    against frame k);
+  retimed_vs_ref: the same for our retimed run against the reference core, with the map's offsets;
+  movie_end: frames compared.
+"""
+import sys
+
+import site
+sys.path.append(site.getusersitepackages())
+import numpy as np
+
+
+def load(path, width):
+    return np.fromfile(path, dtype=np.uint8).reshape(-1, width)[:, :2048]
+
+
+def measure(a, b, offset):
+    keep = np.ones(2048, dtype=bool)
+    keep[0x100:0x200] = False
+    eq, n, last = 0, 0, None
+    for k in range(3, len(b)):
+        m = k + offset(k)
+        if not (0 <= m < len(a)):
+            continue
+        n += 1
+        if not ((a[m] != b[k]) & keep).any():
+            eq += 1
+            last = k
+    return eq, n, last
+
+
+def main():
+    ours, mesen, ref, ret, mp = sys.argv[1:6]
+    o, me, r, t = load(ours, 2048), load(mesen, 2050), load(ref, 2050), load(ret, 2048)
+    edits = []
+    for line in open(mp):
+        w = line.split()
+        if w and w[0] == "edit":
+            edits.append((int(w[1]), int(w[2].lstrip("+"))))
+
+    def off(k):
+        return sum(s for e, s in edits if e <= k)
+    print("ours_vs_mesen: equal %d of %d, last equal %s" % measure(o, me, lambda k: 0))
+    print("retimed_vs_ref: equal %d of %d, last equal %s" % measure(t, r, off))
+    print(f"edits {len(edits)}: {' '.join(f'{e}{s:+d}' for e, s in edits)}")
+
+
+main()

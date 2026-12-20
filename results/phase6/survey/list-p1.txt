@@ -1,0 +1,15 @@
+# game ROM movie core (controller-1-only movies; docs/tas-survey.md)
+ultimate-league-soccer ~/code/rob-data/sources/tas/ultimate-league-soccer/ultimate-league-soccer.nes ~/code/rob-data/sources/tas/ultimate-league-soccer/run/ultimate-league-soccer-debug.bk2 quicknes
+shockwave ~/code/rob-data/sources/tas/shockwave/shockwave.nes ~/code/rob-data/sources/tas/shockwave/run/shockwave-debug.bk2 quicknes
+linus-spacehead ~/code/rob-data/sources/tas/linus-spacehead/linus-spacehead.nes ~/code/rob-data/sources/tas/linus-spacehead/linus-password-noreset.bk2 quicknes
+trolls-on-treasure-island ~/code/rob-data/sources/tas/trolls-on-treasure-island/trolls-on-treasure-island.nes ~/code/rob-data/sources/tas/trolls-on-treasure-island/trolls-debug.bk2 quicknes
+metal-fighter ~/code/rob-data/sources/tas/metal-fighter/metal-fighter.nes ~/code/rob-data/sources/tas/metal-fighter/run/metal-fighter-debug.bk2 quicknes
+dudes-with-attitude ~/code/rob-data/sources/tas/dudes-with-attitude/dudes-with-attitude.nes ~/code/rob-data/sources/tas/dudes-with-attitude/dudes-with-attitude-debug.bk2 quicknes
+star-trek-tng-borg ~/code/rob-data/sources/tas/star-trek-tng/star-trek-tng.nes ~/code/rob-data/sources/tas/star-trek-tng/star-trek-tng-borg.bk2 quicknes
+hollywood-squares ~/code/rob-data/sources/tas/hollywood-squares/hollywood-squares.nes ~/code/rob-data/sources/tas/hollywood-squares/hollywood-squares-3047.bk2 quicknes
+star-trek-tng-vash ~/code/rob-data/sources/tas/star-trek-tng/star-trek-tng.nes ~/code/rob-data/sources/tas/star-trek-tng/star-trek-tng-vash.bk2 quicknes
+roger-rabbit-password ~/code/rob-data/sources/tas/roger-rabbit/roger-rabbit.nes ~/code/rob-data/sources/tas/roger-rabbit/roger-rabbit-password-v2.bk2 quicknes
+roger-rabbit-anypercent ~/code/rob-data/sources/tas/roger-rabbit/roger-rabbit.nes ~/code/rob-data/sources/tas/roger-rabbit/roger-rabbit-anypercent.bk2 mesen
+championship-pool ~/code/rob-data/sources/tas/championship-pool/championship-pool.nes ~/code/rob-data/sources/tas/championship-pool/championship-pool-v4.bk2 quicknes
+star-trek-tng-anypercent ~/code/rob-data/sources/tas/star-trek-tng/star-trek-tng.nes ~/code/rob-data/sources/tas/star-trek-tng/star-trek-tng-anypercent.bk2 quicknes
+fun-house ~/code/rob-data/sources/tas/fun-house/funhouse.nes ~/code/rob-data/sources/tas/fun-house/funhouse-v3.bk2 quicknes

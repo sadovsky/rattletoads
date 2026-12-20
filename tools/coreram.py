@@ -2,7 +2,10 @@
 """Runs a libretro NES core with a controller-1 trace and records, per frame, CPU RAM and how many
 times the game read the pad. Unproved tooling.
 
-    python3 -I tools/coreram.py CORE.so ROM PADS FRAMES OUT.bin
+    python3 -I tools/coreram.py CORE.so ROM PADS FRAMES OUT.bin [--zero-ram]
+
+--zero-ram clears the core's 2 KiB of CPU RAM after loading, before the first frame (our spec's power-on
+RAM is all zero; QuickNES fills it with its own pattern), to tell power-on RAM effects from timing.
 
 PADS: one byte per frame in our order (bit 0 A, 1 B, 2 Select, 3 Start, 4 Up, 5 Down, 6 Left,
 7 Right); frames past its end hold 0. OUT.bin: per frame, 2,048 bytes of RAM then a 2-byte count of
@@ -21,6 +24,7 @@ IDS = {8: 0, 0: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7}
 
 def main():
     core_path, rom, pads_path, n, out = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
+    zero = "--zero-ram" in sys.argv[6:]
     pads = open(pads_path, "rb").read()
     pad, polls = [0], [0]
 
@@ -32,6 +36,9 @@ def main():
     core = rc.Core(core_path, rom)
     cb = rc.STATE_CB(state)
     core.lib.retro_set_input_state(cb)
+    if zero:
+        for i in range(2048):
+            core.ram[i] = 0
     with open(out, "wb") as f:
         for k in range(n):
             pad[0] = pads[k] if k < len(pads) else 0
