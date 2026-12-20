@@ -107,6 +107,30 @@ unfoldable pub dots : ℕ → Ppu → Cartridge → Ppu
 dots zero ppu cart = ppu
 dots (suc n) ppu cart = dot_step (dots n ppu cart) cart
 
+-- R9, MMC3's IRQ counter. `a12_dot`: the dot being run clocks it (the PPU A12 rise of the fetch
+-- schedule): rendering on, a visible line or the pre-render line, and dot 260 with 8x8 sprites at
+-- $1000 and the background at $0000, dot 324 with the background at $1000 and 8x8 sprites at $0000,
+-- dot 260 with 8x16 sprites and the background at $0000; never otherwise.
+abbrev pub a12_dot : Ppu → Cartridge → Bool
+a12_dot ppu cart = eqb cart.mapper 4 && rendering ppu && (ltb ppu.scanline 240 || eqb ppu.scanline 261)
+  && cond (eqb (ppu.ctrl / 32 % 2) 1) (eqb ppu.dot 260 && eqb (ppu.ctrl / 16 % 2) 0)
+    (cond (eqb (ppu.ctrl / 16 % 2) 0) (eqb ppu.dot 260 && eqb (ppu.ctrl / 8 % 2) 1)
+      (eqb ppu.dot 324 && eqb (ppu.ctrl / 8 % 2) 0))
+
+-- One clock: the counter is loaded from the latch when it is 0 or the reload flag is set (the flag is
+-- cleared), and decremented otherwise; the IRQ flag is set when the counter is then 0 with IRQs on.
+abbrev pub next_count : Cartridge → ℕ
+next_count cart = cond (eqb cart.counter 0 || cart.reload) cart.latch (cart.counter - 1)
+
+abbrev pub irq_clock : Cartridge → Cartridge
+irq_clock cart = record cart { counter = next_count cart; reload = false;
+  irq_flag = cart.irq_flag || (cart.irq_enabled && eqb (next_count cart) 0) }
+
+-- The cartridge after the clocks of n dots from `ppu` (the dots are those of `dots`).
+unfoldable pub clocked : ℕ → Ppu → Cartridge → Cartridge
+clocked zero ppu cart = cart
+clocked (suc n) ppu cart = cond (a12_dot (dots n ppu cart) cart) (irq_clock (clocked n ppu cart)) (clocked n ppu cart)
+
 -- The APU frame counter over m CPU cycles (AF2). Mode and inhibit are $4017 bits 7 and 6 (stored at
 -- apu[23]). The count is the CPU cycles since the last $4017 write (counted from the start of the
 -- write's cycle) or power-on. In 4-step mode with inhibit clear, the flag is set when the count
@@ -132,11 +156,11 @@ apu_run m bus = record bus {
     (bus.frame_count + m);
   apu_odd = eqb ((cond bus.apu_odd 1 0 + m) % 2) 1 }
 
--- The PPU of the NES memory runs n dots and the APU frame counter n / 3 CPU cycles; flat memory has
--- neither.
+-- The PPU of the NES memory runs n dots (and MMC3's IRQ counter their clocks, R9) and the APU frame
+-- counter n / 3 CPU cycles; flat memory has neither.
 abbrev pub advance : ℕ → Memory → Memory
 advance n (flat bytes) = flat bytes
-advance n (nes bus) = nes (apu_run (n / 3) (record bus { ppu = dots n bus.ppu bus.cart }))
+advance n (nes bus) = nes (apu_run (n / 3) (record bus { ppu = dots n bus.ppu bus.cart; cart = clocked n bus.ppu bus.cart }))
 
 abbrev pub pending_of : Memory → Bool
 pending_of (flat bytes) = false
@@ -166,10 +190,10 @@ abbrev pub dma_done : Memory → Memory
 dma_done (flat bytes) = flat bytes
 dma_done (nes bus) = nes (record (dma_copy 256 bus) { dma_pending = false })
 
--- The IRQ line (the frame flag), sampled with the NMI edge.
+-- The IRQ line (the frame flag, or MMC3's IRQ flag, R9), sampled with the NMI edge.
 abbrev pub irq_line : Memory → Bool
 irq_line (flat bytes) = false
-irq_line (nes bus) = bus.frame_irq
+irq_line (nes bus) = bus.frame_irq || bus.cart.irq_flag
 
 abbrev pub with_dma : Machine → Machine
 with_dma m = cond (dma_requested m.memory)

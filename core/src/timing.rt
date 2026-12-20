@@ -156,6 +156,55 @@ pub fn dots(ppu: &mut Ppu, image: &Cartridge, n: u64)
     }
 }
 
+/// Whether the dot being run clocks MMC3's IRQ counter (spec `a12_dot`, R9).
+#[total]
+fn a12_dot(ppu: &Ppu, image: &Cartridge) -> bool
+    ensures { result ≡ timing.a12_dot ppu.now image.now }
+{
+    if image.mapper != 4 || ppu.mask / 8 % 4 == 0 || !(ppu.scanline < 240 || ppu.scanline == 261) {
+        return false;
+    }
+    if ppu.ctrl / 32 % 2 == 1 {
+        ppu.dot == 260 && ppu.ctrl / 16 % 2 == 0
+    } else if ppu.ctrl / 16 % 2 == 0 {
+        ppu.dot == 260 && ppu.ctrl / 8 % 2 == 1
+    } else {
+        ppu.dot == 324 && ppu.ctrl / 8 % 2 == 0
+    }
+}
+
+/// `n` PPU dots and, for MMC3, the IRQ counter's clocks over them (spec `dots`, `clocked`; R9). MMC3
+/// runs every dot (no fast-forward); its IRQ fields are kept in locals so that the dots see the
+/// cartridge as it was, as the spec's `dots` does.
+#[total]
+pub fn dots_clocked(nes: &mut Bus, n: u64)
+    ensures { nes.new ≡ record nes.old { ppu = timing.dots n nes.old.ppu nes.old.cart; cart = timing.clocked n nes.old.ppu nes.old.cart } }
+{
+    if nes.cart.mapper != 4 {
+        dots(&mut nes.ppu, &nes.cart, n);
+        return;
+    }
+    let latch = nes.cart.latch;
+    let enabled = nes.cart.irq_enabled;
+    let mut counter = nes.cart.counter;
+    let mut reload = nes.cart.reload;
+    let mut flag = nes.cart.irq_flag;
+    let mut done: u64 = 0;
+    while done < n {
+        if a12_dot(&nes.ppu, &nes.cart) {
+            let next = if counter == 0 || reload { latch } else { counter - 1 };
+            counter = next;
+            reload = false;
+            flag = flag || (enabled && next == 0);
+        }
+        dot_step(&mut nes.ppu, &nes.cart);
+        done += 1;
+    }
+    nes.cart.counter = counter;
+    nes.cart.reload = reload;
+    nes.cart.irq_flag = flag;
+}
+
 /// The APU frame counter over `m` CPU cycles (spec `apu_run`, AF2).
 #[total]
 pub fn apu_run(nes: &mut Bus, m: u64)
@@ -187,20 +236,20 @@ pub fn advance(memory: &mut Memory, n: u64)
     match memory {
         Memory::Flat(_) => {}
         Memory::Nes(nes) => {
-            dots(&mut nes.ppu, &nes.cart, n);
+            dots_clocked(nes, n);
             apu_run(nes, n / 3);
         }
     }
 }
 
-/// The IRQ line: the APU frame flag.
+/// The IRQ line: the APU frame flag, or MMC3's IRQ flag (R9).
 #[total]
 fn irq_line(memory: &Memory) -> bool
     ensures { result ≡ timing.irq_line memory.now }
 {
     match memory {
         Memory::Flat(_) => false,
-        Memory::Nes(nes) => nes.frame_irq,
+        Memory::Nes(nes) => nes.frame_irq || nes.cart.irq_flag,
     }
 }
 
@@ -251,7 +300,7 @@ fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
                 let cost = 513 + cpu.cycles % 2;
                 dma_copy(nes, 256);
                 nes.dma_pending = false;
-                dots(&mut nes.ppu, &nes.cart, 3 * cost);
+                dots_clocked(nes, 3 * cost);
                 apu_run(nes, 3 * cost / 3);
                 cpu.cycles = cpu.cycles + cost;
             }

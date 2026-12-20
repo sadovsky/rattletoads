@@ -3,12 +3,13 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
 
-from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, cond, eqb, inl, inr, leb, ltb, not, refl, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≡◌
+from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, cond, eqb, false, inl, inr, leb, ltb, not, refl, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≡◌
 from native.Bits use
     bit_and-one, bit_and-two-pow, bit_and-zero, bit_or-add-bit_and, bit_or-zero, test_bit, test_bit-bit_and,
     test_bit-bit_xor, test_bit_def
 from Rattle.nes.crate.needs use
-    cartridge-chr_index-returns-goal, arith-overflow-returns-goal, logic-test_bits-returns-goal, modify-asl_value-returns-clause-out-goal,
+    timing-dots_clocked-returns-then-mapper-ne4-goal, timing-dots_clocked-loop-done-init-goal,
+    timing-dots_clocked-loop-done-preserved-goal, cartridge-chr_index-returns-goal, arith-overflow-returns-goal, logic-test_bits-returns-goal, modify-asl_value-returns-clause-out-goal,
     modify-lsr_value-returns-clause-out-goal, modify-rol_value-returns-clause-byte-goal,
     modify-ror_value-returns-clause-byte-goal, modify-rol_value-returns-clause-out-goal,
     modify-ror_value-returns-clause-out-goal, timing-dots-loop-done-init-goal,
@@ -25,7 +26,7 @@ from Rattle.hardware.specs.Ppu use Ppu
 from Rattle.hardware.specs.Bus use Bus
 from Rattle.hardware.specs.Cartridge use Cartridge, chr_index
 from Rattle.hardware.specs.Render use draw, evaluated, in_range, ninth, put, sprite_found, sprite_pixel, sprite_scan
-from Rattle.hardware.specs.Timing use dot_core, dot_step, dots, dma_byte, dma_copy, nmi_output, rendered, rendering, status_after, tick, v_after
+from Rattle.hardware.specs.Timing use a12_dot, clocked, irq_clock, dot_core, dot_step, dots, dma_byte, dma_copy, nmi_output, rendered, rendering, status_after, tick, v_after
 from Rattle.hardware.specs.Render use scrolled
 from Rattle.hardware.specs.Cpu use Machine, machine
 from Rattle.hardware.specs.Replay use frame, frame_from, replay, scanline_of
@@ -249,6 +250,33 @@ timing-dots-loop-done-preserved known = elim known.if-k-gt0.branch [
                      known.quiet.ensures.unnamed-2 known.if-q-n.k)
   | inr way ↦ grind_qf (dots-suc known.loop-done.done known.args.ppu.old known.args.image.now)
   ]
+
+-- MMC3's clocks (R9): `clocked` is unfoldable; its equations, and that it leaves other mappers alone.
+pub clocked-zero : (p : Ppu) → (c : Cartridge) → clocked 0 p c ≡ c
+unfolding clocked
+clocked-zero p c = refl
+
+pub clocked-suc : (n : ℕ) → (p : Ppu) → (c : Cartridge) →
+  clocked (suc n) p c ≡ cond (a12_dot (dots n p c) c) (irq_clock (clocked n p c)) (clocked n p c)
+unfolding clocked
+clocked-suc n p c = refl
+
+pub clocked-other : (n : ℕ) → (p : Ppu) → (c : Cartridge) → eqb c.mapper 4 ≡ false → clocked n p c ≡ c
+clocked-other zero p c m = grind_qf (clocked-zero p c)
+clocked-other (suc n) p c m = grind_qf (clocked-suc n p c, clocked-other n p c m)
+
+pub timing-dots_clocked-returns-then-mapper-ne4 {𝓁} : timing-dots_clocked-returns-then-mapper-ne4-goal {𝓁}
+timing-dots_clocked-returns-then-mapper-ne4 known =
+  grind (clocked-other known.args.n known.args.nes.old.ppu known.args.nes.old.cart)
+
+pub timing-dots_clocked-loop-done-init {𝓁} : timing-dots_clocked-loop-done-init-goal {𝓁}
+timing-dots_clocked-loop-done-init known =
+  grind (dots-zero known.args.nes.old.ppu known.args.nes.old.cart, clocked-zero known.args.nes.old.ppu known.args.nes.old.cart)
+
+pub timing-dots_clocked-loop-done-preserved {𝓁} : timing-dots_clocked-loop-done-preserved-goal {𝓁}
+timing-dots_clocked-loop-done-preserved known =
+  grind (dots-suc known.loop-done.done known.args.nes.old.ppu known.args.nes.old.cart,
+         clocked-suc known.loop-done.done known.args.nes.old.ppu known.args.nes.old.cart)
 
 pub timing-dma_copy-loop-i-init {𝓁} : timing-dma_copy-loop-i-init-goal {𝓁}
 timing-dma_copy-loop-i-init known = grind_qf (dma_copy-zero known.args.nes.old)

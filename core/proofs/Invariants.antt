@@ -3,12 +3,12 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌^◌, ◌<◌, ◌≤◌
 from std.Path use ◌≡◌
-from Rattle.nes.crate.given use system-run-given, timing-dots-given, timing-dma_copy-given, render-sprite_scan-given,
+from Rattle.nes.crate.given use system-run-given, timing-dots-given, timing-dots_clocked-given, timing-dma_copy-given, render-sprite_scan-given,
   render-draw-given, render-ninth-given, render-first_in_range-given, replay-frame-given, replay-replay-given,
   replay-replay_pads2-given
 from Rattle.hardware.specs.Cpu use machine
 from Rattle.hardware.specs.System use run, shifted
-from Rattle.hardware.specs.Timing use dots, dma_copy
+from Rattle.hardware.specs.Timing use clocked, dots, dma_copy
 from Rattle.hardware.specs.Render use draw, ninth, sprite_scan
 from Rattle.hardware.specs.Replay use frame, frame_from, replay
 from RattleGenerated.Prelude use Some
@@ -29,6 +29,19 @@ system-run = record {
 abbrev pub timing-dots {𝓁} : timing-dots-given {𝓁, _}
 timing-dots = record {
   loop-done = λ now. (now.ppu.old ≡ dots now.done now.args.ppu.old now.args.image.now) × (now.done ≤ now.n);
+  loop-done-measure = λ now. now.n - now.done;
+}
+
+-- `dots_clocked`'s MMC3 loop (R9): the PPU so far is `dots` of the count done, the IRQ fields kept
+-- in locals are those of `clocked`, and the rest of the bus is unchanged.
+abbrev pub timing-dots_clocked {𝓁} : timing-dots_clocked-given {𝓁, _}
+timing-dots_clocked = record {
+  loop-done = λ now.
+    (now.nes.old.ppu ≡ dots now.done now.args.nes.old.ppu now.args.nes.old.cart)
+    × (record now.args.nes.old.cart { counter = now.counter; reload = now.reload; irq_flag = now.flag }
+         ≡ clocked now.done now.args.nes.old.ppu now.args.nes.old.cart)
+    × (now.nes.old ≡ record now.args.nes.old { ppu = now.nes.old.ppu })
+    × (now.done ≤ now.n);
   loop-done-measure = λ now. now.n - now.done;
 }
 
