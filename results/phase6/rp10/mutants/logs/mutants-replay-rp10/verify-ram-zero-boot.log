@@ -1,0 +1,45 @@
+INFO: Invocation ID: 5747a23b-6f8b-4ab0-bf13-9c6f37bb514a
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+antt: memory is short, so some of the 12 jobs wait at times: 0 MiB are left to take. Under `ulimit -v` or `ulimit -d` each job's stack counts as 1 GiB
+error: `replay-verify_ram` has goals that its tactic doesn't prove
+   --> core/src/replay.rt:153:1
+    |
+153 | pub fn verify_ram(rom: Vec<u8>, ram: [u8; 2048], trace: &Vec<u16>, n: u64, address: u16, value: u8) -> bool
+    | ^
+      this-call : ThisCall
+      args : { rom : vec-Vec-Value ℕ alloc-Global-Value; ram : List ℕ; trace : RefValue (vec-Vec-Value ℕ alloc-Global-Value); n : ℕ; address : ℕ; value : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { rom-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) args.rom; ram-length : length args.ram ≡ 2048; ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.ram; trace-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 16)) (λ item. NoFact) args.trace.now; n : args.n < (2 ^ 64); address : args.address < (2 ^ 16); value : args.value < (2 ^ 8); }
+      parse : { result : result-Result-Value cartridge-Cartridge-Value cartridge-Rejection-Value; ensures : { value : ⟦elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ]⟧ where rom = args.rom, result = parse.result; }; }
+      in-Err : { field-0 : cartridge-Rejection-Value; is : parse.result ≡ result-Result-make-Err cartridge-Cartridge-Value cartridge-Rejection-Value in-Err.field-0; }
+      -- no longer known: in-Err
+      in-Ok : { field-0 : cartridge-Cartridge-Value; is : parse.result ≡ result-Result-make-Ok cartridge-Cartridge-Value cartridge-Rejection-Value in-Ok.field-0; }
+      boot-cpu : { result : TupleOf (cons Cpu-Value (cons Memory-Value nil)); ensures : { value : ⟦hw.machine result.0 result.1 ≡ replay.boot cart⟧ where cart = in-Ok.field-0, result = boot-cpu.result; }; }
+      borrow-replay_pads2 : { new : Cpu-Value; }
+      borrow-replay_pads2-2 : { new : Memory-Value; }
+      replay_pads2 : { result : Bool; ensures : { value : ⟦result ≡ true → replay.replay n trace.now 0 (Some (hw.machine cpu.old memory.old)) ≡ Some (hw.machine cpu.new memory.new)⟧ where cpu = { old = boot-cpu.result.0; new = borrow-replay_pads2.new; }, memory = { old = boot-cpu.result.1; new = borrow-replay_pads2-2.new; }, trace = args.trace, n = args.n, result = replay_pads2.result; }; }
+      if-not-replay_pads2 : { is : replay_pads2.result ≡ false; }
+      drop-memory : ⟦dropped self⟧ where self = borrow-replay_pads2-2.new
+      -- no longer known: if-not-replay_pads2, drop-memory
+      if-not-replay_pads2 : { is : replay_pads2.result ≡ true; }
+      ram_byte : { result : ℕ; ensures : { value : ⟦result ≡ replay.ram_byte memory.now address⟧ where memory = { now = borrow-replay_pads2-2.new; }, address = args.address, result = ram_byte.result; }; range : ram_byte.result < (2 ^ 8); }
+      drop-memory : ⟦dropped self⟧ where self = borrow-replay_pads2-2.new
+    goal returns, line 164 : ⟦result ≡ true → replay.valid_ram ram rom trace.now n address value ≡ true⟧ where rom = args.rom, ram = args.ram, trace = args.trace, n = args.n, address = args.address, value = args.value, result = eqb ram_byte.result args.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use replay-verify_ram-returns-goal
+      pub replay-verify_ram-returns {𝓁} : replay-verify_ram-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      replay-verify_ram-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 45.074s, Critical Path: 44.34s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

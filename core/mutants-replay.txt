@@ -20,3 +20,7 @@ visible-cut-241|s/        visible = s < 240;/        visible = s < 241;/
 pad2-dropped|/fn set_pad/,/^}/ s|nes.pad2 = (pad / 256 % 256) as u8;||
 pad2-gets-pad1|/fn set_pad/,/^}/ s|nes.pad2 = (pad / 256 % 256) as u8;|nes.pad2 = (pad % 256) as u8;|
 pad-at2-off-by-one|/fn pad_at2/,/^}/ s|trace\[k as usize\]|trace[(k as usize + 1) % trace.len()]|
+
+# RP10 stated power-on RAM.
+boot-ram-ignored|/pub fn boot_ram/,/^}/ s|        ram, prg_ram|        ram: [0u8; 2048], prg_ram|
+verify-ram-zero-boot|/pub fn verify_ram/,/^}/ s|boot_ram(cart, ram)|boot(cart)|

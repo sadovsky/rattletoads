@@ -4,12 +4,14 @@
 //! ADDRESS (hex) equal to VALUE (hex). Prints VALID or INVALID; exit status 0 only for VALID.
 //! `nes_replay ROM PADS FRAMES ADDRESS VALUE PADS2` adds controller 2 from PADS2 (RP9) and asks
 //! `verify_pads2` instead, with trace entry k = PADS byte k + 256 × PADS2 byte k (0 past either end).
+//! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE [PADS2]` asks `verify_ram` (RP10): CPU RAM at
+//! power-on is RAMFILE (exactly 2,048 bytes), controller 2 from PADS2 if given.
 //! I/O glue only: reading the files and the numbers is not proved. tools/verify-cert.sh checks the
 //! certificate's SHA-256 before calling this.
 
 #![targets("x86_64-linux")]
 
-use nes::{verify, verify_pads2};
+use nes::{verify, verify_pads2, verify_ram};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -46,7 +48,41 @@ fn main() -> ExitCode {
         say("error: VALUE is not a hex number below 100");
         return ExitCode::FAILURE;
     };
-    let ok = if words.len() >= 6 {
+    let ok = if words.len() >= 7 && words[5] == "ram" {
+        // RP10: stated power-on RAM, a 2,048-byte file; the trace is 16-bit (controller 2 optional).
+        let Ok(image) = fs::read(&words[6]) else {
+            say("error: can't read RAMFILE");
+            return ExitCode::FAILURE;
+        };
+        if image.len() != 2048 {
+            say("error: RAMFILE must be 2048 bytes");
+            return ExitCode::FAILURE;
+        }
+        let mut ram = [0u8; 2048];
+        let mut i: usize = 0;
+        while i < 2048 {
+            ram[i] = image[i];
+            i += 1;
+        }
+        let mut pads2: Vec<u8> = Vec::new();
+        if words.len() >= 8 {
+            let Ok(p2) = fs::read(&words[7]) else {
+                say("error: can't read PADS2");
+                return ExitCode::FAILURE;
+            };
+            pads2 = p2;
+        }
+        let n = if pads.len() > pads2.len() { pads.len() } else { pads2.len() };
+        let mut trace: Vec<u16> = Vec::new();
+        let mut k: usize = 0;
+        while k < n {
+            let p1 = if k < pads.len() { pads[k] as u16 } else { 0 };
+            let p2 = if k < pads2.len() { pads2[k] as u16 } else { 0 };
+            trace.push(p1 + 256 * p2);
+            k += 1;
+        }
+        verify_ram(rom, ram, &trace, frames, address, value)
+    } else if words.len() >= 6 {
         // RP9: a second pads file holds controller 2; entry k = controller 1 + 256 × controller 2.
         let Ok(pads2) = fs::read(&words[5]) else {
             say("error: can't read PADS2");

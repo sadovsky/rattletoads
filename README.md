@@ -25,7 +25,8 @@
 > inserted frames, `docs/dash-galaxy.md`). A sync survey of the user's 27 movies on these mappers
 > (`docs/tas-survey.md`) found 11 that reach the recording emulator's ending on the model; four of
 > them now have certificates: Shockwave (unmodified movie), Dudes With Attitude, Fun House (67,333
-> frames) and Commando (both controllers). So the tagline is still the goal, not the current state.
+> frames) and Commando (both controllers). A fifth, Hollywood Squares, needs the emulator's power-on
+> RAM and is certified from a stated RAM image (RP10). So the tagline is still the goal, not the current state.
 > Measured results against "Measuring Success", with negative results and open items:
 > [docs/RESULTS.md](docs/RESULTS.md). See [the verification matrix](docs/verification-matrix.md).
 

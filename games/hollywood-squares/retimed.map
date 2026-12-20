@@ -1,0 +1,3 @@
+# retimed trace for our model: the v3-full movie (3,280 frames) with one blank frame inserted at frame 0
+# edit REF_FRAME SHIFT (as tools/retime.py writes it)
+edit 0 +1

@@ -3,7 +3,8 @@
 # replay itself with the proved verifier (bazel-bin/harness/replay/nes_replay, core/src/replay.rt).
 #   tools/verify-cert.sh CERT
 # CERT lines: `rom FILE`, `sha256 HEX`, `pads FILE`, `pads_sha256 HEX`, `frames N`, `address HEX`,
-# `value HEX`, and optionally `pads2 FILE` and `pads2_sha256 HEX` (controller 2, RP9); `#` starts a comment; FILE paths are relative to CERT's folder. Prints VALID or INVALID.
+# `value HEX`, and optionally `pads2 FILE` and `pads2_sha256 HEX` (controller 2, RP9) and `ram FILE` and
+# `ram_sha256 HEX` (stated power-on RAM, 2,048 bytes, RP10: checked by `verify_ram`); `#` starts a comment; FILE paths are relative to CERT's folder. Prints VALID or INVALID.
 set -euo pipefail
 cert=$1
 dir=$(dirname "$cert")
@@ -11,8 +12,11 @@ field() { awk -v k="$1" '$1 == k { print $2 }' "$cert"; }
 rom=$dir/$(field rom); pads=$dir/$(field pads)
 wants=("$(field sha256) $rom" "$(field pads_sha256) $pads")
 extra=()
+if [ -n "$(field ram)" ]; then
+  ram=$dir/$(field ram); wants+=("$(field ram_sha256) $ram"); extra=(ram "$ram")
+fi
 if [ -n "$(field pads2)" ]; then
-  pads2=$dir/$(field pads2); wants+=("$(field pads2_sha256) $pads2"); extra=("$pads2")
+  pads2=$dir/$(field pads2); wants+=("$(field pads2_sha256) $pads2"); extra+=("$pads2")
 fi
 for want in "${wants[@]}"; do
   set -- $want

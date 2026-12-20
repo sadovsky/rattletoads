@@ -1,0 +1,37 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Invocation ID: 43172622-7962-4588-ae50-1309d6639469
+    currently loading: core
+    currently loading: core
+INFO: Analyzed target //core:nes (175 packages loaded, 8340 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+antt: memory is short, so some of the 12 jobs wait at times: 0 MiB are left to take. Under `ulimit -v` or `ulimit -d` each job's stack counts as 1 GiB
+error: `replay-boot_ram` has goals that its tactic doesn't prove
+  --> core/src/replay.rt:25:1
+   |
+25 | pub fn boot_ram(cart: Cartridge, ram: [u8; 2048]) -> (Cpu, Memory)
+   | ^
+      this-call : ThisCall
+      args : { cart : cartridge-Cartridge-Value; ram : List ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { ram-length : length args.ram ≡ 2048; ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.ram; }
+      ppu_power_on : { result : ppu-Ppu-Value; ensures : { value : ⟦result ≡ replay.ppu_start⟧ where result = ppu_power_on.result; }; }
+      new : { result : vec-Vec-Value ℕ alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new.result; }; range-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 64)) (λ item. NoFact) new.result; }
+      power_on : { result : TupleOf (cons Cpu-Value (cons Memory-Value nil)); ensures : { value : ⟦hw.machine result.0 result.1 ≡ system.power_on memory⟧ where memory = Memory-make-Nes (bus-Bus-make-Bus (replicate 2048 0) (replicate 8192 0) args.cart ppu_power_on.result (replicate 24 0) 0 0 0 0 false false 0 false new.result 0 0 false false), result = power_on.result; }; }
+    goal returns, line 32 : ⟦hw.machine result.0 result.1 ≡ replay.boot_ram ram cart⟧ where cart = args.cart, ram = args.ram, result = power_on.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use replay-boot_ram-returns-goal
+      pub replay-boot_ram-returns {𝓁} : replay-boot_ram-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      replay-boot_ram-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 79.405s, Critical Path: 63.91s
+INFO: 12 processes: 65 action cache hit, 3 internal, 9 linux-sandbox.
+ERROR: Build did NOT complete successfully

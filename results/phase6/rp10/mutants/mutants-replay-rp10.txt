@@ -1,0 +1,2 @@
+boot-ram-ignored: refused with open goals
+verify-ram-zero-boot: refused with open goals

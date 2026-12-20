@@ -14,3 +14,4 @@ Times are UTC, wall clock, on the shared 16-core machine (other sessions loaded 
 | RP9 controller 2 | 03:25 | 03:45 | about 20 min | 4 (3) | missing `◌/◌` import; the test's second `frame` call needed a cycle bound; the frames harness had a u8/u16 mismatch. |
 | TAS sync survey (27 movies) | 03:00 | 06:10 | about 3 h, mostly background runs (the 67k-frame Fun House: about 20 min a pass on our model) | 0 | tooling: bk2 reader, retime anchor mode, zeroed-RAM reference, controller 2, opposite directions, end-screen comparison. Four certificates made and tamper-checked. |
 | Full mutant rerun of the 295 | 02:38 | 04:33 | 6,915 s (274 mutants; 21 left out by mistake, run later) | 0 | |
+| RP10 stated power-on RAM | 06:40 | 06:55 | about 15 min to the proved build and glue, about 30 min with the certificate and its checks | 3 (0) | proved on the first build; 0 new handwritten proof lines; 2 mutants refused (126 s) |

@@ -25,6 +25,9 @@
 --   is at most 29,781 CPU cycles (89,342 dots) and an instruction at least 2 cycles, so a frame that
 --   reaches vblank needs well under 30,000 instructions; the fuel only makes the definition total.
 -- * Predicate: the CPU RAM byte at an address (taken mod 2048) equals a value.
+-- * Stated power-on RAM (RP10): `valid_ram` is `valid` with CPU RAM at power-on given by a list (byte i
+--   at address i; the certificate file names a 2,048-byte image). Everything else in the start state is
+--   as above. `valid` keeps zero RAM.
 
 from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, None, Option, Some, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌/◌, ◌&&◌
 from native.List use get_or, replicate
@@ -105,3 +108,18 @@ checked (rejected why) trace n address value = false
 -- The certificate's verdict.
 abbrev pub valid : List ℕ → List ℕ → ℕ → ℕ → ℕ → Bool
 valid rom trace n address value = checked (parse rom) trace n address value
+
+-- RP10: the same with CPU RAM at power-on given by `ram` (hardware leaves it unspecified; the
+-- certificate states which image it assumes).
+abbrev pub bus_start_ram : List ℕ → Cartridge → Bus
+bus_start_ram ram cart = record (bus_start cart) { ram = ram }
+
+abbrev pub boot_ram : List ℕ → Cartridge → Machine
+boot_ram ram cart = power_on (nes (bus_start_ram ram cart))
+
+abbrev pub checked_ram : List ℕ → Parsed → List ℕ → ℕ → ℕ → ℕ → Bool
+checked_ram ram (accepted cart) trace n address value = holds (replay n trace 0 (Some (boot_ram ram cart))) address value
+checked_ram ram (rejected why) trace n address value = false
+
+abbrev pub valid_ram : List ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → Bool
+valid_ram ram rom trace n address value = checked_ram ram (parse rom) trace n address value

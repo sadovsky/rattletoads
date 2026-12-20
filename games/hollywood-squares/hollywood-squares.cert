@@ -1,0 +1,18 @@
+# Replay certificate with stated power-on RAM (spec/specs/Replay.antt, valid_ram, RP10): Hollywood
+# Squares (NES, mapper 7), the user's v3-full TAS (3,280 frames to the last input, BizHawk QuickNes:
+# one-player match, then the car round, "You have won the Car !!"), retimed by the known one-frame boot
+# shift (retimed.map). The game seeds its random numbers from uncleared RAM, so the movie needs the
+# power-on RAM its emulator had: quicknes-power-on.ram is the fixed image libretro QuickNES writes at
+# load (2,044 bytes $FF), dumped from the core. This certificate holds for that start state only.
+# Money ($0056/$0057, low/high) becomes $B89C = 47,260 when the car is won; $0057 = $B8 marks it.
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/hollywood-squares/hollywood-squares.cert
+rom ../../fixtures/tas/hollywood-squares/game.nes
+sha256 35444f7ee6e6da4f22a371af26a742d11f25fee81b1a206cda69372501aedff2
+pads retimed.pads
+pads_sha256 cf9ca22deb50fd660ffbdeead44c4bc65984850d0587af2b69e473a51286c1e0
+ram quicknes-power-on.ram
+ram_sha256 8d593545e2ec664c051170d60d6f8c5c34b4fe185b42b446136ef2be51312238
+frames 3281
+address 0057
+value B8

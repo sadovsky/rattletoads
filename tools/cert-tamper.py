@@ -29,11 +29,12 @@ def fields(cert):
     return out
 
 
-PADS2 = []      # [path] when the certificate has a controller 2 trace (RP9), passed as the sixth word
+P2ONLY = []
+PADS2 = []      # extra words for nes_replay: ["ram", image] (RP10) and/or [controller 2 trace] (RP9)
 
 
 def run(label, rom, pads, frames, address, value, pads2=None):
-    extra = PADS2 if pads2 is None else [pads2]
+    extra = PADS2 if pads2 is None else [w for w in PADS2 if w not in P2ONLY] + [pads2]
     r = subprocess.run([BIN, rom, pads, str(frames), address, value] + extra, capture_output=True, text=True)
     verdict = (r.stdout.strip() or r.stderr.strip()).splitlines()[-1]
     print(f"$ nes_replay {os.path.basename(rom)} {os.path.basename(pads)} {frames} {address} {value}"
@@ -48,8 +49,11 @@ def main():
     d = os.path.dirname(cert)
     rom, pads = os.path.join(d, f["rom"]), os.path.join(d, f["pads"])
     n, a, v = int(f["frames"]), f["address"], f["value"]
+    if "ram" in f:
+        PADS2.extend(["ram", os.path.join(d, f["ram"])])
     if "pads2" in f:
         PADS2.append(os.path.join(d, f["pads2"]))
+        P2ONLY.append(PADS2[-1])
     r = subprocess.run([os.path.join(ROOT, "tools/verify-cert.sh"), cert], capture_output=True, text=True)
     print(f"$ tools/verify-cert.sh {os.path.relpath(cert, ROOT)}\n{r.stdout.strip()}\nexit {r.returncode}")
     run("one frame fewer", rom, pads, n - 1, a, v)
@@ -70,8 +74,12 @@ def main():
         j += 1
     p2 = os.path.join(tmp, "drop.pads"); open(p2, "wb").write(data)
     run(f"first press cleared, frames {k}-{j - 1}", rom, p2, n, a, v)
-    if PADS2:
-        z = os.path.join(tmp, "blank2.pads"); open(z, "wb").write(bytes(len(open(PADS2[0], "rb").read())))
+    if "ram" in f:
+        zr = os.path.join(tmp, "zero.ram"); open(zr, "wb").write(bytes(2048))
+        r = subprocess.run([BIN, rom, pads, str(n), a, v, "ram", zr] + P2ONLY, capture_output=True, text=True)
+        print(f"$ nes_replay ... ram zero.ram   (power-on RAM all zero instead of the stated image)\n{r.stdout.strip()}")
+    if P2ONLY:
+        z = os.path.join(tmp, "blank2.pads"); open(z, "wb").write(bytes(len(open(P2ONLY[0], "rb").read())))
         run("controller 2 trace all zero", rom, pads, n, a, v, pads2=z)
     p3 = os.path.join(tmp, "short.pads"); open(p3, "wb").write(open(pads, "rb").read()[: len(data) // 2])
     run(f"trace cut at {len(data) // 2} frames", rom, p3, n, a, v)

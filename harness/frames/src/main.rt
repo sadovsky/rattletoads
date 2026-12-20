@@ -10,14 +10,14 @@
 //! `frame` (Replay.antt): controller 1 holds PADS byte k (0 past the end) for frame k, exactly as a
 //! certificate replays it, and the picture and RAM are appended after each frame. With a fifth word
 //! `ram`, only the RAM is appended (2,048 bytes a frame); `ram2 PADS2` does the same with controller 2
-//! holding PADS2 byte k (RP9). `tail K [PADS2]` writes picture and RAM for the last K frames only. `nes_frames ROM FRAMES OUT PADS trace FROM`
+//! holding PADS2 byte k (RP9). `tail K [PADS2]` writes picture and RAM for the last K frames only. `ramimg FILE` (2,048 bytes) after OUT, in any of the PADS modes, starts from `boot_ram` with that CPU RAM (RP10). `nes_frames ROM FRAMES OUT PADS trace FROM`
 //! replays the same way but, from frame FROM on, prints one line per instruction to OUT:
 //! `frame PC A X Y I cycles scanline dot` (hex, then the I flag and decimals), by the same loop as the proved `frame`
 //! (pad set, `tick`, boundary at the first instruction boundary with scanline ≥ 240 after one below).
 
 #![targets("x86_64-linux")]
 
-use nes::{boot, frame, parse, power_on, ppu_power_on, read, tick, Bus, Memory};
+use nes::{boot, boot_ram, frame, parse, power_on, ppu_power_on, read, tick, Bus, Memory};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -29,7 +29,28 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     };
     arguments.next();
-    let words: Vec<String> = arguments.collect();
+    let all: Vec<String> = arguments.collect();
+    // `ramimg FILE` anywhere after OUT: CPU RAM at power-on from a 2,048-byte file (RP10 `boot_ram`).
+    let mut words: Vec<String> = Vec::new();
+    let mut image: Vec<u8> = Vec::new();
+    let mut i: usize = 0;
+    while i < all.len() {
+        if all[i] == "ramimg" && i + 1 < all.len() {
+            let Ok(b) = fs::read(&all[i + 1]) else {
+                fail("error: can't read the ramimg file");
+                return ExitCode::FAILURE;
+            };
+            if b.len() != 2048 {
+                fail("error: the ramimg file must be 2048 bytes");
+                return ExitCode::FAILURE;
+            }
+            image = b;
+            i += 2;
+        } else {
+            words.push(all[i].clone());
+            i += 1;
+        }
+    }
     if words.len() < 3 {
         fail("usage: nes_frames ROM FRAMES OUT");
         return ExitCode::FAILURE;
@@ -53,7 +74,7 @@ fn main() -> ExitCode {
         }
     };
     if words.len() == 6 && words[4] == "trace" {
-        return trace_frames(cart, &words);
+        return trace_frames(cart, &words, &image);
     }
     let tail_mode = (words.len() == 6 || words.len() == 7) && words[4] == "tail";
     if words.len() == 4 || (words.len() == 5 && words[4] == "ram") || (words.len() == 6 && words[4] == "ram2") || tail_mode {
@@ -71,7 +92,7 @@ fn main() -> ExitCode {
             };
             pads2 = p2;
         }
-        let (mut cpu, mut memory) = boot(cart);
+        let (mut cpu, mut memory) = start(cart, &image);
         let mut out: Vec<u8> = Vec::new();
         let mut done: u64 = 0;
         let mut stopped = false;
@@ -161,7 +182,23 @@ fn fail(text: &str) {
     let _ = io::stderr().write_all(format!("{text}\n").as_bytes());
 }
 
-fn trace_frames(cart: nes::Cartridge, words: &Vec<String>) -> ExitCode {
+/// `boot`, or `boot_ram` when a RAM image was given.
+#[unconfined]
+fn start(cart: nes::Cartridge, image: &Vec<u8>) -> (nes::Cpu, Memory) {
+    if image.len() == 2048 {
+        let mut ram = [0u8; 2048];
+        let mut i: usize = 0;
+        while i < 2048 {
+            ram[i] = image[i];
+            i += 1;
+        }
+        boot_ram(cart, ram)
+    } else {
+        boot(cart)
+    }
+}
+
+fn trace_frames(cart: nes::Cartridge, words: &Vec<String>, image: &Vec<u8>) -> ExitCode {
     let Ok(frames) = words[1].parse::<u64>() else {
         fail("error: FRAMES must be a number");
         return ExitCode::FAILURE;
@@ -174,7 +211,7 @@ fn trace_frames(cart: nes::Cartridge, words: &Vec<String>) -> ExitCode {
         fail("error: can't read PADS");
         return ExitCode::FAILURE;
     };
-    let (mut cpu, mut memory) = boot(cart);
+    let (mut cpu, mut memory) = start(cart, image);
     let mut out = String::new();
     let mut k: u64 = 0;
     while k < frames && cpu.cycles < 1 << 61 {

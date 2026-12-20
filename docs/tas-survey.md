@@ -161,6 +161,10 @@ certificate VALID, because the game does not read the pad during those boot fram
 deletes no input the run needs. With these, seven certificates exist: Maze, Thwaite, Dash Galaxy and
 these four.
 
+After the survey, RP10 (power-on RAM as a stated certificate parameter) certified Hollywood Squares, a
+class P game. It uses the user's v3-full movie, which wins the car, from QuickNES's power-on RAM image:
+`games/hollywood-squares/`, `results/phase6/rp10/`.
+
 ## What blocks more games, ranked
 
 Counted over the surveyed games and, for the mappers, over the 75 games in the library with an iNES ROM
