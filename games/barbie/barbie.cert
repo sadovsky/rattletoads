@@ -1,0 +1,17 @@
+# Replay certificate (spec/specs/Replay.antt, valid): Barbie (NES, Hi Tech Expressions 1991, MMC1, R8),
+# the user's normal run barbie-v5.bk2 (43,207 frames to the last input, BizHawk NesHawk; mostly
+# link_7777's inputs from TASVideos 2984M, with 4,503 frames of the user's), with its inputs unmodified:
+# no retiming (NesHawk boots the way our model and Mesen do). The scene byte $002E becomes 6, the
+# ending scene (the user's FINDINGS.md: "Look at the picture and the scene byte $2E"), 920 frames after
+# the last input, and is never 6 earlier. Mesen reaches scene 6 on the same frame.
+# The trace holds third-party inputs and is not committed: make it from the movie with
+#   python3 -I tools/bk2pads.py barbie-v5.bk2 fixtures/tas/barbie/p1.pads fixtures/tas/barbie/p2.pads
+# (pads_sha256 checks it). The ROM is commercial and not committed either (sha256 checked).
+# Check with: tools/verify-cert.sh games/barbie/barbie.cert
+rom ../../fixtures/tas/barbie/game.nes
+sha256 e6e60f59407701b92c24ff6b133b79ded8531ccf76b880e41a5d5ec62b8e39aa
+pads ../../fixtures/tas/barbie/p1.pads
+pads_sha256 5ca291637e0df7f584f012c0bde00f9e3460085a5eb5ca2fff9572a430334a61
+frames 44128
+address 002E
+value 06
