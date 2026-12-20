@@ -1,0 +1,13 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 27 targets (0 packages loaded, 0 targets configured)
+Analyzing: 27 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 27 targets (0 packages loaded, 0 targets configured).
+[2 / 27] Checking the contracts of //spec:hardware; 1s linux-sandbox
+[13 / 27] checking cached actions
+INFO: Found 27 targets...
+INFO: Elapsed time: 3.709s, Critical Path: 2.94s
+INFO: 3 processes: 9 action cache hit, 1 internal, 2 linux-sandbox.
+INFO: Build completed successfully, 3 total actions

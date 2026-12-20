@@ -1,0 +1,8 @@
+# OF1 on the $2001 write: broken variants of core/src/ppu.rt.
+file: core/src/ppu.rt
+target: //core:nes
+of1-write-late-any-dot|/pub fn register_write/,/^}/ s/ppu.late = ppu.scanline == 261 \&\& ppu.dot == 339;/ppu.late = ppu.scanline == 261;/
+of1-write-late-338|/pub fn register_write/,/^}/ s/ppu.late = ppu.scanline == 261 \&\& ppu.dot == 339;/ppu.late = ppu.scanline == 261 \&\& ppu.dot == 338;/
+of1-write-was-on-new|/pub fn register_write/,/^}/ s/ppu.was_on = ppu.mask \/ 8 % 4 != 0;/ppu.was_on = value \/ 8 % 4 != 0;/
+of1-write-was-on-bg-only|/pub fn register_write/,/^}/ s/ppu.was_on = ppu.mask \/ 8 % 4 != 0;/ppu.was_on = ppu.mask \/ 8 % 2 != 0;/
+of1-power-on-late|/pub fn ppu_power_on/,/^}/ s/late: false,/late: true,/

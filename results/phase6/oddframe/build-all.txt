@@ -1,0 +1,17 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 27 targets (0 packages loaded, 0 targets configured)
+Analyzing: 27 targets (0 packages loaded, 4 targets configured)
+
+INFO: Analyzed 27 targets (0 packages loaded, 6 targets configured).
+INFO: From Running the build step of //harness/frames:nes_frames_o3:
+note: this build checks no proof, so no theorem covers it
+INFO: From Running the build step of //harness/replay:nes_replay_o3:
+note: this build checks no proof, so no theorem covers it
+[51 / 55] Checking the theorem of //harness/check:nes_check; 1s linux-sandbox
+[52 / 55] Checking the verdict of //harness/check:nes_check; 1s linux-sandbox
+INFO: Found 27 targets...
+INFO: Elapsed time: 5.265s, Critical Path: 4.67s
+INFO: 48 processes: 7 action cache hit, 11 internal, 37 linux-sandbox.
+INFO: Build completed successfully, 48 total actions

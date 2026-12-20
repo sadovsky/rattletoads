@@ -30,7 +30,8 @@
 -- A PPU frame is 262 scanlines of 341 dots. Vblank is set at dot 1 of scanline 241 and cleared,
 -- with sprite 0 hit and overflow, at dot 1 of scanline 261 (the pre-render line). With rendering on
 -- (mask bit 3 or 4), an odd frame jumps from dot 339 of the pre-render line to (0, 0), one dot short
--- (NESdev "PPU frame timing"). The NMI output is
+-- (NESdev "PPU frame timing"); a $2001 write landing on dot 339 itself counts for the skip one dot
+-- late (OF1, from blargg's ppu_vbl_nmi 10). The NMI output is
 -- vblank and ctrl bit 7, recomputed every dot, but it rises only from dot 3 of scanline 241, two dots
 -- after the flag; its rising edge makes an NMI pending. So a $2002 read or an NMI disable within those
 -- two dots prevents the NMI, while enabling NMI later in vblank raises one at the next dot. The two-dot
@@ -82,9 +83,10 @@ abbrev pub nmi_output : Ppu → Bool
 nmi_output ppu = vblank_of (status_after ppu) && eqb (ppu.ctrl / 128) 1
   && not (eqb ppu.scanline 241 && ltb ppu.dot 3)
 
--- The odd-frame skip: at dot 339 of the pre-render line, with rendering on, in an odd frame.
+-- The odd-frame skip: at dot 339 of the pre-render line, with rendering on, in an odd frame. A $2001
+-- write that landed on this dot is not seen yet: the skip goes by the rendering bits before it (OF1).
 abbrev pub skip_now : Ppu → Bool
-skip_now ppu = eqb ppu.scanline 261 && eqb ppu.dot 339 && ppu.odd && rendering ppu
+skip_now ppu = eqb ppu.scanline 261 && eqb ppu.dot 339 && ppu.odd && cond ppu.late ppu.was_on (rendering ppu)
 
 -- The line is drawn at dot 1 of each visible line (Render.antt).
 abbrev pub rendered : Ppu → Cartridge → Ppu
@@ -104,7 +106,8 @@ dot_core ppu = record ppu {
   nmi_pending = ppu.nmi_pending || (nmi_output ppu && not ppu.nmi_line);
   scanline = cond (eqb ppu.dot 340 || skip_now ppu) ((ppu.scanline + 1) % 262) ppu.scanline;
   dot = cond (eqb ppu.dot 340 || skip_now ppu) 0 (ppu.dot + 1);
-  odd = cond (eqb ppu.scanline 261 && (eqb ppu.dot 340 || skip_now ppu)) (not ppu.odd) ppu.odd }
+  odd = cond (eqb ppu.scanline 261 && (eqb ppu.dot 340 || skip_now ppu)) (not ppu.odd) ppu.odd;
+  late = ppu.late && not (eqb ppu.scanline 261 && eqb ppu.dot 339) }
 
 abbrev pub dot_step : Ppu → Cartridge → Ppu
 dot_step ppu cart = dot_core (rendered ppu cart)

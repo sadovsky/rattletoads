@@ -1,0 +1,9 @@
+# OF1: the odd-frame skip and a $2001 write landing on its dot. Broken variants of core/src/ppu.rt and
+# core/src/timing.rt; each must be refused by `bazel build //core:nes`.
+file: core/src/timing.rt
+target: //core:nes
+of1-late-ignored|/fn dot_core/,/^}/ s/let on = if ppu.late { ppu.was_on } else { ppu.mask \/ 8 % 4 != 0 };/let on = ppu.mask \/ 8 % 4 != 0;/
+of1-late-inverted|/fn dot_core/,/^}/ s/let on = if ppu.late { ppu.was_on }/let on = if !ppu.late { ppu.was_on }/
+of1-late-not-cleared|/fn dot_core/,/^}/ s/    ppu.late = ppu.late \&\& !decides;/    ppu.late = ppu.late;/
+of1-late-cleared-always|/fn dot_core/,/^}/ s/    ppu.late = ppu.late \&\& !decides;/    ppu.late = false;/
+of1-decides-338|/fn dot_core/,/^}/ s/let decides = ppu.scanline == 261 \&\& ppu.dot == 339;/let decides = ppu.scanline == 261 \&\& ppu.dot == 338;/

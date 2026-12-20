@@ -50,7 +50,7 @@ ppu_start = record {
   ctrl = 0; mask = 0; status = 0; oam_addr = 0; oam = replicate 256 0; v = 0; t = 0; x = 0; w = false;
   buffer = 0; latch = 0; vram = replicate 2048 0; palette = power_on_palette; chr_ram = replicate 8192 0;
   scanline = 0; dot = 28; odd = false; nmi_line = false; nmi_pending = false; suppress = false;
-  frame = replicate 61440 0; hit_dot = 0; overflow_dot = 0 }
+  frame = replicate 61440 0; hit_dot = 0; overflow_dot = 0; late = false; was_on = false }
 
 abbrev pub bus_start : Cartridge → Bus
 bus_start cart = record {
