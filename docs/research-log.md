@@ -509,3 +509,4 @@
   25 new mutants were all refused, and the Dash Galaxy tamper verdicts are unchanged. Nothing is in
   flight. Next: a full rerun of all 295 mutants at the next phase-style exit. Item 4 stays on hold.
 - 02:37 UTC: in flight: full rerun of all 295 mutants at 0361430, one worker (`results/results-md/full3/`). Next: README rows, then the UxROM/AxROM/11/79/71 queue entries.
+- 02:48 UTC: R7 mappers proved (build 5, `results/phase6/map-build*.txt`) and unit test discrete_mappers passes; uncommitted until the regression reruns pass (`results/phase6/mappers/`). The full mutant run is still in flight.

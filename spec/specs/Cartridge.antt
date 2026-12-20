@@ -1,4 +1,5 @@
--- iNES cartridge images: NROM (mapper 0) and CNROM (mapper 3, review queue R6). AWAITING HUMAN REVIEW
+-- iNES cartridge images: NROM (0), CNROM (3, review queue R6), UxROM (2), AxROM (7), Color Dreams (11),
+-- NINA-03/06 (79) and Camerica (71) (R7). AWAITING HUMAN REVIEW
 -- (docs/review-queue.md).
 --
 -- An iNES file is a 16-byte header, then PRG ROM (16 KiB units), then CHR ROM (8 KiB units).
@@ -9,12 +10,14 @@
 --
 -- Accepted: mapper 0 with 1 or 2 PRG units and 0 or 1 CHR units (0: the board has 8 KiB of CHR RAM,
 -- which the PPU holds; see Ppu.antt); mapper 3 (CNROM) with 1 or 2 PRG units and 1, 2 or 4 CHR units
--- (CHR ROM, 8 KiB banks, selected by `cart_write`); no trainer, not NES 2.0, not VS/PlayChoice, not
+-- (CHR ROM, 8 KiB banks, selected by `cart_write`); mappers 2, 7 and 71 with 2, 4, 8 or 16 PRG units
+-- and CHR RAM; mapper 11 with 2, 4 or 8 PRG units and 1, 2, 4, 8 or 16 CHR units; mapper 79 with 2 or
+-- 4 PRG units and 1, 2, 4 or 8 CHR units (R7). Also required: no trainer, not NES 2.0, not VS/PlayChoice, not
 -- four-screen, and a file exactly as long as the header says. Everything else is rejected with the
 -- first reason in this order: too short, bad magic, NES 2.0, console type, trainer, four-screen, mapper,
 -- PRG size, CHR size, length.
 
-from RattleGenerated.Prelude use Bool, List, bit_and, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌&&◌, ◌||◌
+from RattleGenerated.Prelude use Bool, List, bit_and, cond, eqb, false, leb, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, length
 
 pub record Cartridge : Type 0 where
@@ -26,6 +29,9 @@ pub record Cartridge : Type 0 where
   pub mapper : ℕ
   pub chr_units : ℕ
   pub chr_bank : ℕ
+  pub prg_bank : ℕ
+  pub single : Bool
+  pub page : ℕ
 
 pub data Rejection : Type 0 where
   too_short : Rejection
@@ -58,9 +64,25 @@ mapper_of rom = header rom 6 / 16 + 16 * (header rom 7 / 16)
 abbrev pub expected_length : List ℕ → ℕ
 expected_length rom = 16 + 16384 * header rom 4 + 8192 * header rom 5
 
--- CHR units allowed: NROM 0 (CHR RAM) or 1; CNROM 1, 2 or 4 (NESdev CNROM: up to four 8 KiB banks).
+abbrev pub mapper_ok : ℕ → Bool
+mapper_ok m = eqb m 0 || eqb m 3 || eqb m 2 || eqb m 7 || eqb m 11 || eqb m 79 || eqb m 71
+
+abbrev pub pow2_upto : ℕ → ℕ → Bool
+pow2_upto top units = eqb units 1 && leb 1 top || eqb units 2 && leb 2 top || eqb units 4 && leb 4 top
+  || eqb units 8 && leb 8 top || eqb units 16 && leb 16 top
+
+-- PRG units allowed: NROM and CNROM 1 or 2; UxROM, AxROM and Camerica 2-16; Color Dreams 2-8;
+-- NINA 2 or 4 (powers of two).
+abbrev pub prg_size_ok : ℕ → ℕ → Bool
+prg_size_ok m units = cond (eqb m 0 || eqb m 3) (pow2_upto 2 units)
+  (not (eqb units 1) && pow2_upto (cond (eqb m 11) 8 (cond (eqb m 79) 4 16)) units)
+
+-- CHR units allowed: NROM 0 (CHR RAM) or 1; CNROM 1, 2 or 4 (NESdev CNROM: up to four 8 KiB banks);
+-- UxROM, AxROM and Camerica 0 (CHR RAM); Color Dreams up to 16; NINA up to 8.
 abbrev pub chr_size_ok : ℕ → ℕ → Bool
-chr_size_ok m units = cond (eqb m 0) (eqb units 0 || eqb units 1) (eqb units 1 || eqb units 2 || eqb units 4)
+chr_size_ok m units = cond (eqb m 0) (eqb units 0 || eqb units 1)
+  (cond (eqb m 2 || eqb m 7 || eqb m 71) (eqb units 0)
+    (pow2_upto (cond (eqb m 3) 4 (cond (eqb m 11) 16 8)) units))
 
 abbrev pub parse : List ℕ → Parsed
 parse rom =
@@ -70,18 +92,28 @@ parse rom =
   (cond (not (eqb (header rom 7 % 4) 0)) (rejected console)
   (cond (bit_set (header rom 6) 4) (rejected trainer)
   (cond (bit_set (header rom 6) 8) (rejected four_screen)
-  (cond (not (eqb (mapper_of rom) 0 || eqb (mapper_of rom) 3)) (rejected (mapper (mapper_of rom)))
-  (cond (not (eqb (header rom 4) 1 || eqb (header rom 4) 2)) (rejected (prg_size (header rom 4)))
+  (cond (not (mapper_ok (mapper_of rom))) (rejected (mapper (mapper_of rom)))
+  (cond (not (prg_size_ok (mapper_of rom) (header rom 4))) (rejected (prg_size (header rom 4)))
   (cond (not (chr_size_ok (mapper_of rom) (header rom 5))) (rejected (chr_size (header rom 5)))
   (cond (not (eqb (length rom) (expected_length rom))) (rejected (wrong_length (length rom)))
   (accepted record {
     rom = rom; prg_units = header rom 4;
     vertical = bit_set (header rom 6) 1; battery = bit_set (header rom 6) 2;
-    chr_ram = eqb (header rom 5) 0; mapper = mapper_of rom; chr_units = header rom 5; chr_bank = 0 }))))))))))
+    chr_ram = eqb (header rom 5) 0; mapper = mapper_of rom; chr_units = header rom 5; chr_bank = 0;
+    prg_bank = 0; single = eqb (mapper_of rom) 7; page = 0 }))))))))))
 
--- The PRG byte for CPU address $8000 + offset (offset < 32768): 16 KiB images are mirrored.
+-- Where the PRG byte for CPU address $8000 + offset (offset < 32768) lies in the PRG ROM. NROM and
+-- CNROM: 16 KiB images are mirrored. UxROM and Camerica: $8000-$BFFF is 16 KiB bank `prg_bank`,
+-- $C000-$FFFF the last bank. AxROM, Color Dreams and NINA: one 32 KiB bank `prg_bank`.
+abbrev pub prg_index : Cartridge → ℕ → ℕ
+prg_index cart offset =
+  cond (eqb cart.mapper 2 || eqb cart.mapper 71)
+    (cond (ltb offset 16384) (16384 * cart.prg_bank + offset) (16384 * (cart.prg_units - 1) + (offset - 16384)))
+  (cond (eqb cart.mapper 7 || eqb cart.mapper 11 || eqb cart.mapper 79) (32768 * cart.prg_bank + offset)
+    (offset % (16384 * cart.prg_units)))
+
 abbrev pub prg_byte : Cartridge → ℕ → ℕ
-prg_byte cart offset = get_or cart.rom (16 + offset % (16384 * cart.prg_units)) 0
+prg_byte cart offset = get_or cart.rom (16 + prg_index cart offset) 0
 
 -- The CHR ROM byte at PPU address offset (< 8192), in the selected 8 KiB bank (always 0 on NROM);
 -- with CHR RAM the PPU's copy is used instead.
@@ -91,6 +123,29 @@ chr_byte cart offset = get_or cart.rom (16 + 16384 * cart.prg_units + 8192 * car
 -- A CPU write of v to $8000 + offset (R6). CNROM: the bank register takes v ANDed with the PRG byte
 -- at that address (the board's AND-type bus conflict, NESdev "CNROM"), modulo the number of banks
 -- (the unused bank line is not connected). NROM: nothing happens.
+-- R7, at writes to $8000-$FFFF: UxROM sets the 16 KiB bank to (v AND the ROM byte) mod PRG units;
+-- AxROM sets the 32 KiB bank to (v mod 8) mod (PRG units / 2) and the one-screen page to bit 4, without
+-- bus conflicts; Color Dreams takes w = v AND the ROM byte, the 32 KiB bank (w mod 4) mod (PRG units / 2)
+-- and the CHR bank (w / 16) mod CHR units; Camerica sets the 16 KiB bank to v mod PRG units on writes
+-- to $C000-$FFFF; NINA ignores them. `wrap x n` is x mod n, and 0 when n is 0.
+abbrev pub wrap : ℕ → ℕ → ℕ
+wrap x n = cond (eqb n 0) 0 (x % n)
+
 abbrev pub cart_write : Cartridge → ℕ → ℕ → Cartridge
 cart_write cart offset v =
-  cond (eqb cart.mapper 3) (record cart { chr_bank = bit_and v (prg_byte cart offset) % cart.chr_units }) cart
+  cond (eqb cart.mapper 3) (record cart { chr_bank = bit_and v (prg_byte cart offset) % cart.chr_units })
+  (cond (eqb cart.mapper 2) (record cart { prg_bank = wrap (bit_and v (prg_byte cart offset)) cart.prg_units })
+  (cond (eqb cart.mapper 7) (record cart { prg_bank = wrap (v % 8) (cart.prg_units / 2); page = v / 16 % 2 })
+  (cond (eqb cart.mapper 11) (record cart {
+      prg_bank = wrap (bit_and v (prg_byte cart offset) % 4) (cart.prg_units / 2);
+      chr_bank = wrap (bit_and v (prg_byte cart offset) / 16) cart.chr_units })
+  (cond (eqb cart.mapper 71 && leb 16384 offset) (record cart { prg_bank = wrap v cart.prg_units })
+  cart))))
+
+-- R7, at writes to $4000-$5FFF: NINA's register answers where A8 is set ($41xx, $43xx, ... $5Fxx): the
+-- 32 KiB bank is (v / 8 mod 2) mod (PRG units / 2), the CHR bank (v mod 8) mod CHR units.
+abbrev pub cart_low_write : Cartridge → ℕ → ℕ → Cartridge
+cart_low_write cart a v =
+  cond (eqb cart.mapper 79 && eqb (a / 256 % 2) 1)
+    (record cart { prg_bank = wrap (v / 8 % 2) (cart.prg_units / 2); chr_bank = wrap (v % 8) cart.chr_units })
+    cart

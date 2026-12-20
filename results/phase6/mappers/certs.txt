@@ -1,0 +1,3 @@
+VALID  homebrew/maze/maze.cert
+VALID  games/thwaite/thwaite.cert
+VALID  games/dash-galaxy/dash-galaxy.cert

@@ -353,6 +353,133 @@ fn rejected_as(rom: Vec<u8>, reason: u8) -> bool {
     }
 }
 
+/// Puts `v` at `i` when the image is long enough.
+fn poke(rom: &mut Vec<u8>, i: usize, v: u8) {
+    if i < rom.len() {
+        rom[i] = v;
+    }
+}
+
+/// The discrete mappers (R7): UxROM, AxROM, Color Dreams, NINA-03/06 and Camerica, each with markers
+/// at the start of every PRG (and CHR) bank.
+#[test]
+fn discrete_mappers() {
+    // UxROM: 4 banks of 16 KiB; the last is fixed at $C000; AND bus conflict.
+    let mut rom = image(4, 0, 0x21, 0, 16 + 4 * 16384);
+    let mut k: usize = 0;
+    while k < 4 {
+        poke(&mut rom, 16 + 16384 * k, (k + 1) as u8);
+        k += 1;
+    }
+    poke(&mut rom, 16 + 3 * 16384 + 0x100, 0xFF);
+    poke(&mut rom, 16 + 3 * 16384 + 0x200, 0x01);
+    match parse(rom) {
+        Ok(mut c) => {
+            check(c.mapper == 2 && c.chr_ram && c.prg_bank == 0 && !c.single);
+            check(prg_byte(&c, 0) == 1 && prg_byte(&c, 0x4000) == 4);
+            cart_write(&mut c, 0x4100, 2);
+            check(prg_byte(&c, 0) == 3 && prg_byte(&c, 0x4000) == 4);
+            cart_write(&mut c, 0x4200, 3); // 3 AND 1 = 1
+            check(prg_byte(&c, 0) == 2);
+            cart_write(&mut c, 0x4100, 6); // 6 mod 4 = 2
+            check(c.prg_bank == 2);
+        }
+        Err(_) => check(false),
+    }
+    // AxROM: 2 banks of 32 KiB, one-screen page in bit 4, no bus conflict.
+    let mut rom = image(4, 0, 0x70, 0, 16 + 4 * 16384);
+    poke(&mut rom, 16, 1);
+    poke(&mut rom, 16 + 32768, 2);
+    match parse(rom) {
+        Ok(mut c) => {
+            check(c.mapper == 7 && c.single && c.page == 0 && prg_byte(&c, 0) == 1);
+            cart_write(&mut c, 0x100, 0x11); // ROM byte there is 0: no conflict
+            check(c.page == 1 && prg_byte(&c, 0) == 2);
+            cart_write(&mut c, 0x100, 0x06); // 6 mod 2 = 0
+            check(c.page == 0 && prg_byte(&c, 0) == 1);
+        }
+        Err(_) => check(false),
+    }
+    // Color Dreams: 2 PRG banks of 32 KiB, 4 CHR banks; CCCC LLPP with the AND bus conflict.
+    let mut rom = image(4, 4, 0xB1, 0, 16 + 4 * 16384 + 4 * 8192);
+    poke(&mut rom, 16, 1);
+    poke(&mut rom, 16 + 32768, 2);
+    k = 0;
+    while k < 4 {
+        poke(&mut rom, 16 + 65536 + 8192 * k, (k + 10) as u8);
+        k += 1;
+    }
+    poke(&mut rom, 16 + 0x100, 0xFF);
+    poke(&mut rom, 16 + 0x200, 0x0F);
+    match parse(rom) {
+        Ok(mut c) => {
+            check(c.mapper == 11 && prg_byte(&c, 0) == 1 && chr_byte(&c, 0) == 10);
+            cart_write(&mut c, 0x200, 0xF1); // AND $0F = $01: PRG 1, CHR 0
+            check(prg_byte(&c, 0) == 2 && chr_byte(&c, 0) == 10);
+            cart_write(&mut c, 0x100, 0x21); // ROM byte in bank 1 is 0: nothing selected
+            check(prg_byte(&c, 0) == 1 && chr_byte(&c, 0) == 10);
+            cart_write(&mut c, 0x100, 0x21); // bank 0's byte is $FF: PRG 1, CHR 2
+            check(prg_byte(&c, 0) == 2 && chr_byte(&c, 0) == 12);
+        }
+        Err(_) => check(false),
+    }
+    // NINA-03/06: register at $4100-$5FFF with A8 set: .... PCCC; writes to ROM do nothing.
+    let mut rom = image(4, 4, 0xF1, 0x40, 16 + 4 * 16384 + 4 * 8192);
+    poke(&mut rom, 16, 1);
+    poke(&mut rom, 16 + 32768, 2);
+    k = 0;
+    while k < 4 {
+        poke(&mut rom, 16 + 65536 + 8192 * k, (k + 10) as u8);
+        k += 1;
+    }
+    match parse(rom) {
+        Ok(mut c) => {
+            check(c.mapper == 79 && prg_byte(&c, 0) == 1 && chr_byte(&c, 0) == 10);
+            cart_low_write(&mut c, 0x4100, 0x0A);
+            check(prg_byte(&c, 0) == 2 && chr_byte(&c, 0) == 12);
+            cart_low_write(&mut c, 0x4200, 0x01); // A8 clear: ignored
+            check(prg_byte(&c, 0) == 2 && chr_byte(&c, 0) == 12);
+            cart_write(&mut c, 0x100, 0x00);
+            check(prg_byte(&c, 0) == 2 && chr_byte(&c, 0) == 12);
+            cart_low_write(&mut c, 0x5F00, 0x07); // CHR 7 mod 4 = 3, PRG 0
+            check(prg_byte(&c, 0) == 1 && chr_byte(&c, 0) == 13);
+        }
+        Err(_) => check(false),
+    }
+    // Camerica: 16 KiB bank at $8000 selected by writes to $C000-$FFFF; last bank fixed.
+    let mut rom = image(4, 0, 0x71, 0x40, 16 + 4 * 16384);
+    k = 0;
+    while k < 4 {
+        poke(&mut rom, 16 + 16384 * k, (k + 1) as u8);
+        k += 1;
+    }
+    match parse(rom) {
+        Ok(mut c) => {
+            check(c.mapper == 71 && prg_byte(&c, 0) == 1 && prg_byte(&c, 0x4000) == 4);
+            cart_write(&mut c, 0x100, 2); // $8100: no register there
+            check(prg_byte(&c, 0) == 1);
+            cart_write(&mut c, 0x4000, 2);
+            check(prg_byte(&c, 0) == 3 && prg_byte(&c, 0x4000) == 4);
+            cart_write(&mut c, 0x7FFF, 5); // 5 mod 4 = 1
+            check(prg_byte(&c, 0) == 2);
+        }
+        Err(_) => check(false),
+    }
+    // Sizes outside R7's lists are rejected.
+    match parse(image(4, 1, 0x20, 0, 16 + 4 * 16384 + 8192)) {
+        Err(Rejection::ChrSize(n)) => check(n == 1),
+        _ => check(false),
+    }
+    match parse(image(1, 0, 0x70, 0, 16 + 16384)) {
+        Err(Rejection::PrgSize(n)) => check(n == 1),
+        _ => check(false),
+    }
+    match parse(image(16, 1, 0xB0, 0, 16 + 16 * 16384 + 8192)) {
+        Err(Rejection::PrgSize(n)) => check(n == 16),
+        _ => check(false),
+    }
+}
+
 /// CNROM (R6): mapper 3 is accepted with 1, 2 or 4 CHR units; a write to $8000-$FFFF selects the
 /// 8 KiB CHR bank, ANDed with the PRG byte at the written address (bus conflict), modulo the banks.
 #[test]

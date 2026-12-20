@@ -133,7 +133,9 @@ pub fn bus_write(nes: &mut Bus, a: u16, v: u8)
         nes.frame_delay = if nes.apu_odd { 3 } else { 2 };
     } else if a < 0x4018 {
         nes.apu[(a - 0x4000) as usize] = v;
-    } else if a >= 0x6000 && a < 0x8000 {
+    } else if a < 0x6000 {
+        cart_low_write(&mut nes.cart, a, v);
+    } else if a < 0x8000 {
         nes.prg_ram[(a - 0x6000) as usize] = v;
     } else if a >= 0x8000 {
         cart_write(&mut nes.cart, a - 0x8000, v);

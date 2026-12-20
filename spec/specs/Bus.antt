@@ -30,7 +30,7 @@
 
 from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, ltb, not, true, ◌&&◌, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌++◌
 from native.List use get_or, set
-from Rattle.hardware.specs.Cartridge use Cartridge, cart_write, prg_byte
+from Rattle.hardware.specs.Cartridge use Cartridge, cart_low_write, cart_write, prg_byte
 from Rattle.hardware.specs.Ppu use Ppu, register_read, register_touch, register_write
 
 pub record Bus : Type 0 where
@@ -121,7 +121,7 @@ write_effect bus a v =
   (cond (eqb a 16404) (record bus { apu = set bus.apu 20 v; dma_pending = true; dma_page = v })
   (cond (eqb a 16407) (frame_write bus v)
   (cond (ltb a 16408) (record bus { apu = set bus.apu (a - 16384) v })
-  (cond (ltb a 24576) bus
+  (cond (ltb a 24576) (record bus { cart = cart_low_write bus.cart a v })
   (cond (ltb a 32768) (record bus { prg_ram = set bus.prg_ram (a - 24576) v })
   (record bus { cart = cart_write bus.cart (a - 32768) v }))))))))
 

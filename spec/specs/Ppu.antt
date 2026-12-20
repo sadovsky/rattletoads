@@ -70,11 +70,13 @@ scroll fy nt cy cx = fy * 4096 + nt * 1024 + cy * 32 + cx
 
 -- PPU memory ($0000-$3FFF). Nametables: four logical 1 KiB tables at $2000, $2400, $2800, $2C00
 -- ($3000-$3EFF mirror $2000-$2EFF) in 2 KiB of RAM; vertical mirroring (header byte 6 bit 0 set)
--- maps table n to n mod 2, horizontal to n / 2.
+-- maps table n to n mod 2, horizontal to n / 2; single-screen (AxROM, R7) maps every table to the
+-- selected 1 KiB page.
 abbrev pub nametable_index : Cartridge → ℕ → ℕ
 nametable_index cart a =
-  cond cart.vertical ((a - 8192) % 4096 / 1024 % 2 * 1024 + a % 1024)
-    ((a - 8192) % 4096 / 2048 * 1024 + a % 1024)
+  cond cart.single (cart.page % 2 * 1024 + a % 1024)
+  (cond cart.vertical ((a - 8192) % 4096 / 1024 % 2 * 1024 + a % 1024)
+    ((a - 8192) % 4096 / 2048 * 1024 + a % 1024))
 
 -- Palette: 32 entries at $3F00-$3F1F, mirrored up to $3FFF; $3F10, $3F14, $3F18, $3F1C are the same
 -- bytes as $3F00, $3F04, $3F08, $3F0C.

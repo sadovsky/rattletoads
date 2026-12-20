@@ -1,0 +1,34 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //core:nes_test (0 packages loaded, 0 targets configured)
+Analyzing: target //core:nes_test (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //core:nes_test (0 packages loaded, 0 targets configured).
+[2 / 18] Running the test-list step of //core:nes.tests; 0s linux-sandbox ... (4 actions, 2 running)
+[6 / 18] Checking the theorem of //core:nes.tests; 1s linux-sandbox ... (2 actions running)
+[6 / 18] Checking the theorem of //core:nes.tests; 10s linux-sandbox ... (2 actions running)
+[7 / 18] Checking the theorem of //core:nes.tests; 18s linux-sandbox ... (2 actions, 1 running)
+[7 / 18] Checking the theorem of //core:nes.tests; 20s linux-sandbox ... (4 actions running)
+[7 / 18] Checking the theorem of //core:nes.tests; 29s linux-sandbox ... (4 actions running)
+[8 / 18] Checking the theorem of //core:nes.tests; 31s linux-sandbox ... (4 actions, 3 running)
+[9 / 18] Checking the theorem of //core:nes.tests; 33s linux-sandbox ... (4 actions running)
+[11 / 18] Checking the theorem of //core:nes.tests; 36s linux-sandbox ... (2 actions running)
+[12 / 18] Checking the theorem of //core:nes.tests; 21s linux-sandbox
+[12 / 18] Checking the theorem of //core:nes.tests; 32s linux-sandbox
+INFO: From Checking the theorem of //core:nes.tests:
+antt: memory is short, so some of the 12 jobs wait at times: 1950 MiB are left to take. Under `ulimit -v` or `ulimit -d` each job's stack counts as 1 GiB
+[13 / 18] [Prepa] Checking the verdict of //core:nes_test_io_harness
+[13 / 18] Checking the verdict of //core:nes_test_io_harness; 1s linux-sandbox ... (2 actions running)
+[15 / 18] Checking the verdict of //core:nes_test_harness; 7s linux-sandbox
+[15 / 18] Checking the verdict of //core:nes_test_harness; 17s linux-sandbox
+[16 / 18] [Prepa] RattlePublish core/nes_test_harness
+INFO: Found 1 test target...
+Target //core:nes_test up-to-date:
+  bazel-bin/core/nes_test.sh
+INFO: Elapsed time: 100.245s, Critical Path: 96.76s
+INFO: 18 processes: 1 action cache hit, 2 internal, 17 linux-sandbox.
+INFO: Build completed successfully, 18 total actions
+//core:nes_test                                                          PASSED in 0.3s
+
+Executed 1 out of 1 test: 1 test passes.

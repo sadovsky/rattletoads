@@ -1,0 +1,34 @@
+INFO: Checking for file changes...
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //spec:hardware (0 packages loaded)
+Analyzing: target //spec:hardware (0 packages loaded, 0 targets configured)
+Analyzing: target //spec:hardware (0 packages loaded, 0 targets configured)
+
+Analyzing: target //spec:hardware (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //spec:hardware (0 packages loaded, 0 targets configured).
+[1 / 1] no actions running
+[1 / 5] Checking the contracts of //spec:hardware; 1s linux-sandbox ... (2 actions running)
+[1 / 5] Checking the contracts of //spec:hardware; 8s linux-sandbox ... (2 actions running)
+[2 / 5] Checking the contracts of //spec:hardware; 10s linux-sandbox
+ERROR: /home/sadovsky/code/rattletoads/spec/BUILD.bazel:5:15: Checking the contracts of //spec:hardware failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //spec:hardware) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name hardware --library-crates core,os,access,global,alloc,heap,std --output bazel-out/k8-fastbuild/bin/spec/hardware.contracts ... (remaining 150 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `-` is not in scope; it is a name part of the operator `◌-◌`, which module `RattleGenerated.Prelude` has but no `use` line brings in: add `from RattleGenerated.Prelude use ◌-◌`
+   --> spec/specs/Cartridge.antt:111:88
+    |
+111 |     (cond (ltb offset 16384) (16384 * cart.prg_bank + offset) (16384 * (cart.prg_units - 1) + (offset - 16384)))
+    |                                                                                        ^
+
+found 1 error
+Target //spec:hardware failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /home/sadovsky/code/rattletoads/spec/BUILD.bazel:5:15 Checking the theorem of //spec:hardware failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //spec:hardware) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name hardware --library-crates core,os,access,global,alloc,heap,std --output bazel-out/k8-fastbuild/bin/spec/hardware.contracts ... (remaining 150 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+[3 / 5] checking cached actions
+INFO: Elapsed time: 33.300s, Critical Path: 12.31s
+INFO: 3 processes: 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

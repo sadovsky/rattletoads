@@ -17,12 +17,15 @@ pub struct Cartridge {
     pub mapper: u8,
     pub chr_units: u8,
     pub chr_bank: u8,
-    ghost sized: { 1 ≤ prg_units × prg_units ≤ 2 × length rom ≡ 16 + 16384 * prg_units + cond chr_ram 0 (8192 * chr_units) × (eqb mapper 0 || ltb 0 chr_units) ≡ true },
+    pub prg_bank: u8,
+    pub single: bool,
+    pub page: u8,
+    ghost sized: { 1 ≤ prg_units × prg_units ≤ 16 × length rom ≡ 16 + 16384 * prg_units + cond chr_ram 0 (8192 * chr_units) × (not (eqb mapper 3) || ltb 0 chr_units) ≡ true },
 }
 
 impl Model for Cartridge {
     ghost Value = { cart.Cartridge };
-    ghost Cartridge = { λ rom prg_units vertical battery chr_ram mapper chr_units chr_bank. record { rom = rom; prg_units = prg_units; vertical = vertical; battery = battery; chr_ram = chr_ram; mapper = mapper; chr_units = chr_units; chr_bank = chr_bank } };
+    ghost Cartridge = { λ rom prg_units vertical battery chr_ram mapper chr_units chr_bank prg_bank single page. record { rom = rom; prg_units = prg_units; vertical = vertical; battery = battery; chr_ram = chr_ram; mapper = mapper; chr_units = chr_units; chr_bank = chr_bank; prg_bank = prg_bank; single = single; page = page } };
 }
 
 /// Why an image was refused; the spec's `Rejection`, variant for variant.
@@ -55,6 +58,47 @@ impl Model for Rejection {
 }
 
 #[total]
+fn mapper_ok(m: u8) -> bool
+    ensures { result ≡ cart.mapper_ok m }
+{
+    m == 0 || m == 3 || m == 2 || m == 7 || m == 11 || m == 79 || m == 71
+}
+
+#[total]
+fn pow2_upto(top: u8, units: u8) -> bool
+    ensures { result ≡ cart.pow2_upto top units }
+{
+    units == 1 && 1 <= top || units == 2 && 2 <= top || units == 4 && 4 <= top
+        || units == 8 && 8 <= top || units == 16 && 16 <= top
+}
+
+#[total]
+fn prg_size_ok(m: u8, units: u8) -> bool
+    ensures { result ≡ cart.prg_size_ok m units }
+    ensures range { result ≡ true → 1 ≤ units × units ≤ 16 }
+{
+    if m == 0 || m == 3 {
+        pow2_upto(2, units)
+    } else {
+        units != 1 && pow2_upto(if m == 11 { 8 } else if m == 79 { 4 } else { 16 }, units)
+    }
+}
+
+#[total]
+fn chr_size_ok(m: u8, units: u8) -> bool
+    ensures { result ≡ cart.chr_size_ok m units }
+    ensures cnrom { result ≡ true → m ≡ 3 → 0 < units }
+{
+    if m == 0 {
+        units == 0 || units == 1
+    } else if m == 2 || m == 7 || m == 71 {
+        units == 0
+    } else {
+        pow2_upto(if m == 3 { 4 } else if m == 11 { 16 } else { 8 }, units)
+    }
+}
+
+#[total]
 pub fn parse(rom: Vec<u8>) -> Result<Cartridge, Rejection>
     ensures { elim result [ Ok c ↦ cart.parse rom ≡ cart.accepted c | Err e ↦ cart.parse rom ≡ cart.rejected e ] }
 {
@@ -80,34 +124,55 @@ pub fn parse(rom: Vec<u8>) -> Result<Cartridge, Rejection>
         return Err(Rejection::FourScreen);
     }
     let mapper = f6 / 16 + f7 / 16 * 16;
-    if mapper != 0 && mapper != 3 {
+    if !mapper_ok(mapper) {
         return Err(Rejection::Mapper(mapper));
     }
     let prg = rom[4];
-    if prg != 1 && prg != 2 {
+    if !prg_size_ok(mapper, prg) {
         return Err(Rejection::PrgSize(prg));
     }
     let chr = rom[5];
-    if mapper == 0 {
-        if chr != 0 && chr != 1 {
-            return Err(Rejection::ChrSize(chr));
-        }
-    } else if chr != 1 && chr != 2 && chr != 4 {
+    if !chr_size_ok(mapper, chr) {
         return Err(Rejection::ChrSize(chr));
     }
     if n != 16 + 16384 * (prg as usize) + 8192 * (chr as usize) {
         return Err(Rejection::WrongLength(n));
     }
-    Ok(Cartridge { rom, prg_units: prg, vertical: f6 % 2 == 1, battery: f6 / 2 % 2 == 1, chr_ram: chr == 0, mapper, chr_units: chr, chr_bank: 0 })
+    Ok(Cartridge { rom, prg_units: prg, vertical: f6 % 2 == 1, battery: f6 / 2 % 2 == 1, chr_ram: chr == 0, mapper, chr_units: chr, chr_bank: 0, prg_bank: 0, single: mapper == 7, page: 0 })
 }
 
-/// The PRG byte at CPU address $8000 + offset; a 16 KiB image appears twice.
+/// Where CPU address $8000 + offset lies in PRG ROM (spec `prg_index`): mirrored NROM/CNROM images,
+/// a switchable and a fixed 16 KiB window (UxROM, Camerica), or one 32 KiB bank (AxROM, Color Dreams,
+/// NINA).
+#[total]
+fn prg_index(image: &Cartridge, offset: u16) -> usize
+    requires { offset < 32768 }
+    ensures { result ≡ cart.prg_index image.now offset }
+    ensures bounded { result < 2 ^ 24 }
+{
+    let m = image.mapper;
+    let o = offset as usize;
+    if m == 2 || m == 71 {
+        if o < 16384 {
+            16384 * (image.prg_bank as usize) + o
+        } else {
+            16384 * (image.prg_units as usize - 1) + (o - 16384)
+        }
+    } else if m == 7 || m == 11 || m == 79 {
+        32768 * (image.prg_bank as usize) + o
+    } else {
+        o % (16384 * (image.prg_units as usize))
+    }
+}
+
+/// The PRG byte at CPU address $8000 + offset; 0 past the end of the image.
 #[total]
 pub fn prg_byte(image: &Cartridge, offset: u16) -> u8
+    requires { offset < 32768 }
     ensures { result ≡ cart.prg_byte image.now offset }
 {
-    let size = 16384 * (image.prg_units as usize);
-    image.rom[16 + (offset as usize) % size]
+    let i = 16 + prg_index(image, offset);
+    if i < image.rom.len() { image.rom[i] } else { 0 }
 }
 
 /// The CHR ROM byte at an offset below 8 KiB, in the selected bank; 0 past the end of the image (a CHR RAM cartridge has no
@@ -121,14 +186,47 @@ pub fn chr_byte(image: &Cartridge, offset: u16) -> u8
     if i < image.rom.len() { image.rom[i] } else { 0 }
 }
 
-/// A CPU write of v to $8000 + offset: on CNROM the bank register takes v AND the PRG byte there (the
-/// bus conflict), modulo the number of banks; on NROM nothing happens.
+/// `x` mod `n`, 0 when n is 0 (spec `wrap`).
+#[total]
+fn wrap(x: u8, n: u8) -> u8
+    ensures { result ≡ cart.wrap x n }
+{
+    if n == 0 { 0 } else { x % n }
+}
+
+/// A CPU write of v to $8000 + offset (spec `cart_write`, R6 and R7): CNROM, UxROM and Color Dreams
+/// with the AND bus conflict; AxROM's bank and one-screen page; Camerica's bank at $C000-$FFFF.
 #[total]
 pub fn cart_write(image: &mut Cartridge, offset: u16, v: u8)
+    requires { offset < 32768 }
     ensures { image.new ≡ cart.cart_write image.old offset v }
 {
-    if image.mapper == 3 {
+    let m = image.mapper;
+    if m == 3 {
         let rom_byte = prg_byte(image, offset);
         image.chr_bank = (v & rom_byte) % image.chr_units;
+    } else if m == 2 {
+        let rom_byte = prg_byte(image, offset);
+        image.prg_bank = wrap(v & rom_byte, image.prg_units);
+    } else if m == 7 {
+        image.prg_bank = wrap(v % 8, image.prg_units / 2);
+        image.page = v / 16 % 2;
+    } else if m == 11 {
+        let w = v & prg_byte(image, offset);
+        image.prg_bank = wrap(w % 4, image.prg_units / 2);
+        image.chr_bank = wrap(w / 16, image.chr_units);
+    } else if m == 71 && offset >= 16384 {
+        image.prg_bank = wrap(v, image.prg_units);
+    }
+}
+
+/// A CPU write of v to $4000-$5FFF (spec `cart_low_write`, R7): NINA's register where A8 is set.
+#[total]
+pub fn cart_low_write(image: &mut Cartridge, a: u16, v: u8)
+    ensures { image.new ≡ cart.cart_low_write image.old a v }
+{
+    if image.mapper == 79 && a / 256 % 2 == 1 {
+        image.prg_bank = wrap(v / 8 % 2, image.prg_units / 2);
+        image.chr_bank = wrap(v % 8, image.chr_units);
     }
 }
