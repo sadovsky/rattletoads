@@ -255,7 +255,7 @@ Approved by the lead (2026-12-20). Amendment before code (2026-12-20 17:57 UTC):
 MM1 approved by the lead (2026-12-20) as test-pinned. It goes in an explicit list of test-pinned timing
 rules, and it replaces R9's "no pre-render clock" item.
 
-### MMC3 clocks from PPUADDR/PPUDATA and 16 KiB MMC3 PRG (MM2, MM3; proposed 2026-12-20 19:20 UTC; the lead approved modelling the $2006/$2007 A12 rises as documented hardware, queue entry first)
+### MMC3 clocks from PPUADDR/PPUDATA and 16 KiB MMC3 PRG (MM2, MM3; proposed 2026-12-20 19:48 UTC; the lead approved modelling the $2006/$2007 A12 rises as documented hardware, queue entry first)
 
 | # | File | Item | Claim | Source | Evidence |
 |---|---|---|---|---|---|
