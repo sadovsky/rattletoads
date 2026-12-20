@@ -1,0 +1,13 @@
+# game ROM movie core (movies that also press controller 2, RP9; and Crystal Mines rerun with the zeroed reference)
+robodemons ~/code/rob-data/sources/tas/robodemons/robodemons.nes ~/code/rob-data/sources/tas/robodemons/run/robodemons-debug.bk2 quicknes
+king-neptunes-adventure ~/code/rob-data/sources/tas/king-neptunes-adventure/king-neptunes-adventure.nes ~/code/rob-data/sources/tas/king-neptunes-adventure/run/king-neptunes-adventure-debug.bk2 quicknes
+castle-of-deceit ~/code/rob-data/sources/tas/castle-of-deceit/castle-of-deceit.nes ~/code/rob-data/sources/tas/castle-of-deceit/run/castle-of-deceit-debug.bk2 quicknes
+pesterminator ~/code/rob-data/sources/tas/pesterminator/pesterminator.nes ~/code/rob-data/sources/tas/pesterminator/pesterminator-debug.bk2 quicknes
+raid-2020 ~/code/rob-data/sources/tas/raid-2020/raid-2020.nes ~/code/rob-data/sources/tas/raid-2020/run/raid-2020-debug.bk2 quicknes
+menace-beach ~/code/rob-data/sources/tas/menace-beach/menace-beach.nes ~/code/rob-data/sources/tas/menace-beach/run/menace-beach-debug.bk2 quicknes
+secret-scout ~/code/rob-data/sources/tas/secret-scout/secret-scout.nes ~/code/rob-data/sources/tas/secret-scout/secret-scout-debug.bk2 quicknes
+moon-ranger ~/code/rob-data/sources/tas/moon-ranger/moon-ranger.nes ~/code/rob-data/sources/tas/moon-ranger/run/moon-ranger-debug.bk2 quicknes
+robo-warrior ~/code/rob-data/sources/tas/robo-warrior/robo-warrior.nes ~/code/tas/nes/robo-warrior/run/robo-warrior-debug.bk2 quicknes
+crystal-mines ~/code/rob-data/sources/tas/crystal-mines/crystal-mines.nes ~/code/tas/nes/crystal-mines/run/crystal-mines-any-v7.bk2 quicknes
+destination-earthstar ~/code/rob-data/sources/tas/destination-earthstar/destination-earthstar.nes ~/code/rob-data/sources/tas/destination-earthstar/run/destination-earthstar-debug.bk2 quicknes
+commando ~/code/rob-data/sources/tas/commando/commando.nes ~/code/rob-data/sources/tas/commando/run/commando-debug.bk2 quicknes

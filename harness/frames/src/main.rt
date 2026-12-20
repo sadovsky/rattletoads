@@ -10,7 +10,7 @@
 //! `frame` (Replay.antt): controller 1 holds PADS byte k (0 past the end) for frame k, exactly as a
 //! certificate replays it, and the picture and RAM are appended after each frame. With a fifth word
 //! `ram`, only the RAM is appended (2,048 bytes a frame); `ram2 PADS2` does the same with controller 2
-//! holding PADS2 byte k (RP9). `nes_frames ROM FRAMES OUT PADS trace FROM`
+//! holding PADS2 byte k (RP9). `tail K [PADS2]` writes picture and RAM for the last K frames only. `nes_frames ROM FRAMES OUT PADS trace FROM`
 //! replays the same way but, from frame FROM on, prints one line per instruction to OUT:
 //! `frame PC A X Y I cycles scanline dot` (hex, then the I flag and decimals), by the same loop as the proved `frame`
 //! (pad set, `tick`, boundary at the first instruction boundary with scanline ≥ 240 after one below).
@@ -55,15 +55,17 @@ fn main() -> ExitCode {
     if words.len() == 6 && words[4] == "trace" {
         return trace_frames(cart, &words);
     }
-    if words.len() == 4 || (words.len() == 5 && words[4] == "ram") || (words.len() == 6 && words[4] == "ram2") {
-        let ram_only = words.len() >= 5;
+    let tail_mode = (words.len() == 6 || words.len() == 7) && words[4] == "tail";
+    if words.len() == 4 || (words.len() == 5 && words[4] == "ram") || (words.len() == 6 && words[4] == "ram2") || tail_mode {
+        let ram_only = words.len() >= 5 && !tail_mode;
+        let tail: u64 = if tail_mode { words[5].parse::<u64>().unwrap_or(1) } else { frames };
         let Ok(pads) = fs::read(&words[3]) else {
             fail("error: can't read PADS");
             return ExitCode::FAILURE;
         };
         let mut pads2: Vec<u8> = Vec::new();
-        if words.len() == 6 {
-            let Ok(p2) = fs::read(&words[5]) else {
+        if (words.len() == 6 && !tail_mode) || words.len() == 7 {
+            let Ok(p2) = fs::read(&words[words.len() - 1]) else {
                 fail("error: can't read PADS2");
                 return ExitCode::FAILURE;
             };
@@ -81,6 +83,10 @@ fn main() -> ExitCode {
                 stopped = true;
                 break;
             }
+            done += 1;
+            if done + tail <= frames {
+                continue;
+            }
             if !ram_only {
                 if let Memory::Nes(bus) = &memory {
                     out.extend_from_slice(&bus.ppu.frame);
@@ -91,7 +97,6 @@ fn main() -> ExitCode {
                 out.push(read(&memory, a));
                 a += 1;
             }
-            done += 1;
         }
         if fs::write(&words[2], &out).is_err() {
             fail("error: can't write OUT");

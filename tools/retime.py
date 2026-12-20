@@ -61,11 +61,19 @@ def build(pads, edits, total=0):
     return bytes(out), offset
 
 
-def run(rom, trace, frames):
+PADS2 = None      # controller 2's original trace (--pads2), edited with the same edits as PADS
+
+
+def run(rom, trace, frames, edits=()):
     p = os.path.join(TMP, f"retime-{os.getpid()}.pads")
     o = os.path.join(TMP, f"retime-{os.getpid()}.ram")
     open(p, "wb").write(trace)
-    subprocess.run([BIN, rom, str(frames), o, p, "ram"], check=True, capture_output=True)
+    cmd = [BIN, rom, str(frames), o, p, "ram"]
+    if PADS2 is not None:
+        p2 = os.path.join(TMP, f"retime-{os.getpid()}.pads2")
+        open(p2, "wb").write(build(PADS2, sorted(edits), len(trace))[0][:len(trace)])
+        cmd = [BIN, rom, str(frames), o, p, "ram2", p2]
+    subprocess.run(cmd, check=True, capture_output=True)
     return np.fromfile(o, dtype=np.uint8).reshape(-1, 2048)
 
 
@@ -76,6 +84,7 @@ def main():
     ap.add_argument("--ignore", nargs="*", default=[])
     ap.add_argument("--until", type=int, default=None)
     ap.add_argument("--start", default=None, help="a map file to resume from (its edit lines)")
+    ap.add_argument("--pads2", default=None, help="controller 2 trace (edited along with PADS)")
     ap.add_argument("--window", type=int, default=None,
                     help="anchor mode: a break is W reference frames with no exactly equal frame, placed "
                          "after the last equal one; a shift is kept if, replayed, each third of the next W "
@@ -84,6 +93,9 @@ def main():
                     help="stop (and report the break) once this many edits are made")
     a = ap.parse_args()
     pads = open(a.pads, "rb").read()
+    global PADS2
+    if a.pads2:
+        PADS2 = open(a.pads2, "rb").read()
     ref = np.fromfile(a.ref, dtype=np.uint8).reshape(-1, 2050)[:, :2048]
     until = min(a.until or len(ref), len(ref))
     keep = np.ones(2048, dtype=bool)
@@ -101,7 +113,7 @@ def main():
     while True:
         trace, offset = build(pads, sorted(edits), until)
         n = until + max(o for o in offset[:until] if o is not None) + 10
-        ours = run(a.rom, trace, n)
+        ours = run(a.rom, trace, n, edits)
 
         def same(k, s=0):
             if offset[k] is None:
@@ -133,7 +145,7 @@ def main():
                 t2, o2 = build(pads, sorted(edits + [(0 if brk <= 3 else brk, s_)]), until)
                 hi = min(brk + W, until)
                 top = hi + max(o for o in o2[:hi] if o is not None) + 10
-                run2 = run(a.rom, t2[:top], top)
+                run2 = run(a.rom, t2[:top], top, edits + [(0 if brk <= 3 else brk, s_)])
                 ok = [o2[j] is not None and 0 <= j + o2[j] < len(run2)
                       and bool((run2[j + o2[j]][keep] == ref[j][keep]).all()) for j in range(brk, hi)]
                 thirds = [ok[i * len(ok) // 3:(i + 1) * len(ok) // 3] for i in range(3)]
@@ -167,7 +179,7 @@ def main():
                 t2, o2 = build(pads, sorted(edits + [(brk, s)]), until)
                 hi = min(brk + 8, until)
                 run2 = run(a.rom, t2[:hi + max(o for o in o2[:hi] if o is not None) + 10],
-                           hi + max(o for o in o2[:hi] if o is not None) + 10)
+                           hi + max(o for o in o2[:hi] if o is not None) + 10, edits + [(brk, s)])
                 if agrees([o2[j] is None or (0 <= j + o2[j] < len(run2)
                            and bool((run2[j + o2[j]][keep] == ref[j][keep]).all())) for j in range(brk, hi)]):
                     fixed = s
@@ -188,6 +200,8 @@ def main():
     trace, offset = build(pads, sorted(edits))
     trace = trace.rstrip(b"\0") if not any(trace[len(trace.rstrip(b"\0")):]) else trace
     open(a.out_pads, "wb").write(trace)
+    if PADS2 is not None:
+        open(a.out_pads + "2", "wb").write(build(PADS2, sorted(edits), len(trace))[0][:len(trace)])
     with open(a.out_map, "w") as f:
         f.write(f"# retimed trace for our model; reference frames {until}; original {len(pads)} frames, "
                 f"retimed {len(trace)}\n# edit REF_FRAME SHIFT: +s inserts s copies of the previous input "

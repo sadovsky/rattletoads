@@ -2,8 +2,9 @@
 """Runs a libretro NES core with a controller-1 trace and records, per frame, CPU RAM and how many
 times the game read the pad. Unproved tooling.
 
-    python3 -I tools/coreram.py CORE.so ROM PADS FRAMES OUT.bin [--zero-ram]
+    python3 -I tools/coreram.py CORE.so ROM PADS FRAMES OUT.bin [--zero-ram] [--pads2 FILE]
 
+--pads2 FILE feeds controller 2 the same way (port 1).
 --zero-ram clears the core's 2 KiB of CPU RAM after loading, before the first frame (our spec's power-on
 RAM is all zero; QuickNES fills it with its own pattern), to tell power-on RAM effects from timing.
 
@@ -25,12 +26,18 @@ IDS = {8: 0, 0: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7}
 def main():
     core_path, rom, pads_path, n, out = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
     zero = "--zero-ram" in sys.argv[6:]
+    pads2 = b""
+    if "--pads2" in sys.argv[6:]:
+        pads2 = open(sys.argv[sys.argv.index("--pads2") + 1], "rb").read()
+    pad2 = [0]
     pads = open(pads_path, "rb").read()
     pad, polls = [0], [0]
 
     def state(port, device, index, ident):
-        if port != 0 or device != 1 or ident not in IDS:
+        if port not in (0, 1) or device != 1 or ident not in IDS:
             return 0
+        if port == 1:
+            return (pad2[0] >> IDS[ident]) & 1
         polls[0] += 1
         return (pad[0] >> IDS[ident]) & 1
     core = rc.Core(core_path, rom)
@@ -42,6 +49,7 @@ def main():
     with open(out, "wb") as f:
         for k in range(n):
             pad[0] = pads[k] if k < len(pads) else 0
+            pad2[0] = pads2[k] if k < len(pads2) else 0
             polls[0] = 0
             core.lib.retro_run()
             f.write(bytes(core.ram[:2048]) + struct.pack("<H", min(polls[0], 65535)))
