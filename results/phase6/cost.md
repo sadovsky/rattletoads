@@ -9,3 +9,4 @@ Times are UTC, wall clock, on the shared 16-core machine (other sessions loaded 
 | Verifier recheck with AnTT alone | 23:13 | 23:22 | 9 min 1 s (941 s user CPU, peak 3.5 GB) | 1 (0) | `results/phase6/recheck-nes_check.txt`; testing the rechecked binary took about 25 min more (it is 17-20 times slower) |
 | TG2b palette | 23:20 | 23:33 | 13 min including certificate checks | 3 (2) | missing `◌∷◌` import, twice |
 | CNROM (R6) | 23:35 | 23:37 | 2 min to the first proved build | 1 (0) | |
+| APU frame IRQ (AF1-AF5) | 01:45 | 02:30 (revised timing proved) | about 45 min to the proved revised build; about 1 h 30 min more for reruns (blargg, apu_test, certificates, Thwaite, a full Dash Galaxy trace) and 719 s of mutants | 5 (3) | builds 1-3: syntax, a `requires` bound too tight for `n / 3`; build 4 proved a timing that apu_test 4 and 6 then rejected; build 5 proved the revised one. 0 new handwritten proof lines. |

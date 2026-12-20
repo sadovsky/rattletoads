@@ -17,3 +17,14 @@ buffer; the `Both` record's fields (`plain`, `io`); goals left once `proofs/` ex
 with explicit implicit arguments). Build 13 proved. Builds 14-15: the `its_claim` record did not match
 `main-guarantee` by `refl`; read from the contracts cache: the compiler wraps the claim in
 `apart_from_reports` and sets `may_panic = true`. Build 16 proved.
+
+## APU frame IRQ (AF1-AF5), 2026-12-20
+
+- Build 1: a parenthesis error in `apu_run` (`apu_odd`). Build 2: the spec checked.
+- Build 3: `advance` passes `n / 3` to `apu_run`, whose `requires { m < 2 ^ 62 }` does not hold for
+  every u64 n; relaxed to 2 ^ 63. Build 4 proved.
+- Build 4's timing (flag on one cycle at delay + 29829, delays 3/4) is a refused attempt. blargg
+  apu_test 4-jitter #3 and 6-irq_flag_timing #3 said "set too late" (`results/phase6/irq/apu_test.txt`).
+  Revised to three set cycles with delays 2/3, fitted to those tests; build 5 proved.
+- A wrong earlier note: `docs/dash-galaxy.md` said the game clears I. The full trace shows I set
+  at every instruction boundary; corrected.
