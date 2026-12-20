@@ -48,3 +48,26 @@ nina-any-address|/pub fn cart_low_write/,/^}/ s/if image.mapper == 79 \&\& a \/ 
 nina-prg-bit2|/pub fn cart_low_write/,/^}/ s/image.prg_bank = wrap(v \/ 8 % 2, image.prg_units \/ 2);/image.prg_bank = wrap(v \/ 4 % 2, image.prg_units \/ 2);/
 nina-chr-2-bits|/pub fn cart_low_write/,/^}/ s/image.chr_bank = wrap(v % 8, image.chr_units);/image.chr_bank = wrap(v % 4, image.chr_units);/
 wrap-off-by-one|/fn wrap/,/^}/ s/if n == 0 { 0 } else { x % n }/if n == 0 { 0 } else { x % (n + 1) }/
+
+# R8 MMC1.
+mmc1-rejected|/fn mapper_ok/,/^}/ s/ || m == 1$//
+mmc1-chr-32|/fn chr_size_ok/,/^}/ s/units == 0 || pow2_upto(16, units)/units == 0 || pow2_upto(16, units) || units == 32/
+mmc1-power-on-mode0|/pub fn parse/,/^}/ s/control: 12,/control: 0,/
+mmc1-not-single|/pub fn parse/,/^}/ s/single: mapper == 7 || mapper == 1,/single: mapper == 7,/
+mmc1-mode2-as-3|/fn prg_index/,/^}/ s/} else if mode == 2 {/} else if mode == 9 {/
+mmc1-32k-low-bit|/fn prg_index/,/^}/ s/image.prg_bank % 16 \/ 2, image.prg_units \/ 2/image.prg_bank % 16, image.prg_units \/ 2/
+mmc1-prg-bit4|/fn prg_index/,/^}/ s/wrap(image.prg_bank % 16, image.prg_units)/wrap(image.prg_bank % 32, image.prg_units)/
+mmc1-fixed-first|/fn prg_index/,/} else if m == 2/ s/16384 \* (image.prg_units as usize - 1) + (o - 16384)/o - 16384/
+mmc1-chr4-swapped|/fn chr_index/,/^}/ s/if o < 4096 { image.chr_bank } else { image.chr_bank2 }/if o < 4096 { image.chr_bank2 } else { image.chr_bank }/
+mmc1-chr8-no-halve|/fn chr_index/,/^}/ s/wrap(image.chr_bank \/ 2, image.chr_units)/wrap(image.chr_bank, image.chr_units)/
+mmc1-chr-ram-unbanked|/pub fn chr_ram_index/,/^}/ s/4096 \* ((b % 2) as usize) + o % 4096/o/
+mmc1-mirror-vertical-3|/fn mmc1_store/,/^}/ s/image.vertical = x % 4 == 2;/image.vertical = x % 4 == 3;/
+mmc1-page-bit1|/fn mmc1_store/,/^}/ s/image.page = x % 2;/image.page = x \/ 2 % 2;/
+mmc1-reg-chr1-to-prg|/fn mmc1_store/,/^}/ s/image.chr_bank2 = x;/image.prg_bank = x;/
+mmc1-reset-keeps-shift|/fn mmc1_write/,/image.control = image.control/ s/image.shift = 0;/image.shift = image.shift;/
+mmc1-reset-no-or|/fn mmc1_write/,/^}/ s/image.control \/ 16 \* 16 + 12 + image.control % 4/image.control/
+mmc1-msb-first|/fn mmc1_write/,/^}/ s/let x = image.shift \/ 2 + 16 \* (v % 2);/let x = image.shift * 2 % 32 + v % 2;/
+mmc1-fourth-write|/fn mmc1_write/,/^}/ s/} else if image.count == 4 {/} else if image.count == 3 {/
+mmc1-address-bits-12|/fn mmc1_write/,/^}/ s/offset \/ 8192 % 4/offset \/ 4096 % 4/
+mmc1-count-not-cleared|/mmc1_store(image, offset/,/} else {/ s/image.count = 0;/image.count = image.count;/
+mmc1-cart-write-skipped|/pub fn cart_write/,/^}/ s/        mmc1_write(image, offset, v);/        let _ = v;/

@@ -1,0 +1,182 @@
+INFO: Invocation ID: b8bea254-0cdb-4d1a-86db-930273e83dc6
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-prg_index` has goals that its tactic doesn't prove
+   --> core/src/cartridge.rt:154:1
+    |
+154 | fn prg_index(image: &Cartridge, offset: u16) -> usize
+    | ^
+      this-call : ThisCall
+      args : { image : RefValue cartridge-Cartridge-Value; offset : ℕ; }
+      requires : ⟦offset < 32768⟧ where offset = args.offset
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { offset : args.offset < (2 ^ 16); }
+      fields_of-image : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; is : args.image.now ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2; }
+      ranges-fields_of-image : { image-rom-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) fields_of-image.rom; image-prg_units : fields_of-image.prg_units < (2 ^ 8); image-mapper : fields_of-image.mapper < (2 ^ 8); image-chr_units : fields_of-image.chr_units < (2 ^ 8); image-chr_bank : fields_of-image.chr_bank < (2 ^ 8); image-prg_bank : fields_of-image.prg_bank < (2 ^ 8); image-page : fields_of-image.page < (2 ^ 8); image-shift : fields_of-image.shift < (2 ^ 8); image-count : fields_of-image.count < (2 ^ 8); image-control : fields_of-image.control < (2 ^ 8); image-chr_bank2 : fields_of-image.chr_bank2 < (2 ^ 8); }
+      invariant_of-image : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2
+      o : { result : ℕ; is : o.result ≡ args.offset; range : o.result < (address_space target); }
+      if-m-eq1 : { is : fields_of-image.mapper ≡ 1; }
+      mode : { result : ℕ; is : mode.result ≡ (fields_of-image.control / 4) % 4; range : mode.result < (2 ^ 8); }
+      wrap : { result : ℕ; ensures : { value : ⟦result ≡ cart.wrap x n⟧ where x = fields_of-image.prg_bank % 32, n = fields_of-image.prg_units, result = wrap.result; }; range : wrap.result < (2 ^ 8); }
+      bank : { result : ℕ; is : bank.result ≡ wrap.result; range : bank.result < (address_space target); }
+      if-mode-lt2 : { is : mode.result < 2; }
+      wrap-then-mode-lt2 : { result : ℕ; ensures : { value : ⟦result ≡ cart.wrap x n⟧ where x = (fields_of-image.prg_bank % 16) / 2, n = fields_of-image.prg_units / 2, result = wrap-then-mode-lt2.result; }; range : wrap-then-mode-lt2.result < (2 ^ 8); }
+      -- no longer known: if-mode-lt2, wrap-then-mode-lt2
+      if-mode-lt2 : { is : 2 ≤ mode.result; }
+      if-mode-eq2 : { is : mode.result ≡ 2; }
+      if-o-lt16384 : { is : 16384 ≤ o.result; }
+      -- no longer known: if-mode-eq2, if-o-lt16384
+      if-mode-eq2 : { is : ¬ (mode.result ≡ 2); }
+      if-o-lt16384-else-mode-eq2 : { is : o.result < 16384; }
+      -- no longer known: if-o-lt16384-else-mode-eq2
+      if-o-lt16384-else-mode-eq2 : { is : 16384 ≤ o.result; }
+      -- no longer known: if-m-eq1, mode, wrap, bank, if-mode-lt2, if-mode-eq2, if-o-lt16384-else-mode-eq2
+      if-m-eq1 : { is : ¬ (fields_of-image.mapper ≡ 1); }
+      after-if-m-eq2-else-m-eq1 : { branch :
+      | inl way
+        if-m-eq2 : { is : fields_of-image.mapper ≡ 2; }
+      | inr way
+        if-m-eq2 : { is : ¬ (fields_of-image.mapper ≡ 2); }
+        if-m-eq71 : { is : fields_of-image.mapper ≡ 71; }
+      }
+      if-o-lt16384-then-m-eq71 : { is : o.result < 16384; }
+      -- no longer known: if-o-lt16384-then-m-eq71
+      if-o-lt16384-then-m-eq71 : { is : 16384 ≤ o.result; }
+      -- no longer known: after-if-m-eq2-else-m-eq1, if-o-lt16384-then-m-eq71
+      if-m-eq2 : { is : ¬ (fields_of-image.mapper ≡ 2); }
+      if-m-eq71 : { is : ¬ (fields_of-image.mapper ≡ 71); }
+      after-if-m-eq7-else-m-eq71 : { branch :
+      | inl way
+        after-if-m-eq7-else-m-eq71-2 : { branch :
+        | inl way
+          if-m-eq7 : { is : fields_of-image.mapper ≡ 7; }
+        | inr way
+          if-m-eq7 : { is : ¬ (fields_of-image.mapper ≡ 7); }
+          if-m-eq11 : { is : fields_of-image.mapper ≡ 11; }
+        }
+      | inr way
+        if-m-eq7 : { is : ¬ (fields_of-image.mapper ≡ 7); }
+        if-m-eq11 : { is : ¬ (fields_of-image.mapper ≡ 11); }
+        if-m-eq79 : { is : fields_of-image.mapper ≡ 79; }
+      }
+      -- no longer known: after-if-m-eq7-else-m-eq71
+      if-m-eq7 : { is : ¬ (fields_of-image.mapper ≡ 7); }
+      if-m-eq11 : { is : ¬ (fields_of-image.mapper ≡ 11); }
+      if-m-eq79 : { is : ¬ (fields_of-image.mapper ≡ 79); }
+      -- no longer known: if-m-eq1, if-m-eq2, if-m-eq71, if-m-eq7, if-m-eq11, if-m-eq79
+      if-m-eq1 : { value : ℕ; branch :
+      | inl way
+        if-m-eq1 : { is : fields_of-image.mapper ≡ 1; }
+        mode : { result : ℕ; is : mode.result ≡ (fields_of-image.control / 4) % 4; range : mode.result < (2 ^ 8); }
+        wrap : { result : ℕ; ensures : { value : ⟦result ≡ cart.wrap x n⟧ where x = fields_of-image.prg_bank % 32, n = fields_of-image.prg_units, result = wrap.result; }; range : wrap.result < (2 ^ 8); }
+        bank : { result : ℕ; is : bank.result ≡ wrap.result; range : bank.result < (address_space target); }
+        if-mode-lt2 : { value : ℕ; branch :
+        | inl way
+          if-mode-lt2 : { is : mode.result < 2; }
+          wrap-then-mode-lt2 : { result : ℕ; ensures : { value : ⟦result ≡ cart.wrap x n⟧ where x = (fields_of-image.prg_bank % 16) / 2, n = fields_of-image.prg_units / 2, result = wrap-then-mode-lt2.result; }; range : wrap-then-mode-lt2.result < (2 ^ 8); }
+          value-is : if-mode-lt2.value ≡ (32768 * wrap-then-mode-lt2.result) + o.result
+        | inr way
+          if-mode-lt2 : { is : 2 ≤ mode.result; }
+          if-mode-eq2 : { value : ℕ; branch :
+          | inl way
+            if-mode-eq2 : { is : mode.result ≡ 2; }
+            if-o-lt16384 : { value : ℕ; branch :
+            | inl way
+              if-o-lt16384 : { is : o.result < 16384; }
+              value-is : if-o-lt16384.value ≡ o.result
+            | inr way
+              if-o-lt16384 : { is : 16384 ≤ o.result; }
+              value-is : if-o-lt16384.value ≡ (16384 * bank.result) + (o.result - 16384)
+            }
+            ranges-if-o-lt16384 : { value : if-o-lt16384.value < (address_space target); }
+            value-is : if-mode-eq2.value ≡ if-o-lt16384.value
+          | inr way
+            if-mode-eq2 : { is : ¬ (mode.result ≡ 2); }
+            if-o-lt16384-else-mode-eq2 : { value : ℕ; branch :
+            | inl way
+              if-o-lt16384-else-mode-eq2 : { is : o.result < 16384; }
+              value-is : if-o-lt16384-else-mode-eq2.value ≡ (16384 * bank.result) + o.result
+            | inr way
+              if-o-lt16384-else-mode-eq2 : { is : 16384 ≤ o.result; }
+              value-is : if-o-lt16384-else-mode-eq2.value ≡ (16384 * (fields_of-image.prg_units - 1)) + (o.result - 16384)
+            }
+            ranges-if-o-lt16384-else-mode-eq2 : { value : if-o-lt16384-else-mode-eq2.value < (address_space target); }
+            value-is : if-mode-eq2.value ≡ if-o-lt16384-else-mode-eq2.value
+          }
+          ranges-if-mode-eq2 : { value : if-mode-eq2.value < (address_space target); }
+          value-is : if-mode-lt2.value ≡ if-mode-eq2.value
+        }
+        ranges-if-mode-lt2 : { value : if-mode-lt2.value < (address_space target); }
+        value-is : if-m-eq1.value ≡ if-mode-lt2.value
+      | inr way
+        if-m-eq1 : { is : ¬ (fields_of-image.mapper ≡ 1); }
+        after-if-m-eq2 : { value : ℕ; branch :
+        | inl way
+          after-if-m-eq2-else-m-eq1 : { branch :
+          | inl way
+            if-m-eq2 : { is : fields_of-image.mapper ≡ 2; }
+          | inr way
+            if-m-eq2 : { is : ¬ (fields_of-image.mapper ≡ 2); }
+            if-m-eq71 : { is : fields_of-image.mapper ≡ 71; }
+          }
+          if-o-lt16384-then-m-eq71 : { value : ℕ; branch :
+          | inl way
+            if-o-lt16384-then-m-eq71 : { is : o.result < 16384; }
+            value-is : if-o-lt16384-then-m-eq71.value ≡ (16384 * fields_of-image.prg_bank) + o.result
+          | inr way
+            if-o-lt16384-then-m-eq71 : { is : 16384 ≤ o.result; }
+            value-is : if-o-lt16384-then-m-eq71.value ≡ (16384 * (fields_of-image.prg_units - 1)) + (o.result - 16384)
+          }
+          ranges-if-o-lt16384-then-m-eq71 : { value : if-o-lt16384-then-m-eq71.value < (address_space target); }
+          value-is : after-if-m-eq2.value ≡ if-o-lt16384-then-m-eq71.value
+        | inr way
+          if-m-eq2 : { is : ¬ (fields_of-image.mapper ≡ 2); }
+          if-m-eq71 : { is : ¬ (fields_of-image.mapper ≡ 71); }
+          after-if-m-eq7 : { value : ℕ; branch :
+          | inl way
+            after-if-m-eq7-else-m-eq71 : { branch :
+            | inl way
+              after-if-m-eq7-else-m-eq71-2 : { branch :
+              | inl way
+                if-m-eq7 : { is : fields_of-image.mapper ≡ 7; }
+              | inr way
+                if-m-eq7 : { is : ¬ (fields_of-image.mapper ≡ 7); }
+                if-m-eq11 : { is : fields_of-image.mapper ≡ 11; }
+              }
+            | inr way
+              if-m-eq7 : { is : ¬ (fields_of-image.mapper ≡ 7); }
+              if-m-eq11 : { is : ¬ (fields_of-image.mapper ≡ 11); }
+              if-m-eq79 : { is : fields_of-image.mapper ≡ 79; }
+            }
+            value-is : after-if-m-eq7.value ≡ (32768 * fields_of-image.prg_bank) + o.result
+          | inr way
+            if-m-eq7 : { is : ¬ (fields_of-image.mapper ≡ 7); }
+            if-m-eq11 : { is : ¬ (fields_of-image.mapper ≡ 11); }
+            if-m-eq79 : { is : ¬ (fields_of-image.mapper ≡ 79); }
+            value-is : after-if-m-eq7.value ≡ o.result % (16384 * fields_of-image.prg_units)
+          }
+          ranges-after-if-m-eq7 : { value : after-if-m-eq7.value < (address_space target); }
+          value-is : after-if-m-eq2.value ≡ after-if-m-eq7.value
+        }
+        ranges-after-if-m-eq2 : { value : after-if-m-eq2.value < (address_space target); }
+        value-is : if-m-eq1.value ≡ after-if-m-eq2.value
+      }
+      ranges-if-m-eq1 : { value : if-m-eq1.value < (address_space target); }
+    goal returns, line 183 : ⟦result ≡ cart.prg_index image.now offset⟧ where image = args.image, offset = args.offset, result = if-m-eq1.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-prg_index-returns-goal
+      pub cartridge-prg_index-returns {𝓁} : cartridge-prg_index-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-prg_index-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 18.374s, Critical Path: 18.02s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,104 @@
+INFO: Invocation ID: 72c5acdf-f323-48b7-9cd1-0ab0a5b1ff63
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-chr_index` has goals that its tactic doesn't prove
+   --> core/src/cartridge.rt:209:1
+    |
+209 | fn chr_index(image: &Cartridge, offset: u16) -> usize
+    | ^
+      this-call : ThisCall
+      args : { image : RefValue cartridge-Cartridge-Value; offset : ℕ; }
+      requires : ⟦offset < 8192⟧ where offset = args.offset
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { offset : args.offset < (2 ^ 16); }
+      o : { result : ℕ; is : o.result ≡ args.offset; range : o.result < (address_space target); }
+      fields_of-image : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; is : args.image.now ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2; }
+      ranges-fields_of-image : { image-rom-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) fields_of-image.rom; image-prg_units : fields_of-image.prg_units < (2 ^ 8); image-mapper : fields_of-image.mapper < (2 ^ 8); image-chr_units : fields_of-image.chr_units < (2 ^ 8); image-chr_bank : fields_of-image.chr_bank < (2 ^ 8); image-prg_bank : fields_of-image.prg_bank < (2 ^ 8); image-page : fields_of-image.page < (2 ^ 8); image-shift : fields_of-image.shift < (2 ^ 8); image-count : fields_of-image.count < (2 ^ 8); image-control : fields_of-image.control < (2 ^ 8); image-chr_bank2 : fields_of-image.chr_bank2 < (2 ^ 8); }
+      invariant_of-image : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2
+      if-mapper-eq1 : { is : fields_of-image.mapper ≡ 1; }
+      if-control-eq1 : { is : (fields_of-image.control / 16) % 2 ≡ 1; }
+      if-o-lt4096 : { value : ℕ; branch :
+      | inl way
+        if-o-lt4096 : { is : o.result < 4096; }
+        value-is : if-o-lt4096.value ≡ fields_of-image.chr_bank
+      | inr way
+        if-o-lt4096 : { is : 4096 ≤ o.result; }
+        value-is : if-o-lt4096.value ≡ fields_of-image.chr_bank2
+      }
+      ranges-if-o-lt4096 : { value : if-o-lt4096.value < (2 ^ 8); }
+      b : { result : ℕ; is : b.result ≡ if-o-lt4096.value; range : b.result < (address_space target); }
+      n : { result : ℕ; is : n.result ≡ 2 * fields_of-image.chr_units; range : n.result < (address_space target); }
+      if-n-eq0 : { is : ¬ (n.result ≡ 0); }
+      -- no longer known: if-n-eq0
+      if-n-eq0 : { value : ℕ; branch :
+      | inl way
+        if-n-eq0 : { is : n.result ≡ 0; }
+        value-is : if-n-eq0.value ≡ 0
+      | inr way
+        if-n-eq0 : { is : ¬ (n.result ≡ 0); }
+        value-is : if-n-eq0.value ≡ b.result % n.result
+      }
+      ranges-if-n-eq0 : { value : if-n-eq0.value < (address_space target); }
+      -- no longer known: if-control-eq1, if-o-lt4096, ranges-if-o-lt4096, b, n, if-n-eq0, ranges-if-n-eq0
+      if-control-eq1 : { is : ¬ ((fields_of-image.control / 16) % 2 ≡ 1); }
+      wrap : { result : ℕ; ensures : { value : ⟦result ≡ cart.wrap x n⟧ where x = fields_of-image.chr_bank, n = fields_of-image.chr_units, result = wrap.result; }; range : wrap.result < (2 ^ 8); }
+      -- no longer known: if-mapper-eq1, if-control-eq1, wrap
+      if-mapper-eq1 : { is : ¬ (fields_of-image.mapper ≡ 1); }
+      -- no longer known: if-mapper-eq1
+      if-mapper-eq1 : { value : ℕ; branch :
+      | inl way
+        if-mapper-eq1 : { is : fields_of-image.mapper ≡ 1; }
+        if-control-eq1 : { value : ℕ; branch :
+        | inl way
+          if-control-eq1 : { is : (fields_of-image.control / 16) % 2 ≡ 1; }
+          if-o-lt4096 : { value : ℕ; branch :
+          | inl way
+            if-o-lt4096 : { is : o.result < 4096; }
+            value-is : if-o-lt4096.value ≡ fields_of-image.chr_bank
+          | inr way
+            if-o-lt4096 : { is : 4096 ≤ o.result; }
+            value-is : if-o-lt4096.value ≡ fields_of-image.chr_bank2
+          }
+          ranges-if-o-lt4096 : { value : if-o-lt4096.value < (2 ^ 8); }
+          b : { result : ℕ; is : b.result ≡ if-o-lt4096.value; range : b.result < (address_space target); }
+          n : { result : ℕ; is : n.result ≡ 2 * fields_of-image.chr_units; range : n.result < (address_space target); }
+          if-n-eq0 : { value : ℕ; branch :
+          | inl way
+            if-n-eq0 : { is : n.result ≡ 0; }
+            value-is : if-n-eq0.value ≡ 0
+          | inr way
+            if-n-eq0 : { is : ¬ (n.result ≡ 0); }
+            value-is : if-n-eq0.value ≡ b.result % n.result
+          }
+          ranges-if-n-eq0 : { value : if-n-eq0.value < (address_space target); }
+          value-is : if-control-eq1.value ≡ (4096 * if-n-eq0.value) + (o.result % 4096)
+        | inr way
+          if-control-eq1 : { is : ¬ ((fields_of-image.control / 16) % 2 ≡ 1); }
+          wrap : { result : ℕ; ensures : { value : ⟦result ≡ cart.wrap x n⟧ where x = fields_of-image.chr_bank, n = fields_of-image.chr_units, result = wrap.result; }; range : wrap.result < (2 ^ 8); }
+          value-is : if-control-eq1.value ≡ (8192 * wrap.result) + o.result
+        }
+        ranges-if-control-eq1 : { value : if-control-eq1.value < (address_space target); }
+        value-is : if-mapper-eq1.value ≡ if-control-eq1.value
+      | inr way
+        if-mapper-eq1 : { is : ¬ (fields_of-image.mapper ≡ 1); }
+        value-is : if-mapper-eq1.value ≡ (8192 * fields_of-image.chr_bank) + o.result
+      }
+      ranges-if-mapper-eq1 : { value : if-mapper-eq1.value < (address_space target); }
+    goal returns, line 225 : ⟦result ≡ cart.chr_index image.now offset⟧ where image = args.image, offset = args.offset, result = if-mapper-eq1.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-chr_index-returns-goal
+      pub cartridge-chr_index-returns {𝓁} : cartridge-chr_index-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-chr_index-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 18.544s, Critical Path: 18.30s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

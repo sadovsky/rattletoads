@@ -1,0 +1,99 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Invocation ID: 09a03661-2dd8-421d-9730-904fce9b20e2
+INFO: Analyzed target //core:nes (175 packages loaded, 8340 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-mapper_ok` has goals that its tactic doesn't prove
+  --> core/src/cartridge.rt:65:1
+   |
+65 | fn mapper_ok(m: u8) -> bool
+   | ^
+      this-call : ThisCall
+      args : { m : ℕ; }
+      ranges : { m : args.m < (2 ^ 8); }
+      after-if-m-eq0 : { value : Bool; branch :
+      | inl way
+        after-if-m-eq0-2 : { branch :
+        | inl way
+          after-if-m-eq0-3 : { branch :
+          | inl way
+            after-if-m-eq0-4 : { branch :
+            | inl way
+              after-if-m-eq0-5 : { branch :
+              | inl way
+                after-if-m-eq0-6 : { branch :
+                | inl way
+                  after-if-m-eq0-7 : { branch :
+                  | inl way
+                    if-m-eq0 : { is : args.m ≡ 0; }
+                  | inr way
+                    if-m-eq0 : { is : ¬ (args.m ≡ 0); }
+                    if-m-eq3 : { is : args.m ≡ 3; }
+                  }
+                | inr way
+                  if-m-eq0 : { is : ¬ (args.m ≡ 0); }
+                  if-m-eq3 : { is : ¬ (args.m ≡ 3); }
+                  if-m-eq2 : { is : args.m ≡ 2; }
+                }
+              | inr way
+                if-m-eq0 : { is : ¬ (args.m ≡ 0); }
+                if-m-eq3 : { is : ¬ (args.m ≡ 3); }
+                if-m-eq2 : { is : ¬ (args.m ≡ 2); }
+                if-m-eq7 : { is : args.m ≡ 7; }
+              }
+            | inr way
+              if-m-eq0 : { is : ¬ (args.m ≡ 0); }
+              if-m-eq3 : { is : ¬ (args.m ≡ 3); }
+              if-m-eq2 : { is : ¬ (args.m ≡ 2); }
+              if-m-eq7 : { is : ¬ (args.m ≡ 7); }
+              if-m-eq11 : { is : args.m ≡ 11; }
+            }
+          | inr way
+            if-m-eq0 : { is : ¬ (args.m ≡ 0); }
+            if-m-eq3 : { is : ¬ (args.m ≡ 3); }
+            if-m-eq2 : { is : ¬ (args.m ≡ 2); }
+            if-m-eq7 : { is : ¬ (args.m ≡ 7); }
+            if-m-eq11 : { is : ¬ (args.m ≡ 11); }
+            if-m-eq79 : { is : args.m ≡ 79; }
+          }
+        | inr way
+          if-m-eq0 : { is : ¬ (args.m ≡ 0); }
+          if-m-eq3 : { is : ¬ (args.m ≡ 3); }
+          if-m-eq2 : { is : ¬ (args.m ≡ 2); }
+          if-m-eq7 : { is : ¬ (args.m ≡ 7); }
+          if-m-eq11 : { is : ¬ (args.m ≡ 11); }
+          if-m-eq79 : { is : ¬ (args.m ≡ 79); }
+          if-m-eq71 : { is : args.m ≡ 71; }
+        }
+        value-is : after-if-m-eq0.value ≡ true
+      | inr way
+        if-m-eq0 : { is : ¬ (args.m ≡ 0); }
+        if-m-eq3 : { is : ¬ (args.m ≡ 3); }
+        if-m-eq2 : { is : ¬ (args.m ≡ 2); }
+        if-m-eq7 : { is : ¬ (args.m ≡ 7); }
+        if-m-eq11 : { is : ¬ (args.m ≡ 11); }
+        if-m-eq79 : { is : ¬ (args.m ≡ 79); }
+        if-m-eq71 : { is : ¬ (args.m ≡ 71); }
+        value-is : after-if-m-eq0.value ≡ false
+      }
+    goal returns, line 68 : ⟦result ≡ cart.mapper_ok m⟧ where m = args.m, result = after-if-m-eq0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.cartridge-mapper_ok-ensures-as-written {𝓁} record {} known.this-call known.args.m known.after-if-m-eq0.value`
+      -- at `Rattle.hardware.specs.Cartridge.mapper_ok known.args.m` = `std.Bool.true`, `known.after-if-m-eq0.value` = `std.Bool.false`, `known.args.m` = `1`, `Prim.Native.Nat.compare known.args.m 0` = `Prim.Native.Nat.gt`, `native.Bool.eqb known.args.m 0` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.m 3` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.m 3` = `std.Bool.false`,
+      -- `std.Bool.◌||◌ (native.Bool.eqb known.args.m 0) (native.Bool.eqb known.args.m 3)`
+      -- = `std.Bool.false`, `Prim.Native.Nat.compare known.args.m 2` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.m 2` = `std.Bool.false`, `std.Bool.◌||◌ (std.Bool.◌||◌ (native.Bool.eqb known.args.m 0) (native.Bool.eqb known.args.m 3)) (native.Bool.eqb known.args.m 2)`
+      -- = `std.Bool.false`, `Prim.Native.Nat.compare known.args.m 7` = `Prim.Native.Nat.lt`, and 13 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-mapper_ok-returns-goal
+      pub cartridge-mapper_ok-returns {𝓁} : cartridge-mapper_ok-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-mapper_ok-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 33.802s, Critical Path: 26.42s
+INFO: 12 processes: 65 action cache hit, 3 internal, 9 linux-sandbox.
+ERROR: Build did NOT complete successfully

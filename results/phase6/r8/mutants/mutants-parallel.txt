@@ -1,0 +1,3 @@
+worker 0: mutants-cartridge-r8 done (21 refused) at 06:33:23
+worker 0: mutants-ppu-r8 done (2 refused) at 06:33:59
+all lists: 23 refused, 0 accepted, 437 s with 1 workers
