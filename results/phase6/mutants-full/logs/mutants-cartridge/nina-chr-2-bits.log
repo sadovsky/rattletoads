@@ -1,0 +1,51 @@
+INFO: Invocation ID: 6033a9da-868a-4eef-8c48-d4218d86e8fc
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-cart_low_write` has goals that its tactic doesn't prove
+   --> core/src/cartridge.rt:391:1
+    |
+391 | pub fn cart_low_write(image: &mut Cartridge, a: u16, v: u8)
+    | ^
+      this-call : ThisCall
+      args : { image : MutValue cartridge-Cartridge-Value; a : ℕ; v : ℕ; }
+      ranges : { a : args.a < (2 ^ 16); v : args.v < (2 ^ 8); }
+      fields_of-image : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; regs : List ℕ; select : ℕ; latch : ℕ; counter : ℕ; reload : Bool; irq_enabled : Bool; irq_flag : Bool; is : args.image.old ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag; }
+      ranges-fields_of-image : { image-prg_units : fields_of-image.prg_units < (2 ^ 8); image-mapper : fields_of-image.mapper < (2 ^ 8); image-chr_units : fields_of-image.chr_units < (2 ^ 8); image-chr_bank : fields_of-image.chr_bank < (2 ^ 8); image-prg_bank : fields_of-image.prg_bank < (2 ^ 8); image-page : fields_of-image.page < (2 ^ 8); image-shift : fields_of-image.shift < (2 ^ 8); image-count : fields_of-image.count < (2 ^ 8); image-control : fields_of-image.control < (2 ^ 8); image-chr_bank2 : fields_of-image.chr_bank2 < (2 ^ 8); image-regs-length : length fields_of-image.regs ≡ 8; image-regs-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-image.regs; image-select : fields_of-image.select < (2 ^ 8); image-latch : fields_of-image.latch < (2 ^ 8); image-counter : fields_of-image.counter < (2 ^ 8); }
+      invariant_of-image : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag
+      after-if-mapper-eq79 : { image-chr_bank : ℕ; image-prg_bank : ℕ; branch :
+      | inl way
+        if-mapper-eq79 : { is : fields_of-image.mapper ≡ 79; }
+        if-a-eq1 : { is : (args.a / 256) % 2 ≡ 1; }
+        wrap-prg_bank : { result : ℕ; ensures : { value : ⟦result ≡ cart.wrap x n⟧ where x = (args.v / 8) % 2, n = fields_of-image.prg_units / 2, result = wrap-prg_bank.result; }; range : wrap-prg_bank.result < (2 ^ 8); }
+        wrap-chr_bank : { result : ℕ; ensures : { value : ⟦result ≡ cart.wrap x n⟧ where x = args.v % 4, n = fields_of-image.chr_units, result = wrap-chr_bank.result; }; range : wrap-chr_bank.result < (2 ^ 8); }
+        image-chr_bank-is : after-if-mapper-eq79.image-chr_bank ≡ wrap-chr_bank.result
+        image-prg_bank-is : after-if-mapper-eq79.image-prg_bank ≡ wrap-prg_bank.result
+      | inr way
+        not-then-mapper-eq79 : { branch :
+        | inl way
+          if-mapper-eq79 : { is : ¬ (fields_of-image.mapper ≡ 79); }
+        | inr way
+          if-mapper-eq79 : { is : fields_of-image.mapper ≡ 79; }
+          if-a-eq1 : { is : ¬ ((args.a / 256) % 2 ≡ 1); }
+        }
+        image-chr_bank-is : after-if-mapper-eq79.image-chr_bank ≡ fields_of-image.chr_bank
+        image-prg_bank-is : after-if-mapper-eq79.image-prg_bank ≡ fields_of-image.prg_bank
+      }
+      ranges-after-if-mapper-eq79 : { image-chr_bank; image-prg_bank; }
+      end-image : args.image.new ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units after-if-mapper-eq79.image-chr_bank after-if-mapper-eq79.image-prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag
+    goal returns, line 397 : ⟦image.new ≡ cart.cart_low_write image.old a v⟧ where image = args.image, a = args.a, v = args.v
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-cart_low_write-returns-goal
+      pub cartridge-cart_low_write-returns {𝓁} : cartridge-cart_low_write-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-cart_low_write-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 27.116s, Critical Path: 26.86s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

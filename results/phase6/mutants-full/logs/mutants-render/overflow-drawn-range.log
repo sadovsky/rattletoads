@@ -1,0 +1,57 @@
+INFO: Invocation ID: 81985e46-60af-4046-99d9-f8935e8f9595
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-evaluated` has goals that its tactic doesn't prove
+   --> core/src/render.rt:223:1
+    |
+223 | fn evaluated(ppu: &Ppu, i: u16, s: u16) -> bool
+    | ^
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; i : ℕ; s : ℕ; }
+      requires : ⟦i < 64⟧ where i = args.i
+      ranges : { i : args.i < (2 ^ 16); s : args.s < (2 ^ 16); }
+      oam_byte-y : { result : ℕ; ensures : { value : ⟦result ≡ render.oam_byte ppu.now i k × result < 256⟧ where ppu = args.ppu, i = args.i, k = 0, result = oam_byte-y.result; }; range : oam_byte-y.result < (2 ^ 16); }
+      if-not-s-y : { is : (oam_byte-y.result + 1) ≤ args.s; }
+      height : { result : ℕ; ensures : { value : ⟦result ≡ render.height ppu.now⟧ where ppu = args.ppu, result = height.result; }; range : height.result < (2 ^ 16); }
+      -- no longer known: if-not-s-y, height
+      after-if-not-s-y : { value : Bool; branch :
+      | inl way
+        if-not-s-y : { is : (oam_byte-y.result + 1) ≤ args.s; }
+        height : { result : ℕ; ensures : { value : ⟦result ≡ render.height ppu.now⟧ where ppu = args.ppu, result = height.result; }; range : height.result < (2 ^ 16); }
+        if-s-y : { is : args.s < ((oam_byte-y.result + 1) + height.result); }
+        value-is : after-if-not-s-y.value ≡ true
+      | inr way
+        not-then-not-s-y : { branch :
+        | inl way
+          if-not-s-y : { is : args.s < (oam_byte-y.result + 1); }
+        | inr way
+          if-not-s-y : { is : (oam_byte-y.result + 1) ≤ args.s; }
+          height : { result : ℕ; ensures : { value : ⟦result ≡ render.height ppu.now⟧ where ppu = args.ppu, result = height.result; }; range : height.result < (2 ^ 16); }
+          if-s-y : { is : ((oam_byte-y.result + 1) + height.result) ≤ args.s; }
+        }
+        value-is : after-if-not-s-y.value ≡ false
+      }
+    goal returns, line 228 : ⟦result ≡ render.evaluated ppu.now i s⟧ where ppu = args.ppu, i = args.i, s = args.s, result = after-if-not-s-y.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.render-evaluated-ensures-as-written {𝓁} record {} known.this-call known.args.ppu known.args.i known.args.s known.after-if-not-s-y.value`
+      -- at `Rattle.hardware.specs.Render.evaluated known.args.ppu.now known.args.i known.args.s` = `std.Bool.false`, `known.after-if-not-s-y.value` = `std.Bool.true`, `known.args.ppu.now.oam`
+      -- = `std.List.[]`, `known.args.s` = `8`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.s) (Rattle.hardware.specs.Render.oam_byte known.args.ppu.now known.args.i 0)` = `Prim.Native.Nat.gt`
+      -- `native.Bool.ltb known.args.s (Rattle.hardware.specs.Render.oam_byte known.args.ppu.now known.args.i 0)` = `std.Bool.false`
+      -- `std.Bool.not (native.Bool.ltb known.args.s (Rattle.hardware.specs.Render.oam_byte known.args.ppu.now known.args.i 0))` = `std.Bool.true`
+      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌/◌ known.args.ppu.now.ctrl 32) 2) 1` = `std.Bool.false`, `Rattle.hardware.specs.Render.height known.args.ppu.now` = `8`
+      -- `known.args.i` = `0`, `Rattle.hardware.specs.Render.oam_byte known.args.ppu.now known.args.i 0` = `0`, `known.args.ppu.now.ctrl` = `0`, and 7 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-evaluated-returns-goal
+      pub render-evaluated-returns {𝓁} : render-evaluated-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-evaluated-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 24.515s, Critical Path: 24.26s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

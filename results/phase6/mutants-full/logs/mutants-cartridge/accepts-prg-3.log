@@ -1,0 +1,135 @@
+INFO: Invocation ID: d3da0883-d4c0-488a-b9dd-2ad51ef7899f
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-prg_size_ok` has goals that its tactic doesn't prove
+  --> core/src/cartridge.rt:87:1
+   |
+87 | fn prg_size_ok(m: u8, units: u8) -> bool
+   | ^
+      this-call : ThisCall
+      args : { m : ℕ; units : ℕ; }
+      ranges : { m : args.m < (2 ^ 8); units : args.units < (2 ^ 8); }
+      after-if-m-eq0 : { value : Bool; branch :
+      | inl way
+        after-if-m-eq0-2 : { branch :
+        | inl way
+          if-m-eq0 : { is : args.m ≡ 0; }
+        | inr way
+          if-m-eq0 : { is : ¬ (args.m ≡ 0); }
+          if-m-eq3 : { is : args.m ≡ 3; }
+        }
+        pow2_upto : { result : Bool; ensures : { value : ⟦result ≡ cart.pow2_upto top units⟧ where top = 2, units = args.units, result = pow2_upto.result; }; }
+        after-if-pow2_upto : { value : Bool; branch :
+        | inl way
+          after-if-pow2_upto-then-m-eq3 : { branch :
+          | inl way
+            if-pow2_upto : { is : pow2_upto.result ≡ true; }
+          | inr way
+            if-pow2_upto : { is : pow2_upto.result ≡ false; }
+            if-units-eq3 : { is : args.units ≡ 3; }
+          }
+          value-is : after-if-pow2_upto.value ≡ true
+        | inr way
+          if-pow2_upto : { is : pow2_upto.result ≡ false; }
+          if-units-eq3 : { is : ¬ (args.units ≡ 3); }
+          value-is : after-if-pow2_upto.value ≡ false
+        }
+        value-is : after-if-m-eq0.value ≡ after-if-pow2_upto.value
+      | inr way
+        if-m-eq0 : { is : ¬ (args.m ≡ 0); }
+        if-m-eq3 : { is : ¬ (args.m ≡ 3); }
+        after-if-units-ne1 : { value : Bool; branch :
+        | inl way
+          if-units-ne1 : { is : ¬ (args.units ≡ 1); }
+          if-m-eq11 : { value : ℕ; branch :
+          | inl way
+            if-m-eq11 : { is : args.m ≡ 11; }
+            value-is : if-m-eq11.value ≡ 8
+          | inr way
+            if-m-eq11 : { is : ¬ (args.m ≡ 11); }
+            if-m-eq79 : { value : ℕ; branch :
+            | inl way
+              if-m-eq79 : { is : args.m ≡ 79; }
+              value-is : if-m-eq79.value ≡ 4
+            | inr way
+              if-m-eq79 : { is : ¬ (args.m ≡ 79); }
+              if-m-eq4 : { value : ℕ; branch :
+              | inl way
+                if-m-eq4 : { is : args.m ≡ 4; }
+                value-is : if-m-eq4.value ≡ 32
+              | inr way
+                if-m-eq4 : { is : ¬ (args.m ≡ 4); }
+                value-is : if-m-eq4.value ≡ 16
+              }
+              ranges-if-m-eq4 : { value : if-m-eq4.value < (2 ^ 8); }
+              value-is : if-m-eq79.value ≡ if-m-eq4.value
+            }
+            ranges-if-m-eq79 : { value : if-m-eq79.value < (2 ^ 8); }
+            value-is : if-m-eq11.value ≡ if-m-eq79.value
+          }
+          ranges-if-m-eq11 : { value : if-m-eq11.value < (2 ^ 8); }
+          pow2_upto-then-units-ne1 : { result : Bool; ensures : { value : ⟦result ≡ cart.pow2_upto top units⟧ where top = if-m-eq11.value, units = args.units, result = pow2_upto-then-units-ne1.result; }; }
+          if-pow2_upto-then-units-ne1 : { is : pow2_upto-then-units-ne1.result ≡ true; }
+          value-is : after-if-units-ne1.value ≡ true
+        | inr way
+          not-then-units-ne1 : { branch :
+          | inl way
+            if-units-ne1 : { is : args.units ≡ 1; }
+          | inr way
+            if-units-ne1 : { is : ¬ (args.units ≡ 1); }
+            if-m-eq11 : { value : ℕ; branch :
+            | inl way
+              if-m-eq11 : { is : args.m ≡ 11; }
+              value-is : if-m-eq11.value ≡ 8
+            | inr way
+              if-m-eq11 : { is : ¬ (args.m ≡ 11); }
+              if-m-eq79 : { value : ℕ; branch :
+              | inl way
+                if-m-eq79 : { is : args.m ≡ 79; }
+                value-is : if-m-eq79.value ≡ 4
+              | inr way
+                if-m-eq79 : { is : ¬ (args.m ≡ 79); }
+                if-m-eq4 : { value : ℕ; branch :
+                | inl way
+                  if-m-eq4 : { is : args.m ≡ 4; }
+                  value-is : if-m-eq4.value ≡ 32
+                | inr way
+                  if-m-eq4 : { is : ¬ (args.m ≡ 4); }
+                  value-is : if-m-eq4.value ≡ 16
+                }
+                ranges-if-m-eq4 : { value : if-m-eq4.value < (2 ^ 8); }
+                value-is : if-m-eq79.value ≡ if-m-eq4.value
+              }
+              ranges-if-m-eq79 : { value : if-m-eq79.value < (2 ^ 8); }
+              value-is : if-m-eq11.value ≡ if-m-eq79.value
+            }
+            ranges-if-m-eq11 : { value : if-m-eq11.value < (2 ^ 8); }
+            pow2_upto-then-units-ne1 : { result : Bool; ensures : { value : ⟦result ≡ cart.pow2_upto top units⟧ where top = if-m-eq11.value, units = args.units, result = pow2_upto-then-units-ne1.result; }; }
+            if-pow2_upto-then-units-ne1 : { is : pow2_upto-then-units-ne1.result ≡ false; }
+          }
+          value-is : after-if-units-ne1.value ≡ false
+        }
+        value-is : after-if-m-eq0.value ≡ after-if-units-ne1.value
+      }
+    goal returns, line 95 : ⟦result ≡ cart.prg_size_ok m units⟧ where m = args.m, units = args.units, result = after-if-m-eq0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.cartridge-prg_size_ok-ensures-value {𝓁} record {} known.this-call known.args.m known.args.units known.after-if-m-eq0.value`
+      -- at `Rattle.hardware.specs.Cartridge.prg_size_ok known.args.m known.args.units` = `std.Bool.false`, `known.after-if-m-eq0.value` = `std.Bool.true`, `Prim.Native.Nat.compare known.args.m 0`
+      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.m 0` = `std.Bool.true`, `Prim.Native.Nat.compare known.args.m 3` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.m 3` = `std.Bool.false`, `std.Bool.◌||◌ (native.Bool.eqb known.args.m 0) (native.Bool.eqb known.args.m 3)`
+      -- = `std.Bool.true`, `known.args.units` = `3`, `Prim.Native.Nat.compare known.args.units 1` = `Prim.Native.Nat.gt`, `native.Bool.eqb known.args.units 1` = `std.Bool.false`, `std.Bool.◌&&◌ (native.Bool.eqb known.args.units 1) (native.Bool.leb 1 2)`
+      -- = `std.Bool.false`, `Prim.Native.Nat.compare known.args.units 2` = `Prim.Native.Nat.gt`, and 54 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-prg_size_ok-returns-goal
+      pub cartridge-prg_size_ok-returns {𝓁} : cartridge-prg_size_ok-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-prg_size_ok-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 25.717s, Critical Path: 25.39s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

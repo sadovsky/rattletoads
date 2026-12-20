@@ -7,7 +7,7 @@ clear-at-260|/fn status_after/,/^}/ s/} else if ppu.scanline == 261 \&\& ppu.dot
 clear-keeps-sprite0|/fn status_after/,/^}/ s/ppu.status % 32/ppu.status % 64/
 nmi-no-lag|/fn dot_core/,/^}/ s/ \&\& !(ppu.scanline == 241 \&\& ppu.dot < 3)//
 nmi-level-not-edge|/fn dot_core/,/^}/ s/(line \&\& !ppu.nmi_line)/line/
-skip-at-338|/fn dot_core/,/^}/ s/let skip = ppu.scanline == 261 \&\& ppu.dot == 339/let skip = ppu.scanline == 261 \&\& ppu.dot == 338/
+skip-ignores-odd|/fn dot_core/,/^}/ s/let skip = decides \&\& ppu.odd \&\& on;/let skip = decides \&\& on;/
 parity-stuck|/fn dot_core/,/^}/ s/{ !ppu.odd }/{ ppu.odd }/
 suppress-ignored|/fn status_after/,/^}/ s/if ppu.scanline == 241 \&\& ppu.dot == 1 \&\& !ppu.suppress {/if ppu.scanline == 241 \&\& ppu.dot == 1 {/
 frame-263-lines|/fn dot_core/,/^}/ s/% 262/% 263/
@@ -15,7 +15,7 @@ dma-512|/fn with_dma/,/^}/ s/let cost = 513 + (cpu.cycles + if nes.dma_alt { 0 }
 dma-no-parity|/fn with_dma/,/^}/ s/let cost = 513 + (cpu.cycles + if nes.dma_alt { 0 } else { 1 }) % 2;/let cost = 513;/
 dma-ignores-oam-addr|/fn dma_byte/,/^}/ s/((nes.ppu.oam_addr as u16 + i) % 256)/(i % 256)/
 dma-stays-pending|/fn with_dma/,/^}/ s/nes.dma_pending = false;//
-access-at-last-cycle-end|/pub fn tick/,/^}/ s/let k = if base > 0 { base - 1 } else { 0 };/let k = base;/
+access-at-last-cycle-end|/fn access_cycles/,/^}/ s/let mut k = if base > 0 { base - 1 } else { 0 };/let mut k = base;/
 nmi-sampled-late|/pub fn tick/,/^}/ s/with_nmi(pending, cpu, memory);/let late = pending_of(memory); with_nmi(late, cpu, memory);/
 nmi-not-cleared|/fn with_nmi/,/^}/ s/Memory::Nes(nes) => nes.ppu.nmi_pending = false,/Memory::Nes(_) => {}/
 two-dots-per-cycle|/pub fn tick/,/^}/ s/advance(memory, 3 \* rest);/advance(memory, 2 * rest);/

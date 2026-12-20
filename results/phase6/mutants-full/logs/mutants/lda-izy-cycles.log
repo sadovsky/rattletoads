@@ -1,0 +1,31 @@
+INFO: Invocation ID: bd135f1e-e081-4786-9d47-9c86b5a89393
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `lda_izy` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:417:1
+    |
+417 | pub fn lda_izy(cpu: &mut Cpu, memory: &Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      indirect_y-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = args.memory, result = indirect_y-address.result; range-field-0 : indirect_y-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = args.memory, address = indirect_y-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      plus_cross : { result : ℕ; ensures : { value : ⟦result ≡ base + cond crossed 1 0⟧ where base = 6, crossed = indirect_y-address.result.1, result = plus_cross.result; }; range : plus_cross.result < (2 ^ 64); }
+      load_a : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish (hw.with_zn (record cpu.old { a = value }) value) size taken⟧ where cpu = args.cpu, value = read-value.result, size = 2, taken = plus_cross.result; }; }
+    goal returns, line 423 : ⟦cpu.new ≡ load.lda modes.indirect_y cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use lda_izy-returns-goal
+      pub lda_izy-returns {𝓁} : lda_izy-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      lda_izy-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 47.217s, Critical Path: 45.85s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

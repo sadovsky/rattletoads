@@ -1,0 +1,40 @@
+INFO: Invocation ID: 1d5a1799-0496-43a7-a092-6c2365dfe3a4
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-advance` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:261:1
+    |
+261 | pub fn advance(memory: &mut Memory, n: u64)
+    | ^
+      this-call : ThisCall
+      args : { memory : MutValue Memory-Value; n : ℕ; }
+      ranges : { n : args.n < (2 ^ 64); }
+      match-memory : { memory : Memory-Value; branch :
+      | inl way
+        in-Flat : { field-0 : List ℕ; is : args.memory.old ≡ Memory-make-Flat in-Flat.field-0; }
+        memory-is : match-memory.memory ≡ args.memory.old
+      | inr way
+        in-Nes : { field-0 : bus-Bus-Value; is : args.memory.old ≡ Memory-make-Nes in-Nes.field-0; }
+        borrow-nes : { new : bus-Bus-Value; }
+        borrow-dots_clocked : { new : bus-Bus-Value; }
+        dots_clocked : { result : ⊤; ensures : { value : ⟦nes.new ≡ record nes.old { ppu = timing.dots n nes.old.ppu nes.old.cart; cart = timing.clocked n nes.old.ppu nes.old.cart }⟧ where nes = { old = in-Nes.field-0; new = borrow-dots_clocked.new; }, n = args.n; }; }
+        dmc_run : { result : ⊤; ensures : { value : ⟦nes.new ≡ timing.dmc_run m nes.old⟧ where nes = { old = borrow-dots_clocked.new; new = borrow-nes.new; }, m = args.n / 3; }; }
+        memory-is : match-memory.memory ≡ Memory-make-Nes borrow-nes.new
+      }
+      end-memory : args.memory.new ≡ match-memory.memory
+    goal returns, line 271 : ⟦memory.new ≡ timing.advance n memory.old⟧ where memory = args.memory, n = args.n
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-advance-returns-goal
+      pub timing-advance-returns {𝓁} : timing-advance-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-advance-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 24.118s, Critical Path: 23.85s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

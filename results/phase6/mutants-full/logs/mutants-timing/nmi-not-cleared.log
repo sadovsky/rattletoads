@@ -1,0 +1,53 @@
+INFO: Invocation ID: 1152a3a0-c939-4931-8273-ec261f8e2046
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-with_nmi` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:370:1
+    |
+370 | fn with_nmi(pending: bool, cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { pending : Bool; cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63 - 1024⟧ where cpu = args.cpu
+      if-pending : { is : args.pending ≡ true; }
+      match-memory : { branch :
+      | inl way
+        in-Flat : { field-0 : List ℕ; is : args.memory.old ≡ Memory-make-Flat in-Flat.field-0; }
+      | inr way
+        in-Nes : { field-0 : bus-Bus-Value; is : args.memory.old ≡ Memory-make-Nes in-Nes.field-0; }
+      }
+      borrow-nmi : { new : Memory-Value; }
+      -- no longer known: if-pending, match-memory, borrow-nmi
+      if-pending : { branch :
+      | inl way
+        if-pending : { is : args.pending ≡ true; }
+        match-memory : { branch :
+        | inl way
+          in-Flat : { field-0 : List ℕ; is : args.memory.old ≡ Memory-make-Flat in-Flat.field-0; }
+        | inr way
+          in-Nes : { field-0 : bus-Bus-Value; is : args.memory.old ≡ Memory-make-Nes in-Nes.field-0; }
+        }
+        borrow-nmi : { new : Memory-Value; }
+        nmi : { result : ⊤; ensures : ⟦state : cpu.new ≡ (stack.nmi cpu.old memory.old).cpu; written : memory.new ≡ (stack.nmi cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = { old = args.memory.old; new = borrow-nmi.new; }; }
+        advance : { result : ⊤; ensures : { value : ⟦memory.new ≡ timing.advance n memory.old⟧ where memory = { old = borrow-nmi.new; new = args.memory.new; }, n = 21; }; }
+      | inr way
+        if-pending : { is : args.pending ≡ false; }
+        end-cpu : args.cpu.new ≡ args.cpu.old
+        end-memory : args.memory.new ≡ args.memory.old
+      }
+    goal returns, line 382 : ⟦hw.machine cpu.new memory.new ≡ timing.with_nmi pending (hw.machine cpu.old memory.old)⟧ where pending = args.pending, cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-with_nmi-returns-goal
+      pub timing-with_nmi-returns {𝓁} : timing-with_nmi-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-with_nmi-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 32.098s, Critical Path: 31.84s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

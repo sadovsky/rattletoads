@@ -1,0 +1,105 @@
+INFO: Invocation ID: 4c4d4a8f-5ca4-4b20-a8c5-cf0098be454e
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-apu_run` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:228:1
+    |
+228 | pub fn apu_run(nes: &mut Bus, m: u64)
+    | ^
+      this-call : ThisCall
+      args : { nes : MutValue bus-Bus-Value; m : ℕ; }
+      requires : ⟦m < 2 ^ 63⟧ where m = args.m
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { m : args.m < (2 ^ 64); }
+      fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; dma_alt : Bool; dmc : dmc-Dmc-Value; is : args.nes.old ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log fields_of-nes.frame_count fields_of-nes.frame_delay fields_of-nes.frame_irq fields_of-nes.apu_odd fields_of-nes.dma_alt fields_of-nes.dmc; }
+      ranges-fields_of-nes : { nes-ram-length : length fields_of-nes.ram ≡ 2048; nes-ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.ram; nes-prg_ram-length : length fields_of-nes.prg_ram ≡ 8192; nes-prg_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.prg_ram; nes-apu-length : length fields_of-nes.apu ≡ 24; nes-apu-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.apu; nes-pad1 : fields_of-nes.pad1 < (2 ^ 8); nes-pad2 : fields_of-nes.pad2 < (2 ^ 8); nes-shift1 : fields_of-nes.shift1 < (2 ^ 8); nes-shift2 : fields_of-nes.shift2 < (2 ^ 8); nes-dma_page : fields_of-nes.dma_page < (2 ^ 8); nes-log-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 64)) (λ item. NoFact) fields_of-nes.log; nes-frame_count : fields_of-nes.frame_count < (2 ^ 16); nes-frame_delay : fields_of-nes.frame_delay < (2 ^ 8); }
+      element-nes-apu : { value : ℕ; is : get_elem? fields_of-nes.apu 23 ≡ Some element-nes-apu.value; }
+      ranges-nes-apu : { value : element-nes-apu.value < (2 ^ 8); }
+      mode5 : { result : Bool; is : mode5.result ≡ eqb ((element-nes-apu.value / 128) % 2) 1; }
+      if-mode5 : { period : ℕ; branch :
+      | inl way
+        if-mode5 : { is : mode5.result ≡ true; }
+        period-is : if-mode5.period ≡ 37282
+      | inr way
+        if-mode5 : { is : mode5.result ≡ false; }
+        period-is : if-mode5.period ≡ 29830
+      }
+      ranges-if-mode5 : { period : if-mode5.period < (2 ^ 64); }
+      c : { result : ℕ; is : c.result ≡ fields_of-nes.frame_count; range : c.result < (2 ^ 64); }
+      d : { result : ℕ; is : d.result ≡ fields_of-nes.frame_delay; range : d.result < (2 ^ 64); }
+      end : { result : ℕ; is : end.result ≡ c.result + args.m; range : end.result < (2 ^ 64); }
+      if-c-d : { is : c.result < (d.result + 29831); }
+      if-c-d-then-c-d : { is : c.result < (d.result + 29829); }
+      -- no longer known: if-c-d-then-c-d
+      if-c-d-then-c-d : { is : (d.result + 29829) ≤ c.result; }
+      -- no longer known: if-c-d, if-c-d-then-c-d
+      if-c-d : { is : (d.result + 29831) ≤ c.result; }
+      -- no longer known: if-c-d
+      if-c-d : { next : ℕ; branch :
+      | inl way
+        if-c-d : { is : c.result < (d.result + 29831); }
+        if-c-d-then-c-d : { next : ℕ; branch :
+        | inl way
+          if-c-d-then-c-d : { is : c.result < (d.result + 29829); }
+          next : { result : ℕ; is : next.result ≡ d.result + 29829; range : next.result < (2 ^ 64); }
+          next-is : if-c-d-then-c-d.next ≡ next.result
+        | inr way
+          if-c-d-then-c-d : { is : (d.result + 29829) ≤ c.result; }
+          next : { result : ℕ; is : next.result ≡ c.result + 1; range : next.result < (2 ^ 64); }
+          next-is : if-c-d-then-c-d.next ≡ next.result
+        }
+        ranges-if-c-d-then-c-d : { next : if-c-d-then-c-d.next < (2 ^ 64); }
+        next-is : if-c-d.next ≡ if-c-d-then-c-d.next
+      | inr way
+        if-c-d : { is : (d.result + 29831) ≤ c.result; }
+        next : { result : ℕ; is : next.result ≡ (d.result + 29829) + 29830; range : next.result < (2 ^ 64); }
+        next-is : if-c-d.next ≡ next.result
+      }
+      ranges-if-c-d : { next : if-c-d.next < (2 ^ 64); }
+      after-if-apu-eq0 : { nes-frame_irq : Bool; branch :
+      | inl way
+        if-apu-eq0 : { is : (element-nes-apu.value / 64) % 4 ≡ 0; }
+        if-next-end : { is : if-c-d.next ≤ end.result; }
+        nes-frame_irq-is : after-if-apu-eq0.nes-frame_irq ≡ true
+      | inr way
+        not-then-apu-eq0 : { branch :
+        | inl way
+          if-apu-eq0 : { is : ¬ ((element-nes-apu.value / 64) % 4 ≡ 0); }
+        | inr way
+          if-apu-eq0 : { is : (element-nes-apu.value / 64) % 4 ≡ 0; }
+          if-next-end : { is : end.result < if-c-d.next; }
+        }
+        nes-frame_irq-is : after-if-apu-eq0.nes-frame_irq ≡ fields_of-nes.frame_irq
+      }
+      if-d-end : { is : ((d.result + 2) + if-mode5.period) ≤ end.result; }
+      -- no longer known: if-d-end
+      if-d-end : { is : end.result < ((d.result + 2) + if-mode5.period); }
+      -- no longer known: if-d-end
+      if-d-end : { nes-frame_count : ℕ; branch :
+      | inl way
+        if-d-end : { is : ((d.result + 2) + if-mode5.period) ≤ end.result; }
+        nes-frame_count-is : if-d-end.nes-frame_count ≡ ((((end.result - d.result) - 2) % if-mode5.period) + d.result) + 2
+      | inr way
+        if-d-end : { is : end.result < ((d.result + 2) + if-mode5.period); }
+        nes-frame_count-is : if-d-end.nes-frame_count ≡ end.result
+      }
+      ranges-if-d-end : { nes-frame_count : if-d-end.nes-frame_count < (2 ^ 16); }
+      end-nes : args.nes.new ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log if-d-end.nes-frame_count fields_of-nes.frame_delay after-if-apu-eq0.nes-frame_irq fields_of-nes.apu_odd fields_of-nes.dma_alt fields_of-nes.dmc
+    goal returns, line 245 : ⟦nes.new ≡ timing.apu_run m nes.old⟧ where nes = args.nes, m = args.m
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-apu_run-returns-goal
+      pub timing-apu_run-returns {𝓁} : timing-apu_run-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-apu_run-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 24.111s, Critical Path: 23.85s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

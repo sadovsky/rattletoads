@@ -1,0 +1,49 @@
+INFO: Invocation ID: dc32eeb1-ad66-4a1b-b48b-8c923764a066
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-wrap` has goals that its tactic doesn't prove
+   --> core/src/cartridge.rt:353:1
+    |
+353 | fn wrap(x: u8, n: u8) -> u8
+    | ^
+      this-call : ThisCall
+      args : { x : ℕ; n : ℕ; }
+      ranges : { x : args.x < (2 ^ 8); n : args.n < (2 ^ 8); }
+      if-n-eq0 : { is : ¬ (args.n ≡ 0); }
+    goal overflow_add-result, line 356 : (args.n + 1) < (2 ^ 8)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.args.n 1) (Prim.Native.Nat.◌^◌ 2 8)`, at `known.args.n` = `255`, `known.args.x`
+      -- = `0`
+      -- no longer known: if-n-eq0
+      if-n-eq0 : { value : ℕ; branch :
+      | inl way
+        if-n-eq0 : { is : args.n ≡ 0; }
+        value-is : if-n-eq0.value ≡ 0
+      | inr way
+        if-n-eq0 : { is : ¬ (args.n ≡ 0); }
+        value-is : if-n-eq0.value ≡ args.x % (args.n + 1)
+      }
+      ranges-if-n-eq0 : { value : if-n-eq0.value < (2 ^ 8); }
+    goal returns, line 356 : ⟦result ≡ cart.wrap x n⟧ where x = args.x, n = args.n, result = if-n-eq0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.cartridge-wrap-ensures-as-written {𝓁} record {} known.this-call known.args.x known.args.n known.if-n-eq0.value`
+      -- at `Rattle.hardware.specs.Cartridge.wrap known.args.x known.args.n` = `0`, `known.if-n-eq0.value` = `1`, `known.args.n` = `1`, `native.Bool.eqb known.args.n 0` = `std.Bool.false`, `known.args.x`
+      -- = `1`, `Prim.Native.Nat.◌%◌ known.args.x known.args.n` = `0`, `Prim.Native.Nat.◌*◌ known.args.n (Prim.Native.Nat.◌/◌ known.args.x known.args.n)` = `1`
+      -- `Prim.Native.Nat.◌%◌ known.args.x (Prim.Native.Nat.◌+◌ known.args.n 1)` = `1`, `Prim.Native.Nat.◌/◌ known.args.x (Prim.Native.Nat.◌+◌ known.args.n 1)` = `0`
+      -- `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ known.args.n 1) (Prim.Native.Nat.◌/◌ known.args.x (Prim.Native.Nat.◌+◌ known.args.n 1))` = `0`
+      -- `Prim.Native.Nat.◌*◌ known.args.n (Prim.Native.Nat.◌/◌ known.args.x (Prim.Native.Nat.◌+◌ known.args.n 1))` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-wrap-overflow_add-result-goal
+      pub cartridge-wrap-overflow_add-result {𝓁} : cartridge-wrap-overflow_add-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-wrap-overflow_add-result known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 27.177s, Critical Path: 26.91s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

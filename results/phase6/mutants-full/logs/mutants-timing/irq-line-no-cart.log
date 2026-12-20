@@ -1,0 +1,53 @@
+INFO: Invocation ID: 8f0772e7-685e-47f3-a3a8-7e4e5687dd45
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-irq_line` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:276:1
+    |
+276 | fn irq_line(memory: &Memory) -> bool
+    | ^
+      this-call : ThisCall
+      args : { memory : RefValue Memory-Value; }
+      match-memory : { value : Bool; branch :
+      | inl way
+        in-Flat : { field-0 : List ℕ; is : args.memory.now ≡ Memory-make-Flat in-Flat.field-0; }
+        value-is : match-memory.value ≡ false
+      | inr way
+        in-Nes : { field-0 : bus-Bus-Value; is : args.memory.now ≡ Memory-make-Nes in-Nes.field-0; }
+        fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; dma_alt : Bool; dmc : dmc-Dmc-Value; is : in-Nes.field-0 ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log fields_of-nes.frame_count fields_of-nes.frame_delay fields_of-nes.frame_irq fields_of-nes.apu_odd fields_of-nes.dma_alt fields_of-nes.dmc; }
+        ranges-fields_of-nes : { nes-ram-length : length fields_of-nes.ram ≡ 2048; nes-ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.ram; nes-prg_ram-length : length fields_of-nes.prg_ram ≡ 8192; nes-prg_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.prg_ram; nes-apu-length : length fields_of-nes.apu ≡ 24; nes-apu-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.apu; nes-pad1 : fields_of-nes.pad1 < (2 ^ 8); nes-pad2 : fields_of-nes.pad2 < (2 ^ 8); nes-shift1 : fields_of-nes.shift1 < (2 ^ 8); nes-shift2 : fields_of-nes.shift2 < (2 ^ 8); nes-dma_page : fields_of-nes.dma_page < (2 ^ 8); nes-frame_count : fields_of-nes.frame_count < (2 ^ 16); nes-frame_delay : fields_of-nes.frame_delay < (2 ^ 8); }
+        fields_of-nes-dmc : { timer : ℕ; shift : ℕ; bits : ℕ; silent : Bool; level : ℕ; buffer : ℕ; full : Bool; addr : ℕ; left : ℕ; irq : Bool; load : Bool; is : fields_of-nes.dmc ≡ dmc-Dmc-make-Dmc fields_of-nes-dmc.timer fields_of-nes-dmc.shift fields_of-nes-dmc.bits fields_of-nes-dmc.silent fields_of-nes-dmc.level fields_of-nes-dmc.buffer fields_of-nes-dmc.full fields_of-nes-dmc.addr fields_of-nes-dmc.left fields_of-nes-dmc.irq fields_of-nes-dmc.load; }
+        ranges-fields_of-nes-dmc : { nes-dmc-timer : fields_of-nes-dmc.timer < (2 ^ 16); nes-dmc-shift : fields_of-nes-dmc.shift < (2 ^ 8); nes-dmc-bits : fields_of-nes-dmc.bits < (2 ^ 8); nes-dmc-level : fields_of-nes-dmc.level < (2 ^ 8); nes-dmc-buffer : fields_of-nes-dmc.buffer < (2 ^ 8); nes-dmc-addr : fields_of-nes-dmc.addr < (2 ^ 16); nes-dmc-left : fields_of-nes-dmc.left < (2 ^ 16); }
+        after-if-frame_irq : { value : Bool; branch :
+        | inl way
+          after-if-frame_irq-in-Nes : { branch :
+          | inl way
+            if-frame_irq : { is : fields_of-nes.frame_irq ≡ true; }
+          | inr way
+            if-frame_irq : { is : fields_of-nes.frame_irq ≡ false; }
+            if-irq : { is : fields_of-nes-dmc.irq ≡ true; }
+          }
+          value-is : after-if-frame_irq.value ≡ true
+        | inr way
+          if-frame_irq : { is : fields_of-nes.frame_irq ≡ false; }
+          if-irq : { is : fields_of-nes-dmc.irq ≡ false; }
+          value-is : after-if-frame_irq.value ≡ false
+        }
+        value-is : match-memory.value ≡ after-if-frame_irq.value
+      }
+    goal returns, line 282 : ⟦result ≡ timing.irq_line memory.now⟧ where memory = args.memory, result = match-memory.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-irq_line-returns-goal
+      pub timing-irq_line-returns {𝓁} : timing-irq_line-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-irq_line-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 24.281s, Critical Path: 24.04s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

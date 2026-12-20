@@ -1,0 +1,10 @@
+chr-at-prg: refused with open goals
+accepts-mapper-5: refused with open goals
+cnrom-bank-ignored: refused by a handwritten proof
+cnrom-bank-unit-4k: refused by a handwritten proof
+axrom-not-single: refused with open goals
+mmc1-rejected: refused with open goals
+skip-ignores-odd: refused with open goals
+access-at-last-cycle-end: refused with open goals
+chr-ram-write-ignored: refused with open goals
+chr-ram-not-read: refused with open goals

@@ -1,0 +1,80 @@
+INFO: Invocation ID: 5e7c5e33-9196-4030-b41a-7345e5353ed6
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `dmc-level_after` has goals that its tactic doesn't prove
+  --> core/src/dmc.rt:66:1
+   |
+66 | fn level_after(d: &Dmc) -> u8
+   | ^
+      this-call : ThisCall
+      args : { d : RefValue dmc-Dmc-Value; }
+      fields_of-d : { timer : ℕ; shift : ℕ; bits : ℕ; silent : Bool; level : ℕ; buffer : ℕ; full : Bool; addr : ℕ; left : ℕ; irq : Bool; load : Bool; is : args.d.now ≡ dmc-Dmc-make-Dmc fields_of-d.timer fields_of-d.shift fields_of-d.bits fields_of-d.silent fields_of-d.level fields_of-d.buffer fields_of-d.full fields_of-d.addr fields_of-d.left fields_of-d.irq fields_of-d.load; }
+      ranges-fields_of-d : { d-timer : fields_of-d.timer < (2 ^ 16); d-shift : fields_of-d.shift < (2 ^ 8); d-bits : fields_of-d.bits < (2 ^ 8); d-level : fields_of-d.level < (2 ^ 8); d-buffer : fields_of-d.buffer < (2 ^ 8); d-addr : fields_of-d.addr < (2 ^ 16); d-left : fields_of-d.left < (2 ^ 16); }
+      if-silent : { is : fields_of-d.silent ≡ false; }
+      if-shift-eq1 : { is : fields_of-d.shift % 2 ≡ 1; }
+      if-level-le125 : { is : fields_of-d.level ≤ 125; }
+      -- no longer known: if-shift-eq1, if-level-le125
+      if-shift-eq1 : { is : ¬ (fields_of-d.shift % 2 ≡ 1); }
+      if-level-ge1 : { is : 1 ≤ fields_of-d.level; }
+    goal overflow_sub-result, line 74 : 2 ≤ fields_of-d.level
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ 2 known.fields_of-d.level`, at `known.fields_of-d.level` = `1`, `known.fields_of-d.silent` = `std.Bool.false`, `known.fields_of-d.shift` = `0`, `Prim.Native.Nat.◌%◌ known.fields_of-d.shift 2` = `0`, `Prim.Native.Nat.◌/◌ known.fields_of-d.shift 2` = `0`, `known.fields_of-d.timer` = `0`,
+      -- `known.fields_of-d.bits` = `0`, `known.fields_of-d.buffer` = `0`, `known.fields_of-d.addr` = `0`, `known.fields_of-d.left` = `0`
+      -- no longer known: if-silent, if-shift-eq1, if-level-ge1
+      if-silent : { value : ℕ; branch :
+      | inl way
+        if-silent : { is : fields_of-d.silent ≡ true; }
+        value-is : if-silent.value ≡ fields_of-d.level
+      | inr way
+        if-silent : { is : fields_of-d.silent ≡ false; }
+        if-shift-eq1 : { value : ℕ; branch :
+        | inl way
+          if-shift-eq1 : { is : fields_of-d.shift % 2 ≡ 1; }
+          if-level-le125 : { value : ℕ; branch :
+          | inl way
+            if-level-le125 : { is : fields_of-d.level ≤ 125; }
+            value-is : if-level-le125.value ≡ fields_of-d.level + 2
+          | inr way
+            if-level-le125 : { is : 125 < fields_of-d.level; }
+            value-is : if-level-le125.value ≡ fields_of-d.level
+          }
+          ranges-if-level-le125 : { value : if-level-le125.value < (2 ^ 8); }
+          value-is : if-shift-eq1.value ≡ if-level-le125.value
+        | inr way
+          if-shift-eq1 : { is : ¬ (fields_of-d.shift % 2 ≡ 1); }
+          if-level-ge1 : { value : ℕ; branch :
+          | inl way
+            if-level-ge1 : { is : 1 ≤ fields_of-d.level; }
+            value-is : if-level-ge1.value ≡ fields_of-d.level - 2
+          | inr way
+            if-level-ge1 : { is : fields_of-d.level < 1; }
+            value-is : if-level-ge1.value ≡ fields_of-d.level
+          }
+          ranges-if-level-ge1 : { value : if-level-ge1.value < (2 ^ 8); }
+          value-is : if-shift-eq1.value ≡ if-level-ge1.value
+        }
+        ranges-if-shift-eq1 : { value : if-shift-eq1.value < (2 ^ 8); }
+        value-is : if-silent.value ≡ if-shift-eq1.value
+      }
+      ranges-if-silent : { value : if-silent.value < (2 ^ 8); }
+    goal returns, line 75 : ⟦result ≡ dmc.level_after d.now⟧ where d = args.d, result = if-silent.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.dmc-level_after-ensures-as-written {𝓁} record {} known.this-call known.args.d known.if-silent.value`
+      -- at `Rattle.hardware.specs.Dmc.level_after known.args.d.now` = `1`, `known.if-silent.value` = `0`, `known.args.d.now.silent` = `std.Bool.false`, `known.args.d.now.level` = `1`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.d.now.shift 2) 1`
+      -- = `std.Bool.false`, `Prim.Native.Nat.compare known.args.d.now.level 125` = `Prim.Native.Nat.lt`, `native.Bool.leb known.args.d.now.level 125` = `std.Bool.true`, `Prim.Native.Nat.compare 2 known.args.d.now.level` = `Prim.Native.Nat.gt`, `native.Bool.leb 2 known.args.d.now.level` = `std.Bool.false`, `known.args.d.now.shift` = `0`, `Prim.Native.Nat.◌%◌ known.args.d.now.shift 2` = `0`,
+      -- `Prim.Native.Nat.◌-◌ known.args.d.now.level 2` = `0`, and 15 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use dmc-level_after-overflow_sub-result-goal
+      pub dmc-level_after-overflow_sub-result {𝓁} : dmc-level_after-overflow_sub-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      dmc-level_after-overflow_sub-result known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 24.840s, Critical Path: 24.17s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

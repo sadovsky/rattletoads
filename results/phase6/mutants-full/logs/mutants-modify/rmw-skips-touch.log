@@ -1,0 +1,36 @@
+INFO: Invocation ID: 7257c90f-2ea9-4977-9551-a598947bed41
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `modify-inc_abs` has goals that its tactic doesn't prove
+   --> core/src/modify.rt:404:1
+    |
+404 | pub fn inc_abs(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      absolute-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.absolute cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = absolute-address.result; }; range : absolute-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = absolute-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = args.memory.old; new = borrow-write.new; }, address = absolute-address.result, value = read-value.result; }; }
+      wrapping_add-byte : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = read-value.result, other = 1, result = wrapping_add-byte.result; range : wrapping_add-byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute-address.result, value = wrapping_add-byte.result; }; }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = args.cpu.old; new = borrow-set_zn.new; }, value = wrapping_add-byte.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 3, taken = 6; }; }
+    goal returns-clause-written, line 416 : ⟦memory.new ≡ (modify.inc modes.absolute cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use modify-inc_abs-returns-clause-written-goal
+      pub modify-inc_abs-returns-clause-written {𝓁} : modify-inc_abs-returns-clause-written-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      modify-inc_abs-returns-clause-written known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 79.175s, Critical Path: 77.12s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

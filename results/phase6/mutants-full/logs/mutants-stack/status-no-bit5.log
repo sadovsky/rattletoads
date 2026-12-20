@@ -1,0 +1,118 @@
+INFO: Invocation ID: ff376842-f6c7-4697-b779-ced9cd0e2d90
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `stack-status` has goals that its tactic doesn't prove
+  --> core/src/stack.rt:31:1
+   |
+31 | fn status(cpu: &Cpu, b: bool) -> u8
+   | ^
+      this-call : ThisCall
+      args : { cpu : RefValue Cpu-Value; b : Bool; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.now ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-c : { is : fields_of-cpu.c ≡ true; }
+      -- no longer known: if-c
+      if-c : { p : ℕ; branch :
+      | inl way
+        if-c : { is : fields_of-cpu.c ≡ true; }
+        p : { result : ℕ; is : p.result ≡ 0 + 1; range : p.result < (2 ^ 8); }
+        p-is : if-c.p ≡ p.result
+      | inr way
+        if-c : { is : fields_of-cpu.c ≡ false; }
+        p-is : if-c.p ≡ 0
+      }
+      ranges-if-c : { p : if-c.p < (2 ^ 8); }
+      if-z : { is : fields_of-cpu.z ≡ true; }
+      -- no longer known: if-z
+      if-z : { p : ℕ; branch :
+      | inl way
+        if-z : { is : fields_of-cpu.z ≡ true; }
+        p : { result : ℕ; is : p.result ≡ if-c.p + 2; range : p.result < (2 ^ 8); }
+        p-is : if-z.p ≡ p.result
+      | inr way
+        if-z : { is : fields_of-cpu.z ≡ false; }
+        p-is : if-z.p ≡ if-c.p
+      }
+      ranges-if-z : { p : if-z.p < (2 ^ 8); }
+      if-i : { is : fields_of-cpu.i ≡ true; }
+      -- no longer known: if-i
+      if-i : { p : ℕ; branch :
+      | inl way
+        if-i : { is : fields_of-cpu.i ≡ true; }
+        p : { result : ℕ; is : p.result ≡ if-z.p + 4; range : p.result < (2 ^ 8); }
+        p-is : if-i.p ≡ p.result
+      | inr way
+        if-i : { is : fields_of-cpu.i ≡ false; }
+        p-is : if-i.p ≡ if-z.p
+      }
+      ranges-if-i : { p : if-i.p < (2 ^ 8); }
+      if-d : { is : fields_of-cpu.d ≡ true; }
+      -- no longer known: if-d
+      if-d : { p : ℕ; branch :
+      | inl way
+        if-d : { is : fields_of-cpu.d ≡ true; }
+        p : { result : ℕ; is : p.result ≡ if-i.p + 8; range : p.result < (2 ^ 8); }
+        p-is : if-d.p ≡ p.result
+      | inr way
+        if-d : { is : fields_of-cpu.d ≡ false; }
+        p-is : if-d.p ≡ if-i.p
+      }
+      ranges-if-d : { p : if-d.p < (2 ^ 8); }
+      if-b : { is : args.b ≡ true; }
+      -- no longer known: if-b
+      if-b : { p : ℕ; branch :
+      | inl way
+        if-b : { is : args.b ≡ true; }
+        p : { result : ℕ; is : p.result ≡ if-d.p + 16; range : p.result < (2 ^ 8); }
+        p-is : if-b.p ≡ p.result
+      | inr way
+        if-b : { is : args.b ≡ false; }
+        p-is : if-b.p ≡ if-d.p
+      }
+      ranges-if-b : { p : if-b.p < (2 ^ 8); }
+      if-v : { is : fields_of-cpu.v ≡ true; }
+      -- no longer known: if-v
+      if-v : { p : ℕ; branch :
+      | inl way
+        if-v : { is : fields_of-cpu.v ≡ true; }
+        p : { result : ℕ; is : p.result ≡ if-b.p + 64; range : p.result < (2 ^ 8); }
+        p-is : if-v.p ≡ p.result
+      | inr way
+        if-v : { is : fields_of-cpu.v ≡ false; }
+        p-is : if-v.p ≡ if-b.p
+      }
+      ranges-if-v : { p : if-v.p < (2 ^ 8); }
+      if-n : { is : fields_of-cpu.n ≡ true; }
+      -- no longer known: if-n
+      if-n : { p : ℕ; branch :
+      | inl way
+        if-n : { is : fields_of-cpu.n ≡ true; }
+        p : { result : ℕ; is : p.result ≡ if-v.p + 128; range : p.result < (2 ^ 8); }
+        p-is : if-n.p ≡ p.result
+      | inr way
+        if-n : { is : fields_of-cpu.n ≡ false; }
+        p-is : if-n.p ≡ if-v.p
+      }
+      ranges-if-n : { p : if-n.p < (2 ^ 8); }
+    goal returns, line 42 : ⟦result ≡ stack.status cpu.now b⟧ where cpu = args.cpu, b = args.b, result = if-n.p
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.stack-status-ensures-as-written {𝓁} record {} known.this-call known.args.cpu known.args.b known.if-n.p`
+      -- at `std.Bool.cond {A = Prim.Native.Nat.ℕ} known.args.cpu.now.c 1 0` = `1`, `std.Bool.cond {A = Prim.Native.Nat.ℕ} known.args.cpu.now.z 2 0` = `2`
+      -- `std.Bool.cond {A = Prim.Native.Nat.ℕ} known.args.cpu.now.i 4 0` = `4`, `std.Bool.cond {A = Prim.Native.Nat.ℕ} known.args.cpu.now.d 8 0` = `8`
+      -- `std.Bool.cond {A = Prim.Native.Nat.ℕ} known.args.cpu.now.v 64 0` = `64`, `std.Bool.cond {A = Prim.Native.Nat.ℕ} known.args.cpu.now.n 128 0` = `128`
+      -- `std.Bool.cond {A = Prim.Native.Nat.ℕ} known.args.b 16 0` = `16`, `known.if-n.p` = `223`, `known.args.cpu.now.c` = `std.Bool.true`, `known.args.cpu.now.z` = `std.Bool.true`, `known.args.cpu.now.i` = `std.Bool.true`, `known.args.cpu.now.d` = `std.Bool.true`, and 21 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use stack-status-returns-goal
+      pub stack-status-returns {𝓁} : stack-status-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      stack-status-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 29.259s, Critical Path: 29.01s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

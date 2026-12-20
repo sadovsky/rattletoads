@@ -1,0 +1,7 @@
+overflow-wrong-bit: refused by a handwritten proof
+overflow-a-xor-m: refused by a handwritten proof
+carry-threshold: refused with open goals
+carry-ignored: refused with open goals
+sbc-without-complement: refused with open goals
+adc-izy-wrong-fetch: refused with open goals
+adc-abx-size: refused with open goals

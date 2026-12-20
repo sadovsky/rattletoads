@@ -1,0 +1,41 @@
+INFO: Invocation ID: 30aef93c-fc84-4298-9922-accc207433aa
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `unofficial-dcp_zpx` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:856:1
+    |
+856 | pub fn dcp_zpx(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      zero_page_x-address : { result : ℕ; ensures : { value : ⟦result ≡ modes.address modes.zero_page_x cpu.now memory.now⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, result = zero_page_x-address.result; }; range : zero_page_x-address.result < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = args.memory.old; }, address = zero_page_x-address.result, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = args.memory.old; new = borrow-touch.new; }, address = zero_page_x-address.result; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = zero_page_x-address.result, value = read-value.result; }; }
+      wrapping_sub-byte : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + 2 ^ bits - other) % 2 ^ bits; low_bits : (result + other) % 2 ^ $least ≡ self % 2 ^ $least; exact : other ≤ self → result ≡ self - other; wraps : self < other → self < result⟧ where self = read-value.result, other = 1, result = wrapping_sub-byte.result; range : wrapping_sub-byte.result < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = zero_page_x-address.result, value = wrapping_sub-byte.result; }; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      wrapping_sub : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + 2 ^ bits - other) % 2 ^ bits; low_bits : (result + other) % 2 ^ $least ≡ self % 2 ^ $least; exact : other ≤ self → result ≡ self - other; wraps : self < other → self < result⟧ where self = fields_of-cpu.x, other = wrapping_sub-byte.result, result = wrapping_sub.result; range : wrapping_sub.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc (leb wrapping_sub-byte.result fields_of-cpu.x) fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = wrapping_sub.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 2, taken = 6; }; }
+    goal returns-clause-state, line 870 : ⟦cpu.new ≡ (unofficial.dcp modes.zero_page_x cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-dcp_zpx-returns-clause-state-goal
+      pub unofficial-dcp_zpx-returns-clause-state {𝓁} : unofficial-dcp_zpx-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-dcp_zpx-returns-clause-state known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 22.322s, Critical Path: 22.02s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

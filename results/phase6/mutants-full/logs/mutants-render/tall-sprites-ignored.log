@@ -1,0 +1,35 @@
+INFO: Invocation ID: 05ec6676-f20a-4d7e-9183-fb0ef7faf14a
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-height` has goals that its tactic doesn't prove
+  --> core/src/render.rt:63:1
+   |
+63 | fn height(ppu: &Ppu) -> u16
+   | ^
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; }
+      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; late : Bool; was_on : Bool; is : args.ppu.now ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot fields_of-ppu.late fields_of-ppu.was_on; }
+      ranges-fields_of-ppu : { ppu-ctrl : fields_of-ppu.ctrl < (2 ^ 8); ppu-mask : fields_of-ppu.mask < (2 ^ 8); ppu-status : fields_of-ppu.status < (2 ^ 8); ppu-oam_addr : fields_of-ppu.oam_addr < (2 ^ 8); ppu-oam-length : length fields_of-ppu.oam ≡ 256; ppu-oam-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.oam; ppu-v : fields_of-ppu.v < (2 ^ 16); ppu-t : fields_of-ppu.t < (2 ^ 16); ppu-x : fields_of-ppu.x < (2 ^ 8); ppu-buffer : fields_of-ppu.buffer < (2 ^ 8); ppu-latch : fields_of-ppu.latch < (2 ^ 8); ppu-vram-length : length fields_of-ppu.vram ≡ 2048; ppu-vram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.vram; ppu-palette-length : length fields_of-ppu.palette ≡ 32; ppu-palette-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.palette; ppu-chr_ram-length : length fields_of-ppu.chr_ram ≡ 8192; ppu-chr_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.chr_ram; ppu-scanline : fields_of-ppu.scanline < (2 ^ 16); ppu-dot : fields_of-ppu.dot < (2 ^ 16); ppu-frame-length : length fields_of-ppu.frame ≡ 61440; ppu-frame-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.frame; ppu-hit_dot : fields_of-ppu.hit_dot < (2 ^ 16); ppu-overflow_dot : fields_of-ppu.overflow_dot < (2 ^ 16); }
+      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot fields_of-ppu.late fields_of-ppu.was_on
+      if-ctrl-eq1 : { branch :
+      | inl way
+        if-ctrl-eq1 : { is : (fields_of-ppu.ctrl / 32) % 2 ≡ 1; }
+      | inr way
+        if-ctrl-eq1 : { is : ¬ ((fields_of-ppu.ctrl / 32) % 2 ≡ 1); }
+      }
+    goal returns, line 66 : ⟦result ≡ render.height ppu.now⟧ where ppu = args.ppu, result = 8
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-height-returns-goal
+      pub render-height-returns {𝓁} : render-height-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-height-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 23.615s, Critical Path: 23.34s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

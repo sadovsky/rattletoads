@@ -1,0 +1,28 @@
+INFO: Invocation ID: 73c53f56-2bd6-4e5a-bb39-0a1b13401486
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `dummy_touch` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:205:1
+    |
+205 | pub fn dummy_touch(memory: &mut Memory, address: u16, crossed: bool)
+    | ^
+      this-call : ThisCall
+      args : { memory : MutValue Memory-Value; address : ℕ; crossed : Bool; }
+      ranges : { address : args.address < (2 ^ 16); }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = args.memory, address = args.address; }; }
+    goal returns, line 209 : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = args.memory, address = args.address, crossed = args.crossed
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use dummy_touch-returns-goal
+      pub dummy_touch-returns {𝓁} : dummy_touch-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      dummy_touch-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 25.198s, Critical Path: 24.93s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

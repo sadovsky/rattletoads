@@ -1,0 +1,159 @@
+INFO: Invocation ID: af94fb3a-0813-444f-9cef-53106aaac0f5
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-mmc1_write` has goals that its tactic doesn't prove
+   --> core/src/cartridge.rt:333:1
+    |
+333 | fn mmc1_write(image: &mut Cartridge, offset: u16, v: u8)
+    | ^
+      this-call : ThisCall
+      args : { image : MutValue cartridge-Cartridge-Value; offset : ℕ; v : ℕ; }
+      ranges : { offset : args.offset < (2 ^ 16); v : args.v < (2 ^ 8); }
+      if-v-eq1 : { is : (args.v / 128) % 2 ≡ 1; }
+      fields_of-image : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; regs : List ℕ; select : ℕ; latch : ℕ; counter : ℕ; reload : Bool; irq_enabled : Bool; irq_flag : Bool; is : args.image.old ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag; }
+      ranges-fields_of-image : { image-prg_units : fields_of-image.prg_units < (2 ^ 8); image-mapper : fields_of-image.mapper < (2 ^ 8); image-chr_units : fields_of-image.chr_units < (2 ^ 8); image-chr_bank : fields_of-image.chr_bank < (2 ^ 8); image-prg_bank : fields_of-image.prg_bank < (2 ^ 8); image-page : fields_of-image.page < (2 ^ 8); image-shift : fields_of-image.shift < (2 ^ 8); image-count : fields_of-image.count < (2 ^ 8); image-control : fields_of-image.control < (2 ^ 8); image-chr_bank2 : fields_of-image.chr_bank2 < (2 ^ 8); image-regs-length : length fields_of-image.regs ≡ 8; image-regs-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-image.regs; image-select : fields_of-image.select < (2 ^ 8); image-latch : fields_of-image.latch < (2 ^ 8); image-counter : fields_of-image.counter < (2 ^ 8); }
+      invariant_of-image : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag
+      -- no longer known: if-v-eq1, fields_of-image, ranges-fields_of-image, invariant_of-image
+      if-v-eq1 : { is : ¬ ((args.v / 128) % 2 ≡ 1); }
+      fields_of-image : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; regs : List ℕ; select : ℕ; latch : ℕ; counter : ℕ; reload : Bool; irq_enabled : Bool; irq_flag : Bool; is : args.image.old ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag; }
+      ranges-fields_of-image : { image-prg_units; image-mapper; image-chr_units; image-chr_bank; image-prg_bank; image-page; image-shift; image-count; image-control; image-chr_bank2; image-regs-length; image-regs-items; image-select; image-latch; image-counter; }
+      invariant_of-image : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag
+      if-count-eq3 : { is : fields_of-image.count ≡ 3; }
+      -- no longer known: if-count-eq3
+      if-count-eq3 : { is : ¬ (fields_of-image.count ≡ 3); }
+      -- no longer known: if-v-eq1, fields_of-image, ranges-fields_of-image, invariant_of-image, if-count-eq3
+      if-v-eq1 : { image : cartridge-Cartridge-Value; image-rom : vec-Vec-Value ℕ alloc-Global-Value; image-prg_units : ℕ; image-vertical : Bool; image-battery : Bool; image-chr_ram : Bool; image-mapper : ℕ; image-chr_units : ℕ; image-chr_bank : ℕ; image-prg_bank : ℕ; image-single : Bool; image-page : ℕ; image-shift : ℕ; image-count : ℕ; image-control : ℕ; image-chr_bank2 : ℕ; image-regs : List ℕ; image-select : ℕ; image-latch : ℕ; image-counter : ℕ; image-reload : Bool; image-irq_enabled : Bool; image-irq_flag : Bool; image-is_built : if-v-eq1.image ≡ cartridge-Cartridge-make-Cartridge if-v-eq1.image-rom if-v-eq1.image-prg_units if-v-eq1.image-vertical if-v-eq1.image-battery if-v-eq1.image-chr_ram if-v-eq1.image-mapper if-v-eq1.image-chr_units if-v-eq1.image-chr_bank if-v-eq1.image-prg_bank if-v-eq1.image-single if-v-eq1.image-page if-v-eq1.image-shift if-v-eq1.image-count if-v-eq1.image-control if-v-eq1.image-chr_bank2 if-v-eq1.image-regs if-v-eq1.image-select if-v-eq1.image-latch if-v-eq1.image-counter if-v-eq1.image-reload if-v-eq1.image-irq_enabled if-v-eq1.image-irq_flag; branch :
+      | inl way
+        if-v-eq1 : { is : (args.v / 128) % 2 ≡ 1; }
+        fields_of-image : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; regs : List ℕ; select : ℕ; latch : ℕ; counter : ℕ; reload : Bool; irq_enabled : Bool; irq_flag : Bool; is : args.image.old ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag; }
+        ranges-fields_of-image : { image-prg_units; image-mapper; image-chr_units; image-chr_bank; image-prg_bank; image-page; image-shift; image-count; image-control; image-chr_bank2; image-regs-length; image-regs-items; image-select; image-latch; image-counter; }
+        invariant_of-image : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag
+        image-is : if-v-eq1.image ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page 0 0 ((((fields_of-image.control / 16) * 16) + 12) + (fields_of-image.control % 4)) fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag
+        image-rom-is : if-v-eq1.image-rom ≡ fields_of-image.rom
+        image-prg_units-is : if-v-eq1.image-prg_units ≡ fields_of-image.prg_units
+        image-vertical-is : if-v-eq1.image-vertical ≡ fields_of-image.vertical
+        image-battery-is : if-v-eq1.image-battery ≡ fields_of-image.battery
+        image-chr_ram-is : if-v-eq1.image-chr_ram ≡ fields_of-image.chr_ram
+        image-mapper-is : if-v-eq1.image-mapper ≡ fields_of-image.mapper
+        image-chr_units-is : if-v-eq1.image-chr_units ≡ fields_of-image.chr_units
+        image-chr_bank-is : if-v-eq1.image-chr_bank ≡ fields_of-image.chr_bank
+        image-prg_bank-is : if-v-eq1.image-prg_bank ≡ fields_of-image.prg_bank
+        image-single-is : if-v-eq1.image-single ≡ fields_of-image.single
+        image-page-is : if-v-eq1.image-page ≡ fields_of-image.page
+        image-shift-is : if-v-eq1.image-shift ≡ 0
+        image-count-is : if-v-eq1.image-count ≡ 0
+        image-control-is : if-v-eq1.image-control ≡ (((fields_of-image.control / 16) * 16) + 12) + (fields_of-image.control % 4)
+        image-chr_bank2-is : if-v-eq1.image-chr_bank2 ≡ fields_of-image.chr_bank2
+        image-regs-is : if-v-eq1.image-regs ≡ fields_of-image.regs
+        image-select-is : if-v-eq1.image-select ≡ fields_of-image.select
+        image-latch-is : if-v-eq1.image-latch ≡ fields_of-image.latch
+        image-counter-is : if-v-eq1.image-counter ≡ fields_of-image.counter
+        image-reload-is : if-v-eq1.image-reload ≡ fields_of-image.reload
+        image-irq_enabled-is : if-v-eq1.image-irq_enabled ≡ fields_of-image.irq_enabled
+        image-irq_flag-is : if-v-eq1.image-irq_flag ≡ fields_of-image.irq_flag
+      | inr way
+        if-v-eq1 : { is : ¬ ((args.v / 128) % 2 ≡ 1); }
+        fields_of-image : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; regs : List ℕ; select : ℕ; latch : ℕ; counter : ℕ; reload : Bool; irq_enabled : Bool; irq_flag : Bool; is : args.image.old ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag; }
+        ranges-fields_of-image : { image-prg_units; image-mapper; image-chr_units; image-chr_bank; image-prg_bank; image-page; image-shift; image-count; image-control; image-chr_bank2; image-regs-length; image-regs-items; image-select; image-latch; image-counter; }
+        invariant_of-image : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag
+        if-count-eq3 : { image : cartridge-Cartridge-Value; image-rom : vec-Vec-Value ℕ alloc-Global-Value; image-prg_units : ℕ; image-vertical : Bool; image-battery : Bool; image-chr_ram : Bool; image-mapper : ℕ; image-chr_units : ℕ; image-chr_bank : ℕ; image-prg_bank : ℕ; image-single : Bool; image-page : ℕ; image-shift : ℕ; image-count : ℕ; image-control : ℕ; image-chr_bank2 : ℕ; image-regs : List ℕ; image-select : ℕ; image-latch : ℕ; image-counter : ℕ; image-reload : Bool; image-irq_enabled : Bool; image-irq_flag : Bool; image-is_built : if-count-eq3.image ≡ cartridge-Cartridge-make-Cartridge if-count-eq3.image-rom if-count-eq3.image-prg_units if-count-eq3.image-vertical if-count-eq3.image-battery if-count-eq3.image-chr_ram if-count-eq3.image-mapper if-count-eq3.image-chr_units if-count-eq3.image-chr_bank if-count-eq3.image-prg_bank if-count-eq3.image-single if-count-eq3.image-page if-count-eq3.image-shift if-count-eq3.image-count if-count-eq3.image-control if-count-eq3.image-chr_bank2 if-count-eq3.image-regs if-count-eq3.image-select if-count-eq3.image-latch if-count-eq3.image-counter if-count-eq3.image-reload if-count-eq3.image-irq_enabled if-count-eq3.image-irq_flag; branch :
+        | inl way
+          if-count-eq3 : { is : fields_of-image.count ≡ 3; }
+          x : { result : ℕ; is : x.result ≡ (fields_of-image.shift / 2) + (16 * (args.v % 2)); range : x.result < (2 ^ 8); }
+          borrow-mmc1_store : { new : cartridge-Cartridge-Value; }
+          mmc1_store : { result : ⊤; ensures : { value : ⟦image.new ≡ cart.mmc1_store image.old r x⟧ where image = { old = args.image.old; new = borrow-mmc1_store.new; }, r = (args.offset / 8192) % 4, x = x.result; }; }
+          fields_of-image-2 : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; regs : List ℕ; select : ℕ; latch : ℕ; counter : ℕ; reload : Bool; irq_enabled : Bool; irq_flag : Bool; is : borrow-mmc1_store.new ≡ cartridge-Cartridge-make-Cartridge fields_of-image-2.rom fields_of-image-2.prg_units fields_of-image-2.vertical fields_of-image-2.battery fields_of-image-2.chr_ram fields_of-image-2.mapper fields_of-image-2.chr_units fields_of-image-2.chr_bank fields_of-image-2.prg_bank fields_of-image-2.single fields_of-image-2.page fields_of-image-2.shift fields_of-image-2.count fields_of-image-2.control fields_of-image-2.chr_bank2 fields_of-image-2.regs fields_of-image-2.select fields_of-image-2.latch fields_of-image-2.counter fields_of-image-2.reload fields_of-image-2.irq_enabled fields_of-image-2.irq_flag; }
+          ranges-fields_of-image-2 : { image-prg_units; image-mapper; image-chr_units; image-chr_bank; image-prg_bank; image-page; image-shift; image-count; image-control; image-chr_bank2; image-regs-length; image-regs-items; image-select; image-latch; image-counter; }
+          invariant_of-image-2 : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image-2.rom fields_of-image-2.prg_units fields_of-image-2.vertical fields_of-image-2.battery fields_of-image-2.chr_ram fields_of-image-2.mapper fields_of-image-2.chr_units fields_of-image-2.chr_bank fields_of-image-2.prg_bank fields_of-image-2.single fields_of-image-2.page fields_of-image-2.shift fields_of-image-2.count fields_of-image-2.control fields_of-image-2.chr_bank2 fields_of-image-2.regs fields_of-image-2.select fields_of-image-2.latch fields_of-image-2.counter fields_of-image-2.reload fields_of-image-2.irq_enabled fields_of-image-2.irq_flag
+          image-is : if-count-eq3.image ≡ cartridge-Cartridge-make-Cartridge fields_of-image-2.rom fields_of-image-2.prg_units fields_of-image-2.vertical fields_of-image-2.battery fields_of-image-2.chr_ram fields_of-image-2.mapper fields_of-image-2.chr_units fields_of-image-2.chr_bank fields_of-image-2.prg_bank fields_of-image-2.single fields_of-image-2.page 0 0 fields_of-image-2.control fields_of-image-2.chr_bank2 fields_of-image-2.regs fields_of-image-2.select fields_of-image-2.latch fields_of-image-2.counter fields_of-image-2.reload fields_of-image-2.irq_enabled fields_of-image-2.irq_flag
+          image-rom-is : if-count-eq3.image-rom ≡ fields_of-image-2.rom
+          image-prg_units-is : if-count-eq3.image-prg_units ≡ fields_of-image-2.prg_units
+          image-vertical-is : if-count-eq3.image-vertical ≡ fields_of-image-2.vertical
+          image-battery-is : if-count-eq3.image-battery ≡ fields_of-image-2.battery
+          image-chr_ram-is : if-count-eq3.image-chr_ram ≡ fields_of-image-2.chr_ram
+          image-mapper-is : if-count-eq3.image-mapper ≡ fields_of-image-2.mapper
+          image-chr_units-is : if-count-eq3.image-chr_units ≡ fields_of-image-2.chr_units
+          image-chr_bank-is : if-count-eq3.image-chr_bank ≡ fields_of-image-2.chr_bank
+          image-prg_bank-is : if-count-eq3.image-prg_bank ≡ fields_of-image-2.prg_bank
+          image-single-is : if-count-eq3.image-single ≡ fields_of-image-2.single
+          image-page-is : if-count-eq3.image-page ≡ fields_of-image-2.page
+          image-shift-is : if-count-eq3.image-shift ≡ 0
+          image-count-is : if-count-eq3.image-count ≡ 0
+          image-control-is : if-count-eq3.image-control ≡ fields_of-image-2.control
+          image-chr_bank2-is : if-count-eq3.image-chr_bank2 ≡ fields_of-image-2.chr_bank2
+          image-regs-is : if-count-eq3.image-regs ≡ fields_of-image-2.regs
+          image-select-is : if-count-eq3.image-select ≡ fields_of-image-2.select
+          image-latch-is : if-count-eq3.image-latch ≡ fields_of-image-2.latch
+          image-counter-is : if-count-eq3.image-counter ≡ fields_of-image-2.counter
+          image-reload-is : if-count-eq3.image-reload ≡ fields_of-image-2.reload
+          image-irq_enabled-is : if-count-eq3.image-irq_enabled ≡ fields_of-image-2.irq_enabled
+          image-irq_flag-is : if-count-eq3.image-irq_flag ≡ fields_of-image-2.irq_flag
+        | inr way
+          if-count-eq3 : { is : ¬ (fields_of-image.count ≡ 3); }
+          image-is : if-count-eq3.image ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page ((fields_of-image.shift / 2) + (16 * (args.v % 2))) (fields_of-image.count + 1) fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag
+          image-rom-is : if-count-eq3.image-rom ≡ fields_of-image.rom
+          image-prg_units-is : if-count-eq3.image-prg_units ≡ fields_of-image.prg_units
+          image-vertical-is : if-count-eq3.image-vertical ≡ fields_of-image.vertical
+          image-battery-is : if-count-eq3.image-battery ≡ fields_of-image.battery
+          image-chr_ram-is : if-count-eq3.image-chr_ram ≡ fields_of-image.chr_ram
+          image-mapper-is : if-count-eq3.image-mapper ≡ fields_of-image.mapper
+          image-chr_units-is : if-count-eq3.image-chr_units ≡ fields_of-image.chr_units
+          image-chr_bank-is : if-count-eq3.image-chr_bank ≡ fields_of-image.chr_bank
+          image-prg_bank-is : if-count-eq3.image-prg_bank ≡ fields_of-image.prg_bank
+          image-single-is : if-count-eq3.image-single ≡ fields_of-image.single
+          image-page-is : if-count-eq3.image-page ≡ fields_of-image.page
+          image-shift-is : if-count-eq3.image-shift ≡ (fields_of-image.shift / 2) + (16 * (args.v % 2))
+          image-count-is : if-count-eq3.image-count ≡ fields_of-image.count + 1
+          image-control-is : if-count-eq3.image-control ≡ fields_of-image.control
+          image-chr_bank2-is : if-count-eq3.image-chr_bank2 ≡ fields_of-image.chr_bank2
+          image-regs-is : if-count-eq3.image-regs ≡ fields_of-image.regs
+          image-select-is : if-count-eq3.image-select ≡ fields_of-image.select
+          image-latch-is : if-count-eq3.image-latch ≡ fields_of-image.latch
+          image-counter-is : if-count-eq3.image-counter ≡ fields_of-image.counter
+          image-reload-is : if-count-eq3.image-reload ≡ fields_of-image.reload
+          image-irq_enabled-is : if-count-eq3.image-irq_enabled ≡ fields_of-image.irq_enabled
+          image-irq_flag-is : if-count-eq3.image-irq_flag ≡ fields_of-image.irq_flag
+        }
+        image-is : if-v-eq1.image ≡ if-count-eq3.image
+        image-rom-is : if-v-eq1.image-rom ≡ if-count-eq3.image-rom
+        image-prg_units-is : if-v-eq1.image-prg_units ≡ if-count-eq3.image-prg_units
+        image-vertical-is : if-v-eq1.image-vertical ≡ if-count-eq3.image-vertical
+        image-battery-is : if-v-eq1.image-battery ≡ if-count-eq3.image-battery
+        image-chr_ram-is : if-v-eq1.image-chr_ram ≡ if-count-eq3.image-chr_ram
+        image-mapper-is : if-v-eq1.image-mapper ≡ if-count-eq3.image-mapper
+        image-chr_units-is : if-v-eq1.image-chr_units ≡ if-count-eq3.image-chr_units
+        image-chr_bank-is : if-v-eq1.image-chr_bank ≡ if-count-eq3.image-chr_bank
+        image-prg_bank-is : if-v-eq1.image-prg_bank ≡ if-count-eq3.image-prg_bank
+        image-single-is : if-v-eq1.image-single ≡ if-count-eq3.image-single
+        image-page-is : if-v-eq1.image-page ≡ if-count-eq3.image-page
+        image-shift-is : if-v-eq1.image-shift ≡ if-count-eq3.image-shift
+        image-count-is : if-v-eq1.image-count ≡ if-count-eq3.image-count
+        image-control-is : if-v-eq1.image-control ≡ if-count-eq3.image-control
+        image-chr_bank2-is : if-v-eq1.image-chr_bank2 ≡ if-count-eq3.image-chr_bank2
+        image-regs-is : if-v-eq1.image-regs ≡ if-count-eq3.image-regs
+        image-select-is : if-v-eq1.image-select ≡ if-count-eq3.image-select
+        image-latch-is : if-v-eq1.image-latch ≡ if-count-eq3.image-latch
+        image-counter-is : if-v-eq1.image-counter ≡ if-count-eq3.image-counter
+        image-reload-is : if-v-eq1.image-reload ≡ if-count-eq3.image-reload
+        image-irq_enabled-is : if-v-eq1.image-irq_enabled ≡ if-count-eq3.image-irq_enabled
+        image-irq_flag-is : if-v-eq1.image-irq_flag ≡ if-count-eq3.image-irq_flag
+      }
+    goal invariant_of-image, line 348 : cartridge-Cartridge-invariant-Cartridge-as-written if-v-eq1.image-rom if-v-eq1.image-prg_units if-v-eq1.image-vertical if-v-eq1.image-battery if-v-eq1.image-chr_ram if-v-eq1.image-mapper if-v-eq1.image-chr_units if-v-eq1.image-chr_bank if-v-eq1.image-prg_bank if-v-eq1.image-single if-v-eq1.image-page if-v-eq1.image-shift if-v-eq1.image-count if-v-eq1.image-control if-v-eq1.image-chr_bank2 if-v-eq1.image-regs if-v-eq1.image-select if-v-eq1.image-latch if-v-eq1.image-counter if-v-eq1.image-reload if-v-eq1.image-irq_enabled if-v-eq1.image-irq_flag
+      -- the invariant of `Cartridge` is ⟦sized : 1 ≤ prg_units × prg_units ≤ 32 × length rom ≡ 16 + 16384 * prg_units + cond chr_ram 0 (8192 * chr_units) × (not (eqb mapper 3) || ltb 0 chr_units) ≡ true × count ≤ 4⟧
+      end-image : args.image.new ≡ if-v-eq1.image
+    goal returns, line 348 : ⟦image.new ≡ cart.mmc1_write image.old offset v⟧ where image = args.image, offset = args.offset, v = args.v
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-mmc1_write-invariant_of-image-goal
+      pub cartridge-mmc1_write-invariant_of-image {𝓁} : cartridge-mmc1_write-invariant_of-image-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-mmc1_write-invariant_of-image known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 30.612s, Critical Path: 30.28s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

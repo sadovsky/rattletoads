@@ -1,0 +1,6 @@
+and-is-or: refused with open goals
+eor-is-and: refused with open goals
+bit-v-mask: refused by a handwritten proof
+bit-z-inverted: refused by a handwritten proof
+bit-changes-a: refused by a handwritten proof
+ora-no-flags: refused with open goals

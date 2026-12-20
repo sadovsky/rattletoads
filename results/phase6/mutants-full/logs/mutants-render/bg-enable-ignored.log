@@ -1,0 +1,81 @@
+INFO: Invocation ID: 249d84ef-d35c-4be6-8d48-defacfec3ef3
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-bg_index` has goals that its tactic doesn't prove
+  --> core/src/render.rt:43:1
+   |
+43 | fn bg_index(ppu: &Ppu, image: &Cartridge, x: u16) -> u16
+   | ^
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; x : ℕ; }
+      requires : ⟦x < 256⟧ where x = args.x
+      ranges : { x : args.x < (2 ^ 16); }
+      bg_column : { result : ℕ; ensures : { value : ⟦result ≡ render.bg_column ppu.now x⟧ where ppu = args.ppu, x = args.x, result = bg_column.result; }; range : bg_column.result < (2 ^ 16); }
+      column : { result : ℕ; is : column.result ≡ bg_column.result % 32; range : column.result < (2 ^ 16); }
+      bg_table-table : { result : ℕ; ensures : { value : ⟦result ≡ render.bg_table ppu.now x × result < 4⟧ where ppu = args.ppu, x = args.x, result = bg_table-table.result; }; range : bg_table-table.result < (2 ^ 16); }
+      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; late : Bool; was_on : Bool; is : args.ppu.now ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot fields_of-ppu.late fields_of-ppu.was_on; }
+      ranges-fields_of-ppu : { ppu-ctrl : fields_of-ppu.ctrl < (2 ^ 8); ppu-mask : fields_of-ppu.mask < (2 ^ 8); ppu-status : fields_of-ppu.status < (2 ^ 8); ppu-oam_addr : fields_of-ppu.oam_addr < (2 ^ 8); ppu-oam-length : length fields_of-ppu.oam ≡ 256; ppu-oam-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.oam; ppu-v : fields_of-ppu.v < (2 ^ 16); ppu-t : fields_of-ppu.t < (2 ^ 16); ppu-x : fields_of-ppu.x < (2 ^ 8); ppu-buffer : fields_of-ppu.buffer < (2 ^ 8); ppu-latch : fields_of-ppu.latch < (2 ^ 8); ppu-vram-length : length fields_of-ppu.vram ≡ 2048; ppu-vram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.vram; ppu-palette-length : length fields_of-ppu.palette ≡ 32; ppu-palette-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.palette; ppu-chr_ram-length : length fields_of-ppu.chr_ram ≡ 8192; ppu-chr_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.chr_ram; ppu-scanline : fields_of-ppu.scanline < (2 ^ 16); ppu-dot : fields_of-ppu.dot < (2 ^ 16); ppu-frame-length : length fields_of-ppu.frame ≡ 61440; ppu-frame-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.frame; ppu-hit_dot : fields_of-ppu.hit_dot < (2 ^ 16); ppu-overflow_dot : fields_of-ppu.overflow_dot < (2 ^ 16); }
+      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot fields_of-ppu.late fields_of-ppu.was_on
+      row : { result : ℕ; is : row.result ≡ (fields_of-ppu.v / 32) % 32; range : row.result < (2 ^ 16); }
+      vram_read : { result : ℕ; ensures : { value : ⟦result ≡ video.vram_read ppu.now image.now a⟧ where ppu = args.ppu, image = args.image, a = ((8192 + (bg_table-table.result * 1024)) + (row.result * 32)) + column.result, result = vram_read.result; }; range : vram_read.result < (2 ^ 8); }
+      tile : { result : ℕ; is : tile.result ≡ vram_read.result; range : tile.result < (2 ^ 16); }
+      pattern_pixel-pixel : { result : ℕ; ensures : { value : ⟦result ≡ render.pattern_pixel ppu.now image.now a k × result < 4⟧ where ppu = args.ppu, image = args.image, a = ((((fields_of-ppu.ctrl / 16) % 2) * 4096) + (tile.result * 16)) + ((fields_of-ppu.v / 4096) % 8), k = (args.x + fields_of-ppu.x) % 8, result = pattern_pixel-pixel.result; }; range : pattern_pixel-pixel.result < (2 ^ 16); }
+      after-if-x-lt8-2 : { branch :
+      | inl way
+        if-x-lt8 : { is : args.x < 8; }
+        if-mask-ne1 : { is : ¬ ((fields_of-ppu.mask / 2) % 2 ≡ 1); }
+      | inr way
+        not-then-x-lt8 : { branch :
+        | inl way
+          if-x-lt8 : { is : 8 ≤ args.x; }
+        | inr way
+          if-x-lt8 : { is : args.x < 8; }
+          if-mask-ne1 : { is : (fields_of-ppu.mask / 2) % 2 ≡ 1; }
+        }
+        if-pixel-eq0 : { is : pattern_pixel-pixel.result ≡ 0; }
+      }
+      -- no longer known: after-if-x-lt8-2
+      not-then-x-lt8 : { branch :
+      | inl way
+        if-x-lt8 : { is : 8 ≤ args.x; }
+      | inr way
+        if-x-lt8 : { is : args.x < 8; }
+        if-mask-ne1 : { is : (fields_of-ppu.mask / 2) % 2 ≡ 1; }
+      }
+      if-pixel-eq0 : { is : ¬ (pattern_pixel-pixel.result ≡ 0); }
+      vram_read-2 : { result : ℕ; ensures : { value : ⟦result ≡ video.vram_read ppu.now image.now a⟧ where ppu = args.ppu, image = args.image, a = (((8192 + (bg_table-table.result * 1024)) + 960) + ((row.result / 4) * 8)) + (column.result / 4), result = vram_read-2.result; }; range : vram_read-2.result < (2 ^ 8); }
+      byte : { result : ℕ; is : byte.result ≡ vram_read-2.result; range : byte.result < (2 ^ 16); }
+      if-row-eq1 : { high : ℕ; branch :
+      | inl way
+        if-row-eq1 : { is : (row.result / 2) % 2 ≡ 1; }
+        high-is : if-row-eq1.high ≡ 16
+      | inr way
+        if-row-eq1 : { is : ¬ ((row.result / 2) % 2 ≡ 1); }
+        high-is : if-row-eq1.high ≡ 1
+      }
+      ranges-if-row-eq1 : { high : if-row-eq1.high < (2 ^ 16); }
+      if-column-eq1 : { low : ℕ; branch :
+      | inl way
+        if-column-eq1 : { is : (column.result / 2) % 2 ≡ 1; }
+        low-is : if-column-eq1.low ≡ 4
+      | inr way
+        if-column-eq1 : { is : ¬ ((column.result / 2) % 2 ≡ 1); }
+        low-is : if-column-eq1.low ≡ 1
+      }
+      ranges-if-column-eq1 : { low : if-column-eq1.low < (2 ^ 16); }
+    goal returns, line 59 : ⟦result ≡ render.bg_index ppu.now image.now x × result < 16⟧ where ppu = args.ppu, image = args.image, x = args.x, result = (4 * ((byte.result / (if-row-eq1.high * if-column-eq1.low)) % 4)) + pattern_pixel-pixel.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-bg_index-returns-goal
+      pub render-bg_index-returns {𝓁} : render-bg_index-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-bg_index-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 25.846s, Critical Path: 25.57s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

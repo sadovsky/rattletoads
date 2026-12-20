@@ -1,0 +1,74 @@
+INFO: Invocation ID: c7e529e0-6aeb-40b6-b3f9-331dd322117f
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-mmc3_prg` has goals that its tactic doesn't prove
+   --> core/src/cartridge.rt:199:1
+    |
+199 | fn mmc3_prg(image: &Cartridge, w: u16) -> u8
+    | ^
+      this-call : ThisCall
+      args : { image : RefValue cartridge-Cartridge-Value; w : ℕ; }
+      requires : ⟦w < 4⟧ where w = args.w
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { w : args.w < (2 ^ 16); }
+      fields_of-image : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; regs : List ℕ; select : ℕ; latch : ℕ; counter : ℕ; reload : Bool; irq_enabled : Bool; irq_flag : Bool; is : args.image.now ≡ cartridge-Cartridge-make-Cartridge fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag; }
+      ranges-fields_of-image : { image-rom-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) fields_of-image.rom; image-prg_units : fields_of-image.prg_units < (2 ^ 8); image-mapper : fields_of-image.mapper < (2 ^ 8); image-chr_units : fields_of-image.chr_units < (2 ^ 8); image-chr_bank : fields_of-image.chr_bank < (2 ^ 8); image-prg_bank : fields_of-image.prg_bank < (2 ^ 8); image-page : fields_of-image.page < (2 ^ 8); image-shift : fields_of-image.shift < (2 ^ 8); image-count : fields_of-image.count < (2 ^ 8); image-control : fields_of-image.control < (2 ^ 8); image-chr_bank2 : fields_of-image.chr_bank2 < (2 ^ 8); image-regs-length : length fields_of-image.regs ≡ 8; image-regs-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-image.regs; image-select : fields_of-image.select < (2 ^ 8); image-latch : fields_of-image.latch < (2 ^ 8); image-counter : fields_of-image.counter < (2 ^ 8); }
+      invariant_of-image : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-image.rom fields_of-image.prg_units fields_of-image.vertical fields_of-image.battery fields_of-image.chr_ram fields_of-image.mapper fields_of-image.chr_units fields_of-image.chr_bank fields_of-image.prg_bank fields_of-image.single fields_of-image.page fields_of-image.shift fields_of-image.count fields_of-image.control fields_of-image.chr_bank2 fields_of-image.regs fields_of-image.select fields_of-image.latch fields_of-image.counter fields_of-image.reload fields_of-image.irq_enabled fields_of-image.irq_flag
+      n : { result : ℕ; is : n.result ≡ 2 * fields_of-image.prg_units; range : n.result < (2 ^ 8); }
+      if-w-eq3 : { is : args.w ≡ 3; }
+      -- no longer known: if-w-eq3
+      if-w-eq3 : { is : ¬ (args.w ≡ 3); }
+      if-w-eq1 : { is : ¬ (args.w ≡ 1); }
+      if-w-select : { is : ¬ (args.w / 2 ≡ (fields_of-image.select / 64) % 2); }
+      -- no longer known: if-w-eq3, if-w-eq1, if-w-select
+      if-w-eq3 : { value : ℕ; branch :
+      | inl way
+        if-w-eq3 : { is : args.w ≡ 3; }
+        value-is : if-w-eq3.value ≡ n.result - 1
+      | inr way
+        if-w-eq3 : { is : ¬ (args.w ≡ 3); }
+        if-w-eq1 : { value : ℕ; branch :
+        | inl way
+          if-w-eq1 : { is : args.w ≡ 1; }
+          element-image-regs : { value : ℕ; is : get_elem? fields_of-image.regs 7 ≡ Some element-image-regs.value; }
+          ranges-image-regs : { value : element-image-regs.value < (2 ^ 8); }
+          wrap : { result : ℕ; ensures : { value : ⟦result ≡ cart.wrap x n⟧ where x = element-image-regs.value % 64, n = n.result, result = wrap.result; }; range : wrap.result < (2 ^ 8); }
+          value-is : if-w-eq1.value ≡ wrap.result
+        | inr way
+          if-w-eq1 : { is : ¬ (args.w ≡ 1); }
+          if-w-select : { value : ℕ; branch :
+          | inl way
+            if-w-select : { is : args.w / 2 ≡ (fields_of-image.select / 64) % 2; }
+            element-image-regs : { value : ℕ; is : get_elem? fields_of-image.regs 7 ≡ Some element-image-regs.value; }
+            ranges-image-regs : { value : element-image-regs.value < (2 ^ 8); }
+            wrap-then-w-select : { result : ℕ; ensures : { value : ⟦result ≡ cart.wrap x n⟧ where x = element-image-regs.value % 64, n = n.result, result = wrap-then-w-select.result; }; range : wrap-then-w-select.result < (2 ^ 8); }
+            value-is : if-w-select.value ≡ wrap-then-w-select.result
+          | inr way
+            if-w-select : { is : ¬ (args.w / 2 ≡ (fields_of-image.select / 64) % 2); }
+            value-is : if-w-select.value ≡ n.result - 2
+          }
+          ranges-if-w-select : { value : if-w-select.value < (2 ^ 8); }
+          value-is : if-w-eq1.value ≡ if-w-select.value
+        }
+        ranges-if-w-eq1 : { value : if-w-eq1.value < (2 ^ 8); }
+        value-is : if-w-eq3.value ≡ if-w-eq1.value
+      }
+      ranges-if-w-eq3 : { value : if-w-eq3.value < (2 ^ 8); }
+    goal returns, line 213 : ⟦result ≡ cart.mmc3_prg image.now w⟧ where image = args.image, w = args.w, result = if-w-eq3.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-mmc3_prg-returns-goal
+      pub cartridge-mmc3_prg-returns {𝓁} : cartridge-mmc3_prg-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-mmc3_prg-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 34.766s, Critical Path: 34.26s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

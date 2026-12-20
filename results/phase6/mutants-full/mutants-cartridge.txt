@@ -1,0 +1,80 @@
+accepts-short: refused with open goals
+magic-unchecked-byte3: refused with open goals
+nes2-wrong-bits: refused with open goals
+accepts-trainer: refused with open goals
+mapper-low-only: refused with open goals
+accepts-prg-3: refused with open goals
+length-without-chr: refused with open goals
+mirroring-flipped: refused with open goals
+wrong-reason: refused with open goals
+chr-at-prg: the edit no longer applies
+accepts-chr-2: refused with open goals
+chr-ram-flag-inverted: refused with open goals
+chr-past-end-reads-rom: refused with open goals
+cnrom-rejected: refused with open goals
+accepts-mapper-4: the edit no longer applies
+cnrom-accepts-chr-3: refused with open goals
+cnrom-no-bus-conflict: refused with open goals
+cnrom-or-conflict: refused with open goals
+cnrom-no-mask: refused with open goals
+cnrom-on-nrom: refused with open goals
+cnrom-bank-ignored: the edit no longer applies
+cnrom-bank-unit-4k: the edit no longer applies
+uxrom-rejected: refused with open goals
+mapper79-rejected: refused with open goals
+prg-16-units-refused: refused with open goals
+dreams-prg-16-allowed: refused with open goals
+uxrom-chr-rom-allowed: refused with open goals
+axrom-not-single: the edit no longer applies
+uxrom-fixed-first-bank: refused with open goals
+uxrom-bank-ignored: refused with open goals
+axrom-16k-banks: refused with open goals
+camerica-as-nrom: refused with open goals
+nina-as-nrom: refused with open goals
+uxrom-no-conflict: refused with open goals
+axrom-bank-4-bits: refused with open goals
+axrom-page-bit3: refused with open goals
+dreams-no-conflict: refused with open goals
+dreams-chr-low-bits: refused with open goals
+dreams-prg-3-bits: refused with open goals
+camerica-at-8000: refused with open goals
+nina-any-address: refused with open goals
+nina-prg-bit2: refused with open goals
+nina-chr-2-bits: refused with open goals
+wrap-off-by-one: refused with open goals
+mmc1-rejected: the edit no longer applies
+mmc1-chr-32: refused with open goals
+mmc1-power-on-mode0: refused with open goals
+mmc1-not-single: refused with open goals
+mmc1-mode2-as-3: refused with open goals
+mmc1-32k-low-bit: refused with open goals
+mmc1-prg-bit4: refused with open goals
+mmc1-fixed-first: refused with open goals
+mmc1-chr4-swapped: refused by a handwritten proof
+mmc1-chr8-no-halve: refused by a handwritten proof
+mmc1-chr-ram-unbanked: refused with open goals
+mmc1-mirror-vertical-3: refused with open goals
+mmc1-page-bit1: refused with open goals
+mmc1-reg-chr1-to-prg: refused with open goals
+mmc1-reset-keeps-shift: refused with open goals
+mmc1-reset-no-or: refused with open goals
+mmc1-msb-first: refused with open goals
+mmc1-fourth-write: refused with open goals
+mmc1-address-bits-12: refused with open goals
+mmc1-count-not-cleared: refused with open goals
+mmc1-cart-write-skipped: refused with open goals
+mmc3-rejected: refused with open goals
+mmc3-prg-16: refused with open goals
+mmc3-last-is-second-last: refused with open goals
+mmc3-r7-bits: refused with open goals
+mmc3-mode-ignored: refused with open goals
+mmc3-r6-r7-swapped: refused with open goals
+mmc3-chr-no-invert: refused by a handwritten proof
+mmc3-chr-2k-low-bit: refused with open goals
+mmc3-chr-1k-off-by-one: refused by a handwritten proof
+mmc3-select-not-masked: refused with open goals
+mmc3-mirror-flipped: refused with open goals
+mmc3-reload-keeps-counter: refused with open goals
+mmc3-disable-keeps-flag: refused with open goals
+mmc3-latch-odd: refused with open goals
+mmc3-power-on-reload: refused with open goals

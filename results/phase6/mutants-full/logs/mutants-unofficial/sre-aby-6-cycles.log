@@ -1,0 +1,45 @@
+INFO: Invocation ID: a25af2f9-0931-403d-854f-b5b0a9346c18
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `unofficial-sre_aby` has goals that its tactic doesn't prove
+   --> core/src/unofficial.rt:454:1
+    |
+454 | pub fn sre_aby(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-cpu-y : { value : fields_of-cpu.y < (2 ^ 8); }
+      absolute_indexed-first : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.y, result = absolute_indexed-first.result; range-field-0 : absolute_indexed-first.result.0 < (2 ^ 16); }
+      borrow-dummy_touch : { new : Memory-Value; }
+      dummy_touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old (cond crossed ((address + 65280) % 65536) address)⟧ where memory = { old = args.memory.old; new = borrow-dummy_touch.new; }, address = absolute_indexed-first.result.0, crossed = absolute_indexed-first.result.1; }; }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = borrow-dummy_touch.new; }, index = fields_of-cpu.y, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = { now = borrow-dummy_touch.new; }, address = absolute_indexed-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      borrow-touch : { new : Memory-Value; }
+      touch : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.touch memory.old address⟧ where memory = { old = borrow-dummy_touch.new; new = borrow-touch.new; }, address = absolute_indexed-address.result.0; }; }
+      borrow-write : { new : Memory-Value; }
+      write : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-touch.new; new = borrow-write.new; }, address = absolute_indexed-address.result.0, value = read-value.result; }; }
+      lsr_value-byte : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦byte : result.0 ≡ modify.shifted modify.shift_right carry value; out : result.1 ≡ modify.carried modify.shift_right value⟧ where carry = fields_of-cpu.c, value = read-value.result, result = lsr_value-byte.result; range-field-0 : lsr_value-byte.result.0 < (2 ^ 8); }
+      write-2 : { result : ⊤; ensures : { value : ⟦memory.new ≡ hw.write memory.old address value⟧ where memory = { old = borrow-write.new; new = args.memory.new; }, address = absolute_indexed-address.result.0, value = lsr_value-byte.result.0; }; }
+      ranges-cpu-a : { value : fields_of-cpu.a < (2 ^ 8); }
+      r : { result : ℕ; is : r.result ≡ bit_xor fields_of-cpu.a lsr_value-byte.result.0; range : r.result < (2 ^ 8); }
+      borrow-set_zn : { new : Cpu-Value; }
+      set_zn : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = { old = Cpu-make-Cpu r.result fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc lsr_value-byte.result.1 fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-set_zn.new; }, value = r.result; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-set_zn.new; new = args.cpu.new; }, size = 3, taken = 6; }; }
+    goal returns-clause-state, line 471 : ⟦cpu.new ≡ (unofficial.sre modes.absolute_y cpu.old memory.old).cpu⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use unofficial-sre_aby-returns-clause-state-goal
+      pub unofficial-sre_aby-returns-clause-state {𝓁} : unofficial-sre_aby-returns-clause-state-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unofficial-sre_aby-returns-clause-state known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 23.232s, Critical Path: 22.99s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

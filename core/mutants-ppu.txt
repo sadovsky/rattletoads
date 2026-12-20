@@ -19,8 +19,8 @@ write-keeps-latch|/pub fn register_write/,/^}/ s/    ppu.latch = value;//
 palette-write-8-bit|/pub fn vram_write/,/^}/ s/= value % 64;/= value;/
 ctrl-one-nametable-bit|/pub fn register_write/,/^}/ s/(value % 4) as u16/(value % 2) as u16/
 suppress-on-any-read|/pub fn register_touch/,/^}/ s/ppu.suppress = ppu.scanline == 241 \&\& ppu.dot == 1;/ppu.suppress = true;/
-chr-ram-write-ignored|/pub fn vram_write/,/^}/ s/ppu.chr_ram\[a as usize\] = value;//
-chr-ram-not-read|/pub fn pattern_byte/,/^}/ s/if image.chr_ram { ppu.chr_ram\[a as usize\] }/if false { ppu.chr_ram[a as usize] }/
+chr-ram-write-ignored|/pub fn vram_write/,/^}/ s/            ppu.chr_ram\[chr_ram_index(image, a)\] = value;//
+chr-ram-not-read|/pub fn pattern_byte/,/^}/ s/if image.chr_ram { ppu.chr_ram\[chr_ram_index(image, a)\] }/if false { ppu.chr_ram[chr_ram_index(image, a)] }/
 power-on-dot-27|/pub fn ppu_power_on/,/^}/ s/scanline: 0, dot: 28,/scanline: 0, dot: 27,/
 power-on-dot-0-before-rp8|/pub fn ppu_power_on/,/^}/ s/scanline: 0, dot: 28,/scanline: 0, dot: 0,/
 power-on-palette-zero|/pub fn ppu_power_on/,/^}/ s/palette: \[0x09, 0x01.*0x2C, 0x08\]/palette: [0u8; 32]/

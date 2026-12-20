@@ -1,0 +1,32 @@
+INFO: Invocation ID: be8c86cb-26bd-447a-958c-0a14daf75603
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `store-sta_abx` has goals that its tactic doesn't prove
+  --> core/src/store.rt:55:1
+   |
+55 | pub fn sta_abx(cpu: &mut Cpu, memory: &mut Memory)
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-cpu-x : { value : fields_of-cpu.x < (2 ^ 8); }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = { now = args.memory.old; }, index = fields_of-cpu.x, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      ranges-value : { value : fields_of-cpu.a < (2 ^ 8); }
+      put : { result : ⊤; ensures : ⟦state : cpu.new ≡ hw.finish cpu.old size taken; written : memory.new ≡ hw.write memory.old address value⟧ where cpu = args.cpu, memory = args.memory, address = absolute_indexed-address.result.0, value = fields_of-cpu.a, size = 3, taken = 5; }
+    goal returns-clause-written, line 63 : ⟦memory.new ≡ (store.sta modes.absolute_x cpu.old memory.old).memory⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use store-sta_abx-returns-clause-written-goal
+      pub store-sta_abx-returns-clause-written {𝓁} : store-sta_abx-returns-clause-written-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      store-sta_abx-returns-clause-written known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 112.010s, Critical Path: 109.84s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

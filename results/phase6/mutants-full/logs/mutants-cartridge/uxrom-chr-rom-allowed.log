@@ -1,0 +1,134 @@
+INFO: Invocation ID: ffec315d-5c5b-4192-a676-e4ef475b9854
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cartridge-chr_size_ok` has goals that its tactic doesn't prove
+  --> core/src/cartridge.rt:99:1
+   |
+99 | fn chr_size_ok(m: u8, units: u8) -> bool
+   | ^
+      this-call : ThisCall
+      args : { m : ℕ; units : ℕ; }
+      ranges : { m : args.m < (2 ^ 8); units : args.units < (2 ^ 8); }
+      if-m-eq0 : { value : Bool; branch :
+      | inl way
+        if-m-eq0 : { is : args.m ≡ 0; }
+        after-if-units-eq0 : { value : Bool; branch :
+        | inl way
+          after-if-units-eq0-then-m-eq0 : { branch :
+          | inl way
+            if-units-eq0 : { is : args.units ≡ 0; }
+          | inr way
+            if-units-eq0 : { is : ¬ (args.units ≡ 0); }
+            if-units-eq1 : { is : args.units ≡ 1; }
+          }
+          value-is : after-if-units-eq0.value ≡ true
+        | inr way
+          if-units-eq0 : { is : ¬ (args.units ≡ 0); }
+          if-units-eq1 : { is : ¬ (args.units ≡ 1); }
+          value-is : after-if-units-eq0.value ≡ false
+        }
+        value-is : if-m-eq0.value ≡ after-if-units-eq0.value
+      | inr way
+        if-m-eq0 : { is : ¬ (args.m ≡ 0); }
+        if-m-eq1 : { value : Bool; branch :
+        | inl way
+          if-m-eq1 : { is : args.m ≡ 1; }
+          after-if-units-eq0-then-m-eq1 : { value : Bool; branch :
+          | inl way
+            after-if-units-eq0-then-m-eq1-2 : { branch :
+            | inl way
+              if-units-eq0-then-m-eq1 : { is : args.units ≡ 0; }
+            | inr way
+              if-units-eq0-then-m-eq1 : { is : ¬ (args.units ≡ 0); }
+              pow2_upto : { result : Bool; ensures : { value : ⟦result ≡ cart.pow2_upto top units⟧ where top = 16, units = args.units, result = pow2_upto.result; }; }
+              if-pow2_upto : { is : pow2_upto.result ≡ true; }
+            }
+            value-is : after-if-units-eq0-then-m-eq1.value ≡ true
+          | inr way
+            if-units-eq0-then-m-eq1 : { is : ¬ (args.units ≡ 0); }
+            pow2_upto : { result : Bool; ensures : { value : ⟦result ≡ cart.pow2_upto top units⟧ where top = 16, units = args.units, result = pow2_upto.result; }; }
+            if-pow2_upto : { is : pow2_upto.result ≡ false; }
+            value-is : after-if-units-eq0-then-m-eq1.value ≡ false
+          }
+          value-is : if-m-eq1.value ≡ after-if-units-eq0-then-m-eq1.value
+        | inr way
+          if-m-eq1 : { is : ¬ (args.m ≡ 1); }
+          if-m-eq4 : { value : Bool; branch :
+          | inl way
+            if-m-eq4 : { is : args.m ≡ 4; }
+            after-if-units-eq0-then-m-eq4 : { value : Bool; branch :
+            | inl way
+              after-if-units-eq0-then-m-eq4-2 : { branch :
+              | inl way
+                if-units-eq0-then-m-eq4 : { is : args.units ≡ 0; }
+              | inr way
+                if-units-eq0-then-m-eq4 : { is : ¬ (args.units ≡ 0); }
+                pow2_upto-else-units-eq0 : { result : Bool; ensures : { value : ⟦result ≡ cart.pow2_upto top units⟧ where top = 32, units = args.units, result = pow2_upto-else-units-eq0.result; }; }
+                if-pow2_upto-else-units-eq0 : { is : pow2_upto-else-units-eq0.result ≡ true; }
+              }
+              value-is : after-if-units-eq0-then-m-eq4.value ≡ true
+            | inr way
+              if-units-eq0-then-m-eq4 : { is : ¬ (args.units ≡ 0); }
+              pow2_upto-else-units-eq0 : { result : Bool; ensures : { value : ⟦result ≡ cart.pow2_upto top units⟧ where top = 32, units = args.units, result = pow2_upto-else-units-eq0.result; }; }
+              if-pow2_upto-else-units-eq0 : { is : pow2_upto-else-units-eq0.result ≡ false; }
+              value-is : after-if-units-eq0-then-m-eq4.value ≡ false
+            }
+            value-is : if-m-eq4.value ≡ after-if-units-eq0-then-m-eq4.value
+          | inr way
+            if-m-eq4 : { is : ¬ (args.m ≡ 4); }
+            after-if-m-eq7 : { value : Bool; branch :
+            | inl way
+              after-if-m-eq7-else-m-eq4 : { branch :
+              | inl way
+                if-m-eq7 : { is : args.m ≡ 7; }
+              | inr way
+                if-m-eq7 : { is : ¬ (args.m ≡ 7); }
+                if-m-eq71 : { is : args.m ≡ 71; }
+              }
+              value-is : after-if-m-eq7.value ≡ eqb args.units 0
+            | inr way
+              if-m-eq7 : { is : ¬ (args.m ≡ 7); }
+              if-m-eq71 : { is : ¬ (args.m ≡ 71); }
+              if-m-eq3 : { value : ℕ; branch :
+              | inl way
+                if-m-eq3 : { is : args.m ≡ 3; }
+                value-is : if-m-eq3.value ≡ 4
+              | inr way
+                if-m-eq3 : { is : ¬ (args.m ≡ 3); }
+                if-m-eq11 : { value : ℕ; branch :
+                | inl way
+                  if-m-eq11 : { is : args.m ≡ 11; }
+                  value-is : if-m-eq11.value ≡ 16
+                | inr way
+                  if-m-eq11 : { is : ¬ (args.m ≡ 11); }
+                  value-is : if-m-eq11.value ≡ 8
+                }
+                ranges-if-m-eq11 : { value : if-m-eq11.value < (2 ^ 8); }
+                value-is : if-m-eq3.value ≡ if-m-eq11.value
+              }
+              ranges-if-m-eq3 : { value : if-m-eq3.value < (2 ^ 8); }
+              pow2_upto-else-m-eq71 : { result : Bool; ensures : { value : ⟦result ≡ cart.pow2_upto top units⟧ where top = if-m-eq3.value, units = args.units, result = pow2_upto-else-m-eq71.result; }; }
+              value-is : after-if-m-eq7.value ≡ pow2_upto-else-m-eq71.result
+            }
+            value-is : if-m-eq4.value ≡ after-if-m-eq7.value
+          }
+          value-is : if-m-eq1.value ≡ if-m-eq4.value
+        }
+        value-is : if-m-eq0.value ≡ if-m-eq1.value
+      }
+    goal returns, line 113 : ⟦result ≡ cart.chr_size_ok m units⟧ where m = args.m, units = args.units, result = if-m-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use cartridge-chr_size_ok-returns-goal
+      pub cartridge-chr_size_ok-returns {𝓁} : cartridge-chr_size_ok-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cartridge-chr_size_ok-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 26.522s, Critical Path: 26.24s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,81 @@
+INFO: Invocation ID: 83f39e95-c676-475f-b04a-440c6635607d
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `dmc-dmc_period` has goals that its tactic doesn't prove
+  --> core/src/dmc.rt:41:1
+   |
+41 | fn dmc_period(flags: u8) -> u16
+   | ^
+      this-call : ThisCall
+      args : { flags : ℕ; }
+      ranges : { flags : args.flags < (2 ^ 8); }
+      match-flags : { value : ℕ; branch :
+      | inl way
+        in_0 : { is : args.flags % 8 ≡ 0; }
+        value-is : match-flags.value ≡ 428
+      | inr (inl way)
+        in_1 : { is : args.flags % 8 ≡ 1; }
+        value-is : match-flags.value ≡ 380
+      | inr (inr (inl way))
+        in_2 : { is : args.flags % 8 ≡ 2; }
+        value-is : match-flags.value ≡ 340
+      | inr (inr (inr (inl way)))
+        in_3 : { is : args.flags % 8 ≡ 3; }
+        value-is : match-flags.value ≡ 320
+      | inr (inr (inr (inr (inl way))))
+        in_4 : { is : args.flags % 8 ≡ 4; }
+        value-is : match-flags.value ≡ 286
+      | inr (inr (inr (inr (inr (inl way)))))
+        in_5 : { is : args.flags % 8 ≡ 5; }
+        value-is : match-flags.value ≡ 254
+      | inr (inr (inr (inr (inr (inr (inl way))))))
+        in_6 : { is : args.flags % 8 ≡ 6; }
+        value-is : match-flags.value ≡ 226
+      | inr (inr (inr (inr (inr (inr (inr (inl way)))))))
+        in_7 : { is : args.flags % 8 ≡ 7; }
+        value-is : match-flags.value ≡ 214
+      | inr (inr (inr (inr (inr (inr (inr (inr (inl way))))))))
+        in_8 : { is : args.flags % 8 ≡ 8; }
+        value-is : match-flags.value ≡ 190
+      | inr (inr (inr (inr (inr (inr (inr (inr (inr (inl way)))))))))
+        in_9 : { is : args.flags % 8 ≡ 9; }
+        value-is : match-flags.value ≡ 160
+      | inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inl way))))))))))
+        in_10 : { is : args.flags % 8 ≡ 10; }
+        value-is : match-flags.value ≡ 142
+      | inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inl way)))))))))))
+        in_11 : { is : args.flags % 8 ≡ 11; }
+        value-is : match-flags.value ≡ 128
+      | inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inl way))))))))))))
+        in_12 : { is : args.flags % 8 ≡ 12; }
+        value-is : match-flags.value ≡ 106
+      | inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inl way)))))))))))))
+        in_13 : { is : args.flags % 8 ≡ 13; }
+        value-is : match-flags.value ≡ 84
+      | inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inl way))))))))))))))
+        in_14 : { is : args.flags % 8 ≡ 14; }
+        value-is : match-flags.value ≡ 72
+      | inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr (inr way))))))))))))))
+        in_default : { is : IsNoneOf (int_sort u8) (0 ∷ (1 ∷ (2 ∷ (3 ∷ (4 ∷ (5 ∷ (6 ∷ (7 ∷ (8 ∷ (9 ∷ (10 ∷ (11 ∷ (12 ∷ (13 ∷ (14 ∷ []))))))))))))))) (args.flags % 8); }
+        value-is : match-flags.value ≡ 54
+      }
+      ranges-match-flags : { value : match-flags.value < (2 ^ 16); }
+    goal returns, line 61 : ⟦result ≡ dmc.dmc_period flags⟧ where flags = args.flags, result = match-flags.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.dmc-dmc_period-ensures-as-written {𝓁} record {} known.this-call known.args.flags known.match-flags.value`
+      -- at `Rattle.hardware.specs.Dmc.dmc_period known.args.flags` = `190`, `known.match-flags.value` = `428`, `known.args.flags` = `8`, `Prim.Native.Nat.◌%◌ known.args.flags 16` = `8`, `Prim.Native.Nat.◌/◌ known.args.flags 8` = `1`, `Prim.Native.Nat.◌/◌ known.args.flags 16` = `0`, `Prim.Native.Nat.◌%◌ known.args.flags 8` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use dmc-dmc_period-returns-goal
+      pub dmc-dmc_period-returns {𝓁} : dmc-dmc_period-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      dmc-dmc_period-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 24.725s, Critical Path: 24.47s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully
