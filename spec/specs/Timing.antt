@@ -12,8 +12,13 @@
 --      PPU runs 3k dots (and the APU frame counter k cycles, AF2; every `advance` below runs both):
 --      the instruction's data access then happens at the start of its last cycle, where loads,
 --      stores and the write of read-modify-write instructions do it on the 6502.
---   2. The NMI edge and the IRQ line (the APU frame flag, AF5) are sampled: an edge raised before this point is taken after this instruction; one
---      raised later waits for the next instruction (the CPU polls interrupts before the last cycle).
+--   2. The NMI edge is sampled here, and the IRQ line (the APU frame flag, AF5; MMC3; the DMC) one
+--      CPU cycle earlier (IP1): an interrupt raised before its sample is taken after this
+--      instruction; one raised later waits for the next instruction. NESdev: what matters is the
+--      status of the interrupt lines at the end of the second-to-last cycle, while a read samples its
+--      data in the last cycle; here reads happen at this point, and the APU flag's timing is pinned
+--      by $4015 reads, so the IRQ poll sees the line one cycle before. The NMI's two-dot lag below is
+--      pinned against this point by ppu_vbl_nmi, which comes to the same thing.
 --   3. The instruction runs (`step`, unchanged from Phases 1-2), including its data access.
 --   4. The PPU runs 3 dots for each remaining cycle (the last cycle; for a taken branch on the same
 --      page, its third cycle too, since such a branch polls interrupts before its operand fetch only).
@@ -118,18 +123,17 @@ dots zero ppu cart = ppu
 dots (suc n) ppu cart = dot_step (dots n ppu cart) cart
 
 -- R9, MMC3's IRQ counter. `a12_dot`: the dot being run clocks it (the PPU A12 rise of the fetch
--- schedule): rendering on, a visible line or the pre-render line, and dot 263 with 8x8 sprites at
--- $1000 and the background at $0000, dot 327 with the background at $1000 and 8x8 sprites at $0000
--- (plus dot 7 of the pre-render line, the first background pattern fetch after vblank), dot 263 with
--- 8x16 sprites and the background at $0000; never otherwise. MM1 (test-pinned): NESdev's dots 260
--- and 324 plus one CPU cycle, because our CPU accesses and IRQ poll land at the start of the CPU
--- cycle while the MMC3 filters A12 on M2; blargg mmc3_test_2 4-scanline_timing passes only with
--- these dots and the pre-render clock its constants require. $2006/$2007 clocks are MM2 (Bus.antt).
+-- schedule): rendering on, a visible line or the pre-render line, and dot 260 with 8x8 sprites at
+-- $1000 and the background at $0000, dot 324 with the background at $1000 and 8x8 sprites at $0000
+-- (plus dot 4 of the pre-render line), dot 260 with 8x16 sprites and the background at $0000; never
+-- otherwise. These are NESdev's dots: MM1's extra CPU cycle had been compensating for the IRQ sample
+-- being a cycle late (IP1). The pre-render clock stays test-pinned (MM1): blargg mmc3_test_2
+-- 4-scanline_timing's constants require it. $2006/$2007 clocks are MM2 (Bus.antt).
 abbrev pub a12_dot : Ppu → Cartridge → Bool
 a12_dot ppu cart = eqb cart.mapper 4 && rendering ppu && (ltb ppu.scanline 240 || eqb ppu.scanline 261)
-  && cond (eqb (ppu.ctrl / 32 % 2) 1) (eqb ppu.dot 263 && eqb (ppu.ctrl / 16 % 2) 0)
-    (cond (eqb (ppu.ctrl / 16 % 2) 0) (eqb ppu.dot 263 && eqb (ppu.ctrl / 8 % 2) 1)
-      ((eqb ppu.dot 327 || (eqb ppu.scanline 261 && eqb ppu.dot 7)) && eqb (ppu.ctrl / 8 % 2) 0))
+  && cond (eqb (ppu.ctrl / 32 % 2) 1) (eqb ppu.dot 260 && eqb (ppu.ctrl / 16 % 2) 0)
+    (cond (eqb (ppu.ctrl / 16 % 2) 0) (eqb ppu.dot 260 && eqb (ppu.ctrl / 8 % 2) 1)
+      ((eqb ppu.dot 324 || (eqb ppu.scanline 261 && eqb ppu.dot 4)) && eqb (ppu.ctrl / 8 % 2) 0))
 
 -- The cartridge after the clocks of n dots from `ppu` (the dots are those of `dots`).
 unfoldable pub clocked : ℕ → Ppu → Cartridge → Cartridge
@@ -370,10 +374,17 @@ ticked start pending line opcode before None = None
 ticked start pending line opcode before (Some m) =
   Some (finished start pending (line && not (polled_i opcode before m.cpu)) m)
 
+-- IP1: the memory one CPU cycle before the access point (the IRQ sample), and at the access point.
+abbrev pub before_access : Machine → Memory
+before_access m = advance (3 * (access_cycles m.cpu m.memory - 1)) m.memory
+
+abbrev pub at_access : Machine → Memory
+at_access m = advance 3 (before_access m)
+
 -- One system step. `None` when the opcode is one `step` does not define (nothing changes then).
 abbrev pub tick : Machine → Option Machine
 tick m = ticked (m.cpu.cycles + access_cycles m.cpu m.memory)
-  (pending_of (advance (3 * access_cycles m.cpu m.memory) m.memory))
-  (irq_line (advance (3 * access_cycles m.cpu m.memory) m.memory))
+  (pending_of (at_access m))
+  (irq_line (before_access m))
   (byte_at m.memory m.cpu.pc) m.cpu.i
-  (step m.cpu (advance (3 * access_cycles m.cpu m.memory) m.memory))
+  (step m.cpu (at_access m))

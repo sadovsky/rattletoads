@@ -1,0 +1,17 @@
+ip1-irq-at-access: refused with open goals
+ip1-nmi-early: refused with open goals
+ip1-two-cycles-early: refused with open goals
+ip1-one-dot-off: refused with open goals
+ip1-k0-advances: refused with open goals
+ip1-rest-short: refused with open goals
+exit 0
+mm1-8x16-at-263: refused with open goals
+mm1-8x16-at-261: refused with open goals
+mm1-spr1000-at-263: refused with open goals
+mm1-spr1000-at-259: refused with open goals
+mm1-bg1000-at-327: refused with open goals
+mm1-bg1000-at-325: refused with open goals
+mm1-no-prerender-clock: refused with open goals
+mm1-prerender-at-7: refused with open goals
+mm1-prerender-every-line: refused with open goals
+exit 0

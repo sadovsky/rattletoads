@@ -185,11 +185,11 @@ fn a12_dot(ppu: &Ppu, image: &Cartridge) -> bool
         return false;
     }
     if ppu.ctrl / 32 % 2 == 1 {
-        ppu.dot == 263 && ppu.ctrl / 16 % 2 == 0
+        ppu.dot == 260 && ppu.ctrl / 16 % 2 == 0
     } else if ppu.ctrl / 16 % 2 == 0 {
-        ppu.dot == 263 && ppu.ctrl / 8 % 2 == 1
+        ppu.dot == 260 && ppu.ctrl / 8 % 2 == 1
     } else {
-        (ppu.dot == 327 || (ppu.scanline == 261 && ppu.dot == 7)) && ppu.ctrl / 8 % 2 == 0
+        (ppu.dot == 324 || (ppu.scanline == 261 && ppu.dot == 4)) && ppu.ctrl / 8 % 2 == 0
     }
 }
 
@@ -493,6 +493,19 @@ fn access_cycles(cpu: &Cpu, memory: &Memory, opcode: u8) -> u64
     k
 }
 
+/// IP1: the PPU, APU and DMC to one CPU cycle before the access point (spec `before_access`).
+#[total]
+fn advance_before(memory: &mut Memory, k: u64)
+    requires { k ≤ 258 }
+    ensures { memory.new ≡ timing.advance (3 * (k - 1)) memory.old }
+{
+    if k > 0 {
+        advance(memory, 3 * (k - 1));
+    } else {
+        advance(memory, 0);
+    }
+}
+
 /// One system step (spec `tick`): the PPU to the instruction's data access, the instruction, the rest
 /// of its cycles, OAM DMA, then an NMI sampled at the access. Returns false at an opcode `step` does
 /// not define; the PPU has then run to the access point and nothing else has changed.
@@ -507,9 +520,10 @@ pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
     let opcode = read(memory, cpu.pc);
     let before = cpu.i;
     let k = access_cycles(cpu, memory, opcode);
-    advance(memory, 3 * k);
-    let pending = pending_of(memory);
+    advance_before(memory, k);
     let line = irq_line(memory);
+    advance(memory, 3);
+    let pending = pending_of(memory);
     if !step(cpu, memory) {
         return false;
     }

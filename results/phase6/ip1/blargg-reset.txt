@@ -1,0 +1,6 @@
+fixtures/blargg/apu_reset/4015_cleared.nes RESULT passed after 2223400 instructions, 1 resets; $6000=00, signature present
+fixtures/blargg/apu_reset/4017_timing.nes RESULT failed 3 after 319900 instructions, 0 resets; $6000=03, signature present
+fixtures/blargg/apu_reset/4017_written.nes RESULT failed 2 after 178300 instructions, 0 resets; $6000=02, signature present
+fixtures/blargg/apu_reset/irq_flag_cleared.nes RESULT passed after 2217500 instructions, 1 resets; $6000=00, signature present
+fixtures/blargg/apu_reset/len_ctrs_enabled.nes RESULT passed after 2272800 instructions, 1 resets; $6000=00, signature present
+fixtures/blargg/apu_reset/works_immediately.nes RESULT passed after 2268000 instructions, 1 resets; $6000=00, signature present
