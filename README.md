@@ -104,23 +104,23 @@ Potential applications include deterministic replay, verification of completion 
 
 Proof of completion establishes validity, not optimality. See [Verified TAS Replay](#verified-tas-replay) below.
 
-### 3. Proof of Exploitability
+### 3. Proof of Glitch Reachability (intentional video game glitch detection)
 
-Establish that a specified unintended execution behavior is reachable under defined initial conditions and permitted inputs.
+Establish that a specified glitch, an unintended game state, is reachable by controller input under defined initial conditions and permitted inputs.
 
-This includes reasoning about game glitches, memory corruption, unintended control flow, and arbitrary code execution (ACE).
+This includes reasoning about the kinds of game glitches TAS runs use: wall clips, out-of-range level or table indices, memory corruption, unintended control flow, and arbitrary code execution (ACE).
 
-Rather than relying solely on empirical demonstrations, Rattletoads could provide a foundation for **proof-carrying exploits**: demonstrations of unintended software behavior accompanied by machine-checkable evidence.
+Rather than relying solely on empirical demonstrations, Rattletoads could provide a foundation for **proof-carrying glitches**: demonstrations of an unintended game state accompanied by machine-checkable evidence.
 
-A formally verified emulator should faithfully reproduce exploitable behavior when that behavior follows from the underlying hardware semantics.
+A formally verified emulator should faithfully reproduce a glitch when that glitch follows from the underlying hardware semantics.
 
-### 4. Proof of Non-Exploitability
+### 4. Proof of Glitch Absence
 
-Establish that a specified class of unintended execution behavior is unreachable under explicitly defined constraints.
+Establish that a specified class of unintended game states is not reachable by controller input under explicitly defined constraints: the game is glitch-free for that property.
 
-Unlike verifying an existing execution trace, proving non-exploitability requires reasoning over a space of possible executions. This may involve invariant construction, symbolic execution, model checking, or other formal verification techniques.
+Unlike verifying an existing execution trace, proving glitch absence requires reasoning over a space of possible executions. This may involve invariant construction, symbolic execution, model checking, or other formal verification techniques.
 
-Such proofs must be scoped to specific properties, initial conditions, and admissible inputs. Failure to discover an exploit does not constitute proof of non-exploitability.
+Such proofs must be scoped to specific properties, initial conditions, and admissible inputs. Failure to find a glitch does not constitute proof of glitch absence.
 
 ### 5. Evaluate AI-assisted proof construction
 
@@ -149,7 +149,7 @@ This is not a contradiction. It is precisely what a correct emulator should do.
 
 Formal verification establishes conformance to a specification. It does not establish that the specification itself is correct, complete, secure or desirable.
 
-Running known game exploits inside a verified emulator offers a particularly tangible demonstration of this distinction.
+Running known game glitches inside a verified emulator offers a particularly tangible demonstration of this distinction.
 
 ### A unified framework for the four proofs
 
@@ -157,10 +157,10 @@ Running known game exploits inside a verified emulator offers a particularly tan
 |---|---|
 | Proof of correctness | Does the emulator behave as specified? |
 | Proof of completion | Can a desired execution outcome be demonstrated? |
-| Proof of exploitability | Can an unintended execution outcome be demonstrated? |
-| Proof of non-exploitability | Can an unintended execution outcome be ruled out? |
+| Proof of glitch reachability | Can an unintended game state be reached by controller input? |
+| Proof of glitch absence | Can an unintended game state be ruled out? |
 
-The four proof objectives connect formal verification, automated vulnerability discovery, tool-assisted speedrunning, and software security through a common foundation: formally specified machine semantics.
+The four proof objectives connect formal verification, automated glitch finding, tool-assisted speedrunning, and game reverse engineering through a common foundation: formally specified machine semantics.
 
 They also illustrate an important distinction between verifying an execution environment and verifying the software running within it.
 
@@ -172,9 +172,9 @@ Most of these capabilities are research objectives rather than established featu
 
 - **Correctness:** the CPU, bus, PPU and timing code is proved against the project's specification. No person has reviewed that specification yet; see [the review queue](docs/review-queue.md).
 - **Completion:** a first certificate exists. A proved verifier accepts a 1,216-frame winning run of a small homebrew maze game written for this project ([results](results/phase4/replay.md)). A second certificate covers third-party code: pinobatch's GPL game Thwaite, built from source, surviving level 1 after 3,428 frames ([results](results/phase4/thwaite.md)); that run differs from the reference emulators in three logged ways. A third covers a real commercial-game TAS by the project's owner: Dash Galaxy in the Alien Asylum (CNROM), completed after 23,608 frames, for a trace retimed by 3 inserted frames ([details](docs/dash-galaxy.md)).
-- **Exploitability and non-exploitability:** not started.
+- **Glitch reachability and glitch absence:** not started.
 
-Verified emulation provides a foundation for these investigations, but does not automatically solve reachability, optimality, or non-exploitability. Additional proof infrastructure, formal specifications, and verification techniques will be required.
+Verified emulation provides a foundation for these investigations, but does not automatically solve reachability, optimality, or glitch absence. Additional proof infrastructure, formal specifications, and verification techniques will be required.
 
 All guarantees remain conditional on the accuracy of the hardware specification, the trusted computing base, and the assumptions of each proof.
 
@@ -222,9 +222,9 @@ All verification guarantees remain conditional on the underlying specification, 
 
 A formally verified emulator should faithfully reproduce unintended behavior in the software it executes, including game glitches, memory corruption, and arbitrary code execution.
 
-The objective is not to prevent games from being exploited. It is to establish that the emulator correctly reproduces the hardware behavior that makes those exploits possible.
+The objective is not to prevent glitches in games. It is to establish that the emulator correctly reproduces the hardware behavior that makes those glitches possible.
 
-This creates an interesting intersection between automated vulnerability discovery, formal verification, and retro computing: AI can discover unintended behavior in software while simultaneously helping establish the correctness of the environment in which that behavior occurs.
+This creates an interesting intersection between automated glitch finding, formal verification, and retro computing: AI can discover unintended behavior in software while simultaneously helping establish the correctness of the environment in which that behavior occurs.
 
 **The game can be broken. The emulator must be correct.**
 

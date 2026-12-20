@@ -514,3 +514,12 @@
 - 03:50 UTC: RP9 (pad 2) proved and committed. The survey now retimes against QuickNES with zeroed RAM (QuickNES fills RAM with a pattern, so games that don't clear it never match exactly); restarted in `results/phase6/survey/run-p1.log`. Due: the nes_check recheck.
 
 2026-12-20 04:10 UTC (rattletoads): in flight. (1) Full mutant rerun (results/results-md/full3/, worker w0); 6 lists done, all refused. (2) Survey list-p1 (run-p1.log), then list-p2 is queued by a scratch waiter script (run-p2.log). After both finish: tools/survey-end.sh GAME CORE for every game (end-screen lines in each run.txt), then docs/tas-survey.md. Findings so far: shockwave syncs unmodified to its ending; Crystal Mines ends the same on ours and Mesen but not on QuickNES (QuickNES-specific); Hollywood Squares needs QuickNES's power-on RAM (with zeroed RAM it desyncs on QuickNES too).
+
+2026-12-20 04:20 UTC (rattletoads): wording (user decision via the lead). Objectives 3 and 4 are now
+"proof of glitch reachability" (intentional video game glitch detection) and "proof of glitch
+absence"; README objectives 3-4, the unified-framework table, Research scope and the glitches section
+use game-glitch words (glitch, unintended game state, reachable by controller input, glitch-free).
+Same meaning; a rename, not a scope change. The earlier "item 4" in this log is this objective; it is
+approved to resume after the survey write-up: an MIT homebrew with a planted glitch, a RAM predicate
+for the glitched state, a replay certificate reaching it, then one glitch-absence property (or a
+write-up of why it is out of reach). Also approved: the sub-cycle timing model.
