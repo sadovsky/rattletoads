@@ -239,6 +239,12 @@ Checks planned once approved:
 
 T-I is replaced by RS3/RS4 if this is approved.
 
+### MMC3 IRQ clock timing (MM1; proposed 2026-12-20 18:55 UTC; moves a default away from NESdev's stated dot and is fitted to a blargg test, so WAITING for the lead's reply)
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| MM1 | `Timing.antt` `a12_dot`, `core/src/timing.rt` | MMC3 counter clock dots (amends R9 choice M3-b) | Clock at dot 263 instead of 260 (8x8 sprites at $1000 with the background at $0000, and the 8x16 case), and at dot 327 instead of 324 (background at $1000). With the background at $1000, add a clock at (261, 7), the first background pattern fetch of the pre-render line after A12 has been low all vblank. The rest of R9 is unchanged: no PPUADDR clocks, revision B. Reason: our CPU accesses and IRQ poll land at the start of the CPU cycle, and the MMC3 syncs its A12 filter to M2. Measured against $2002 reads, hardware's IRQ comes one CPU cycle (3 dots) after NESdev's "dot 260". blargg mmc3_test_2 4-scanline_timing pins it: the scratch scan in `results/phase6/mmc3/README.md` gives exactly one passing dot for each case, and all 13 subtests pass with the three changes. The extra pre-render clock is what the test's constants (`scanline_1_10 = scanline_0_10 - 21`) require. | NESdev "MMC3" (IRQ, A12 filter on M2), "PPU rendering" (fetch schedule); blargg mmc3_test_2 4 (hardware-checked); Mesen2 passes it (corroboration only) | scratch: 4-scanline_timing passes; the 3 MMC3 certificates and Dash Galaxy stay VALID |
+
 ### Rechecked verifier claim (`harness/check/specs/Lib.antt`; proposed 2026-12-19 23:05 UTC, before it was built on)
 
 | # | File | Item | Claim | Source | Evidence |
