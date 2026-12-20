@@ -11,6 +11,7 @@
 //! certificate replays it, and the picture and RAM are appended after each frame. With a fifth word
 //! `ram`, only the RAM is appended (2,048 bytes a frame); `ram2 PADS2` does the same with controller 2
 //! holding PADS2 byte k (RP9). `tail K [PADS2]` writes picture and RAM for the last K frames only. `ramimg FILE` (2,048 bytes) after OUT, in any of the PADS modes, starts from `boot_ram` with that CPU RAM (RP10). `nes_frames ROM FRAMES OUT PADS trace FROM` (columns: frame, PC, A, X, Y, I, cycles, scanline, dot, the three bytes at PC, S)
+//! `resets F1,F2,...` anywhere after OUT (PADS modes other than trace) presses the console Reset at the start of those frames (RS1).
 //! replays the same way but, from frame FROM on, prints one line per instruction to OUT:
 //! `frame PC A X Y I cycles scanline dot` (hex, then the I flag and decimals), by the same loop as the proved `frame`
 //! (pad set, `tick`, boundary at the first instruction boundary with scanline ≥ 240 after one below).
@@ -33,9 +34,19 @@ fn main() -> ExitCode {
     // `ramimg FILE` anywhere after OUT: CPU RAM at power-on from a 2,048-byte file (RP10 `boot_ram`).
     let mut words: Vec<String> = Vec::new();
     let mut image: Vec<u8> = Vec::new();
+    let mut resets: Vec<u64> = Vec::new();
     let mut i: usize = 0;
     while i < all.len() {
-        if all[i] == "ramimg" && i + 1 < all.len() {
+        if all[i] == "resets" && i + 1 < all.len() {
+            for part in all[i + 1].split(',') {
+                let Ok(f) = part.parse::<u64>() else {
+                    fail("error: resets must be a comma-separated list of frame numbers");
+                    return ExitCode::FAILURE;
+                };
+                resets.push(f);
+            }
+            i += 2;
+        } else if all[i] == "ramimg" && i + 1 < all.len() {
             let Ok(b) = fs::read(&all[i + 1]) else {
                 fail("error: can't read the ramimg file");
                 return ExitCode::FAILURE;
@@ -98,9 +109,10 @@ fn main() -> ExitCode {
         let mut stopped = false;
         while done < frames && cpu.cycles < 1 << 61 {
             let k = done as usize;
-            let p1 = if k < pads.len() { pads[k] as u16 } else { 0 };
-            let p2 = if k < pads2.len() { pads2[k] as u16 } else { 0 };
-            if !frame(&mut cpu, &mut memory, p1 + 256 * p2) {
+            let p1 = if k < pads.len() { pads[k] as u32 } else { 0 };
+            let p2 = if k < pads2.len() { pads2[k] as u32 } else { 0 };
+            let r: u32 = if resets.contains(&(k as u64)) { 65536 } else { 0 };
+            if !frame(&mut cpu, &mut memory, p1 + 256 * p2 + r) {
                 stopped = true;
                 break;
             }
@@ -215,7 +227,7 @@ fn trace_frames(cart: nes::Cartridge, words: &Vec<String>, image: &Vec<u8>) -> E
     let mut out = String::new();
     let mut k: u64 = 0;
     while k < frames && cpu.cycles < 1 << 61 {
-        let pad = if (k as usize) < pads.len() { pads[k as usize] as u16 } else { 0 };
+        let pad = if (k as usize) < pads.len() { pads[k as usize] as u32 } else { 0 };
         if k < from {
             if !frame(&mut cpu, &mut memory, pad) {
                 break;

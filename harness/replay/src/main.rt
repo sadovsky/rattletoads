@@ -9,6 +9,8 @@
 //! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE phase0|phase1 [PADS2]` asks `verify_with`
 //! (AP1, supersedes RP11): the same with the APU phase stated (phase1 flips the OAM DMA alignment and
 //! the APU's odd cycle together; phase0 is the default).
+//! `resets F1,F2,...` anywhere after VALUE presses the console Reset at the start of those frames
+//! (RS1: trace entry bit 16).
 //! I/O glue only: reading the files and the numbers is not proved. tools/verify-cert.sh checks the
 //! certificate's SHA-256 before calling this.
 
@@ -26,7 +28,32 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     };
     arguments.next();
-    let words: Vec<String> = arguments.collect();
+    let all: Vec<String> = arguments.collect();
+    // RS1: `resets F1,F2,...` anywhere: Reset pressed at the start of those frames (trace bit 16).
+    let mut words: Vec<String> = Vec::new();
+    let mut resets: Vec<u64> = Vec::new();
+    let mut i: usize = 0;
+    while i < all.len() {
+        if all[i] == "resets" && i + 1 < all.len() {
+            for part in all[i + 1].split(',') {
+                let Ok(f) = part.parse::<u64>() else {
+                    say("error: resets must be a comma-separated list of frame numbers");
+                    return ExitCode::FAILURE;
+                };
+                resets.push(f);
+            }
+            i += 2;
+        } else {
+            words.push(all[i].clone());
+            i += 1;
+        }
+    }
+    let mut last_reset: usize = 0;
+    for f in resets.iter() {
+        if (*f as usize) + 1 > last_reset {
+            last_reset = (*f as usize) + 1;
+        }
+    }
     if words.len() < 5 {
         say("usage: nes_replay ROM PADS FRAMES ADDRESS VALUE");
         return ExitCode::FAILURE;
@@ -78,13 +105,15 @@ fn main() -> ExitCode {
             };
             pads2 = p2;
         }
-        let n = if pads.len() > pads2.len() { pads.len() } else { pads2.len() };
-        let mut trace: Vec<u16> = Vec::new();
+        let n0 = if pads.len() > pads2.len() { pads.len() } else { pads2.len() };
+        let n = if last_reset > n0 { last_reset } else { n0 };
+        let mut trace: Vec<u32> = Vec::new();
         let mut k: usize = 0;
         while k < n {
-            let p1 = if k < pads.len() { pads[k] as u16 } else { 0 };
-            let p2 = if k < pads2.len() { pads2[k] as u16 } else { 0 };
-            trace.push(p1 + 256 * p2);
+            let p1 = if k < pads.len() { pads[k] as u32 } else { 0 };
+            let p2 = if k < pads2.len() { pads2[k] as u32 } else { 0 };
+            let r: u32 = if resets.contains(&(k as u64)) { 65536 } else { 0 };
+            trace.push(p1 + 256 * p2 + r);
             k += 1;
         }
         if stated {
@@ -98,13 +127,26 @@ fn main() -> ExitCode {
             say("error: can't read PADS2");
             return ExitCode::FAILURE;
         };
-        let n = if pads.len() > pads2.len() { pads.len() } else { pads2.len() };
-        let mut trace: Vec<u16> = Vec::new();
+        let n0 = if pads.len() > pads2.len() { pads.len() } else { pads2.len() };
+        let n = if last_reset > n0 { last_reset } else { n0 };
+        let mut trace: Vec<u32> = Vec::new();
         let mut k: usize = 0;
         while k < n {
-            let p1 = if k < pads.len() { pads[k] as u16 } else { 0 };
-            let p2 = if k < pads2.len() { pads2[k] as u16 } else { 0 };
-            trace.push(p1 + 256 * p2);
+            let p1 = if k < pads.len() { pads[k] as u32 } else { 0 };
+            let p2 = if k < pads2.len() { pads2[k] as u32 } else { 0 };
+            let r: u32 = if resets.contains(&(k as u64)) { 65536 } else { 0 };
+            trace.push(p1 + 256 * p2 + r);
+            k += 1;
+        }
+        verify_pads2(rom, &trace, frames, address, value)
+    } else if !resets.is_empty() {
+        let n = if last_reset > pads.len() { last_reset } else { pads.len() };
+        let mut trace: Vec<u32> = Vec::new();
+        let mut k: usize = 0;
+        while k < n {
+            let p1 = if k < pads.len() { pads[k] as u32 } else { 0 };
+            let r: u32 = if resets.contains(&(k as u64)) { 65536 } else { 0 };
+            trace.push(p1 + r);
             k += 1;
         }
         verify_pads2(rom, &trace, frames, address, value)

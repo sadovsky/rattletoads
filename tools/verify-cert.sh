@@ -4,7 +4,7 @@
 #   tools/verify-cert.sh CERT
 # CERT lines: `rom FILE`, `sha256 HEX`, `pads FILE`, `pads_sha256 HEX`, `frames N`, `address HEX`,
 # `value HEX`, and optionally `pads2 FILE` and `pads2_sha256 HEX` (controller 2, RP9) and `ram FILE` and
-# `ram_sha256 HEX` (stated power-on RAM, 2,048 bytes, RP10: checked by `verify_ram`) and, with `ram`, `apu_phase 0|1` (stated CPU/APU power-on alignment, AP1, superseding RP11: checked by `verify_with`; phase 1 flips the OAM DMA alignment and the APU's odd cycle together; absent means 0); `#` starts a comment; FILE paths are relative to CERT's folder. Prints VALID or INVALID.
+# `ram_sha256 HEX` (stated power-on RAM, 2,048 bytes, RP10: checked by `verify_ram`) and, with `ram`, `apu_phase 0|1` (stated CPU/APU power-on alignment, AP1, superseding RP11: checked by `verify_with`; phase 1 flips the OAM DMA alignment and the APU's odd cycle together; absent means 0), and `resets F1,F2,...` (RS1: the console Reset pressed at the start of those frames, before their first instruction; absent means none); `#` starts a comment; FILE paths are relative to CERT's folder. Prints VALID or INVALID.
 set -euo pipefail
 cert=$1
 dir=$(dirname "$cert")
@@ -27,6 +27,10 @@ if [ -n "$(field dma_parity)" ]; then
 fi
 if [ -n "$(field pads2)" ]; then
   pads2=$dir/$(field pads2); wants+=("$(field pads2_sha256) $pads2"); extra+=("$pads2")
+fi
+if [ -n "$(field resets)" ]; then
+  case "$(field resets)" in *[!0-9,]*|,*|*,|*,,*) echo "INVALID: resets must be frame numbers separated by commas"; exit 1;; esac
+  extra+=(resets "$(field resets)"); echo "console Reset pressed at the start of frames: $(field resets)"
 fi
 for want in "${wants[@]}"; do
   set -- $want

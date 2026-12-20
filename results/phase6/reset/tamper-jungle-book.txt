@@ -1,0 +1,28 @@
+$ tools/verify-cert.sh games/jungle-book/jungle-book.cert
+console Reset pressed at the start of frames: 291
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 3324 035D 0A resets 291   (one frame fewer)
+INVALID
+$ nes_replay game.nes retimed.pads 3325 035D 0B resets 291   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 3325 035D 0A resets 291   (first press cleared, frames 187-224)
+INVALID
+$ nes_replay game.nes retimed.pads 3325 035D 0A   (Reset presses removed)
+INVALID
+$ nes_replay game.nes retimed.pads 3325 035D 0A resets 292   (each Reset one frame later (292))
+INVALID
+$ nes_replay game.nes retimed.pads 3325 035D 0A resets 290   (each Reset one frame earlier (290))
+INVALID
+$ nes_replay game.nes retimed.pads 3325 035D 0A resets 291,321   (an extra Reset 30 frames after the last (291,321))
+INVALID
+$ nes_replay game.nes short.pads 3325 035D 0A resets 291   (trace cut at 570 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 3325 035D 0A resets 291   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+console Reset pressed at the start of frames: 291
+INVALID: SHA-256 of /tmp/tamper-chp93ztv/game.nes is 0009215aa16f0c64ed59d9078f85eacfb0e2b1709140415d0c1b96c71dcef6bf, the certificate says 6b9d11d61c2df86be6586f445e18bf0470fc6a6322b790b496f41d44277d1835
+exit 1
+$ nes_replay game.nes retimed.pads 3325 035D 0A resets 291   (same ROM copy, verifier only)
+VALID

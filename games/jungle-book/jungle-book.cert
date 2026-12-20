@@ -1,0 +1,18 @@
+# Replay certificate (spec/specs/Replay.antt, valid): The Jungle Book (NES, MMC3), the user's debug-code
+# run (1,139 frames to the last input, BizHawk quickerNES; tas repo nes/jungle-book). Category: debug
+# code, which allows the console Reset button: the run presses Reset once (movie frame 290) so that the
+# reset handler keeps Energy and the cheat-menu unlock ("EUROCOM" at $0327 makes it spare $0300-$0364).
+# Retimed by the known one-frame boot shift (retimed.map: one frame inserted at frame 0), so the Reset
+# lands at the start of frame 291 here (RS1: before that frame's first instruction).
+# Level ($035D) = 10 ($0A) is the Final Screen, set by Intermission_CheckEnding after level 12; the
+# ending follows with no input. Without the Reset the same trace is INVALID.
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/jungle-book/jungle-book.cert
+rom ../../fixtures/tas/jungle-book/game.nes
+sha256 6b9d11d61c2df86be6586f445e18bf0470fc6a6322b790b496f41d44277d1835
+pads retimed.pads
+pads_sha256 b675b877f645bbb7ca31e37bb5d958ef6afb5b8c779a16d73f287e9549f8e550
+resets 291
+frames 3325
+address 035D
+value 0A

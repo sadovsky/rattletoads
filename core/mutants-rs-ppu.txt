@@ -1,0 +1,9 @@
+# RS3: writes to $2000, $2001, $2005 and $2006 are ignored while `resetting` is set. Broken variants
+# of `register_write` in core/src/ppu.rt; each must be refused by `bazel build //core:nes`.
+file: core/src/ppu.rt
+target: //core:nes
+rs-gate-ignored|/pub fn register_write/,/^}/ s/    if ppu.resetting \&\& (r == 0 || r == 1 || r == 5 || r == 6) {/    if false \&\& ppu.resetting {/
+rs-gate-misses-2000|/pub fn register_write/,/^}/ s/(r == 0 || r == 1 || r == 5 || r == 6)/(r == 1 || r == 5 || r == 6)/
+rs-gate-misses-2006|/pub fn register_write/,/^}/ s/(r == 0 || r == 1 || r == 5 || r == 6)/(r == 0 || r == 1 || r == 5)/
+rs-gate-blocks-2007|/pub fn register_write/,/^}/ s/(r == 0 || r == 1 || r == 5 || r == 6)/(r == 0 || r == 1 || r == 5 || r == 6 || r == 7)/
+rs-gate-no-latch|/pub fn register_write/,/^}/ { /if ppu.resetting/,/return;/ s/        ppu.latch = value;// }

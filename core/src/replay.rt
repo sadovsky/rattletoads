@@ -43,7 +43,7 @@ fn scanline_of(memory: &Memory) -> u16
 }
 
 #[total]
-fn set_pad(memory: &mut Memory, pad: u16)
+fn set_pad(memory: &mut Memory, pad: u32)
     ensures { memory.new ≡ replay.padded pad memory.old }
 {
     match memory {
@@ -66,13 +66,48 @@ pub fn ram_byte(memory: &Memory, address: u16) -> u8
     }
 }
 
-/// One frame with the pads held at `pad` (controller 1 in the low byte, controller 2 in the high
-/// byte): runs `tick` to the next frame boundary.
+/// RS1-RS5: the console Reset (spec `console_reset`).
 #[total]
-pub fn frame(cpu: &mut Cpu, memory: &mut Memory, pad: u16) -> bool
+pub fn console_reset(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 62 }
+    ensures { hw.machine cpu.new memory.new ≡ replay.console_reset (hw.machine cpu.old memory.old) }
+    ensures bounded { cpu.new.cycles ≡ cpu.old.cycles + 7 }
+{
+    match memory {
+        Memory::Flat(_) => {}
+        Memory::Nes(nes) => {
+            let level = nes.dmc.level % 2;
+            let stored = nes.apu[23];
+            apu_write(nes, 0x4015, 0);
+            nes.dmc.level = level;
+            nes.ppu.ctrl = 0;
+            nes.ppu.mask = 0;
+            nes.ppu.w = false;
+            nes.ppu.t = 0;
+            nes.ppu.x = 0;
+            nes.ppu.buffer = 0;
+            nes.ppu.odd = false;
+            nes.ppu.resetting = true;
+            nes.apu[23] = stored;
+            nes.frame_irq = false;
+            nes.frame_count = 0;
+            nes.frame_delay = if nes.apu_odd { 3 } else { 2 };
+        }
+    }
+    reset(cpu, memory);
+    advance(memory, 21);
+}
+
+/// One frame with the pads held at `pad` (controller 1 in bits 0-7, controller 2 in bits 8-15; bit 16
+/// presses Reset first, RS1): runs `tick` to the next frame boundary.
+#[total]
+pub fn frame(cpu: &mut Cpu, memory: &mut Memory, pad: u32) -> bool
     requires { cpu.old.cycles < 2 ^ 61 }
     ensures { result ≡ true → replay.frame pad (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new) }
 {
+    if pad / 65536 % 2 == 1 {
+        console_reset(cpu, memory);
+    }
     let start = scanline_of(memory) < 240;
     set_pad(memory, pad);
     if !tick(cpu, memory) {
@@ -99,15 +134,15 @@ pub fn frame(cpu: &mut Cpu, memory: &mut Memory, pad: u16) -> bool
 
 /// Trace byte k, or 0 past the end.
 #[total]
-fn pad_at(trace: &Vec<u8>, k: u64) -> u16
+fn pad_at(trace: &Vec<u8>, k: u64) -> u32
     ensures { result ≡ get_or trace.now k 0 }
 {
-    if k < trace.len() as u64 { trace[k as usize] as u16 } else { 0 }
+    if k < trace.len() as u64 { trace[k as usize] as u32 } else { 0 }
 }
 
 /// Trace entry k of a two-controller trace, or 0 past the end.
 #[total]
-fn pad_at2(trace: &Vec<u16>, k: u64) -> u16
+fn pad_at2(trace: &Vec<u32>, k: u64) -> u32
     ensures { result ≡ get_or trace.now k 0 }
 {
     if k < trace.len() as u64 { trace[k as usize] } else { 0 }
@@ -115,7 +150,7 @@ fn pad_at2(trace: &Vec<u16>, k: u64) -> u16
 
 /// `n` frames of a two-controller trace (entry k: controller 1 + 256 × controller 2 in frame k).
 #[total]
-pub fn replay_pads2(cpu: &mut Cpu, memory: &mut Memory, trace: &Vec<u16>, n: u64) -> bool
+pub fn replay_pads2(cpu: &mut Cpu, memory: &mut Memory, trace: &Vec<u32>, n: u64) -> bool
     ensures { result ≡ true → replay.replay n trace.now 0 (Some (hw.machine cpu.old memory.old)) ≡ Some (hw.machine cpu.new memory.new) }
 {
     let mut k: u64 = 0;
@@ -134,7 +169,7 @@ pub fn replay_pads2(cpu: &mut Cpu, memory: &mut Memory, trace: &Vec<u16>, n: u64
 
 /// The verdict on a certificate whose trace uses controller 2 (RP9): true only if `valid` holds.
 #[total]
-pub fn verify_pads2(rom: Vec<u8>, trace: &Vec<u16>, n: u64, address: u16, value: u8) -> bool
+pub fn verify_pads2(rom: Vec<u8>, trace: &Vec<u32>, n: u64, address: u16, value: u8) -> bool
     ensures { result ≡ true → replay.valid rom trace.now n address value ≡ true }
 {
     let cart = match parse(rom) {
@@ -150,7 +185,7 @@ pub fn verify_pads2(rom: Vec<u8>, trace: &Vec<u16>, n: u64, address: u16, value:
 
 /// The verdict on a certificate with stated power-on RAM (RP10): true only if `valid_ram` holds.
 #[total]
-pub fn verify_ram(rom: Vec<u8>, ram: [u8; 2048], trace: &Vec<u16>, n: u64, address: u16, value: u8) -> bool
+pub fn verify_ram(rom: Vec<u8>, ram: [u8; 2048], trace: &Vec<u32>, n: u64, address: u16, value: u8) -> bool
     ensures { result ≡ true → replay.valid_ram ram rom trace.now n address value ≡ true }
 {
     let cart = match parse(rom) {
@@ -179,7 +214,7 @@ pub fn boot_with(cart: Cartridge, ram: [u8; 2048], phase: bool) -> (Cpu, Memory)
 /// The verdict on a certificate with stated power-on RAM and APU phase (AP1): true only if
 /// `valid_with` holds.
 #[total]
-pub fn verify_with(rom: Vec<u8>, ram: [u8; 2048], phase: bool, trace: &Vec<u16>, n: u64, address: u16, value: u8) -> bool
+pub fn verify_with(rom: Vec<u8>, ram: [u8; 2048], phase: bool, trace: &Vec<u32>, n: u64, address: u16, value: u8) -> bool
     ensures { result ≡ true → replay.valid_with ram phase rom trace.now n address value ≡ true }
 {
     let cart = match parse(rom) {

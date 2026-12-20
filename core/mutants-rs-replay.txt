@@ -1,0 +1,21 @@
+# RS1-RS5: the console Reset in replays. Broken variants of `console_reset` and `frame` in
+# core/src/replay.rt; each must be refused by `bazel build //core:nes`.
+file: core/src/replay.rt
+target: //core:nes
+rs-reset-ignored|/pub fn frame(/,/^}/ s/    if pad \/ 65536 % 2 == 1 {/    if pad \/ 65536 % 2 == 7 {/
+rs-wrong-bit|/pub fn frame(/,/^}/ s/    if pad \/ 65536 % 2 == 1 {/    if pad \/ 32768 % 2 == 1 {/
+rs-no-cpu-reset|/pub fn console_reset/,/^}/ s/^    reset(cpu, memory);$//
+rs-no-advance|/pub fn console_reset/,/^}/ s/^    advance(memory, 21);$//
+rs-advance-24|/pub fn console_reset/,/^}/ s/^    advance(memory, 21);$/    advance(memory, 24);/
+rs-dmc-level-kept|/pub fn console_reset/,/^}/ s/            nes.dmc.level = level;//
+rs-4015-not-cleared|/pub fn console_reset/,/^}/ s/            apu_write(nes, 0x4015, 0);//
+rs-ctrl-kept|/pub fn console_reset/,/^}/ s/            nes.ppu.ctrl = 0;//
+rs-mask-kept|/pub fn console_reset/,/^}/ s/            nes.ppu.mask = 0;//
+rs-toggle-kept|/pub fn console_reset/,/^}/ s/            nes.ppu.w = false;//
+rs-buffer-kept|/pub fn console_reset/,/^}/ s/            nes.ppu.buffer = 0;//
+rs-odd-kept|/pub fn console_reset/,/^}/ s/            nes.ppu.odd = false;//
+rs-not-resetting|/pub fn console_reset/,/^}/ s/            nes.ppu.resetting = true;/            nes.ppu.resetting = false;/
+rs-frame-irq-kept|/pub fn console_reset/,/^}/ s/            nes.frame_irq = false;//
+rs-frame-counter-kept|/pub fn console_reset/,/^}/ s/            nes.frame_count = 0;//
+rs-delay-ignores-phase|/pub fn console_reset/,/^}/ s/            nes.frame_delay = if nes.apu_odd { 3 } else { 2 };/            nes.frame_delay = 2;/
+rs-oam-cleared|/pub fn console_reset/,/^}/ s/            nes.ppu.odd = false;/            nes.ppu.odd = false; nes.ppu.oam_addr = 0;/

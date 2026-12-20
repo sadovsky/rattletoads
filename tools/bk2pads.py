@@ -37,6 +37,7 @@ def main():
     frames = [l for l in log if l.startswith("|") and not l.startswith("LogKey")]
     p1, p2 = bytearray(), bytearray()
     reset_after_0 = power_after_0 = 0
+    reset_frames = []
     p2_presses = opposite = 0
     for n, line in enumerate(frames):
         fields = line.strip("|").split("|")
@@ -49,6 +50,7 @@ def main():
                     continue
                 if name == "Reset" and n > 0:
                     reset_after_0 += 1
+                    reset_frames.append(n)
                 elif name == "Power" and n > 0:
                     power_after_0 += 1
                 elif name.startswith("P1 ") and name[3:] in ORDER:
@@ -67,6 +69,8 @@ def main():
         open(out2, "wb").write(bytes(p2))
     print(f"frames {len(p1)} core {core} p2_frames {p2_presses} reset {reset_after_0} "
           f"power {power_after_0} opposite {opposite}")
+    if reset_frames:
+        print("resets " + ",".join(str(f) for f in reset_frames))
 
 
 main()

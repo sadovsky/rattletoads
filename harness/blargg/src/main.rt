@@ -1,10 +1,10 @@
 //! `blargg_run ROM [LIMIT]` runs a test ROM that reports through $6000 (blargg's convention: $6001-$6003
 //! hold DE B0 61 once the test has started, $6000 is $80 while it runs, $81 if it asks for a reset (the
-//! runner then takes the proved reset entry, at most three times), and
+//! runner then presses the proved console Reset, at most three times), and
 //! the result code when done, 0 meaning passed; $6004 on holds the text it printed). The ROM is
 //! parsed with the proved parser, started with `power_on` and run with the proved system step `tick`
 //! (instruction, PPU dots, OAM DMA, NMI) on the NES bus, checking $6000 every 100 steps. The Reset
-//! button resets the CPU only (the PPU's reset is not modeled).
+//! button is the proved `console_reset` (RS1-RS5: CPU, PPU as on the NES-001, APU; RAM and mapper kept).
 //! Prints one line `RESULT passed|failed CODE|reset-requested|unknown-opcode XX at PPPP|limit|rejected`
 //! with the instruction count, then the text.
 //!
@@ -15,7 +15,7 @@
 
 #![targets("x86_64-linux")]
 
-use nes::{parse, power_on, ppu_power_on, dmc_power_on, read, reset, tick, Bus, Memory};
+use nes::{parse, power_on, ppu_power_on, dmc_power_on, read, console_reset, tick, Bus, Memory};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -88,7 +88,7 @@ fn main() -> ExitCode {
         }
         if started && status == 0x81 {
             // The ROM asks for the console Reset button after a wait: about 2 million instructions
-            // (roughly a second of NES time) after the request, take the proved reset entry.
+            // (roughly a second of NES time) after the request, press the proved console Reset.
             if requested_at == 0 {
                 requested_at = total;
             } else if total - requested_at >= 2_000_000 {
@@ -96,7 +96,7 @@ fn main() -> ExitCode {
                     result = String::from("reset-requested again");
                     break;
                 }
-                reset(&mut cpu, &memory);
+                console_reset(&mut cpu, &mut memory);
                 resets += 1;
                 requested_at = 0;
             }

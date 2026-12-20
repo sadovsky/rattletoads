@@ -5,6 +5,7 @@ times the game read the pad. Unproved tooling.
     python3 -I tools/coreram.py CORE.so ROM PADS FRAMES OUT.bin [--zero-ram] [--pads2 FILE]
 
 --pads2 FILE feeds controller 2 the same way (port 1).
+--resets F1,F2,... calls the core's retro_reset before running those frames (the movie's Reset presses).
 --zero-ram clears the core's 2 KiB of CPU RAM after loading, before the first frame (our spec's power-on
 RAM is all zero; QuickNES fills it with its own pattern), to tell power-on RAM effects from timing.
 
@@ -29,6 +30,9 @@ def main():
     pads2 = b""
     if "--pads2" in sys.argv[6:]:
         pads2 = open(sys.argv[sys.argv.index("--pads2") + 1], "rb").read()
+    resets = set()
+    if "--resets" in sys.argv[6:]:
+        resets = {int(x) for x in sys.argv[sys.argv.index("--resets") + 1].split(",") if x}
     pad2 = [0]
     pads = open(pads_path, "rb").read()
     pad, polls = [0], [0]
@@ -53,6 +57,8 @@ def main():
             pad[0] = pads[k] if k < len(pads) else 0
             pad2[0] = pads2[k] if k < len(pads2) else 0
             polls[0] = 0
+            if k in resets:
+                core.lib.retro_reset()
             core.lib.retro_run()
             f.write(bytes(core.ram[:2048]) + struct.pack("<H", min(polls[0], 65535)))
 

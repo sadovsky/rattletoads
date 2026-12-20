@@ -109,7 +109,7 @@ pub fn bus_touch(nes: &mut Bus, a: u16)
 /// A write of another APU register (spec `apu_write`): stored; $4010, $4011 and $4015 also act on
 /// the DMC (DM2).
 #[total]
-fn apu_write(nes: &mut Bus, a: u16, v: u8)
+pub fn apu_write(nes: &mut Bus, a: u16, v: u8)
     requires { a ≥ 16384 }
     requires { a < 16408 }
     ensures { nes.new ≡ bus.apu_write nes.old a v }

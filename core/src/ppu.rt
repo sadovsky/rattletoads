@@ -33,12 +33,13 @@ pub struct Ppu {
     pub overflow_dot: u16,
     pub late: bool,
     pub was_on: bool,
+    pub resetting: bool,
     ghost placed: { scanline < 262 × dot < 341 × v < 32768 × t < 32768 × x < 8 },
 }
 
 impl Model for Ppu {
     ghost Value = { video.Ppu };
-    ghost Ppu = { λ ctrl mask status oam_addr oam v t x w buffer latch vram palette chr_ram scanline dot odd nmi_line nmi_pending suppress frame hit_dot overflow_dot late was_on. record { ctrl = ctrl; mask = mask; status = status; oam_addr = oam_addr; oam = oam; v = v; t = t; x = x; w = w; buffer = buffer; latch = latch; vram = vram; palette = palette; chr_ram = chr_ram; scanline = scanline; dot = dot; odd = odd; nmi_line = nmi_line; nmi_pending = nmi_pending; suppress = suppress; frame = frame; hit_dot = hit_dot; overflow_dot = overflow_dot; late = late; was_on = was_on } };
+    ghost Ppu = { λ ctrl mask status oam_addr oam v t x w buffer latch vram palette chr_ram scanline dot odd nmi_line nmi_pending suppress frame hit_dot overflow_dot late was_on resetting. record { ctrl = ctrl; mask = mask; status = status; oam_addr = oam_addr; oam = oam; v = v; t = t; x = x; w = w; buffer = buffer; latch = latch; vram = vram; palette = palette; chr_ram = chr_ram; scanline = scanline; dot = dot; odd = odd; nmi_line = nmi_line; nmi_pending = nmi_pending; suppress = suppress; frame = frame; hit_dot = hit_dot; overflow_dot = overflow_dot; late = late; was_on = was_on; resetting = resetting } };
 }
 
 /// The PPU at power-up, as the spec's choice P-D: everything zero except the dot, 28 (RP8), and
@@ -51,7 +52,7 @@ pub fn ppu_power_on() -> Ppu
         ctrl: 0, mask: 0, status: 0, oam_addr: 0, oam: [0u8; 256], v: 0, t: 0, x: 0, w: false,
         buffer: 0, latch: 0, vram: [0u8; 2048], palette: [0x09, 0x01, 0x00, 0x01, 0x00, 0x02, 0x02, 0x0D, 0x08, 0x10, 0x08, 0x24, 0x00, 0x00, 0x04, 0x2C, 0x09, 0x01, 0x34, 0x03, 0x00, 0x04, 0x00, 0x14, 0x08, 0x3A, 0x00, 0x02, 0x00, 0x20, 0x2C, 0x08], chr_ram: [0u8; 8192],
         scanline: 0, dot: 28, odd: false, nmi_line: false, nmi_pending: false, suppress: false,
-        frame: [0u8; 61440], hit_dot: 0, overflow_dot: 0, late: false, was_on: false,
+        frame: [0u8; 61440], hit_dot: 0, overflow_dot: 0, late: false, was_on: false, resetting: false,
     }
 }
 
@@ -182,6 +183,10 @@ pub fn register_touch(ppu: &mut Ppu, image: &Cartridge, r: u16)
 pub fn register_write(ppu: &mut Ppu, image: &Cartridge, r: u16, value: u8)
     ensures { ppu.new ≡ video.register_write ppu.old image.now r value }
 {
+    if ppu.resetting && (r == 0 || r == 1 || r == 5 || r == 6) {
+        ppu.latch = value;
+        return;
+    }
     if r == 0 {
         ppu.ctrl = value;
         ppu.t = scroll(ppu.t / 4096 % 8, (value % 4) as u16, ppu.t / 32 % 32, ppu.t % 32);

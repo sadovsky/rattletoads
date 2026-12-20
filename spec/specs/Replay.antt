@@ -33,12 +33,13 @@ from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, None, Option, Some, 
 from native.List use get_or, replicate
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Cpu use Machine, Memory, flat, machine, nes
-from Rattle.hardware.specs.Ppu use Ppu
-from Rattle.hardware.specs.Bus use Bus
+from Rattle.hardware.specs.Ppu use Ppu, ppu_reset
+from Rattle.hardware.specs.Bus use Bus, apu_write, frame_write
 from Rattle.hardware.specs.Dmc use dmc_start
 from Rattle.hardware.specs.Cartridge use Cartridge, Parsed, accepted, parse, rejected
 from Rattle.hardware.specs.System use power_on
-from Rattle.hardware.specs.Timing use tick
+from Rattle.hardware.specs.Timing use advance, tick
+from Rattle.hardware.specs.Stack use reset
 
 -- Palette RAM at power-on (TG2b, user decision 2026-12-19: match the reference cores; fitted to an
 -- emulator, hardware leaves it unspecified): Mesen2's table (`NesPpu.cpp`, `paletteRamBootValues`).
@@ -50,7 +51,7 @@ ppu_start = record {
   ctrl = 0; mask = 0; status = 0; oam_addr = 0; oam = replicate 256 0; v = 0; t = 0; x = 0; w = false;
   buffer = 0; latch = 0; vram = replicate 2048 0; palette = power_on_palette; chr_ram = replicate 8192 0;
   scanline = 0; dot = 28; odd = false; nmi_line = false; nmi_pending = false; suppress = false;
-  frame = replicate 61440 0; hit_dot = 0; overflow_dot = 0; late = false; was_on = false }
+  frame = replicate 61440 0; hit_dot = 0; overflow_dot = 0; late = false; was_on = false; resetting = false }
 
 abbrev pub bus_start : Cartridge → Bus
 bus_start cart = record {
@@ -73,6 +74,31 @@ padded p (nes bus) = nes (record bus { pad1 = p % 256; pad2 = p / 256 % 256 })
 abbrev pub with_pad : ℕ → Machine → Machine
 with_pad p m = machine m.cpu (padded p m.memory)
 
+-- RS1-RS5: the console Reset. The APU: $4015 = 0 (the DMC stops and its IRQ flag is cleared, choice
+-- RS-b), the frame IRQ flag is cleared (RS4b, blargg apu_reset/irq_flag_cleared), the DMC level keeps bit 0, and the frame counter restarts as if $4017 were written with its
+-- stored value (choice RS-c: at the reset). The PPU: `ppu_reset` (RS3). RAM, the cartridge (no
+-- mapper sees Reset, RS5), the controllers and the APU phase are unchanged. Then the CPU's reset entry
+-- (`reset`: S - 3, I set, PC from $FFFC, 7 cycles), during which the rest of the console runs 7
+-- cycles (21 dots).
+abbrev pub reset_bus : Bus → Bus
+reset_bus bus = frame_write (record (apu_write bus 16405 0) {
+    dmc = record (apu_write bus 16405 0).dmc { level = bus.dmc.level % 2 };
+    ppu = ppu_reset bus.ppu;
+    frame_irq = false })
+  (get_or bus.apu 23 0)
+
+abbrev pub reset_memory : Memory → Memory
+reset_memory (flat bytes) = flat bytes
+reset_memory (nes bus) = nes (reset_bus bus)
+
+abbrev pub console_reset : Machine → Machine
+console_reset m = machine (reset m.cpu (reset_memory m.memory)) (advance 21 (reset_memory m.memory))
+
+-- RS1: bit 16 of a trace entry presses Reset at the start of that frame, before its first instruction
+-- (controller 1 is bits 0-7, controller 2 bits 8-15). No existing trace has it set.
+abbrev pub reset_if : ℕ → Machine → Machine
+reset_if p m = cond (eqb (p / 65536 % 2) 1) (console_reset m) m
+
 abbrev pub frame_fuel : ℕ
 frame_fuel = 30000
 
@@ -85,9 +111,13 @@ frame_from (suc fuel) visible (Some m) =
   cond (visible && not (ltb (scanline_of m.memory) 240)) (Some m)
     (frame_from fuel (ltb (scanline_of m.memory) 240) (tick m))
 
--- One frame from a boundary (or power-on) with pad p held.
+-- The frame from the state after any Reset (RS1).
+abbrev pub frame_at : ℕ → Machine → Option Machine
+frame_at p m = frame_from frame_fuel (ltb (scanline_of m.memory) 240) (tick (with_pad p m))
+
+-- One frame from a boundary (or power-on) with pad p held (bit 16 of p presses Reset first).
 abbrev pub frame : ℕ → Machine → Option Machine
-frame p m = frame_from frame_fuel (ltb (scanline_of m.memory) 240) (tick (with_pad p m))
+frame p m = frame_at p (reset_if p m)
 
 -- n frames of the trace, starting with frame k.
 unfoldable pub replay : ℕ → List ℕ → ℕ → Option Machine → Option Machine

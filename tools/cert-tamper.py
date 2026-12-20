@@ -8,7 +8,7 @@ Variants: the certificate as given (expect VALID, after the SHA-256 checks of to
 one frame fewer (INVALID unless the predicate held earlier; --earliest searches for the first frame
 count at which it holds, by bisection, and reports it); the wrong value (value + 1); the trace with
 its first non-zero pad byte and every later byte of that run of presses cleared; the trace cut at half
-its length; with a controller 2 trace (`pads2`), that trace set to all zero; the header's mapper changed to 5 (MMC5; parse rejects it); one PRG byte changed (the SHA-256
+its length; with a controller 2 trace (`pads2`), that trace set to all zero; with Reset presses (`resets`), the presses removed, each moved one frame later and earlier, and one extra press added; the header's mapper changed to 5 (MMC5; parse rejects it); one PRG byte changed (the SHA-256
 check refuses it, and the verifier is run on it too). Temporary files go to a scratch folder.
 """
 import os
@@ -30,11 +30,17 @@ def fields(cert):
 
 
 P2ONLY = []
+RS = []         # the ["resets", LIST] words, when the certificate presses Reset (RS1)
 PADS2 = []      # extra words for nes_replay: ["ram", image] (RP10) and/or [controller 2 trace] (RP9)
 
 
-def run(label, rom, pads, frames, address, value, pads2=None):
-    extra = PADS2 if pads2 is None else [w for w in PADS2 if w not in P2ONLY] + [pads2]
+def run(label, rom, pads, frames, address, value, pads2=None, resets_override=None):
+    if resets_override is not None:
+        extra = [w for w in PADS2 if w not in RS] + (["resets", resets_override] if resets_override else [])
+    elif pads2 is None:
+        extra = PADS2
+    else:
+        extra = [w for w in PADS2 if w not in P2ONLY] + [pads2] + RS
     r = subprocess.run([BIN, rom, pads, str(frames), address, value] + extra, capture_output=True, text=True)
     verdict = (r.stdout.strip() or r.stderr.strip()).splitlines()[-1]
     print(f"$ nes_replay {os.path.basename(rom)} {os.path.basename(pads)} {frames} {address} {value}"
@@ -56,6 +62,11 @@ def main():
     if "pads2" in f:
         PADS2.append(os.path.join(d, f["pads2"]))
         P2ONLY.append(PADS2[-1])
+    resets = [int(x) for x in f["resets"].split(",")] if "resets" in f else []
+    if resets:
+        RS.extend(["resets", f["resets"]])
+        PADS2.extend(RS)
+        P2ONLY.extend(RS)
     r = subprocess.run([os.path.join(ROOT, "tools/verify-cert.sh"), cert], capture_output=True, text=True)
     print(f"$ tools/verify-cert.sh {os.path.relpath(cert, ROOT)}\n{r.stdout.strip()}\nexit {r.returncode}")
     run("one frame fewer", rom, pads, n - 1, a, v)
@@ -84,8 +95,16 @@ def main():
         other = "phase0" if f.get("apu_phase", "0") == "1" else "phase1"
         r = subprocess.run([BIN, rom, pads, str(n), a, v, "ram", os.path.join(d, f["ram"]), other] + P2ONLY, capture_output=True, text=True)
         print(f"$ nes_replay ... ram {f['ram']} {other}   (the other APU phase, AP1)\n{r.stdout.strip()}")
-    if P2ONLY:
-        z = os.path.join(tmp, "blank2.pads"); open(z, "wb").write(bytes(len(open(P2ONLY[0], "rb").read())))
+    if resets:
+        run("Reset presses removed", rom, pads, n, a, v, resets_override="")
+        moved = ",".join(str(r + 1) for r in resets)
+        run(f"each Reset one frame later ({moved})", rom, pads, n, a, v, resets_override=moved)
+        early = ",".join(str(r - 1) for r in resets if r > 0)
+        run(f"each Reset one frame earlier ({early})", rom, pads, n, a, v, resets_override=early)
+        added = ",".join(str(x) for x in sorted(set(resets + [resets[-1] + 30])))
+        run(f"an extra Reset 30 frames after the last ({added})", rom, pads, n, a, v, resets_override=added)
+    if "pads2" in f:
+        z = os.path.join(tmp, "blank2.pads"); open(z, "wb").write(bytes(len(open(os.path.join(d, f["pads2"]), "rb").read())))
         run("controller 2 trace all zero", rom, pads, n, a, v, pads2=z)
     p3 = os.path.join(tmp, "short.pads"); open(p3, "wb").write(open(pads, "rb").read()[: len(data) // 2])
     run(f"trace cut at {len(data) // 2} frames", rom, p3, n, a, v)

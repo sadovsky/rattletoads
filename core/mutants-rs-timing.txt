@@ -1,0 +1,7 @@
+# RS3: `resetting` is cleared at (261, 1). Broken variants of `dot_core` in core/src/timing.rt; each
+# must be refused by `bazel build //core:nes`.
+file: core/src/timing.rt
+target: //core:nes
+rs-never-cleared|/fn dot_core/,/^}/ s/    ppu.resetting = ppu.resetting \&\& !ends_reset;//
+rs-cleared-at-261-0|/fn dot_core/,/^}/ s/    let ends_reset = ppu.scanline == 261 \&\& ppu.dot == 1;/    let ends_reset = ppu.scanline == 261 \&\& ppu.dot == 0;/
+rs-cleared-at-241|/fn dot_core/,/^}/ s/    let ends_reset = ppu.scanline == 261 \&\& ppu.dot == 1;/    let ends_reset = ppu.scanline == 241 \&\& ppu.dot == 1;/

@@ -91,6 +91,7 @@ fn dot_core(ppu: &mut Ppu)
     let status = status_after(ppu);
     let line = status / 128 == 1 && ppu.ctrl / 128 == 1 && !(ppu.scanline == 241 && ppu.dot < 3);
     let decides = ppu.scanline == 261 && ppu.dot == 339;
+    let ends_reset = ppu.scanline == 261 && ppu.dot == 1;
     let on = if ppu.late { ppu.was_on } else { ppu.mask / 8 % 4 != 0 };
     let skip = decides && ppu.odd && on;
     let wrap = ppu.dot == 340 || skip;
@@ -98,11 +99,12 @@ fn dot_core(ppu: &mut Ppu)
     ppu.nmi_pending = ppu.nmi_pending || (line && !ppu.nmi_line);
     ppu.nmi_line = line;
     ppu.suppress = ppu.suppress && !vblank_dot;
-    ppu.late = ppu.late && !decides;
     ppu.status = status;
     if ppu.mask / 8 % 4 != 0 && (ppu.scanline < 240 || ppu.scanline == 261) {
         ppu.v = scrolled(ppu);
     }
+    ppu.late = ppu.late && !decides;
+    ppu.resetting = ppu.resetting && !ends_reset;
     if wrap {
         ppu.scanline = (ppu.scanline + 1) % 262;
         ppu.dot = 0;

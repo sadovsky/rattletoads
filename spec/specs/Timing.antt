@@ -107,7 +107,8 @@ dot_core ppu = record ppu {
   scanline = cond (eqb ppu.dot 340 || skip_now ppu) ((ppu.scanline + 1) % 262) ppu.scanline;
   dot = cond (eqb ppu.dot 340 || skip_now ppu) 0 (ppu.dot + 1);
   odd = cond (eqb ppu.scanline 261 && (eqb ppu.dot 340 || skip_now ppu)) (not ppu.odd) ppu.odd;
-  late = ppu.late && not (eqb ppu.scanline 261 && eqb ppu.dot 339) }
+  late = ppu.late && not (eqb ppu.scanline 261 && eqb ppu.dot 339);
+  resetting = ppu.resetting && not (eqb ppu.scanline 261 && eqb ppu.dot 1) }
 
 abbrev pub dot_step : Ppu → Cartridge → Ppu
 dot_step ppu cart = dot_core (rendered ppu cart)
