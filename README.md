@@ -7,21 +7,21 @@
 *The emulator is proven. The Turbo Tunnel is still your problem. (Eventually.)*
 
 > [!IMPORTANT]
-> **Status: Phases 1-2 done; Phase 3 (PPU and timing) at its exit criterion; Phase 4's first replay
-> certificate checked by a proved verifier.** The CPU, the NROM
-> bus, the PPU registers and memory (with CHR RAM), CPU/PPU timing (dots, vblank, NMI, OAM DMA, the
-> system step) and rendering (background, sprites, sprite 0 hit, overflow) are proved against the spec
-> in `spec/`, which still **awaits human review**. Independent checks: nestest (5,004 states) and
-> Klaus Dormann's functional test agree; 47 of blargg's test ROMs pass, among them all of
-> vbl_nmi_timing and sprite_hit_tests and 9 of 10 ppu_vbl_nmi, reading results from the proved
-> frame buffer where a ROM reports only on screen. Not modeled: the APU, mappers other than NROM,
-> unofficial opcodes, and dummy bus cycles other than those of indexed accesses and read-modify-writes.
-> On every test ROM the model passes, the final screens match Mesen and Nestopia pixel for pixel
-> (`results/phase3/refcompare.md`). Since RP8 (user decision) the power-on state matches Mesen's, and
-> RAM equals Mesen's at every frame from frame 0 on the fitted ROMs. A replay verifier, proved to
-> accept only certificates that the spec's `valid` holds for, checks a 1,216-frame win of a small
-> homebrew maze game (`results/phase4/replay.md`) and level 1 of pinobatch's GPL game Thwaite, built
-> from source (`results/phase4/thwaite.md`). So the tagline is still the goal, not the current state.
+> **Status: Phases 1-5 done; Phase 6 milestones under way (2026-12-20).** The CPU (151 documented and
+> 85 stable unofficial opcodes), the NROM and CNROM bus (with CHR RAM), the PPU registers and memory,
+> CPU/PPU timing (dots, vblank, NMI, OAM DMA, the system step), the APU frame-counter IRQ and
+> rendering (background, sprites, sprite 0 hit, overflow) are proved against the spec in `spec/`,
+> which still **awaits human review**. Independent checks: the whole nestest log (8,991 states) and
+> Klaus Dormann's functional test agree; blargg's ROMs pass where the modelled hardware suffices (31
+> reporting at $6000, 26 more on screen, including apu_test's frame-IRQ tests), and the final screens
+> match Mesen and Nestopia pixel for pixel. Not modeled: the APU's channels, length counters and DMC;
+> mappers other than NROM and CNROM; the 20 unstable unofficial opcodes; dummy bus cycles other than
+> those of indexed accesses and read-modify-writes; timing within a CPU cycle (TG1, DG1). Since RP8
+> and TG2b (user decisions) the power-on state, palette included, matches Mesen's. A replay verifier,
+> proved to accept only certificates that the spec's `valid` holds for, and itself rechecked with
+> AnTT alone, checks a homebrew maze win (1,216 frames), level 1 of pinobatch's GPL game Thwaite
+> (3,428 frames) and the user's Dash Galaxy TAS to the end of the game (23,608 frames, retimed by 3
+> inserted frames, `docs/dash-galaxy.md`). So the tagline is still the goal, not the current state.
 > Measured results against "Measuring Success", with negative results and open items:
 > [docs/RESULTS.md](docs/RESULTS.md). See [the verification matrix](docs/verification-matrix.md).
 
@@ -290,7 +290,7 @@ flowchart LR
 | 3. PPU and timing | PPU registers, VRAM/palette/OAM, CHR RAM; dots, vblank, NMI (edge and the 2-dot lag), odd-frame skip, OAM DMA, the system step `tick` (each instruction's data access on its cycle); rendering to a 256x240 frame buffer; the dummy reads of indexed accesses and the read-modify-write double write: **proved**, 201 mutants refused in all (rerun on the final code). blargg: 22 ROMs that report at $6000 pass (with instr_misc 03-dummy_reads), and 25 of 27 that report on screen (results read from the proved frames). Open: ppu_vbl_nmi 10 #3 (odd-frame skip, T-G), sprite_overflow 3 #12 and 4 #2 (unmodeled hardware search bug). Two defects in my own spec found by these ROMs and fixed. Bus access log (BL1): every modelled data read and write, in order, with the PPU position, **proved** and exported by `nes_trace … log`. It is not a per-cycle 6502 trace: there are no opcode, operand or stack-pull fetches. Mesen's libretro core has no trace interface to compare with. Full mutant rerun with it: 217 of 217 refused. `results/phase3/`. |
 | 4. Proof of Speedrun | `spec/specs/Replay.antt` says what a certificate means (`valid rom pads n address value`: the image parses, `boot` runs n frames of controller input on `tick`, a RAM byte holds a value; RP1-RP5 await review). `verify` (`core/src/replay.rt`) is **proved** sound against it: it accepts only when `valid` holds. 12 mutants refused. First certificate: `homebrew/maze/maze.cert`, a 1,216-frame win of Maze (MIT, written here, because no prebuilt permissive NROM game could be confirmed), VALID in 7.2 s. Damaged traces, the wrong value, a changed ROM and a short trace are all INVALID. Mesen and Nestopia reach the win on the same frame. The start state has zero RAM; since RP8 (user decision) the PPU starts at line 0, dot 28 and frames end at scanline 240, fitted so that RAM equals Mesen's frame by frame (`results/phase4/power-on-fit.md`); Maze's certificate holds unchanged. Second certificate: Thwaite (GPL-3.0, built from source with cc65 by `games/thwaite/build.sh`) survives level 1 after 3,428 frames; against Mesen with the same input, RAM outside the stack page agrees in 5,299 of 5,300 frames; three findings logged (TG1 NMI timing, a model limit; TG2 power-on palette; TG3 frame-cut granularity). `results/phase4/`. |
 | 5. Optimization | Same spec, same contracts, proved after each step. Profiled by varying the workload: the CPU is negligible (about 8 ns an instruction). Per-pixel sprite scans and dot-by-dot PPU stepping take the time. Step 1: `o3 = True` builds, 1.7× faster, 0 proof lines. Step 2: each pixel's sprite scan starts at the line's first sprite in range. That took 2 induction lemmas, a `∀ x` invariant and about 30 proof lines, and gave a further 2×. The certificate replays in 1.97 s instead of 6.89 s (3.5×, about 10× NES speed). Frames, RAM and the 27 screen PNGs are byte-identical; proof checking still takes about 12.7 s; render mutants rerun (one equivalent mutant found and replaced). Step 3: the dot fast-forward jumps over PPU dots that only move the dot on. It needed no spec change, took 86 proof lines and gave about 15% more: the certificate replays in 1.70 s, with output byte-identical. Jumps are short while rendering, because v changes every 8 dots. `results/phase5/`. |
-| 6. Later milestones (2026-12-19/20) | **Unofficial opcodes:** the 85 stable ones proved; the whole nestest log agrees (8,991 states); blargg $6000 passes 22 → 30; the 20 unstable or jamming ones stay undefined (U1-U9). **CNROM (mapper 3):** CHR bank select with AND bus conflicts, proved (R6); blargg's cpu_dummy_reads passes. **Power-on palette** = Mesen2's table (TG2b, user decision). **Recheck:** the replay verifier as a program (`harness/check`) rechecked with AnTT alone and rebuilt by the bootstrap backend (9 min, 3.5 GB), so the bootstrapped compiler drops out of the trusted base for its verdicts. **Certificate for the user's Dash Galaxy TAS** (CNROM, 23,608 frames, retimed by 3 inserted frames; finding DG1, the same sub-cycle limit as TG1): `docs/dash-galaxy.md`. Mutants: full rerun 231/231 refused; partial rerun after these, 133/133 (270 in all). `results/phase6/`. |
+| 6. Later milestones (2026-12-19/20) | **Unofficial opcodes:** the 85 stable ones proved; the whole nestest log agrees (8,991 states); blargg $6000 passes 22 → 30; the 20 unstable or jamming ones stay undefined (U1-U9). **CNROM (mapper 3):** CHR bank select with AND bus conflicts, proved (R6); blargg's cpu_dummy_reads passes. **Power-on palette** = Mesen2's table (TG2b, user decision). **Recheck:** the replay verifier as a program (`harness/check`) rechecked with AnTT alone and rebuilt by the bootstrap backend (9 min, 3.5 GB), so the bootstrapped compiler drops out of the trusted base for its verdicts. **Certificate for the user's Dash Galaxy TAS** (CNROM, 23,608 frames, retimed by 3 inserted frames; finding DG1, the same sub-cycle limit as TG1): `docs/dash-galaxy.md`. **APU frame-counter IRQ** (AF1-AF5): proved; blargg apu_test 3/4/6 and cli_latency pass; certificates unchanged (`results/phase6/irq/`). Mutants: full rerun 231/231 refused; partial reruns 133/133 and 25/25 (295 in all; full rerun of all 295 in progress). `results/phase6/`. |
 
 ## What is here
 

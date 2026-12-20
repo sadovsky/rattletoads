@@ -508,3 +508,4 @@
 - 03:50 UTC: the frame IRQ is committed (467a733) and the sub-cycle entry is in RESULTS (92a3e7c). The
   25 new mutants were all refused, and the Dash Galaxy tamper verdicts are unchanged. Nothing is in
   flight. Next: a full rerun of all 295 mutants at the next phase-style exit. Item 4 stays on hold.
+- 02:37 UTC: in flight: full rerun of all 295 mutants at 0361430, one worker (`results/results-md/full3/`). Next: README rows, then the UxROM/AxROM/11/79/71 queue entries.
