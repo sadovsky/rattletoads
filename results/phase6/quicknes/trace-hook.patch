@@ -1,0 +1,158 @@
+diff --git a/nes_emu/Nes_Core.cpp b/nes_emu/Nes_Core.cpp
+index d39d1ee..74759d5 100644
+--- a/nes_emu/Nes_Core.cpp
++++ b/nes_emu/Nes_Core.cpp
+@@ -23,6 +23,28 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA */
+ extern const char unsupported_mapper [] = "Unsupported mapper";
+ 
+ bool const wait_states_enabled = true;
++#include <stdio.h>
++#include <stdlib.h>
++// Rattletoads trace hook (not upstream): event lines "TAG frame time scanline dot ADDR VAL PC" as in
++// rattletoads results/phase6/sc2/tools/trace2.lua; time = CPU cycles since this frame's start (QuickNES
++// frames start at vblank); scanline/dot derived from it (241 + 3*time/341); PC is not available (0000).
++extern long rt_ifrom, rt_ito, rt_off;
++FILE* rt_trace = 0; long rt_frame = 0; long rt_from = 0;
++static void rt_open() { static int done = 0; if (done) return; done = 1; const char* p = getenv("QN_TRACE"); if (p) { rt_trace = fopen(p, "w"); const char* f = getenv("QN_FROM"); if (f) rt_from = atol(f); f = getenv("QN_IFROM"); if (f) rt_ifrom = atol(f); f = getenv("QN_ITO"); if (f) rt_ito = atol(f); } }
++void rt_event( char tag, long time, int addr, int val )
++{
++	if ( !rt_trace || rt_frame < rt_from ) return;
++	long p = 3 * time + 241 * 341 + 1; // PPU position: frame time 0 = (241, 1)
++	long sl = (p / 341) % 262, dot = p % 341;
++	fprintf( rt_trace, "%c %ld %ld %ld %ld %04X %02X 0000\n", tag, rt_frame, time, sl, dot, addr, val & 0xFF );
++}
++int rt_itrace = 0; long rt_off = 0; long rt_ifrom = -1, rt_ito = -1;
++void rt_instr( unsigned pc, int a, int x, int y, long clk, unsigned op )
++{
++	long t = clk + rt_off;
++	long p = 3 * t + 241 * 341 + 1; long sl = (p / 341) % 262, dot = p % 341;
++	fprintf( rt_trace, "X %ld %04X %02X %02X %02X %ld %ld %ld %02X\n", rt_frame, pc & 0xFFFF, a & 0xFF, x & 0xFF, y & 0xFF, t, sl, dot, op );
++}
+ bool const single_instruction_mode = false; // for debugging irq/nmi timing issues
+ 
+ const int unmapped_fill = Nes_Cpu::page_wrap_opcode;
+@@ -211,6 +233,7 @@ static nes_addr_t last_unmapped_addr;
+ 
+ inline void Nes_Core::cpu_adjust_time( int n )
+ {
++	rt_off += n;
+ 	ppu_2002_time   -= n;
+ 	cpu_time_offset += n;
+ 	cpu::reduce_limit( n );
+@@ -347,6 +370,7 @@ void Nes_Core::reset( bool full_reset, bool erase_battery_ram )
+ 
+ void Nes_Core::vector_interrupt( nes_addr_t vector )
+ {
++	rt_event( vector == 0xFFFA ? 'N' : 'I', cpu_time(), 0, 0 );
+ 	cpu::push_byte( cpu::r.pc >> 8 );
+ 	cpu::push_byte( cpu::r.pc & 0xFF );
+ 	cpu::push_byte( cpu::r.status | 0x20 ); // reserved bit is set
+@@ -480,6 +504,8 @@ nes_time_t Nes_Core::emulate_frame_()
+ 		if ( extra_instructions )
+ 			end_time = present + 1;
+ 		unsigned long cpu_error_count = cpu::error_count();
++		rt_off = cpu_time_offset;
++		rt_itrace = rt_trace && rt_frame >= rt_ifrom && rt_frame <= rt_ito;
+ 		last_result = NES_EMU_CPU_HOOK( cpu, end_time - cpu_time_offset - 1 );
+ 		cpu_adjust_time( cpu::time() );
+ 		clock_ = cpu_time_offset;
+@@ -489,6 +515,7 @@ nes_time_t Nes_Core::emulate_frame_()
+ 
+ nes_time_t Nes_Core::emulate_frame()
+ {
++	rt_open();
+ 	joypad_read_count = 0;
+ 	
+ 	cpu_time_offset = ppu.begin_frame( nes.timestamp ) - 1;
+@@ -508,6 +535,8 @@ nes_time_t Nes_Core::emulate_frame()
+ 	
+ 	disable_rendering();
+ 	nes.frame_count++;
++	if ( rt_trace && rt_frame >= rt_from ) { fprintf( rt_trace, "F %ld %ld %ld 0\n", rt_frame, (long) ppu_frame_length, (long) length ); fflush( rt_trace ); }
++	rt_frame++;
+ 	
+ 	return ppu_frame_length;
+ }
+diff --git a/nes_emu/Nes_Cpu.cpp b/nes_emu/Nes_Cpu.cpp
+index 2753167..409e7ec 100644
+--- a/nes_emu/Nes_Cpu.cpp
++++ b/nes_emu/Nes_Cpu.cpp
+@@ -114,6 +114,8 @@ static const unsigned char clock_table [256] = {
+ 	3,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7 // F
+ };
+ 
++extern int rt_itrace;
++void rt_instr( unsigned pc, int a, int x, int y, long clk, unsigned op );
+ Nes_Cpu::result_t Nes_Cpu::run( nes_time_t end )
+ {
+ 	set_end_time_( end );
+@@ -184,6 +186,7 @@ loop:
+ 	clock_count += clock_table [opcode];
+ 	unsigned data;
+ 	data = page [pc];
++	if ( rt_itrace ) rt_instr( pc - 1, a, x, y, clock_count - clock_table [opcode], opcode );
+ 	
+ 	switch ( opcode )
+ 	{
+diff --git a/nes_emu/nes_cpu_io.h b/nes_emu/nes_cpu_io.h
+index f505479..9a13cab 100644
+--- a/nes_emu/nes_cpu_io.h
++++ b/nes_emu/nes_cpu_io.h
+@@ -3,6 +3,7 @@
+ #include "Nes_Mapper.h"
+ 
+ #include "blargg_source.h"
++void rt_event( char tag, long time, int addr, int val );
+ 
+ int Nes_Core::cpu_read( nes_addr_t addr, nes_time_t time )
+ {
+@@ -16,7 +17,11 @@ int Nes_Core::cpu_read( nes_addr_t addr, nes_time_t time )
+ 	
+ 	time += cpu_time_offset;
+ 	if ( addr < 0x4000 )
+-		return ppu.read( addr, time );
++	{
++		int r = ppu.read( addr, time );
++		if ( (addr & 7) == 2 ) rt_event( 'R', time, 0x2002, r );
++		return r;
++	}
+ 	
+ 	clock_ = time;
+ 	if ( data_reader_mapped [addr >> page_bits] )
+@@ -27,7 +32,11 @@ int Nes_Core::cpu_read( nes_addr_t addr, nes_time_t time )
+ 	}
+ 	
+ 	if ( addr < 0x6000 )
+-		return read_io( addr );
++	{
++		int r = read_io( addr );
++		if ( addr == 0x4015 || addr == 0x4016 ) rt_event( 'R', time, addr, r );
++		return r;
++	}
+ 	
+ 	if ( addr < sram_readable )
+ 		return impl->sram [addr & (impl_t::sram_size - 1)];
+@@ -49,6 +58,7 @@ inline int Nes_Core::cpu_read_ppu( nes_addr_t addr, nes_time_t time )
+ 		ppu.second_write = false;
+ 		if ( time >= next )
+ 			result = ppu.read_2002( time + cpu_time_offset );
++		rt_event( 'R', time + cpu_time_offset, 0x2002, result );
+ 	}
+ 	else
+ 	{
+@@ -81,11 +91,15 @@ void Nes_Core::cpu_write( nes_addr_t addr, int data, nes_time_t time )
+ 		if ( (addr & 7) == 7 )
+ 			cpu_write_2007( data );
+ 		else
++		{
++			if ( (addr & 7) <= 1 ) rt_event( 'W', time, 0x2000 + (addr & 7), data );
+ 			ppu.write( time, addr, data );
++		}
+ 		return;
+ 	}
+ 	
+ 	clock_ = time;
++	if ( addr >= 0x4014 && addr <= 0x4017 ) rt_event( 'W', time, addr, data );
+ 	if ( data_writer_mapped [addr >> page_bits] && mapper->write_intercepted( time, addr, data ) )
+ 		return;
+ 	
