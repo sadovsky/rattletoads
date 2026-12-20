@@ -28,7 +28,8 @@ from Rattle.hardware.specs.Bus use Bus
 from Rattle.hardware.specs.Dmc use Dmc, dmc_cycle, dmc_cycles
 from Rattle.hardware.specs.Cartridge use Cartridge, chr_index
 from Rattle.hardware.specs.Render use draw, evaluated, in_range, ninth, put, sprite_found, sprite_pixel, sprite_scan
-from Rattle.hardware.specs.Timing use a12_dot, clocked, irq_clock, dot_core, dot_step, dots, dma_byte, dma_copy, nmi_output, rendered, rendering, status_after, tick, v_after
+from Rattle.hardware.specs.Cartridge use irq_clock
+from Rattle.hardware.specs.Timing use a12_dot, clocked, dot_core, dot_step, dots, dma_byte, dma_copy, nmi_output, rendered, rendering, status_after, tick, v_after
 from Rattle.hardware.specs.Render use scrolled
 from Rattle.hardware.specs.Cpu use Machine, machine
 from Rattle.hardware.specs.Replay use frame, frame_from, replay, scanline_of

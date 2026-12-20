@@ -64,6 +64,7 @@ identical. Hundreds of pixels usually means a moved sprite. Tens of thousands me
 | Kid Niki (QuickNES) | SC2+SC3+RP12+SC4 | **Probably** (0 px at times, 2,943 px at the last frame: an animated ending) | valid under `mesen2` | no |
 | Superman any% (QuickNES) | SC2+SC3 | **Probably** (952-1,480 px; not checked by eye) | valid under `mesen2` | no |
 | Little Ninja Brothers (QuickNES) | SC2+SC3 for RAM; the end screen already matches on main | **Yes** (0 px) | valid under `mesen2` | **candidate**: on main the retimed run ends on QuickNES's screen (0 px) despite the RAM split. Needs a goal byte and a verifier run |
+| Little Ninja Brothers, **correction 2026-12-20** | - | - | **Not a candidate.** Ours (on main) and Mesen2 never take the title Start ($81 stays 5) and never type ENDING; only QuickNES reaches the ending ($1C = 3 at 832). The 0 px end-screen match was two black screens at the comparison frame. | - |
 | Flintstones 2 (QuickNES) | the end screen already matches on main | **Yes** (0 px) | candidate | **candidate**: ours, Mesen and QuickNES end on the same screen (0 px). The RAM split at 216 is untraced |
 | The Immortal (QuickNES) | DMC still missing | **No** (9,719 px) | candidate | **candidate**: the retimed run ends on QuickNES's screen (0-38 px), but may move once DMC is modelled |
 | Robin Hood (QuickNES) | SC2+SC3+RP12 | **No** (a different still screen, 25,795 px) | matches Mesen to the end; ending **not known** | no |

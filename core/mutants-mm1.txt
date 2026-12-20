@@ -1,0 +1,13 @@
+# MM1 (test-pinned): MMC3 clock dots 263 and 327 and the pre-render clock at (261, 7). One mutant per
+# moved clock (back to NESdev's dot, or one dot off), each must be refused by `bazel build //core:nes`.
+file: core/src/timing.rt
+target: //core:nes
+mm1-8x16-at-260|/fn a12_dot/,/^}/ s/        ppu.dot == 263 \&\& ppu.ctrl \/ 16 % 2 == 0/        ppu.dot == 260 \&\& ppu.ctrl \/ 16 % 2 == 0/
+mm1-8x16-at-264|/fn a12_dot/,/^}/ s/        ppu.dot == 263 \&\& ppu.ctrl \/ 16 % 2 == 0/        ppu.dot == 264 \&\& ppu.ctrl \/ 16 % 2 == 0/
+mm1-spr1000-at-260|/fn a12_dot/,/^}/ s/        ppu.dot == 263 \&\& ppu.ctrl \/ 8 % 2 == 1/        ppu.dot == 260 \&\& ppu.ctrl \/ 8 % 2 == 1/
+mm1-spr1000-at-262|/fn a12_dot/,/^}/ s/        ppu.dot == 263 \&\& ppu.ctrl \/ 8 % 2 == 1/        ppu.dot == 262 \&\& ppu.ctrl \/ 8 % 2 == 1/
+mm1-bg1000-at-324|/fn a12_dot/,/^}/ s/(ppu.dot == 327 ||/(ppu.dot == 324 ||/
+mm1-bg1000-at-328|/fn a12_dot/,/^}/ s/(ppu.dot == 327 ||/(ppu.dot == 328 ||/
+mm1-no-prerender-clock|/fn a12_dot/,/^}/ s/(ppu.dot == 327 || (ppu.scanline == 261 \&\& ppu.dot == 7))/ppu.dot == 327/
+mm1-prerender-at-8|/fn a12_dot/,/^}/ s/ppu.scanline == 261 \&\& ppu.dot == 7/ppu.scanline == 261 \&\& ppu.dot == 8/
+mm1-prerender-every-line|/fn a12_dot/,/^}/ s/(ppu.scanline == 261 \&\& ppu.dot == 7)/ppu.dot == 7/

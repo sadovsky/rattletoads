@@ -1,0 +1,18 @@
+# Replay certificate (spec/specs/Replay.antt, valid): The Flintstones: The Surprise at Dinosaur Peak!
+# (NES, MMC3), the user's debug-code run (378 frames to the last input, BizHawk quickerNES; tas repo
+# nes/flintstones-2). The title code opens DEBUG MODE with NOHIT, start point $1C (Map_Node 13) is
+# chosen, and a controller 2 Up press at frame 377 marks the area cleared (Debug_Pad2), which moves
+# Map_Node to $0E and selects scene 6, Scene_Ending. Scene ($039B) = 6 is the ending; it first holds
+# after 456 frames. Controller 2 is part of the claim: with pad 2 all zero the trace is INVALID.
+# The retimed traces equal the movie's inputs (retimed.map: no edits).
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/flintstones-2/flintstones-2.cert
+rom ../../fixtures/tas/flintstones-2/game.nes
+sha256 707f6affd38d066519b3b81de27277980fba053e100d17e6485ab092f9da7189
+pads retimed.pads
+pads_sha256 d9eccbbed3da4d02b407a0594f0efa5e5a27f8e9e843f275fb602c27bb9a2a17
+pads2 retimed.pads2
+pads2_sha256 5c7be9f45ad323f7ea07eebe0bfb964786208c2fc9acc615a1d617683369a3a2
+frames 456
+address 039B
+value 06

@@ -41,7 +41,7 @@ from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], ◌∷◌, 
 from native.List use get_or, set
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Ppu use Ppu
-from Rattle.hardware.specs.Cartridge use Cartridge
+from Rattle.hardware.specs.Cartridge use Cartridge, irq_clock
 from Rattle.hardware.specs.Render use render_line, scrolled
 from Rattle.hardware.specs.Bus use Bus, bus_read
 from Rattle.hardware.specs.Dmc use dmc_cost, dmc_cycles, dmc_due, dmc_fetched
@@ -118,23 +118,18 @@ dots zero ppu cart = ppu
 dots (suc n) ppu cart = dot_step (dots n ppu cart) cart
 
 -- R9, MMC3's IRQ counter. `a12_dot`: the dot being run clocks it (the PPU A12 rise of the fetch
--- schedule): rendering on, a visible line or the pre-render line, and dot 260 with 8x8 sprites at
--- $1000 and the background at $0000, dot 324 with the background at $1000 and 8x8 sprites at $0000,
--- dot 260 with 8x16 sprites and the background at $0000; never otherwise.
+-- schedule): rendering on, a visible line or the pre-render line, and dot 263 with 8x8 sprites at
+-- $1000 and the background at $0000, dot 327 with the background at $1000 and 8x8 sprites at $0000
+-- (plus dot 7 of the pre-render line, the first background pattern fetch after vblank), dot 263 with
+-- 8x16 sprites and the background at $0000; never otherwise. MM1 (test-pinned): NESdev's dots 260
+-- and 324 plus one CPU cycle, because our CPU accesses and IRQ poll land at the start of the CPU
+-- cycle while the MMC3 filters A12 on M2; blargg mmc3_test_2 4-scanline_timing passes only with
+-- these dots and the pre-render clock its constants require. $2006/$2007 clocks are MM2 (Bus.antt).
 abbrev pub a12_dot : Ppu → Cartridge → Bool
 a12_dot ppu cart = eqb cart.mapper 4 && rendering ppu && (ltb ppu.scanline 240 || eqb ppu.scanline 261)
-  && cond (eqb (ppu.ctrl / 32 % 2) 1) (eqb ppu.dot 260 && eqb (ppu.ctrl / 16 % 2) 0)
-    (cond (eqb (ppu.ctrl / 16 % 2) 0) (eqb ppu.dot 260 && eqb (ppu.ctrl / 8 % 2) 1)
-      (eqb ppu.dot 324 && eqb (ppu.ctrl / 8 % 2) 0))
-
--- One clock: the counter is loaded from the latch when it is 0 or the reload flag is set (the flag is
--- cleared), and decremented otherwise; the IRQ flag is set when the counter is then 0 with IRQs on.
-abbrev pub next_count : Cartridge → ℕ
-next_count cart = cond (eqb cart.counter 0 || cart.reload) cart.latch (cart.counter - 1)
-
-abbrev pub irq_clock : Cartridge → Cartridge
-irq_clock cart = record cart { counter = next_count cart; reload = false;
-  irq_flag = cart.irq_flag || (cart.irq_enabled && eqb (next_count cart) 0) }
+  && cond (eqb (ppu.ctrl / 32 % 2) 1) (eqb ppu.dot 263 && eqb (ppu.ctrl / 16 % 2) 0)
+    (cond (eqb (ppu.ctrl / 16 % 2) 0) (eqb ppu.dot 263 && eqb (ppu.ctrl / 8 % 2) 1)
+      ((eqb ppu.dot 327 || (eqb ppu.scanline 261 && eqb ppu.dot 7)) && eqb (ppu.ctrl / 8 % 2) 0))
 
 -- The cartridge after the clocks of n dots from `ppu` (the dots are those of `dots`).
 unfoldable pub clocked : ℕ → Ppu → Cartridge → Cartridge

@@ -185,11 +185,11 @@ fn a12_dot(ppu: &Ppu, image: &Cartridge) -> bool
         return false;
     }
     if ppu.ctrl / 32 % 2 == 1 {
-        ppu.dot == 260 && ppu.ctrl / 16 % 2 == 0
+        ppu.dot == 263 && ppu.ctrl / 16 % 2 == 0
     } else if ppu.ctrl / 16 % 2 == 0 {
-        ppu.dot == 260 && ppu.ctrl / 8 % 2 == 1
+        ppu.dot == 263 && ppu.ctrl / 8 % 2 == 1
     } else {
-        ppu.dot == 324 && ppu.ctrl / 8 % 2 == 0
+        (ppu.dot == 327 || (ppu.scanline == 261 && ppu.dot == 7)) && ppu.ctrl / 8 % 2 == 0
     }
 }
 

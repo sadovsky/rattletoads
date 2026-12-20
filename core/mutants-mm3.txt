@@ -1,0 +1,6 @@
+# MM3: 16 KiB PRG accepted on MMC3; the other mappers unchanged. Each must be refused.
+file: core/src/cartridge.rt
+target: //core:nes
+mm3-mmc3-16k-rejected|/fn prg_size_ok/,/^}/ s/        pow2_upto(32, units)/        units != 1 \&\& pow2_upto(32, units)/
+mm3-mmc3-max-16|/fn prg_size_ok/,/^}/ s/        pow2_upto(32, units)/        pow2_upto(16, units)/
+mm3-16k-for-all|/fn prg_size_ok/,/^}/ s/        units != 1 \&\& pow2_upto(if m == 11/        pow2_upto(if m == 11/

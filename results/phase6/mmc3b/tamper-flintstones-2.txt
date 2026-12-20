@@ -1,0 +1,20 @@
+$ tools/verify-cert.sh games/flintstones-2/flintstones-2.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 455 039B 06 retimed.pads2   (one frame fewer)
+INVALID
+$ nes_replay game.nes retimed.pads 456 039B 07 retimed.pads2   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 456 039B 06 retimed.pads2   (first press cleared, frames 125-229)
+INVALID
+$ nes_replay game.nes retimed.pads 456 039B 06 blank2.pads   (controller 2 trace all zero)
+INVALID
+$ nes_replay game.nes short.pads 456 039B 06 retimed.pads2   (trace cut at 189 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 456 039B 06 retimed.pads2   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-o1gkga86/game.nes is 3e72ccf44ab0f455bb1459e0cb3fb258a2ec23388883976ca2976a7a498815a2, the certificate says 707f6affd38d066519b3b81de27277980fba053e100d17e6485ab092f9da7189
+exit 1
+$ nes_replay game.nes retimed.pads 456 039B 06 retimed.pads2   (same ROM copy, verifier only)
+INVALID

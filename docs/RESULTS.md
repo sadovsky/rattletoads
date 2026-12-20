@@ -16,13 +16,14 @@ during Phases 0-5. Every number links to the file it comes from.
   proved against an AnTT specification. Also proved:
   - a replay verifier;
   - a bus access log.
-- **Certificates.** 16 certificates verify (2026-12-20):
+- **Certificates.** 17 certificates verify (2026-12-20):
   - Maze, our own homebrew game: won;
   - Thwaite, a third-party GPL game built from source: level 1 survived;
   - the warp homebrew's planted glitch (G1);
   - 11 of the user's TAS movies (Dash Galaxy, Shockwave, Dudes With Attitude, Fun House, Commando,
     Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races, The Last Ninja);
   - Jungle Book, the user's debug-code run, which presses the console Reset once (RS1-RS5);
+  - Flintstones 2, the user's debug-code run (both controllers), to Scene $039B = 6, the ending;
   - Hollywood Squares, which states two power-on conditions: a RAM image (RP10, QuickNES's pattern) and
     `apu_phase 1` (AP1). The phase bit drives the OAM DMA alignment and the $4017 parity together. The
     claim holds only from that RAM and that phase; from zero RAM or phase 0 it is INVALID.
@@ -200,6 +201,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | APU DMC channel (DM1-DM7) | Proved, 51 mutants refused; blargg apu_test 7-dmc_basics and 8-dmc_rates now pass; everything else unchanged (nestest, Dormann, blargg, 15 certificates); The Immortal matches Mesen2 RAM over its whole movie (split at 200 before); dmc_dma_during_read4 (extra reads) and sprdma_and_dmc_dma (2-cycle DMA inside OAM DMA) fail by design | `results/phase6/dmc/` |
 | APU phase (AP1, supersedes RP11) | Proved, 4 mutants refused; checks unchanged; Hollywood Squares VALID with `apu_phase 1` and no longer provisional | `results/phase6/apuphase/` |
 | Console Reset (RS1-RS5, RS1b, RS4b) | Proved, 25 mutants refused; blargg cpu_reset both pass, apu_reset 4015_cleared and irq_flag_cleared pass (len_ctrs_enabled fails: no length counters; three power-on tests fail before any reset); other checks and certificates unchanged; Jungle Book certified (Reset at frame 291, Level $035D = 10); Zombie Nation does not sync: its 4-frame reset loop hits the $2002 vblank race at (241,1), which depends on where a press lands inside a frame | `results/phase6/reset/` |
+| MMC3 clocks (MM1 test-pinned dots, MM2 $2006/$2007 A12 rises, MM3 16 KiB PRG) | Proved, 21 mutants refused (one equivalent mutant replaced); blargg mmc3_test and mmc3_test_2 1-5 pass (all failed); mmc3_irq_tests now parse and pass on screen except revision A (by design); other checks and certificates unchanged; Flintstones 2 certified. Little Ninja Brothers is **not** certifiable: ours and Mesen2 never take the title Start ($81 stays 5), only QuickNES reaches the ENDING password; the earlier "end screen matches" note was two black screens | `results/phase6/mmc3b/` |
 | Odd-frame skip (OF1, replaces T-G) | Proved, 10 mutants refused; blargg ppu_vbl_nmi 10-even_odd_timing now passes (all ten ppu_vbl_nmi pass); nothing else changed (nestest, Dormann, blargg, 15 certificates); Peter Pan's early split turned out to be the DMC's, not the skip's | `results/phase6/oddframe/` |
 | Glitch detection (G1) | Warp homebrew (MIT) with a planted out-of-range room index: the glitch-reachability certificate is VALID at 20 frames (earliest), and the fixed build refuses it. Proof of glitch absence for the fixed build: not proved (out of reach with the current tools; plan written) | `homebrew/warp/`, `results/phase6/g1/` |
 | Certificates from the survey | Shockwave (160 frames, unmodified movie), Dudes With Attitude (1,268), Fun House (67,333), Commando (8,622, two controllers): VALID; tampered variants INVALID, except clearing Fun House's first press (frames 0-1, which the game does not read) | `games/*/`, `results/phase6/certs/` |

@@ -1,0 +1,24 @@
+mm1-8x16-at-260: refused with open goals
+mm1-8x16-at-264: refused with open goals
+mm1-spr1000-at-260: refused with open goals
+mm1-spr1000-at-262: refused with open goals
+mm1-bg1000-at-324: refused with open goals
+mm1-bg1000-at-328: refused with open goals
+mm1-no-prerender-clock: refused with open goals
+mm1-prerender-at-8: refused with open goals
+mm1-prerender-every-line: refused with open goals
+mm2-write-never: refused with open goals
+mm2-touch-never: refused with open goals
+mm2-write-on-fall: refused with open goals
+mm2-write-any-high: refused with open goals
+mm2-write-during-rendering: refused with open goals
+mm2-touch-during-rendering: refused with open goals
+mm2-any-mapper: refused with open goals
+mm2-wrong-bit: refused with open goals
+mm2-vblank-is-rendering: refused with open goals
+mm3-mmc3-16k-rejected: refused with open goals
+mm3-mmc3-64-banks: ACCEPTED, so a contract is too weak
+mm3-16k-for-all: refused with open goals
+# mm3-mmc3-64-banks (pow2_upto(64, units)) above is an equivalent mutant: pow2_upto never accepts more
+# than 32 units whatever its top, so the parser's behaviour is unchanged. It was replaced in the list by:
+mm3-mmc3-max-16: refused with open goals

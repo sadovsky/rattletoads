@@ -1,0 +1,13 @@
+# MM2: MMC3 clocked by A12 rises of v from $2006/$2007 outside rendering. Broken variants in
+# core/src/bus.rt (write side: bus_write; read side: bus_touch); each must be refused.
+file: core/src/bus.rt
+target: //core:nes
+mm2-write-never|/pub fn bus_write/,/^}/ s/        if nes.cart.mapper == 4 \&\& idle \&\& before == 0 \&\& nes.ppu.v \/ 4096 % 2 == 1 {/        if false {/
+mm2-touch-never|/pub fn bus_touch/,/^}/ s/        if nes.cart.mapper == 4 \&\& idle \&\& before == 0 \&\& nes.ppu.v \/ 4096 % 2 == 1 {/        if false {/
+mm2-write-on-fall|/pub fn bus_write/,/^}/ s/before == 0 \&\& nes.ppu.v \/ 4096 % 2 == 1/before == 1 \&\& nes.ppu.v \/ 4096 % 2 == 0/
+mm2-write-any-high|/pub fn bus_write/,/^}/ s/idle \&\& before == 0 \&\& nes.ppu.v/idle \&\& nes.ppu.v/
+mm2-write-during-rendering|/pub fn bus_write/,/^}/ s/nes.cart.mapper == 4 \&\& idle \&\& before/nes.cart.mapper == 4 \&\& before/
+mm2-touch-during-rendering|/pub fn bus_touch/,/^}/ s/nes.cart.mapper == 4 \&\& idle \&\& before/nes.cart.mapper == 4 \&\& before/
+mm2-any-mapper|/pub fn bus_write/,/^}/ s/nes.cart.mapper == 4 \&\& idle/idle/
+mm2-wrong-bit|/pub fn bus_write/,/^}/ s/nes.ppu.v \/ 4096 % 2 == 1 {/nes.ppu.v \/ 2048 % 2 == 1 {/
+mm2-vblank-is-rendering|/pub fn bus_write/,/^}/ s/(nes.ppu.scanline < 240 || nes.ppu.scanline == 261)/(nes.ppu.scanline < 262)/

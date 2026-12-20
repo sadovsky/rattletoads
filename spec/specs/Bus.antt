@@ -32,7 +32,7 @@
 
 from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, ltb, not, true, ◌&&◌, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌++◌
 from native.List use get_or, set
-from Rattle.hardware.specs.Cartridge use Cartridge, cart_low_write, cart_write, prg_byte
+from Rattle.hardware.specs.Cartridge use Cartridge, cart_low_write, cart_write, irq_clock, prg_byte
 from Rattle.hardware.specs.Ppu use Ppu, register_read, register_touch, register_write
 from Rattle.hardware.specs.Dmc use Dmc, control_write, dmc_status, flags_write, level_write
 
@@ -89,10 +89,21 @@ entry bus kind a v = ((bus.ppu.scanline * 341 + bus.ppu.dot) * 2 + kind) * 16777
 abbrev pub logged : Bus → ℕ → ℕ → ℕ → Bus
 logged bus kind a v = cond bus.logging (record bus { log = bus.log ++ [ entry bus kind a v ] }) bus
 
+-- MM2: outside rendering (rendering off, or scanlines 240-260) the PPU address bus shows v, so a PPU
+-- register access that changes v from bit 12 = 0 to bit 12 = 1 (a $2006 second write, a $2007 read or
+-- write's increment) is an A12 rise and clocks MMC3's counter. The M2 low-time filter is not modelled.
+abbrev pub a12_rise : Ppu → Ppu → Cartridge → Bool
+a12_rise old new cart = eqb cart.mapper 4
+  && not (not (eqb (old.mask / 8 % 4) 0) && (ltb old.scanline 240 || eqb old.scanline 261))
+  && eqb (old.v / 4096 % 2) 0 && eqb (new.v / 4096 % 2) 1
+
+abbrev pub ppu_effect : Bus → Ppu → Bus
+ppu_effect bus p = record bus { ppu = p; cart = cond (a12_rise bus.ppu p bus.cart) (irq_clock bus.cart) bus.cart }
+
 abbrev pub touch_effect : Bus → ℕ → Bus
 touch_effect bus a =
   cond (ltb a 8192) bus
-  (cond (ltb a 16384) (record bus { ppu = register_touch bus.ppu bus.cart (a % 8) })
+  (cond (ltb a 16384) (ppu_effect bus (register_touch bus.ppu bus.cart (a % 8)))
   (cond (eqb a 16406) (cond bus.strobe bus (record bus { shift1 = shifted_in bus.shift1 }))
   (cond (eqb a 16407) (cond bus.strobe bus (record bus { shift2 = shifted_in bus.shift2 }))
   (cond (eqb a 16405) (record bus { frame_irq = false })
@@ -131,7 +142,7 @@ apu_write bus a v =
 abbrev pub write_effect : Bus → ℕ → ℕ → Bus
 write_effect bus a v =
   cond (ltb a 8192) (record bus { ram = set bus.ram (a % 2048) v })
-  (cond (ltb a 16384) (record bus { ppu = register_write bus.ppu bus.cart (a % 8) v })
+  (cond (ltb a 16384) (ppu_effect bus (register_write bus.ppu bus.cart (a % 8) v))
   (cond (eqb a 16406) (strobe_write bus v)
   (cond (eqb a 16404) (record bus { apu = set bus.apu 20 v; dma_pending = true; dma_page = v })
   (cond (eqb a 16407) (frame_write bus v)

@@ -90,8 +90,10 @@ fn prg_size_ok(m: u8, units: u8) -> bool
 {
     if m == 0 || m == 3 {
         pow2_upto(2, units)
+    } else if m == 4 {
+        pow2_upto(32, units)
     } else {
-        units != 1 && pow2_upto(if m == 11 { 8 } else if m == 79 { 4 } else if m == 4 { 32 } else { 16 }, units)
+        units != 1 && pow2_upto(if m == 11 { 8 } else if m == 79 { 4 } else { 16 }, units)
     }
 }
 
@@ -395,4 +397,16 @@ pub fn cart_low_write(image: &mut Cartridge, a: u16, v: u8)
         image.prg_bank = wrap(v / 8 % 2, image.prg_units / 2);
         image.chr_bank = wrap(v % 8, image.chr_units);
     }
+}
+
+/// One clock of MMC3's IRQ counter (spec `irq_clock`, R9): reload from the latch when 0 or flagged,
+/// else decrement; the IRQ flag is set when the result is 0 with IRQs enabled.
+#[total]
+pub fn irq_clock(image: &mut Cartridge)
+    ensures { image.new ≡ cart.irq_clock image.old }
+{
+    let next = if image.counter == 0 || image.reload { image.latch } else { image.counter - 1 };
+    image.counter = next;
+    image.reload = false;
+    image.irq_flag = image.irq_flag || (image.irq_enabled && next == 0);
 }

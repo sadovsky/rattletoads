@@ -32,8 +32,10 @@
 > phase. MMC1 and MMC3 (with its scanline IRQ) followed:
 > six more certificates, for Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races and The
 > Last Ninja. The console Reset button can now appear in a certificate (RS1-RS5, proved): the user's
-> Jungle Book debug-code run, which presses Reset once, is certified to its Final Screen. In all: **16
-> certificates verify** (Hollywood Squares from its stated RAM and APU phase). Glitch
+> Jungle Book debug-code run, which presses Reset once, is certified to its Final Screen. MMC3's
+> counter is now also clocked from $2006/$2007 (MM2), and blargg's MMC3 tests 1-5 pass. The user's
+> Flintstones 2 debug run (both controllers) is certified to its ending. In all: **17 certificates
+> verify** (Hollywood Squares from its stated RAM and APU phase). Glitch
 > detection has its first certificate: a planted out-of-range room index in an MIT homebrew,
 > `homebrew/warp/`. Proof of glitch absence for its fixed build is still open. So the tagline is still
 > the goal, not the current state.

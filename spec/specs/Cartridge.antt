@@ -13,7 +13,7 @@
 -- (CHR ROM, 8 KiB banks, selected by `cart_write`); mappers 2, 7 and 71 with 2, 4, 8 or 16 PRG units
 -- and CHR RAM; mapper 11 with 2, 4 or 8 PRG units and 1, 2, 4, 8 or 16 CHR units; mapper 79 with 2 or
 -- 4 PRG units and 1, 2, 4 or 8 CHR units (R7); mapper 1 (MMC1) with 2, 4, 8 or 16 PRG units and 0 or
--- 1, 2, 4, 8 or 16 CHR units (R8); mapper 4 (MMC3) with 2, 4, 8, 16 or 32 PRG units and 0 or 1, 2, 4, 8,
+-- 1, 2, 4, 8 or 16 CHR units (R8); mapper 4 (MMC3) with 1, 2, 4, 8, 16 or 32 PRG units (1 since MM3) and 0 or 1, 2, 4, 8,
 -- 16 or 32 CHR units (R9). Also required: no trainer, not NES 2.0, not VS/PlayChoice, not
 -- four-screen, and a file exactly as long as the header says. Everything else is rejected with the
 -- first reason in this order: too short, bad magic, NES 2.0, console type, trainer, four-screen, mapper,
@@ -85,10 +85,11 @@ pow2_upto top units = eqb units 1 && leb 1 top || eqb units 2 && leb 2 top || eq
   || eqb units 8 && leb 8 top || eqb units 16 && leb 16 top || eqb units 32 && leb 32 top
 
 -- PRG units allowed: NROM and CNROM 1 or 2; UxROM, AxROM and Camerica 2-16; Color Dreams 2-8;
--- NINA 2 or 4; MMC1 2-16; MMC3 2-32 (powers of two).
+-- NINA 2 or 4; MMC1 2-16; MMC3 1-32 (powers of two; 1 unit since MM3: two 8 KiB banks).
 abbrev pub prg_size_ok : ℕ → ℕ → Bool
 prg_size_ok m units = cond (eqb m 0 || eqb m 3) (pow2_upto 2 units)
-  (not (eqb units 1) && pow2_upto (cond (eqb m 11) 8 (cond (eqb m 79) 4 (cond (eqb m 4) 32 16))) units)
+  (cond (eqb m 4) (pow2_upto 32 units)
+  (not (eqb units 1) && pow2_upto (cond (eqb m 11) 8 (cond (eqb m 79) 4 16)) units))
 
 -- CHR units allowed: NROM 0 (CHR RAM) or 1; CNROM 1, 2 or 4 (NESdev CNROM: up to four 8 KiB banks);
 -- UxROM, AxROM and Camerica 0 (CHR RAM); Color Dreams up to 16; NINA up to 8; MMC1 0 (CHR RAM) or up
@@ -255,3 +256,12 @@ cart_low_write cart a v =
   cond (eqb cart.mapper 79 && eqb (a / 256 % 2) 1)
     (record cart { prg_bank = wrap (v / 8 % 2) (cart.prg_units / 2); chr_bank = wrap (v % 8) cart.chr_units })
     cart
+
+-- One clock: the counter is loaded from the latch when it is 0 or the reload flag is set (the flag is
+-- cleared), and decremented otherwise; the IRQ flag is set when the counter is then 0 with IRQs on.
+abbrev pub next_count : Cartridge → ℕ
+next_count cart = cond (eqb cart.counter 0 || cart.reload) cart.latch (cart.counter - 1)
+
+abbrev pub irq_clock : Cartridge → Cartridge
+irq_clock cart = record cart { counter = next_count cart; reload = false;
+  irq_flag = cart.irq_flag || (cart.irq_enabled && eqb (next_count cart) 0) }
