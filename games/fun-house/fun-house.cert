@@ -2,12 +2,15 @@
 # (66,962 frames to the last input, BizHawk QuickNes), retimed by the known one-frame boot shift
 # (retimed.map: one frame inserted at frame 4). Room ($03D5) = 73 ($49) is the ending, reached with no
 # input after the key touch in room 72 (docs/tas-survey.md).
+# RP11b: it states QuickNES's timing profile (`timing quicknes`): with Mesen2's branch NMI sample (SC3) the
+# movie no longer finishes, and Mesen2 itself does not finish it.
 # The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
 # Check with: tools/verify-cert.sh games/fun-house/fun-house.cert
 rom ../../fixtures/tas/fun-house/game.nes
 sha256 5773ddbc101e14b8940bbf480a13c0dbdcc825d57bf720f526b3e1bb7f888604
 pads retimed.pads
 pads_sha256 f051fccd8053040464ef66c9fa8ff93f8dfdccf314ff21836154aa5c2f3aeceb
+timing quicknes
 frames 67333
 address 03D5
 value 49

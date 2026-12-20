@@ -10,3 +10,9 @@ ours_vs_mesen: equal 269 of 32684, last equal 425, split 353
 retimed_vs_ref: equal 2 of 32684, last equal 7, split 353
 edits 0: 
 native_vs_zero: equal 32684 of 32684, last equal 32686
+end ours-original vs fceumm: endshot fceumm: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs fceumm: endshot addams-family-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end fceumm-zero vs fceumm: endshot fceumm: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs fceumm-zero: endshot addams-family-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs fceumm: endshot addams-family-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0

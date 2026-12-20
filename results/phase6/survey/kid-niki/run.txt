@@ -10,3 +10,9 @@ ours_vs_mesen: equal 461 of 35238, last equal 554, split 684
 retimed_vs_ref: equal 0 of 35238, last equal None, split 25
 edits 0: 
 native_vs_zero: equal 718 of 35238, last equal 726
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 11870 at the last frame 2896
+end ours-retimed vs quicknes: endshot kid-niki-native.npy: last 30 frames, differing pixels min 0 max 11870 at the last frame 2896
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 18179 max 18595 at the last frame 18197
+end ours-retimed vs quicknes-zero: endshot kid-niki-zero.npy: last 30 frames, differing pixels min 17946 max 18068 at the last frame 18062
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 1130 max 8581 at the last frame 1130
+end mesen vs quicknes: endshot kid-niki-native.npy: last 30 frames, differing pixels min 0 max 11874 at the last frame 2943

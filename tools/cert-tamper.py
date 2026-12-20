@@ -49,10 +49,14 @@ def main():
     d = os.path.dirname(cert)
     rom, pads = os.path.join(d, f["rom"]), os.path.join(d, f["pads"])
     n, a, v = int(f["frames"]), f["address"], f["value"]
-    if "ram" in f:
-        PADS2.extend(["ram", os.path.join(d, f["ram"])])
-        if "dma_parity" in f:
-            PADS2.append(f["dma_parity"])
+    ramfile = os.path.join(d, f["ram"]) if "ram" in f else None
+    if ramfile is None and "timing" in f:
+        ramfile = os.path.join(tempfile.mkdtemp(prefix="zram-", dir=os.environ.get("TMPDIR")), "zero.ram")
+        open(ramfile, "wb").write(bytes(2048))
+    if ramfile:
+        PADS2.extend(["ram", ramfile])
+        if "timing" in f:
+            PADS2.append(f["timing"])
     if "pads2" in f:
         PADS2.append(os.path.join(d, f["pads2"]))
         P2ONLY.append(PADS2[-1])
@@ -78,12 +82,13 @@ def main():
     run(f"first press cleared, frames {k}-{j - 1}", rom, p2, n, a, v)
     if "ram" in f:
         zr = os.path.join(tmp, "zero.ram"); open(zr, "wb").write(bytes(2048))
-        par = [f["dma_parity"]] if "dma_parity" in f else []
+        par = [f["timing"]] if "timing" in f else []
         r = subprocess.run([BIN, rom, pads, str(n), a, v, "ram", zr] + par + P2ONLY, capture_output=True, text=True)
         print(f"$ nes_replay ... ram zero.ram   (power-on RAM all zero instead of the stated image)\n{r.stdout.strip()}")
-        other = "mesen" if f.get("dma_parity", "mesen") == "quicknes" else "quicknes"
-        r = subprocess.run([BIN, rom, pads, str(n), a, v, "ram", os.path.join(d, f["ram"]), other] + P2ONLY, capture_output=True, text=True)
-        print(f"$ nes_replay ... ram {f['ram']} {other}   (the other OAM DMA alignment, RP11)\n{r.stdout.strip()}")
+    if ramfile:
+        other = "mesen" if f.get("timing", "mesen") == "quicknes" else "quicknes"
+        r = subprocess.run([BIN, rom, pads, str(n), a, v, "ram", ramfile, other] + P2ONLY, capture_output=True, text=True)
+        print(f"$ nes_replay ... ram {f.get('ram', 'zero')} {other}   (the other timing profile, RP11b)\n{r.stdout.strip()}")
     if P2ONLY:
         z = os.path.join(tmp, "blank2.pads"); open(z, "wb").write(bytes(len(open(P2ONLY[0], "rb").read())))
         run("controller 2 trace all zero", rom, pads, n, a, v, pads2=z)

@@ -7,7 +7,7 @@
 //! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE [PADS2]` asks `verify_ram` (RP10): CPU RAM at
 //! power-on is RAMFILE (exactly 2,048 bytes), controller 2 from PADS2 if given.
 //! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE quicknes|mesen [PADS2]` asks `verify_with`
-//! (RP11): the same with the OAM DMA alignment stated (quicknes: `dma_alt` true; mesen: false).
+//! (RP11, RP11b): the same with the timing profile stated (quicknes: `quick` true; mesen: false).
 //! I/O glue only: reading the files and the numbers is not proved. tools/verify-cert.sh checks the
 //! certificate's SHA-256 before calling this.
 

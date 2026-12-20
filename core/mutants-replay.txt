@@ -24,5 +24,5 @@ pad-at2-off-by-one|/fn pad_at2/,/^}/ s|trace\[k as usize\]|trace[(k as usize + 1
 # RP10 stated power-on RAM.
 boot-ram-ignored|/pub fn boot_ram/,/^}/ s|        ram, prg_ram|        ram: [0u8; 2048], prg_ram|
 verify-ram-zero-boot|/pub fn verify_ram/,/^}/ s|boot_ram(cart, ram)|boot(cart)|
-rp11-boot-with-alt-ignored|/pub fn boot_with/,/^}/ s/dma_alt: alt,/dma_alt: false,/
+rp11-boot-with-alt-ignored|/pub fn boot_with/,/^}/ s/quick: alt,/quick: false,/
 rp11-verify-with-boot-ram|/pub fn verify_with/,/^}/ s/let (mut cpu, mut memory) = boot_with(cart, ram, alt);/let (mut cpu, mut memory) = boot_ram(cart, ram);/

@@ -1,0 +1,23 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/nestest:nestest_trace (0 packages loaded, 0 targets configured)
+Analyzing: target //harness/nestest:nestest_trace (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/nestest:nestest_trace (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //harness/nestest:nestest_trace up-to-date:
+  bazel-bin/harness/nestest/nestest_trace
+INFO: Elapsed time: 0.630s, Critical Path: 0.00s
+INFO: 1 process: 1 internal.
+INFO: Build completed successfully, 1 total action
+== flat memory
+log: 8991 instructions, the first 5003 official (first unofficial: line 5004, opcode 04 NOP)
+trace: 9087 instructions, STOP unknown opcode 32 $02=00 $03=00
+state compared before each of 8991 instructions: all agree
+opcodes.csv and opcodes-unofficial.csv: 149 official and 76 unofficial opcodes in the log checked (mnemonic, size, cycles in range): all agree
+== nes memory
+log: 8991 instructions, the first 5003 official (first unofficial: line 5004, opcode 04 NOP)
+trace: 9087 instructions, STOP unknown opcode 32 $02=00 $03=00
+state compared before each of 8991 instructions: all agree
+opcodes.csv and opcodes-unofficial.csv: 149 official and 76 unofficial opcodes in the log checked (mnemonic, size, cycles in range): all agree

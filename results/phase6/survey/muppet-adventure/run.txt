@@ -10,3 +10,9 @@ ours_vs_mesen: equal 24 of 83585, last equal 38, split 18094
 retimed_vs_ref: equal 0 of 83585, last equal None, split 38
 edits 0: 
 native_vs_zero: equal 83585 of 83585, last equal 83587
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 8350 max 8350 at the last frame 8350
+end ours-retimed vs quicknes: endshot muppet-adventure-native.npy: last 30 frames, differing pixels min 8350 max 8350 at the last frame 8350
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot muppet-adventure-zero.npy: last 30 frames, differing pixels min 8350 max 8350 at the last frame 8350
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 14995 max 16213 at the last frame 15064
+end mesen vs quicknes: endshot muppet-adventure-native.npy: last 30 frames, differing pixels min 8350 max 8350 at the last frame 8350

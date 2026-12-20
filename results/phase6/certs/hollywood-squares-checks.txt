@@ -1,18 +1,17 @@
 $ tools/verify-cert.sh games/hollywood-squares/hollywood-squares.cert
 stated power-on RAM: quicknes-power-on.ram sha256 8d593545e2ec664c051170d60d6f8c5c34b4fe185b42b446136ef2be51312238
-stated DMA alignment: quicknes
+stated timing profile: quicknes
 VALID
 exit 0
 $ nes_replay game.nes retimed.pads 3280 0057 B8 ram quicknes-power-on.ram quicknes   (one frame fewer)
 INVALID
-earliest frame count found by bisection (assumes the predicate stays true once true): 3281
 $ nes_replay game.nes retimed.pads 3281 0057 B9 ram quicknes-power-on.ram quicknes   (wrong value)
 INVALID
 $ nes_replay game.nes drop.pads 3281 0057 B8 ram quicknes-power-on.ram quicknes   (first press cleared, frames 275-282)
 INVALID
 $ nes_replay ... ram zero.ram   (power-on RAM all zero instead of the stated image)
 INVALID
-$ nes_replay ... ram quicknes-power-on.ram mesen   (the other OAM DMA alignment, RP11)
+$ nes_replay ... ram quicknes-power-on.ram mesen   (the other timing profile, RP11b)
 INVALID
 $ nes_replay game.nes short.pads 3281 0057 B8 ram quicknes-power-on.ram quicknes   (trace cut at 1640 frames)
 INVALID
@@ -20,8 +19,8 @@ $ nes_replay mapper5.nes retimed.pads 3281 0057 B8 ram quicknes-power-on.ram qui
 INVALID
 $ tools/verify-cert.sh (copy with one PRG bit changed)
 stated power-on RAM: quicknes-power-on.ram sha256 8d593545e2ec664c051170d60d6f8c5c34b4fe185b42b446136ef2be51312238
-stated DMA alignment: quicknes
-INVALID: SHA-256 of /tmp/tamper-z4uxp0nc/game.nes is c197f5d87f25f4d9cf2eabac5d763c77e056a34a78dbd5182a9e41e524b8d73f, the certificate says 35444f7ee6e6da4f22a371af26a742d11f25fee81b1a206cda69372501aedff2
+stated timing profile: quicknes
+INVALID: SHA-256 of /tmp/tamper-xu0lh0xv/game.nes is c197f5d87f25f4d9cf2eabac5d763c77e056a34a78dbd5182a9e41e524b8d73f, the certificate says 35444f7ee6e6da4f22a371af26a742d11f25fee81b1a206cda69372501aedff2
 exit 1
 $ nes_replay game.nes retimed.pads 3281 0057 B8 ram quicknes-power-on.ram quicknes   (same ROM copy, verifier only)
 VALID

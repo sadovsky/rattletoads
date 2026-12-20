@@ -15,6 +15,15 @@ sc1-izy-ignored|/fn access_cycles/,/^}/ s/        indirect_y(cpu, memory).1/    
 sc1-kind-drops-ora-absy|/fn cross_kind/,/^}/ s/0x19 | 0x39/0x39/
 sc1-tick-base-only|/pub fn tick/,/^}/ s/    let k = access_cycles(cpu, memory, opcode);/    let k = access_cycles(cpu, memory, opcode) % 4;/
 # SC2: the OAM DMA parity.
-sc2-dma-old-parity|/fn with_dma/,/^}/ s/let cost = 513 + (cpu.cycles + if nes.dma_alt { 0 } else { 1 }) % 2;/let cost = 513 + cpu.cycles % 2;/
-rp11-dma-alt-ignored|/fn with_dma/,/^}/ s/let cost = 513 + (cpu.cycles + if nes.dma_alt { 0 } else { 1 }) % 2;/let cost = 513 + (cpu.cycles + 1) % 2;/
-rp11-dma-alt-inverted|/fn with_dma/,/^}/ s/if nes.dma_alt { 0 } else { 1 }/if nes.dma_alt { 1 } else { 0 }/
+sc2-dma-old-parity|/fn with_dma/,/^}/ s/let cost = 513 + (cpu.cycles + if nes.quick { 0 } else { 1 }) % 2;/let cost = 513 + cpu.cycles % 2;/
+rp11-dma-alt-ignored|/fn with_dma/,/^}/ s/let cost = 513 + (cpu.cycles + if nes.quick { 0 } else { 1 }) % 2;/let cost = 513 + (cpu.cycles + 1) % 2;/
+rp11-dma-alt-inverted|/fn with_dma/,/^}/ s/if nes.quick { 0 } else { 1 }/if nes.quick { 1 } else { 0 }/
+# SC3: the NMI sample of a taken same-page branch.
+sc3-extra-never|/fn nmi_extra/,/^}/ s/                return 1;/                return 0;/
+sc3-extra-far|/fn nmi_extra/,/^}/ s/if next \/ 256 == target \/ 256/if next \/ 256 != target \/ 256/
+sc3-extra-untaken|/fn nmi_extra/,/^}/ s/if flag == (opcode \/ 32 % 2 == 1)/if flag != (opcode \/ 32 % 2 == 1)/
+sc3-no-second-advance|/pub fn tick/,/^}/ s/    advance(memory, 3 \* e);/    advance(memory, 0);/
+sc3-mark-without-extra|/pub fn tick/,/^}/ s/    let mark = start + k + e;/    let mark = start + k;/
+sc3-line-late|/pub fn tick/,/^}/ s/    let pending = pending_of(memory);/    let pending = pending_of(memory); let line = irq_line(memory);/
+rp11b-nmi-quick-ignored|/fn nmi_extra/,/^}/ s/    if !quick \&\& opcode % 32 == 16 {/    if opcode % 32 == 16 {/
+rp11b-nmi-quick-inverted|/fn nmi_extra/,/^}/ s/    if !quick \&\& opcode % 32 == 16 {/    if quick \&\& opcode % 32 == 16 {/

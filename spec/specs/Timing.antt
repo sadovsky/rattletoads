@@ -14,6 +14,8 @@
 --      stores and the write of read-modify-write instructions do it on the 6502.
 --   2. The NMI edge and the IRQ line (the APU frame flag, AF5) are sampled: an edge raised before this point is taken after this instruction; one
 --      raised later waits for the next instruction (the CPU polls interrupts before the last cycle).
+--      SC3: in a taken branch on the same page the PPU then runs 3 more dots before the NMI edge is
+--      sampled (Mesen2's timing; the IRQ line keeps the earlier sample).
 --   3. The instruction runs (`step`, unchanged from Phases 1-2), including its data access.
 --   4. The PPU runs 3 dots for each remaining cycle (the last cycle; for a taken branch on the same
 --      page, its third cycle too, since such a branch polls interrupts before its operand fetch only).
@@ -182,14 +184,15 @@ unfoldable pub dma_copy : ℕ → Bus → Bus
 dma_copy zero bus = bus
 dma_copy (suc n) bus = dma_byte (dma_copy n bus) n
 
--- SC2: 514 cycles when the count after the write is even (Mesen2's parity); RP11: a certificate may
--- state the other alignment (`dma_alt`, QuickNES's parity, the rule before SC2).
-abbrev pub alt_of : Memory → Bool
-alt_of (flat bytes) = false
-alt_of (nes bus) = bus.dma_alt
+-- RP11/RP11b: the QuickNES timing profile a certificate may state (false at power-on).
+abbrev pub quick_of : Memory → Bool
+quick_of (flat bytes) = false
+quick_of (nes bus) = bus.quick
 
+-- SC2: 514 cycles when the count after the write is even (Mesen2's parity); RP11: a certificate may
+-- state QuickNES's timing (`quick`), whose parity is the other one (the rule before SC2).
 abbrev pub dma_cycles : Cpu → Memory → ℕ
-dma_cycles cpu memory = 513 + (cpu.cycles + cond (alt_of memory) 0 1) % 2
+dma_cycles cpu memory = 513 + (cpu.cycles + cond (quick_of memory) 0 1) % 2
 
 abbrev pub dma_requested : Memory → Bool
 dma_requested (flat bytes) = false
@@ -279,10 +282,19 @@ abbrev pub branch_flag : ℕ → Cpu → Bool
 branch_flag opcode cpu = cond (eqb (opcode / 64) 0) cpu.n
   (cond (eqb (opcode / 64) 1) cpu.v (cond (eqb (opcode / 64) 2) cpu.c cpu.z))
 
-abbrev pub far_branch : ℕ → Cpu → Memory → Bool
-far_branch opcode cpu memory = eqb (opcode % 32) 16
+abbrev pub taken_branch : ℕ → Cpu → Bool
+taken_branch opcode cpu = eqb (opcode % 32) 16
   && cond (eqb (opcode / 32 % 2) 1) (branch_flag opcode cpu) (not (branch_flag opcode cpu))
+
+abbrev pub far_branch : ℕ → Cpu → Memory → Bool
+far_branch opcode cpu memory = taken_branch opcode cpu
   && other_page (after_branch cpu) (branch_target cpu memory)
+
+-- SC3 (Mesen2, not NESdev): a taken branch on the same page samples the NMI edge one cycle after the
+-- IRQ line, after its second cycle. Under the QuickNES profile (RP11b) it keeps the earlier sample.
+abbrev pub nmi_extra : Cpu → Memory → ℕ
+nmi_extra cpu memory = cond (not (quick_of memory) && taken_branch (byte_at memory cpu.pc) cpu
+  && not (other_page (after_branch cpu) (branch_target cpu memory))) 1 0
 
 -- The cycles before the instruction's data access (and its interrupt sample): its base cycles less
 -- 1, plus 1 for an indexed read that crosses a page, plus 2 for a taken branch to another page.
@@ -314,8 +326,8 @@ ticked start pending line opcode before (Some m) =
 
 -- One system step. `None` when the opcode is one `step` does not define (nothing changes then).
 abbrev pub tick : Machine → Option Machine
-tick m = ticked (m.cpu.cycles + access_cycles m.cpu m.memory)
-  (pending_of (advance (3 * access_cycles m.cpu m.memory) m.memory))
+tick m = ticked (m.cpu.cycles + access_cycles m.cpu m.memory + nmi_extra m.cpu m.memory)
+  (pending_of (advance (3 * nmi_extra m.cpu m.memory) (advance (3 * access_cycles m.cpu m.memory) m.memory)))
   (irq_line (advance (3 * access_cycles m.cpu m.memory) m.memory))
   (byte_at m.memory m.cpu.pc) m.cpu.i
-  (step m.cpu (advance (3 * access_cycles m.cpu m.memory) m.memory))
+  (step m.cpu (advance (3 * nmi_extra m.cpu m.memory) (advance (3 * access_cycles m.cpu m.memory) m.memory)))

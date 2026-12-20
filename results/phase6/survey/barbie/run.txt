@@ -10,3 +10,9 @@ ours_vs_mesen: equal 43319 of 43324, last equal 43326, split None
 retimed_vs_ref: equal 0 of 43324, last equal None, split 16
 edits 0: 
 native_vs_zero: equal 43324 of 43324, last equal 43326
+end ours-original vs fceumm: endshot fceumm: last 30 frames, differing pixels min 18479 max 30094 at the last frame 30094
+end ours-retimed vs fceumm: endshot barbie-native.npy: last 30 frames, differing pixels min 18479 max 30094 at the last frame 30094
+end fceumm-zero vs fceumm: endshot fceumm: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs fceumm-zero: endshot barbie-zero.npy: last 30 frames, differing pixels min 18479 max 30094 at the last frame 30094
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 2 at the last frame 0
+end mesen vs fceumm: endshot barbie-native.npy: last 30 frames, differing pixels min 18479 max 30094 at the last frame 30094

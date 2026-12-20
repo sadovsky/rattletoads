@@ -11,3 +11,9 @@ ours_vs_mesen: equal 9914 of 74655, last equal 14693, split 14754
 retimed_vs_ref: equal 849 of 74655, last equal 1357, split 2953
 edits 1: 0+1
 native_vs_zero: equal 74655 of 74655, last equal 74657
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 12309 max 12756 at the last frame 12309
+end ours-retimed vs quicknes: endshot superman-anypercent-native.npy: last 30 frames, differing pixels min 884 max 1386 at the last frame 884
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot superman-anypercent-zero.npy: last 30 frames, differing pixels min 884 max 1386 at the last frame 884
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 38666 max 38685 at the last frame 38666
+end mesen vs quicknes: endshot superman-anypercent-native.npy: last 30 frames, differing pixels min 952 max 1480 at the last frame 952

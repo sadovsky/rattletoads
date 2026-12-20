@@ -1,0 +1,27 @@
+INFO: Checking for file changes...
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 19 targets (0 packages loaded, 0 targets configured)
+Analyzing: 19 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 19 targets (0 packages loaded, 0 targets configured).
+INFO: From Running the build step of //harness/frames:nes_frames_o3:
+note: this build checks no proof, so no theorem covers it
+[3 / 17] Checking the contracts of //spec:hardware; 0s linux-sandbox ... (2 actions, 1 running)
+[6 / 17] Checking the theorem of //spec:hardware; 0s linux-sandbox ... (3 actions running)
+[7 / 17] Checking the contracts of //core:nes; 2s linux-sandbox ... (3 actions, 2 running)
+[7 / 17] Checking the contracts of //core:nes; 3s linux-sandbox ... (3 actions running)
+[10 / 17] Checking the theorem of //core:nes.tests; 4s linux-sandbox ... (3 actions running)
+[11 / 17] Checking the theorem of //core:nes.tests; 11s linux-sandbox ... (2 actions running)
+[11 / 17] Checking the theorem of //core:nes.tests; 23s linux-sandbox ... (2 actions running)
+[12 / 17] Checking the theorem of //core:nes; 29s linux-sandbox
+[13 / 17] [Prepa] Checking the typing of //core:nes
+[13 / 17] Checking the typing of //core:nes; 1s linux-sandbox
+[14 / 17] Checking the verdict of //harness/check:nes_check; 1s linux-sandbox
+[15 / 17] [Prepa] RattlePublish harness/check/nes_check
+INFO: Found 19 targets...
+INFO: Elapsed time: 50.083s, Critical Path: 47.68s
+INFO: 17 processes: 3 internal, 14 linux-sandbox.
+INFO: Build completed successfully, 17 total actions
+exit 0

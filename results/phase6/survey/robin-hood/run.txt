@@ -11,3 +11,9 @@ ours_vs_mesen: equal 1759 of 81376, last equal 1764, split 1765
 retimed_vs_ref: equal 4156 of 81376, last equal 4596, split 4601
 edits 1: 7+1
 native_vs_zero: equal 81367 of 81376, last equal 81378
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 25793 max 25793 at the last frame 25793
+end ours-retimed vs quicknes: endshot robin-hood-native.npy: last 30 frames, differing pixels min 25795 max 25795 at the last frame 25795
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot robin-hood-zero.npy: last 30 frames, differing pixels min 25795 max 25795 at the last frame 25795
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 34517 max 34533 at the last frame 34521
+end mesen vs quicknes: endshot robin-hood-native.npy: last 30 frames, differing pixels min 25795 max 25795 at the last frame 25795

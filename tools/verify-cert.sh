@@ -4,7 +4,7 @@
 #   tools/verify-cert.sh CERT
 # CERT lines: `rom FILE`, `sha256 HEX`, `pads FILE`, `pads_sha256 HEX`, `frames N`, `address HEX`,
 # `value HEX`, and optionally `pads2 FILE` and `pads2_sha256 HEX` (controller 2, RP9) and `ram FILE` and
-# `ram_sha256 HEX` (stated power-on RAM, 2,048 bytes, RP10: checked by `verify_ram`) and, with `ram`, `dma_parity quicknes|mesen` (stated OAM DMA alignment, RP11: checked by `verify_with`; absent means mesen, SC2); `#` starts a comment; FILE paths are relative to CERT's folder. Prints VALID or INVALID.
+# `ram_sha256 HEX` (stated power-on RAM, 2,048 bytes, RP10: checked by `verify_ram`) and `timing quicknes|mesen` (stated timing profile, RP11/RP11b: checked by `verify_with`, with an all-zero RAM image if there is no `ram` line; absent means mesen); `#` starts a comment; FILE paths are relative to CERT's folder. Prints VALID or INVALID.
 set -euo pipefail
 cert=$1
 dir=$(dirname "$cert")
@@ -15,13 +15,15 @@ extra=()
 if [ -n "$(field ram)" ]; then
   ram=$dir/$(field ram); wants+=("$(field ram_sha256) $ram"); extra=(ram "$ram")
   echo "stated power-on RAM: $(field ram) sha256 $(field ram_sha256)"
-  if [ -n "$(field dma_parity)" ]; then
-    case "$(field dma_parity)" in quicknes|mesen) ;; *) echo "INVALID: dma_parity must be quicknes or mesen"; exit 1;; esac
-    extra+=("$(field dma_parity)"); echo "stated DMA alignment: $(field dma_parity)"
-  fi
-elif [ -n "$(field dma_parity)" ]; then
-  echo "INVALID: dma_parity needs a ram line (RP11)"; exit 1
+elif [ -n "$(field timing)" ]; then
+  zero=$(mktemp); trap 'rm -f "$zero"' EXIT; head -c 2048 /dev/zero > "$zero"; extra=(ram "$zero")
+  echo "power-on RAM: all zero (no ram line)"
 fi
+if [ -n "$(field timing)" ]; then
+  case "$(field timing)" in quicknes|mesen) ;; *) echo "INVALID: timing must be quicknes or mesen"; exit 1;; esac
+  extra+=("$(field timing)"); echo "stated timing profile: $(field timing)"
+fi
+if [ -n "$(field dma_parity)" ]; then echo "INVALID: dma_parity was replaced by timing (RP11b)"; exit 1; fi
 if [ -n "$(field pads2)" ]; then
   pads2=$dir/$(field pads2); wants+=("$(field pads2_sha256) $pads2"); extra+=("$pads2")
 fi
@@ -33,4 +35,4 @@ done
 cd "$(dirname "$0")/.."
 bazel build --jobs="${JOBS:-4}" //harness/replay:nes_replay >/dev/null 2>&1
 cd - >/dev/null
-exec "$(dirname "$0")/../bazel-bin/harness/replay/nes_replay" "$rom" "$pads" "$(field frames)" "$(field address)" "$(field value)" "${extra[@]}"
+"$(dirname "$0")/../bazel-bin/harness/replay/nes_replay" "$rom" "$pads" "$(field frames)" "$(field address)" "$(field value)" "${extra[@]}"

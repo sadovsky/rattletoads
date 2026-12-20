@@ -1,0 +1,30 @@
+== homebrew/maze/maze.cert
+VALID
+== homebrew/warp/warp.cert
+VALID
+== games/barbie/barbie.cert
+VALID
+== games/commando/commando.cert
+VALID
+== games/dash-galaxy/dash-galaxy.cert
+VALID
+== games/dudes-with-attitude/dudes-with-attitude.cert
+VALID
+== games/fun-house/fun-house.cert
+INVALID
+== games/hollywood-squares/hollywood-squares.cert
+VALID
+== games/last-ninja/last-ninja.cert
+VALID
+== games/palamedes/palamedes.cert
+VALID
+== games/predator/predator.cert
+VALID
+== games/rocky-bullwinkle/rocky-bullwinkle.cert
+VALID
+== games/shockwave/shockwave.cert
+VALID
+== games/thwaite/thwaite.cert
+VALID
+== games/wacky-races/wacky-races.cert
+VALID

@@ -1,0 +1,17 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/binary:run_binary (0 packages loaded, 0 targets configured)
+Analyzing: target //harness/binary:run_binary (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/binary:run_binary (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //harness/binary:run_binary up-to-date:
+  bazel-bin/harness/binary/run_binary
+INFO: Elapsed time: 0.734s, Critical Path: 0.00s
+INFO: 1 process: 1 internal.
+INFO: Build completed successfully, 1 total action
+binary tests:  reached pc=336D a=2A x=0E y=FF s=FF instructions=26764007 cycles=84024390 watch=2A
+decimal tests: trap pc=3477 a=33 x=0E y=FF s=FB instructions=26764029 cycles=84024454 watch=2A
+PASS: all binary tests (test_case $2A at the decimal tests)
+PASS: decimal ADC traps at $3477, as expected without BCD
