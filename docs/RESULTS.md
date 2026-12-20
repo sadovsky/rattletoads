@@ -62,8 +62,8 @@ contract against `spec/specs/`: 272 `#[total]` functions. The proved contracts:
 
 **What is out of scope.** These are not modelled:
 
-- audio synthesis and the APU's length counters, envelopes and sweeps (the frame IRQ and the DMC are
-  modelled);
+- audio synthesis and the APU's envelopes, sweeps and linear counter (the frame IRQ, the DMC and the
+  length counters, LC1, are modelled);
 - mappers other than 0, 1 (MMC1), 2, 3, 4 (MMC3), 7, 11, 71 and 79;
 - where inside a frame a console Reset press lands (a certificate's Reset is at the frame boundary, RS1);
 - the 20 unstable or jamming unofficial opcodes (12 JAMs, $8B, $AB, $93, $9B, $9C, $9E, $9F, $BB): undefined, the step stops on them;
@@ -142,7 +142,11 @@ inline. Most of it is:
 Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.txt`); it counts only if
 `bazel build //core:nes` refuses it.
 
-- **Full rerun (latest)** of every list at commit 98c454a (all 17 lists, one worker, `--jobs=4`,
+- **Latest full rerun** (2026-12-20, all 24 lists at b6ca5b9, one worker): 454 of 454 refused after 10
+  stale edits were rewritten (`results/phase6/mutants-full/`). Added since, each refused when added:
+  21 for MMC3 (MM1-MM3, `results/phase6/mmc3b/`) and 27 for the length counters (LC1,
+  `results/phase6/lc1/`): **502 of 502**.
+- **Full rerun (earlier)** of every list at commit 98c454a (all 17 lists, one worker, `--jobs=4`,
   22:43 to 00:09 UTC, 5,133 s): **231 of 231 refused**, 0 accepted
   (`results/results-md/full2/mutants-parallel.txt`, per-list logs beside it). The earlier full rerun
   (220 of 220, 3 workers, 2,471 s) is in `results/results-md/mutants-parallel.txt`.
@@ -183,7 +187,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Klaus Dormann 6502 functional test | all binary-mode tests pass; decimal mode traps as expected (no BCD on the 2A03) | same |
 | blargg ROMs that report at $6000 | 30 pass (22 before unofficial opcodes; now also instr_test 02, 04, 05, 06, 08, 09 and cpu_dummy_writes oam, ppumem). instr_test 03 and 07 stop at $AB and $9C, unstable opcodes left undefined | `results/phase6/unofficial/blargg.txt` |
 | blargg ROMs that report on screen | 25 of 27 pass; plus cpu_dummy_reads (CNROM), passes since CNROM, pictures identical to Mesen and Nestopia | `results/phase3/blargg-screen.md`, `results/phase6/cnrom/cpu_dummy_reads.txt` |
-| blargg: known failures | ppu_vbl_nmi 10 (T-G); instr_timing 1-2 and cpu_interrupts 2-5 (sub-cycle interrupt timing; APU length counter not modelled); cpu_interrupts 2 (NMI hijacking BRK, T-H); instr_misc 04 and cpu_exec_space (APU, open bus); sprite_overflow 3 and 4 (overflow timing, the hardware bug R-C) | `results/phase3/blargg.md`, `blargg-screen.md` |
+| blargg: known failures | ppu_vbl_nmi 10 (T-G); cpu_interrupts 2-5 (IRQ sample point and interrupt hijacking: IP1, IH1 approved); cpu_interrupts 2 (NMI hijacking BRK, T-H); instr_misc 04 and cpu_exec_space (APU, open bus); sprite_overflow 3 and 4 (overflow timing, the hardware bug R-C) | `results/phase3/blargg.md`, `blargg-screen.md` |
 | Mesen, frame by frame from frame 0, at equal frame numbers (after RP8) | RAM exact in every frame on 01-basics, ppu_vbl_nmi 01/02, sprite_hit 01, instr_misc 01, Maze; cpu_timing_test 566/600 | `results/phase4/power-on-fit.md` |
 | Mesen and Nestopia, every blargg ROM (refcompare) | pictures identical on every passing ROM | `results/phase4/rp8/refcompare.txt` |
 | Mesen, Thwaite with input, 5,300 frames | RAM (outside the stack page) equal in 5,299, pictures in 5,294 | `results/phase4/thwaite-compare.txt` |
@@ -201,6 +205,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | APU DMC channel (DM1-DM7) | Proved, 51 mutants refused; blargg apu_test 7-dmc_basics and 8-dmc_rates now pass; everything else unchanged (nestest, Dormann, blargg, 15 certificates); The Immortal matches Mesen2 RAM over its whole movie (split at 200 before); dmc_dma_during_read4 (extra reads) and sprdma_and_dmc_dma (2-cycle DMA inside OAM DMA) fail by design | `results/phase6/dmc/` |
 | APU phase (AP1, supersedes RP11) | Proved, 4 mutants refused; checks unchanged; Hollywood Squares VALID with `apu_phase 1` and no longer provisional | `results/phase6/apuphase/` |
 | Console Reset (RS1-RS5, RS1b, RS4b) | Proved, 25 mutants refused; blargg cpu_reset both pass, apu_reset 4015_cleared and irq_flag_cleared pass (len_ctrs_enabled fails: no length counters; three power-on tests fail before any reset); other checks and certificates unchanged; Jungle Book certified (Reset at frame 291, Level $035D = 10); Zombie Nation does not sync: its 4-frame reset loop hits the $2002 vblank race at (241,1), which depends on where a press lands inside a frame | `results/phase6/reset/` |
+| APU length counters (LC1) | Proved, 27 mutants refused; blargg apu_test 1-len_ctr, 2-len_table and 5-len_timing now pass (all 8 apu_test pass), apu_reset len_ctrs_enabled and works_immediately pass, instr_timing 2-branch_timing passes and 1-instr_timing runs through the official opcodes to $8B (unstable, undefined); screen ROMs, nestest, Dormann and all 17 certificates unchanged | `results/phase6/lc1/` |
 | MMC3 clocks (MM1 test-pinned dots, MM2 $2006/$2007 A12 rises, MM3 16 KiB PRG) | Proved, 21 mutants refused (one equivalent mutant replaced); blargg mmc3_test and mmc3_test_2 1-5 pass (all failed); mmc3_irq_tests now parse and pass on screen except revision A (by design); other checks and certificates unchanged; Flintstones 2 certified. Little Ninja Brothers is **not** certifiable: ours and Mesen2 never take the title Start ($81 stays 5), only QuickNES reaches the ENDING password; the earlier "end screen matches" note was two black screens | `results/phase6/mmc3b/` |
 | Odd-frame skip (OF1, replaces T-G) | Proved, 10 mutants refused; blargg ppu_vbl_nmi 10-even_odd_timing now passes (all ten ppu_vbl_nmi pass); nothing else changed (nestest, Dormann, blargg, 15 certificates); Peter Pan's early split turned out to be the DMC's, not the skip's | `results/phase6/oddframe/` |
 | Glitch detection (G1) | Warp homebrew (MIT) with a planted out-of-range room index: the glitch-reachability certificate is VALID at 20 frames (earliest), and the fixed build refuses it. Proof of glitch absence for the fixed build: not proved (out of reach with the current tools; plan written) | `homebrew/warp/`, `results/phase6/g1/` |

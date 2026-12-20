@@ -1,0 +1,20 @@
+# LC1: APU length counters, bus side ($4015 read bits 0-3, $4015 write clears, $4003/7/B/F loads,
+# the length table). Broken variants in core/src/bus.rt; each must be refused.
+file: core/src/bus.rt
+target: //core:nes
+lc1-status-missing|s/ + length_status(\&nes.lengths)$//
+lc1-status-bit2-wrong|/fn length_status/,/^}/ s/(if ls\[2\] == 0 { 0 } else { 4 })/(if ls[2] == 0 { 0 } else { 2 })/
+lc1-status-inverted|/fn length_status/,/^}/ s/(if ls\[0\] == 0 { 0 } else { 1 })/(if ls[0] == 0 { 1 } else { 0 })/
+lc1-table-1|/fn length_load/,/^}/ s/if i == 1 { 254 }/if i == 1 { 255 }/
+lc1-table-odd|/fn length_load/,/^}/ s/else { i - 1 }/else { i }/
+lc1-table-16|/fn length_load/,/^}/ s/else if i == 16 { 12 }/else if i == 16 { 10 }/
+lc1-table-last|/fn length_load/,/^}/ s/else if i == 28 { 16 } else { 32 }/else if i == 28 { 16 } else { 30 }/
+lc1-enable-no-clear|/fn lengths_enable/,/^}/ s/let k1 = if v \/ 2 % 2 == 1 { ls\[1\] } else { 0 };/let k1 = ls[1];/
+lc1-enable-wrong-bit|/fn lengths_enable/,/^}/ s/let k2 = if v \/ 4 % 2 == 1/let k2 = if v \/ 8 % 2 == 1/
+lc1-enable-clears-all|/fn lengths_enable/,/^}/ s/let k3 = if v \/ 8 % 2 == 1 { ls\[3\] } else { 0 };/let k3 = 0;/
+lc1-reload-ignores-enable|/fn length_reload/,/^}/ s/if en \/ bit % 2 == 1 {/if true {/
+lc1-reload-wrong-index|/fn length_reload/,/^}/ s/length_load(v \/ 8)/length_load(v % 32)/
+lc1-reload-wrong-bit|/fn length_reload/,/^}/ s/else if i == 2 { 4 } else { 8 }/else if i == 2 { 8 } else { 4 }/
+lc1-4007-channel|s/length_reload(\&mut nes.lengths, en, 1, v);/length_reload(\&mut nes.lengths, en, 0, v);/
+lc1-400F-no-load|s/        length_reload(\&mut nes.lengths, en, 3, v);//
+lc1-reload-after-store|/} else if a == 0x400B {/,/length_reload/ s/let en = nes.apu\[21\];/let en = v;/

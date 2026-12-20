@@ -225,12 +225,63 @@ pub fn dots_clocked(nes: &mut Bus, n: u64)
     nes.cart.irq_flag = flag;
 }
 
-/// The APU frame counter over `m` CPU cycles (spec `apu_run`, AF2).
+/// LC1: half-frame clocks at counts up to `x` (spec `half_events`).
+#[total]
+fn half_events(nes: &Bus, x: u64) -> u64
+    requires { x < 2 ^ 63 + 65536 }
+    ensures { result ≡ timing.half_events nes.now x }
+    ensures bounded { result ≤ x + 1 }
+{
+    let mode5 = nes.apu[23] / 128 % 2 == 1;
+    let period: u64 = if mode5 { 37282 } else { 29830 };
+    let d = nes.frame_delay as u64;
+    let first: u64 = if mode5 && d + 1 <= x { 1 } else { 0 };
+    if d + 2 <= x {
+        let phase = (x - d - 2) % period + d + 2;
+        first + 2 * ((x - d - 2) / period) + (if d + 14914 <= phase { 1 } else { 0 }) + (if d + period <= phase { 1 } else { 0 })
+    } else {
+        first
+    }
+}
+
+/// LC1: counter `i` after `k` half-frame clocks (spec `length_after`).
+#[total]
+fn length_after(nes: &Bus, k: u64, i: u64) -> u8
+    requires { i < 4 }
+    ensures { result ≡ timing.length_after nes.now k i }
+{
+    let halted = if i == 2 { nes.apu[8] / 128 % 2 == 1 } else { nes.apu[(4 * i) as usize] / 32 % 2 == 1 };
+    let l = nes.lengths[i as usize];
+    if halted { l } else if (l as u64) > k { (l as u64 - k) as u8 } else { 0 }
+}
+
+/// LC1: the length counters after the half-frame clocks of `m` cycles from the current count.
+#[total]
+fn lengths_step(nes: &mut Bus, m: u64)
+    requires { m < 2 ^ 63 }
+    ensures { nes.new ≡ record nes.old { lengths = timing.lengths_run (timing.half_events nes.old (nes.old.frame_count + m) - timing.half_events nes.old nes.old.frame_count) nes.old } }
+{
+    let h1 = half_events(nes, nes.frame_count as u64 + m);
+    let h0 = half_events(nes, nes.frame_count as u64);
+    let k = if h1 > h0 { h1 - h0 } else { 0 };
+    let l0 = length_after(nes, k, 0);
+    let l1 = length_after(nes, k, 1);
+    let l2 = length_after(nes, k, 2);
+    let l3 = length_after(nes, k, 3);
+    nes.lengths[0] = l0;
+    nes.lengths[1] = l1;
+    nes.lengths[2] = l2;
+    nes.lengths[3] = l3;
+}
+
+/// The APU frame counter over `m` CPU cycles (spec `apu_run`, AF2), and the length counters' half-frame
+/// clocks (LC1).
 #[total]
 pub fn apu_run(nes: &mut Bus, m: u64)
     requires { m < 2 ^ 63 }
     ensures { nes.new ≡ timing.apu_run m nes.old }
 {
+    lengths_step(nes, m);
     let mode5 = nes.apu[23] / 128 % 2 == 1;
     let period: u64 = if mode5 { 37282 } else { 29830 };
     let c = nes.frame_count as u64;

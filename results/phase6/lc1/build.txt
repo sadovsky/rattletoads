@@ -1,0 +1,26 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 27 targets (0 packages loaded, 0 targets configured)
+Analyzing: 27 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 27 targets (0 packages loaded, 0 targets configured).
+INFO: From Running the build step of //harness/replay:nes_replay_o3:
+note: this build checks no proof, so no theorem covers it
+[38 / 60] Checking the contracts of //core:nes.tests; 0s linux-sandbox ... (3 actions, 2 running)
+INFO: From Running the build step of //harness/frames:nes_frames_o3:
+note: this build checks no proof, so no theorem covers it
+[49 / 65] Checking the theorem of //harness/check:nes_check; 1s linux-sandbox ... (2 actions, 1 running)
+[52 / 65] Checking the theorem of //harness/check:nes_check; 2s linux-sandbox ... (3 actions running)
+[53 / 65] Checking the theorem of //core:nes.tests; 2s linux-sandbox ... (3 actions running)
+[54 / 65] Checking the theorem of //core:nes.tests; 4s linux-sandbox ... (2 actions running)
+[54 / 65] Checking the theorem of //core:nes.tests; 15s linux-sandbox ... (2 actions running)
+[55 / 65] Checking the theorem of //core:nes.tests; 21s linux-sandbox ... (2 actions, 1 running)
+[57 / 65] Checking the theorem of //core:nes.tests; 23s linux-sandbox
+[58 / 65] [Prepa] Checking the verdict of //core:nes_test_io_harness
+[61 / 65] Checking the verdict of //core:nes_test_harness; 1s linux-sandbox
+[62 / 65] [Prepa] RattlePublish core/nes_test_harness
+INFO: Found 27 targets...
+INFO: Elapsed time: 34.482s, Critical Path: 33.88s
+INFO: 44 processes: 21 action cache hit, 12 internal, 32 linux-sandbox.
+INFO: Build completed successfully, 44 total actions

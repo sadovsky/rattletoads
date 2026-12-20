@@ -1,0 +1,31 @@
+== core/mutants-lc1-bus.txt
+lc1-status-missing: refused with open goals
+lc1-status-bit2-wrong: refused with open goals
+lc1-status-inverted: refused with open goals
+lc1-table-1: refused with open goals
+lc1-table-odd: refused with open goals
+lc1-table-16: refused with open goals
+lc1-table-last: refused with open goals
+lc1-enable-no-clear: refused with open goals
+lc1-enable-wrong-bit: refused with open goals
+lc1-enable-clears-all: refused with open goals
+lc1-reload-ignores-enable: refused with open goals
+lc1-reload-wrong-index: refused with open goals
+lc1-reload-wrong-bit: refused with open goals
+lc1-4007-channel: refused with open goals
+lc1-400F-no-load: refused with open goals
+lc1-reload-after-store: refused with open goals
+exit 0
+== core/mutants-lc1-timing.txt
+lc1-half1-late: refused with open goals
+lc1-half2-early: refused with open goals
+lc1-mode5-no-first: refused with open goals
+lc1-mode4-first: refused with open goals
+lc1-one-per-period: refused with open goals
+lc1-halt-ignored: refused with open goals
+lc1-halt-tri-bit: refused with open goals
+lc1-halt-noise-reg: refused with open goals
+lc1-decrement-one: refused with open goals
+lc1-no-clock: refused with open goals
+lc1-not-stored: refused with open goals
+exit 0

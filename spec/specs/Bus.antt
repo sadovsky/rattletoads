@@ -16,9 +16,15 @@
 --
 -- Marked abstractions:
 --   APU: a write to $4000-$4017 (other than $4016) is stored; reads give 0, except $4015 bits 7 and 4
---        (DMC flag and bytes remaining, DM3) and bit 6, the frame-counter interrupt flag (AF1-AF5; the
---        counter itself runs in Timing.antt `apu_run`). Writes of $4010, $4011 and $4015 also act on
---        the DMC (Dmc.antt, DM2).
+--        (DMC flag and bytes remaining, DM3), bit 6, the frame-counter interrupt flag (AF1-AF5; the
+--        counter itself runs in Timing.antt `apu_run`), and bits 0-3, the length counters (LC1).
+--        Writes of $4010, $4011 and $4015 also act on the DMC (Dmc.antt, DM2).
+--   LC1: the four length counters (pulse 1, pulse 2, triangle, noise) are `lengths`. A $4015 write
+--        sets the enables (bits 0-3, kept in the stored $4015) and clears the counter of each channel it
+--        disables; a write of $4003/$4007/$400B/$400F loads that channel's counter from the length
+--        table (index = value / 8) while the channel is enabled. The half-frame clocks are in
+--        Timing.antt. Not modelled: a load and a clock in the same cycle, envelopes, sweeps, the linear
+--        counter, sound.
 -- OAM DMA: a write to $4014 is stored and also requests DMA from that page (dma_pending, dma_page);
 -- the system step (Timing.antt) performs it after the instruction.
 --   Open bus: unmapped reads give 0, and the controller ports give 64 (bit 6, the usual open-bus value
@@ -57,6 +63,36 @@ pub record Bus : Type 0 where
   pub apu_odd : Bool
   pub dma_alt : Bool
   pub dmc : Dmc
+  pub lengths : List ℕ
+
+-- LC1: $4015 bits 0-3, set when that length counter is not 0.
+abbrev pub length_bit : List ℕ → ℕ → ℕ
+length_bit ls i = cond (eqb (get_or ls i 0) 0) 0 1
+
+abbrev pub length_status : List ℕ → ℕ
+length_status ls = length_bit ls 0 + 2 * length_bit ls 1 + 4 * length_bit ls 2 + 8 * length_bit ls 3
+
+-- LC1: the length table (NESdev "APU Length Counter"), index 0-31.
+abbrev pub length_load : ℕ → ℕ
+length_load i = cond (eqb (i % 2) 1) (cond (eqb i 1) 254 (i - 1))
+  (cond (eqb i 0) 10 (cond (eqb i 2) 20 (cond (eqb i 4) 40 (cond (eqb i 6) 80
+  (cond (eqb i 8) 160 (cond (eqb i 10) 60 (cond (eqb i 12) 14 (cond (eqb i 14) 26
+  (cond (eqb i 16) 12 (cond (eqb i 18) 24 (cond (eqb i 20) 48 (cond (eqb i 22) 96
+  (cond (eqb i 24) 192 (cond (eqb i 26) 72 (cond (eqb i 28) 16 32)))))))))))))))
+
+abbrev pub pow2 : ℕ → ℕ
+pow2 i = cond (eqb i 0) 1 (cond (eqb i 1) 2 (cond (eqb i 2) 4 8))
+
+-- A $4015 write v: each disabled channel's counter becomes 0.
+abbrev pub length_kept : List ℕ → ℕ → ℕ → ℕ
+length_kept ls v i = cond (eqb (v / pow2 i % 2) 1) (get_or ls i 0) 0
+
+abbrev pub lengths_enable : List ℕ → ℕ → List ℕ
+lengths_enable ls v = set (set (set (set ls 0 (length_kept ls v 0)) 1 (length_kept ls v 1)) 2 (length_kept ls v 2)) 3 (length_kept ls v 3)
+
+-- A write v of $4003 + 4 i: counter i loads when channel i is enabled in the stored $4015 (en).
+abbrev pub length_reload : List ℕ → ℕ → ℕ → ℕ → List ℕ
+length_reload ls en i v = cond (eqb (en / pow2 i % 2) 1) (set ls i (length_load (v / 8))) ls
 
 abbrev pub pad_bit : Bool → ℕ → ℕ → ℕ
 pad_bit strobe pad shift = cond strobe (pad % 2) (shift % 2)
@@ -68,7 +104,7 @@ bus_read bus a =
   (cond (ltb a 16384) (register_read bus.ppu bus.cart (a % 8))
   (cond (eqb a 16406) (64 + pad_bit bus.strobe bus.pad1 bus.shift1)
   (cond (eqb a 16407) (64 + pad_bit bus.strobe bus.pad2 bus.shift2)
-  (cond (eqb a 16405) (dmc_status bus.dmc + cond bus.frame_irq 64 0)
+  (cond (eqb a 16405) (dmc_status bus.dmc + cond bus.frame_irq 64 0 + length_status bus.lengths)
   (cond (ltb a 24576) 0
   (cond (ltb a 32768) (get_or bus.prg_ram (a - 24576) 0)
   (prg_byte bus.cart (a - 32768))))))))
@@ -129,14 +165,18 @@ frame_write bus v = record bus {
   frame_delay = cond bus.apu_odd 3 2 }
 
 -- A write of another APU register ($4000-$4015 but $4014): stored; $4010, $4011 and $4015 also act on
--- the DMC (DM2).
+-- the DMC (DM2); $4015 and $4003/$4007/$400B/$400F also act on the length counters (LC1).
 abbrev pub apu_write : Bus → ℕ → ℕ → Bus
 apu_write bus a v =
   cond (eqb a 16400) (record bus { apu = set bus.apu 16 v; dmc = flags_write v bus.dmc })
   (cond (eqb a 16401) (record bus { apu = set bus.apu 17 v; dmc = level_write v bus.dmc })
   (cond (eqb a 16405) (record bus { apu = set bus.apu 21 v;
-    dmc = control_write v (get_or bus.apu 18 0) (get_or bus.apu 19 0) bus.dmc })
-  (record bus { apu = set bus.apu (a - 16384) v })))
+    dmc = control_write v (get_or bus.apu 18 0) (get_or bus.apu 19 0) bus.dmc; lengths = lengths_enable bus.lengths v })
+  (cond (eqb a 16387) (record bus { apu = set bus.apu 3 v; lengths = length_reload bus.lengths (get_or bus.apu 21 0) 0 v })
+  (cond (eqb a 16391) (record bus { apu = set bus.apu 7 v; lengths = length_reload bus.lengths (get_or bus.apu 21 0) 1 v })
+  (cond (eqb a 16395) (record bus { apu = set bus.apu 11 v; lengths = length_reload bus.lengths (get_or bus.apu 21 0) 2 v })
+  (cond (eqb a 16399) (record bus { apu = set bus.apu 15 v; lengths = length_reload bus.lengths (get_or bus.apu 21 0) 3 v })
+  (record bus { apu = set bus.apu (a - 16384) v })))))))
 
 -- A write, at an address below 65536.
 abbrev pub write_effect : Bus → ℕ → ℕ → Bus

@@ -28,11 +28,62 @@ pub struct Bus {
     pub apu_odd: bool,
     pub dma_alt: bool,
     pub dmc: Dmc,
+    pub lengths: [u8; 4],
 }
 
 impl Model for Bus {
     ghost Value = { bus.Bus };
-    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dma_alt dmc. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dma_alt = dma_alt; dmc = dmc } };
+    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dma_alt dmc lengths. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dma_alt = dma_alt; dmc = dmc; lengths = lengths } };
+}
+
+/// LC1: $4015 bits 0-3 (spec `length_status`).
+#[total]
+fn length_status(ls: &[u8; 4]) -> u8
+    ensures { result ≡ bus.length_status ls.now }
+    ensures bounded { result < 16 }
+{
+    (if ls[0] == 0 { 0 } else { 1 }) + (if ls[1] == 0 { 0 } else { 2 }) + (if ls[2] == 0 { 0 } else { 4 }) + (if ls[3] == 0 { 0 } else { 8 })
+}
+
+/// LC1: the length table (spec `length_load`).
+#[total]
+fn length_load(i: u8) -> u8
+    requires { i < 32 }
+    ensures { result ≡ bus.length_load i }
+{
+    if i % 2 == 1 {
+        if i == 1 { 254 } else { i - 1 }
+    } else if i == 0 { 10 } else if i == 2 { 20 } else if i == 4 { 40 } else if i == 6 { 80 }
+    else if i == 8 { 160 } else if i == 10 { 60 } else if i == 12 { 14 } else if i == 14 { 26 }
+    else if i == 16 { 12 } else if i == 18 { 24 } else if i == 20 { 48 } else if i == 22 { 96 }
+    else if i == 24 { 192 } else if i == 26 { 72 } else if i == 28 { 16 } else { 32 }
+}
+
+/// LC1: a $4015 write clears the disabled channels' counters (spec `lengths_enable`).
+#[total]
+fn lengths_enable(ls: &mut [u8; 4], v: u8)
+    ensures { ls.new ≡ bus.lengths_enable ls.old v }
+{
+    let k0 = if v % 2 == 1 { ls[0] } else { 0 };
+    let k1 = if v / 2 % 2 == 1 { ls[1] } else { 0 };
+    let k2 = if v / 4 % 2 == 1 { ls[2] } else { 0 };
+    let k3 = if v / 8 % 2 == 1 { ls[3] } else { 0 };
+    ls[0] = k0;
+    ls[1] = k1;
+    ls[2] = k2;
+    ls[3] = k3;
+}
+
+/// LC1: a write of $4003 + 4 i loads counter i when channel i is enabled (spec `length_reload`).
+#[total]
+fn length_reload(ls: &mut [u8; 4], en: u8, i: u64, v: u8)
+    requires { i < 4 }
+    ensures { ls.new ≡ bus.length_reload ls.old en i v }
+{
+    let bit: u8 = if i == 0 { 1 } else if i == 1 { 2 } else if i == 2 { 4 } else { 8 };
+    if en / bit % 2 == 1 {
+        ls[i as usize] = length_load(v / 8);
+    }
 }
 
 #[total]
@@ -56,7 +107,7 @@ pub fn bus_read(nes: &Bus, a: u16) -> u8
     } else if a == 0x4017 {
         64 + pad_bit(nes.strobe, nes.pad2, nes.shift2)
     } else if a == 0x4015 {
-        dmc_status(&nes.dmc) + if nes.frame_irq { 64 } else { 0 }
+        dmc_status(&nes.dmc) + if nes.frame_irq { 64 } else { 0 } + length_status(&nes.lengths)
     } else if a < 0x6000 {
         0
     } else if a < 0x8000 {
@@ -130,6 +181,23 @@ pub fn apu_write(nes: &mut Bus, a: u16, v: u8)
         let length = nes.apu[19];
         nes.apu[21] = v;
         control_write(&mut nes.dmc, v, start, length);
+        lengths_enable(&mut nes.lengths, v);
+    } else if a == 0x4003 {
+        let en = nes.apu[21];
+        nes.apu[3] = v;
+        length_reload(&mut nes.lengths, en, 0, v);
+    } else if a == 0x4007 {
+        let en = nes.apu[21];
+        nes.apu[7] = v;
+        length_reload(&mut nes.lengths, en, 1, v);
+    } else if a == 0x400B {
+        let en = nes.apu[21];
+        nes.apu[11] = v;
+        length_reload(&mut nes.lengths, en, 2, v);
+    } else if a == 0x400F {
+        let en = nes.apu[21];
+        nes.apu[15] = v;
+        length_reload(&mut nes.lengths, en, 3, v);
     } else {
         nes.apu[(a - 0x4000) as usize] = v;
     }
