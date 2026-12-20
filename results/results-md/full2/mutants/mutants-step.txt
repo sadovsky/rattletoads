@@ -1,0 +1,10 @@
+a9-wrong-mode: refused with open goals
+aa-is-tay: refused with open goals
+undefined-claims-known: refused with open goals
+defined-claims-unknown: refused with open goals
+unknown-changes-cpu: refused with open goals
+unknown-writes-memory: refused with open goals
+read-skips-touch: refused with open goals
+touch-wrong-address: refused with open goals
+lda-abx-no-dummy-read: refused with open goals
+cmp-izy-dummy-always: refused with open goals

@@ -1,0 +1,40 @@
+INFO: Invocation ID: 727f0def-0322-4aed-b9bd-b697598f9c2d
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `ldx_aby` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:463:1
+    |
+463 | pub fn ldx_aby(cpu: &mut Cpu, memory: &Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-cpu-x : { value : fields_of-cpu.x < (2 ^ 8); }
+      absolute_indexed-address : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = { now = args.cpu.old; }, memory = args.memory, index = fields_of-cpu.x, result = absolute_indexed-address.result; range-field-0 : absolute_indexed-address.result.0 < (2 ^ 16); }
+      read-value : { result : ℕ; ensures : { value : ⟦result ≡ hw.byte_at memory.now address⟧ where memory = args.memory, address = absolute_indexed-address.result.0, result = read-value.result; }; range : read-value.result < (2 ^ 8); }
+      plus_cross : { result : ℕ; ensures : { value : ⟦result ≡ base + cond crossed 1 0⟧ where base = 4, crossed = absolute_indexed-address.result.1, result = plus_cross.result; }; range : plus_cross.result < (2 ^ 64); }
+      load_x : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish (hw.with_zn (record cpu.old { x = value }) value) size taken⟧ where cpu = args.cpu, value = read-value.result, size = 3, taken = plus_cross.result; }; }
+    goal returns, line 469 : ⟦cpu.new ≡ load.ldx modes.absolute_y cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.ldx_aby-ensures-as-written {𝓁} record {} known.this-call known.args.cpu known.args.memory record {}`
+      -- at `known.args.cpu.old.a` = `5`, `known.args.cpu.old.s` = `6`, `known.args.cpu.old.c` = `std.Bool.false`, `known.args.cpu.old.i` = `std.Bool.false`, `known.args.cpu.old.d` = `std.Bool.true`, `known.args.cpu.old.v` = `std.Bool.false`, `known.args.memory.now` = `Rattle.hardware.specs.Cpu.flat std.List.[]`, `known.args.cpu.old.y` = `257`,
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.pc 3) 65536`
+      -- = `3`, `Prim.Native.Nat.compare 256 (Prim.Native.Nat.◌+◌ (Rattle.hardware.specs.Cpu.operand known.args.cpu.old known.args.memory.now 1) known.args.cpu.old.y)` = `Prim.Native.Nat.lt`
+      -- `Rattle.hardware.specs.Modes.crosses Rattle.hardware.specs.Modes.absolute_y known.args.cpu.old known.args.memory.now` = `std.Bool.true`
+      -- `std.Bool.cond {A = Prim.Native.Nat.ℕ} (Rattle.hardware.specs.Modes.crosses Rattle.hardware.specs.Modes.absolute_y known.args.cpu.old known.args.memory.now) 1 0` = `1`, and 40 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use ldx_aby-returns-goal
+      pub ldx_aby-returns {𝓁} : ldx_aby-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      ldx_aby-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 20.648s, Critical Path: 20.23s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

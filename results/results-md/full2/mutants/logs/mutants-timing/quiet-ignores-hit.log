@@ -1,0 +1,19 @@
+INFO: Invocation ID: 513df91c-296d-49d2-aa77-673a82268605
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: check the values shown by hand: change the goal if they break it, or list a lemma that rules them out; list the hypothesis that the call needs, or take `only` out
+   --> core/proofs/Lib.antt:227:5
+    |
+227 |     grind only (known.after-if-scanline-lt240, known.fields_of-ppu) in
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      under `only` the hypotheses are just those that the goal binds: `grind` found no proof, and could not check its values, so these may not break the goal: the goal fails, where it asks for `known.after-if-scanline-lt240.e ≡ quiet_e1 known.args.ppu.now`
+      at `quiet_e1 known.args.ppu.now` = `1`, `known.after-if-scanline-lt240.e` = `339`, `ltb known.args.ppu.now.scanline 240` = `true`, `known.args.ppu.now.hit_dot` = `1`, `eqb known.args.ppu.now.hit_dot 0` = `false`, `not (eqb known.args.ppu.now.hit_dot 0)` = `true`, `ltb known.args.ppu.now.hit_dot 339` = `true`, `known.args.ppu.now.scanline` = `0`, `known.args.ppu.now.dot` = `0`,
+        `known.fields_of-ppu.hit_dot` = `1`, `known.fields_of-ppu.scanline` = `0`, `known.fields_of-ppu.dot` = `0`, and 4 more terms
+      (to paste this, add: from RattleGenerated.Prelude use false)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 16.490s, Critical Path: 16.22s
+INFO: 8 processes: 5 disk cache hit, 3 internal.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,19 @@
+INFO: Invocation ID: 42312bcc-c2de-4e71-9ae1-421be3d3d8ce
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into; list the hypothesis that the call needs, or take `only` out — under `only` the hypotheses are just those that the goal binds
+   --> core/proofs/Lib.antt:231:5
+    |
+231 |     grind only (known.after-if-mask-ne0, known.fields_of-ppu, quiet_end-def known.args.ppu.now, e2) in
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` found no proof. It did not look into `Rattle.nes.crate.proofs.quiet_end`, so these may not break the goal: the goal fails, where it asks for `known.after-if-mask-ne0.e ≡ quiet_end known.args.ppu.now`, at `quiet_end known.args.ppu.now` = `257`, `known.after-if-mask-ne0.e` = `264`, `known.args.ppu.now.mask` = `8`, `known.args.ppu.now.mask / 8` = `1`, `known.args.ppu.now.mask / 8 % 4` =
+        `1`, `compare (known.args.ppu.now.mask / 8 % 4) 0` = `gt`, `eqb (known.args.ppu.now.mask / 8 % 4) 0` = `false`, `rendering known.args.ppu.now` = `true`, `compare (suc known.args.ppu.now.scanline) 240` = `Prim.Native.Nat.lt`, `ltb known.args.ppu.now.scanline 240` = `true`, `compare known.args.ppu.now.scanline 261` = `Prim.Native.Nat.lt`, `eqb known.args.ppu.now.scanline 261` = `false`, and 57
+        more terms
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from RattleGenerated.Prelude use false)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 19.285s, Critical Path: 18.97s
+INFO: 8 processes: 5 disk cache hit, 3 internal.
+ERROR: Build did NOT complete successfully

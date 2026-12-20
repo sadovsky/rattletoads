@@ -1,0 +1,36 @@
+INFO: Invocation ID: 44d205b8-d6fe-4a7c-8d15-835142eebc50
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `txa` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:111:1
+    |
+111 | pub fn txa(cpu: &mut Cpu)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      borrow-finish : { new : Cpu-Value; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = Cpu-make-Cpu fields_of-cpu.x fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; new = borrow-finish.new; }, size = 1, taken = 2; }; }
+      end-cpu : args.cpu.new ≡ borrow-finish.new
+    goal returns, line 117 : ⟦cpu.new ≡ transfer.txa cpu.old⟧ where cpu = args.cpu
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.txa-ensures-as-written {𝓁} record {} known.this-call known.args.cpu record {}`, at `known.args.cpu.old.c`
+      -- = `std.Bool.false`, `known.args.cpu.old.i` = `std.Bool.false`, `known.args.cpu.old.d` = `std.Bool.true`, `known.args.cpu.old.v` = `std.Bool.false`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.cpu.old.pc 1) 65536`
+      -- = `1`, `Prim.Native.Nat.compare known.args.cpu.old.x 0` = `Prim.Native.Nat.eq`, `Prim.Native.Nat.compare 128 known.args.cpu.old.x` = `Prim.Native.Nat.gt`, `known.args.cpu.old.x` = `0`, `known.args.cpu.old.y` = `0`, `known.args.cpu.old.s` = `0`, `known.args.cpu.old.pc` = `0`, `known.args.cpu.old.cycles` = `0`, and 17 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use txa-returns-goal
+      pub txa-returns {𝓁} : txa-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      txa-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 17.235s, Critical Path: 16.95s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

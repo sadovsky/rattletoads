@@ -1,0 +1,6 @@
+power-on-s: refused with open goals
+power-on-nmi-vector: refused with open goals
+power-on-cycles: refused with open goals
+run-one-extra: refused with open goals
+run-stop-not-reported: refused with open goals
+run-counts-failed-step: refused with open goals

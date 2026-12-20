@@ -1,0 +1,29 @@
+INFO: Invocation ID: 52331e5b-f471-42ac-9b99-1e559efe45c9
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `zero_page_x` has goals that its tactic doesn't prove
+   --> core/src/lib.rt:248:1
+    |
+248 | fn zero_page_x(cpu: &Cpu, memory: &Memory) -> u16
+    | ^
+      this-call : ThisCall
+      args : { cpu : RefValue Cpu-Value; memory : RefValue Memory-Value; }
+      operand : { result : ℕ; ensures : { value : ⟦result ≡ hw.operand cpu.now memory.now k⟧ where cpu = args.cpu, memory = args.memory, k = 1, result = operand.result; }; range : operand.result < (2 ^ 8); }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.now ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+    goal returns, line 251 : ⟦result ≡ modes.address modes.zero_page_x cpu.now memory.now⟧ where cpu = args.cpu, memory = args.memory, result = operand.result + fields_of-cpu.x
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use zero_page_x-returns-goal
+      pub zero_page_x-returns {𝓁} : zero_page_x-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      zero_page_x-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 18.838s, Critical Path: 18.55s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

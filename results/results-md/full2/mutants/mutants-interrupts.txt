@@ -1,0 +1,5 @@
+nmi-pushes-b: refused with open goals
+nmi-irq-vector: refused with open goals
+irq-ignores-i: refused with open goals
+reset-writes-nothing-but-s-by-2: refused with open goals
+reset-keeps-i: refused with open goals

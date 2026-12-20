@@ -1,0 +1,46 @@
+INFO: Invocation ID: 50a963d1-a822-42ce-bcaa-fca4b9634006
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `replay-pad_at` has goals that its tactic doesn't prove
+  --> core/src/replay.rt:86:1
+   |
+86 | fn pad_at(trace: &Vec<u8>, k: u64) -> u8
+   | ^
+      this-call : ThisCall
+      args : { trace : RefValue (vec-Vec-Value ℕ alloc-Global-Value); k : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { trace-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) args.trace.now; k : args.k < (2 ^ 64); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.trace, result = len.result; }; range : len.result < (address_space target); }
+      if-k-len : { is : args.k < len.result; }
+      deref : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.trace.now; }, result = deref.result; }; range-length : (2 * (length deref.result.now)) < (address_space target); range-items : EachItem ℕ (λ item. item < (2 ^ 8)) deref.result.now; }
+      -- no longer known: if-k-len, deref
+      if-k-len : { value : ℕ; branch :
+      | inl way
+        if-k-len : { is : args.k < len.result; }
+        deref : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.trace.now; }, result = deref.result; }; range-length; range-items; }
+        element-value : { value : ℕ; is : get_elem? deref.result.now args.k ≡ Some element-value.value; }
+        ranges-value : { value : element-value.value < (2 ^ 8); }
+        value-is : if-k-len.value ≡ element-value.value
+      | inr way
+        if-k-len : { is : len.result ≤ args.k; }
+        value-is : if-k-len.value ≡ 1
+      }
+      ranges-if-k-len : { value : if-k-len.value < (2 ^ 8); }
+    goal returns, line 89 : ⟦result ≡ get_or trace.now k 0⟧ where trace = args.trace, k = args.k, result = if-k-len.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use replay-pad_at-returns-goal
+      pub replay-pad_at-returns {𝓁} : replay-pad_at-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      replay-pad_at-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 22.900s, Critical Path: 22.59s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

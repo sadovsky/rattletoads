@@ -1,0 +1,34 @@
+INFO: Invocation ID: b40f50b9-e53f-4b54-ae9b-c8e74dd69793
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `set_zn` has goals that its tactic doesn't prove
+  --> core/src/lib.rt:83:1
+   |
+83 | fn set_zn(cpu: &mut Cpu, value: u8)
+   | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; value : ℕ; }
+      ranges : { value : args.value < (2 ^ 8); }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      end-cpu : args.cpu.new ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c (eqb args.value 0) fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v (ltb 128 args.value) fields_of-cpu.cycles
+    goal returns, line 87 : ⟦cpu.new ≡ hw.with_zn cpu.old value⟧ where cpu = args.cpu, value = args.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.set_zn-ensures-as-written {𝓁} record {} known.this-call known.args.cpu known.args.value record {}`
+      -- at `known.args.cpu.old.c` = `std.Bool.false`, `known.args.cpu.old.i` = `std.Bool.false`, `known.args.cpu.old.d` = `std.Bool.true`, `known.args.cpu.old.v` = `std.Bool.false`, `known.args.value` = `128`, `Prim.Native.Nat.compare known.args.value 0` = `Prim.Native.Nat.gt`, `Rattle.hardware.specs.Cpu.zero_of known.args.value` = `std.Bool.false`, `Prim.Native.Nat.compare 128 known.args.value` =
+      -- `Prim.Native.Nat.eq`, `Rattle.hardware.specs.Cpu.negative_of known.args.value` = `std.Bool.true`, `known.args.cpu.old.a` = `0`, `known.args.cpu.old.x` = `0`, `known.args.cpu.old.y` = `0`, and 19 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use set_zn-returns-goal
+      pub set_zn-returns {𝓁} : set_zn-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      set_zn-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 19.803s, Critical Path: 19.52s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

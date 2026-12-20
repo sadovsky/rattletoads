@@ -1,0 +1,18 @@
+INFO: Invocation ID: c02bc616-13dc-43c7-8f8a-591970c34c22
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.
+   --> core/proofs/Lib.antt:101:15
+    |
+101 |     inl way ↦ grind (or128 (known.args.value / 2 ^ 1) (omega))
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `bit_or (known.args.value / 2) known.if-carry.high ≡ known.args.value / 2 + cond known.args.carry 128 0`
+      at `bit_or (known.args.value / 2) known.if-carry.high` = `64`, `cond {A = ℕ} known.args.carry 128 0` = `128`, `known.args.value / 2` = `0`, `known.args.value` = `0`, `known.if-carry.high` = `64`, `known.args.carry` = `true`, `bit_or (known.args.value / 2) 128` = `128`, `known.args.value % 2` = `0`
+      long terms are shown computed here, as a hole's goal is
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 23.312s, Critical Path: 22.51s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

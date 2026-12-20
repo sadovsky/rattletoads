@@ -1,0 +1,54 @@
+INFO: Invocation ID: 0499b9e7-b40e-4f0a-9bce-d3e6d8865d7d
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: module `Rattle.nes.crate.needs` has no `render-ninth-returns-then-seen-eq8-goal` that can be named from here (did you mean `render-ninth-returns-then-seen-eq7-goal`?)
+  --> core/proofs/Lib.antt:16:70
+   |
+16 |     render-draw-loop-x-init-goal, render-draw-loop-x-preserved-goal, render-ninth-returns-then-seen-eq8-goal,
+   |                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> core/proofs/Lib.antt:317:3
+    |
+317 |   grind_qf (ninth-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.s)
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`,
+        `record {if-evaluated : record {is : Equal {𝓁} Bool known.evaluated.result true}; if-seen-eq7 : record {is : Unequal {𝓁} (Natural {𝓁}) known.loop-i.seen 7}; seen : record {result : ℕ; is : Equal {𝓁} ℕ result (known.loop-i.seen + 1); range : result < 2 ^ 16}; seen-is : Equal {𝓁} ℕ known.if-evaluated.seen seen.result}`.
+      By the other facts alone, the goal fails, where it asks for `ninth 64 0 0 known.args.ppu.now known.args.s ≡ ninth (64 - known.i.result) known.i.result known.if-evaluated.seen known.args.ppu.now known.args.s`
+      at `ninth (64 - known.i.result) known.i.result known.if-evaluated.seen known.args.ppu.now known.args.s` = `0`, `ninth 64 0 0 known.args.ppu.now known.args.s` = `8`, `known.i.result` = `9`
+      `64 - known.i.result` = `55`, `known.if-evaluated.seen` = `9`, `known.args.s` = `0`, `known.loop-i.i` = `8`, `63 - known.loop-i.i` = `55`, `known.loop-i.seen` = `8`, `compare (known.args.ppu.now.ctrl / 32 % 2) 1` = `Prim.Native.Nat.lt`, `eqb (known.args.ppu.now.ctrl / 32 % 2) 1` = `false`, `height known.args.ppu.now` = `8`, and 21 more terms
+      these don't unfold here, and an `unfolding` line may name them: `ninth`
+      (to paste this, add: from Prim.Native.Nat use compare; from Rattle.hardware.specs.Render use height; from RattleGenerated.Prelude use false; from RattleLanguage.Target use Target; from RattleTyping.Proofs.Citations use Equal, Natural; from RattleTyping.Scalars use Unequal)
+error: `render-ninth` has goals that its tactic doesn't prove
+   --> core/src/render.rt:233:1
+    |
+233 | fn ninth(ppu: &Ppu, s: u16) -> u16
+    | ^
+    given loop-i : render-ninth-loop-i → Type κ
+    given loop-i-measure : render-ninth-loop-i-measure → ℕ
+      -- render-ninth-loop-i is { this-call : ThisCall; args : { ppu : RefValue ppu-Ppu-Value; s : ℕ; }; ppu : RefValue ppu-Ppu-Value; s : ℕ; i : ℕ; i-initial : ℕ; seen : ℕ; seen-initial : ℕ; }
+      -- render-ninth-loop-i-measure is { args : { ppu : ppu-Ppu-Value; s : ℕ; }; ppu : ppu-Ppu-Value; s : ℕ; i : ℕ; seen : ℕ; }
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; s : ℕ; }
+      ranges : { s : args.s < (2 ^ 16); }
+      loop-i : { i : ℕ; seen : ℕ; invariant : render-ninth.loop-i { this-call = this-call; args = args; ppu = args.ppu; s = args.s; i = loop-i.i; seen = loop-i.seen; i-initial = 0; seen-initial = 0; }; }
+      ranges-loop-i : { i : loop-i.i < (2 ^ 16); seen : loop-i.seen < (2 ^ 16); }
+      loop-i-test : { is : loop-i.i < 64; }
+      evaluated : { result : Bool; ensures : { value : ⟦result ≡ render.evaluated ppu.now i s⟧ where ppu = args.ppu, i = loop-i.i, s = args.s, result = evaluated.result; }; }
+      if-evaluated : { is : evaluated.result ≡ true; }
+      if-seen-eq7 : { is : loop-i.seen ≡ 7; }
+    goal returns-then-seen-eq7, line 241 : ⟦result ≡ render.ninth 64 0 0 ppu.now s × result ≤ 64 × (result < 64 → 8 ≤ result)⟧ where ppu = args.ppu, s = args.s, result = loop-i.i
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-ninth-returns-then-seen-eq7-goal
+      pub render-ninth-returns-then-seen-eq7 {𝓁} : render-ninth-returns-then-seen-eq7-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-ninth-returns-then-seen-eq7 known = grind_qf
+found 3 errors
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 12.277s, Critical Path: 12.01s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

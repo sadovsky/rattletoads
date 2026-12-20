@@ -1,0 +1,46 @@
+INFO: Invocation ID: 741b8600-537a-4402-8daf-c540a558836f
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `render-first_in_range` has goals that its tactic doesn't prove
+   --> core/src/render.rt:121:1
+    |
+121 | fn first_in_range(ppu: &Ppu, image: &Cartridge, s: u16) -> u16
+    | ^
+    given loop-i : render-first_in_range-loop-i → Type κ
+    given loop-i-measure : render-first_in_range-loop-i-measure → ℕ
+      -- render-first_in_range-loop-i is { this-call : ThisCall; args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; }; ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; i : ℕ; i-initial : ℕ; }
+      -- render-first_in_range-loop-i-measure is { args : { ppu : ppu-Ppu-Value; image : cartridge-Cartridge-Value; s : ℕ; }; ppu : ppu-Ppu-Value; image : cartridge-Cartridge-Value; s : ℕ; i : ℕ; }
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; s : ℕ; }
+      ranges : { s : args.s < (2 ^ 16); }
+      loop-i : { i : ℕ; invariant : render-first_in_range.loop-i { this-call = this-call; args = args; ppu = args.ppu; image = args.image; s = args.s; i = loop-i.i; i-initial = 0; }; }
+      ranges-loop-i : { i : loop-i.i < (2 ^ 16); }
+      if-i-lt64 : { is : loop-i.i < 64; }
+      in_range : { result : Bool; ensures : { value : ⟦result ≡ render.in_range ppu.now i s⟧ where ppu = args.ppu, i = loop-i.i, s = args.s, result = in_range.result; }; }
+      if-not-in_range : { is : in_range.result ≡ false; }
+      i : { result : ℕ; is : i.result ≡ loop-i.i + 1; range : i.result < (2 ^ 16); }
+      -- no longer known: if-i-lt64, in_range, if-not-in_range, i
+      not-then-i-lt64 : { branch :
+      | inl way
+        if-i-lt64 : { is : 64 ≤ loop-i.i; }
+      | inr way
+        if-i-lt64 : { is : loop-i.i < 64; }
+        in_range : { result : Bool; ensures : { value : ⟦result ≡ render.in_range ppu.now i s⟧ where ppu = args.ppu, i = loop-i.i, s = args.s, result = in_range.result; }; }
+        if-not-in_range : { is : in_range.result ≡ true; }
+      }
+    goal returns, line 128 : ⟦result ≤ 64 × ((x : ℕ) → render.sprite_scan 64 0 0 ppu.now image.now s x ≡ render.sprite_scan (64 - result) result 0 ppu.now image.now s x)⟧ where ppu = args.ppu, image = args.image, s = args.s, result = 64
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use render-first_in_range-returns-goal
+      pub render-first_in_range-returns {𝓁} : render-first_in_range-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-first_in_range-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 20.517s, Critical Path: 20.22s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

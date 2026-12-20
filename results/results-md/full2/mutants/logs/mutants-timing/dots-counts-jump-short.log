@@ -1,0 +1,81 @@
+INFO: Invocation ID: 226c4b11-aa56-4d18-9e4c-0bf7a455c6de
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --output bazel-out/k8-fastbuild/bin/core/nes.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+   --> core/proofs/Lib.antt:242:15
+    |
+242 |     inl way ↦ grind (dots-add known.if-q-n.k known.loop-done.done known.args.ppu.old known.args.image.now,
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `dots`, `2 ^ this_target.target.are_powers.0`, `2 ^ this_target.target.are_powers.1`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `known.if-k-gt0.ppu.ctrl ≡ (dots known.if-k-gt0.done known.args.ppu.old known.args.image.now).ctrl`
+      at `(dots known.if-k-gt0.done known.args.ppu.old known.args.image.now).ctrl` = `0`, `known.if-k-gt0.ppu.ctrl` = `1`, `known.if-k-gt0.done` = `4`, `known.loop-done.done` = `2`, `known.if-q-n.k` = `3`
+      `known.if-k-gt0.ppu.dot` = `3`, `way.done.result` = `4`, `known.if-q-n.k - 1` = `2`, `known.loop-done.ppu.ctrl` = `1`, `known.q.result` = `3`, `known.quiet.result` = `3`, `known.args.n` = `6`, and 3 more terms
+error: `timing-dots` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:141:1
+    |
+141 | pub fn dots(ppu: &mut Ppu, image: &Cartridge, n: u64)
+    | ^
+    given loop-done : timing-dots-loop-done → Type κ
+    given loop-done-measure : timing-dots-loop-done-measure → ℕ
+      -- timing-dots-loop-done is { this-call : ThisCall; args : { ppu : MutValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; n : ℕ; }; ppu : MutValue ppu-Ppu-Value; ppu-initial : MutValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; n : ℕ; done : ℕ; done-initial : ℕ; }
+      -- timing-dots-loop-done-measure is { args : { ppu : ppu-Ppu-Value; image : cartridge-Cartridge-Value; n : ℕ; }; ppu : ppu-Ppu-Value; image : cartridge-Cartridge-Value; n : ℕ; done : ℕ; }
+      this-call : ThisCall
+      args : { ppu : MutValue ppu-Ppu-Value; image : RefValue cartridge-Cartridge-Value; n : ℕ; }
+      ranges : { n : args.n < (2 ^ 64); }
+      loop-done : { ppu : ppu-Ppu-Value; done : ℕ; invariant : timing-dots.loop-done { this-call = this-call; args = args; ppu = { old = loop-done.ppu; new = args.ppu.new; }; image = args.image; n = args.n; done = loop-done.done; ppu-initial = args.ppu; done-initial = 0; }; }
+      ranges-loop-done : { done : loop-done.done < (2 ^ 64); }
+      loop-done-test : { is : loop-done.done < args.n; }
+      quiet : { result : ℕ; ensures : ⟦bound : result ≤ 339 - ppu.now.dot; (j : ℕ) → 1 ≤ j → j ≤ result → timing.dots j ppu.now image.now ≡ record ppu.now { dot = ppu.now.dot + j }⟧ where ppu = { now = loop-done.ppu; }, image = args.image, result = quiet.result; range : quiet.result < (2 ^ 16); }
+      q : { result : ℕ; is : q.result ≡ quiet.result; range : q.result < (2 ^ 64); }
+      if-q-n : { is : (args.n - loop-done.done) ≤ q.result; }
+      -- no longer known: if-q-n
+      if-q-n : { k : ℕ; branch :
+      | inl way
+        if-q-n : { is : q.result < (args.n - loop-done.done); }
+        k-is : if-q-n.k ≡ q.result
+      | inr way
+        if-q-n : { is : (args.n - loop-done.done) ≤ q.result; }
+        k : { result : ℕ; is : k.result ≡ args.n - loop-done.done; range : k.result < (2 ^ 64); }
+        k-is : if-q-n.k ≡ k.result
+      }
+      ranges-if-q-n : { k : if-q-n.k < (2 ^ 64); }
+      if-k-gt0 : { is : 0 < if-q-n.k; }
+      borrow-jump : { new : ppu-Ppu-Value; }
+      jump : { result : ⊤; ensures : { value : ⟦ppu.new ≡ record ppu.old { dot = ppu.old.dot + k }⟧ where ppu = { old = loop-done.ppu; new = borrow-jump.new; }, k = if-q-n.k; }; }
+      -- no longer known: if-k-gt0, borrow-jump, jump
+      if-k-gt0 : { is : if-q-n.k ≤ 0; }
+      borrow-dot_step : { new : ppu-Ppu-Value; }
+      dot_step : { result : ⊤; ensures : { value : ⟦ppu.new ≡ timing.dot_step ppu.old image.now⟧ where ppu = { old = loop-done.ppu; new = borrow-dot_step.new; }, image = args.image; }; }
+      -- no longer known: if-k-gt0, borrow-dot_step, dot_step
+      if-k-gt0 : { ppu : ppu-Ppu-Value; done : ℕ; branch :
+      | inl way
+        if-k-gt0 : { is : 0 < if-q-n.k; }
+        borrow-jump : { new : ppu-Ppu-Value; }
+        jump : { result : ⊤; ensures : { value : ⟦ppu.new ≡ record ppu.old { dot = ppu.old.dot + k }⟧ where ppu = { old = loop-done.ppu; new = borrow-jump.new; }, k = if-q-n.k; }; }
+        done : { result : ℕ; is : done.result ≡ loop-done.done + (if-q-n.k - 1); range : done.result < (2 ^ 64); }
+        ppu-is : if-k-gt0.ppu ≡ borrow-jump.new
+        done-is : if-k-gt0.done ≡ done.result
+      | inr way
+        if-k-gt0 : { is : if-q-n.k ≤ 0; }
+        borrow-dot_step : { new : ppu-Ppu-Value; }
+        dot_step : { result : ⊤; ensures : { value : ⟦ppu.new ≡ timing.dot_step ppu.old image.now⟧ where ppu = { old = loop-done.ppu; new = borrow-dot_step.new; }, image = args.image; }; }
+        done : { result : ℕ; is : done.result ≡ loop-done.done + 1; range : done.result < (2 ^ 64); }
+        ppu-is : if-k-gt0.ppu ≡ borrow-dot_step.new
+        done-is : if-k-gt0.done ≡ done.result
+      }
+      ranges-if-k-gt0 : { done : if-k-gt0.done < (2 ^ 64); }
+    goal loop-done-smaller, line 145 : (timing-dots.loop-done-measure { args = { ppu = args.ppu.old; image = args.image.now; n = args.n; }; ppu = if-k-gt0.ppu; image = args.image.now; n = args.n; done = if-k-gt0.done; }) < (timing-dots.loop-done-measure { args = { ppu = args.ppu.old; image = args.image.now; n = args.n; }; ppu = loop-done.ppu; image = args.image.now; n = args.n; done = loop-done.done; })
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-dots-loop-done-smaller-goal
+      pub timing-dots-loop-done-smaller {𝓁} : timing-dots-loop-done-smaller-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-dots-loop-done-smaller known = grind_qf
+found 2 errors
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 18.313s, Critical Path: 17.97s
+INFO: 8 processes: 5 disk cache hit, 3 internal.
+ERROR: Build did NOT complete successfully

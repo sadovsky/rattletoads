@@ -1,0 +1,52 @@
+INFO: Invocation ID: a2dd7280-acd4-449d-8c11-44aba4ae4a10
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `arith-sbc_zp` has goals that its tactic doesn't prove
+   --> core/src/arith.rt:121:1
+    |
+121 | pub fn sbc_zp(cpu: &mut Cpu, memory: &Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fetch_zp-value : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : ⟦value : result.0 ≡ modes.fetch modes.zero_page cpu.now memory.now; taken : result.1 ≡ modes.read_taken modes.zero_page cpu.now memory.now; small : result.1 < 7⟧ where cpu = { now = args.cpu.old; }, memory = args.memory, result = fetch_zp-value.result; range-field-0 : fetch_zp-value.result.0 < (2 ^ 8); range-field-1 : fetch_zp-value.result.1 < (2 ^ 64); }
+      borrow-add_with_carry : { new : Cpu-Value; }
+      add_with_carry : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.add_with_carry cpu.old value⟧ where cpu = { old = args.cpu.old; new = borrow-add_with_carry.new; }, value = fetch_zp-value.result.0; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-add_with_carry.new; new = args.cpu.new; }, size = 2, taken = fetch_zp-value.result.1; }; }
+    goal returns, line 127 : ⟦cpu.new ≡ arith.sbc modes.zero_page cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use arith-sbc_zp-returns-goal
+      pub arith-sbc_zp-returns {𝓁} : arith-sbc_zp-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      arith-sbc_zp-returns known = grind_qf
+error: `arith-sbc_zpx` has goals that its tactic doesn't prove
+   --> core/src/arith.rt:131:1
+    |
+131 | pub fn sbc_zpx(cpu: &mut Cpu, memory: &Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : RefValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63⟧ where cpu = args.cpu
+      fetch_zpx-value : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : ⟦value : result.0 ≡ modes.fetch modes.zero_page_x cpu.now memory.now; taken : result.1 ≡ modes.read_taken modes.zero_page_x cpu.now memory.now; small : result.1 < 7⟧ where cpu = { now = args.cpu.old; }, memory = args.memory, result = fetch_zpx-value.result; range-field-0 : fetch_zpx-value.result.0 < (2 ^ 8); range-field-1 : fetch_zpx-value.result.1 < (2 ^ 64); }
+      borrow-add_with_carry : { new : Cpu-Value; }
+      add_with_carry : { result : ⊤; ensures : { value : ⟦cpu.new ≡ arith.add_with_carry cpu.old value⟧ where cpu = { old = args.cpu.old; new = borrow-add_with_carry.new; }, value = fetch_zpx-value.result.0; }; }
+      finish : { result : ⊤; ensures : { value : ⟦cpu.new ≡ hw.finish cpu.old size taken⟧ where cpu = { old = borrow-add_with_carry.new; new = args.cpu.new; }, size = 2, taken = fetch_zpx-value.result.1; }; }
+    goal returns, line 137 : ⟦cpu.new ≡ arith.sbc modes.zero_page_x cpu.old memory.now⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use arith-sbc_zpx-returns-goal
+      pub arith-sbc_zpx-returns {𝓁} : arith-sbc_zpx-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      arith-sbc_zpx-returns known = grind_qf
+found 2 errors
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 20.268s, Critical Path: 19.95s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

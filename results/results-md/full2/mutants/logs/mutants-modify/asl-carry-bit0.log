@@ -1,0 +1,20 @@
+INFO: Invocation ID: a4bf92ca-ff6f-445b-a33e-f7a23664c01e
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> core/proofs/Lib.antt:86:45
+   |
+86 | modify-asl_value-returns-clause-out known = grind_qf (mask7 known.args.value known.ranges.value)
+   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `not (eqb (bit_and known.args.value 1) 0) ≡ leb 128 known.args.value`
+      at `not (eqb (bit_and known.args.value 1) 0)` = `true`, `leb 128 known.args.value` = `false`, `compare 128 known.args.value` = `gt`, `bit_and known.args.value 1` = `1`, `compare (bit_and known.args.value 1) 0` = `gt`, `eqb (bit_and known.args.value 1) 0` = `false`, `known.args.value` = `0`, `compare (bit_and known.args.value 128) 0` = `eq`, `eqb (bit_and known.args.value 128) 0` = `true`,
+        `not (eqb (bit_and known.args.value 128) 0)` = `false`, `bit_and known.args.value 128` = `0`
+      long terms are shown computed here, as a hole's goal is
+      (to paste this, add: from Prim.Native.Nat use compare, eq, gt; from RattleGenerated.Prelude use false; from RattleLanguage.Target use Target)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 21.076s, Critical Path: 20.76s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

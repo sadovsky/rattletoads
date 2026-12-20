@@ -132,10 +132,12 @@ inline. Most of it is:
 Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.txt`); it counts only if
 `bazel build //core:nes` refuses it.
 
-- **Full rerun for this page** (all 17 lists, 3 parallel worker trees, 2,471 s, 19:55 to 20:36 UTC): **220 of 220 refused**, 0 accepted (`results/results-md/mutants-parallel.txt`, per-list results and logs in `results/results-md/mutants/`).
-- **Added since:** the dot fast-forward added 11 timing mutants. The timing list was rerun after it
-  (partial rerun, changed file only): 35 of 35 refused. So there are 231 mutants in all; the next full
-  rerun will count them together.
+- **Full rerun (latest)** of every list at commit 98c454a (all 17 lists, one worker, `--jobs=4`,
+  22:43 to 00:09 UTC, 5,133 s): **231 of 231 refused**, 0 accepted
+  (`results/results-md/full2/mutants-parallel.txt`, per-list logs beside it). The earlier full rerun
+  (220 of 220, 3 workers, 2,471 s) is in `results/results-md/mutants-parallel.txt`.
+- **Added since, not yet run:** 25 for the unofficial opcodes, 3 for the power-on palette, 11 for
+  CNROM. They will get a partial rerun (changed lists only) next.
 - **Equivalent mutants:** one, `first-stops-at-63` (Phase 5), was documented and replaced by one that
   changes behaviour.
 - **Probe crate:** Phase 0 adds 4 mutants on it (`results/phase0/`).

@@ -1,0 +1,7 @@
+put-off-by-one: refused with open goals
+put-sets-flags: refused with open goals
+sta-abx-cycles: refused with open goals
+stx-zpy-wrong-index: refused with open goals
+sty-writes-a: refused with open goals
+sta-izy-as-izx: refused with open goals
+sta-abx-no-dummy-read: refused with open goals
