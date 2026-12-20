@@ -6,3 +6,7 @@ reference: quicknes (and quicknes with zeroed RAM, the retime reference), 9076 f
 break at reference frame 3 (our frame 3): shift None
 no shift fixes it
 wrote fixtures/tas/gi-joe-2/retimed.pads (8956 frames) and fixtures/tas/gi-joe-2/retimed.map
+ours_vs_mesen: equal 160 of 9073, last equal 209, split 6770
+retimed_vs_ref: equal 0 of 9073, last equal None, split 814
+edits 0: 
+native_vs_zero: equal 9073 of 9073, last equal 9075

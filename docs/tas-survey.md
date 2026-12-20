@@ -122,10 +122,11 @@ the split.
 | Noah's Ark (debug) | 4 | 2,462 | NesHawk (Mesen as ref) | | none | 873 / 1,394 | 873 / 1,394 | D | |
 | Trolls in Crazyland (debug) | 4 | 3,634 | NesHawk (Mesen as ref) | | none | none / 1,471 | none / 1,471 | D | |
 | Bartman Meets Radioactive Man (debug) | 4 | 6,667 | NesHawk (Mesen as ref) | | none | 1,459 / 1,715 | 1,459 / 1,715 | D | |
+| G.I. Joe: The Atlantis Factor (password) | 4 | 8,956 | quickerNES | | break at 814, no fix | none / 814 | 209 / 6,770 | D | |
 
 Summary.
 
-- **Counts over the 32 meaningful movies** (Ghoul School rejected, the two Reset movies set aside; G.I. Joe 2 still running): 12 S, 4 Q, 2 P and 14 D.
+- **Counts over the 33 meaningful movies** (Ghoul School rejected, the two Reset movies set aside): 12 S, 4 Q, 2 P and 15 D.
 - **In sync to the end (S): 12 movies.**
   - 7 MMC1: Shingen, Predator, Motor City Patrol, Palamedes, Rocketeer, Superman password, Barbie.
   - 5 MMC3: Rocky and Bullwinkle, Wacky Races, Terminator, Last Ninja, Whomp 'Em.
@@ -138,7 +139,7 @@ Summary.
     here models.
   - Kid Niki, Space Shuttle Project and Rocky and Bullwinkle differ between QuickNES's own power-on RAM
     and zeroed RAM. Rocky's certificate holds from zeroed RAM, the spec's power-on state.
-- **Fidelity gaps (D): 14 movies.**
+- **Fidelity gaps (D): 15 movies.**
   - Of these, 3 are NesHawk movies where ours leaves Mesen: Noah's Ark, Trolls in Crazyland and
     Bartman.
   - None was investigated in this pass. The next fidelity work (sub-cycle timing, the open bus, the
@@ -246,7 +247,7 @@ and a movie (mapper 4: 29, mapper 1: 18, the discrete mappers: 28).
 
 | Blocker | Surveyed games it would unblock | Library games | Cost |
 |---|---|---|---|
-| MMC3 (mapper 4) | done (R9): 5 of 17 surveyed movies in sync, 2 certified | 29 | took about 25 min to prove, the IRQ clocked at the fetch schedule's A12 rise |
+| MMC3 (mapper 4) | done (R9): 5 of 18 surveyed movies in sync, 3 certified | 29 | took about 25 min to prove, the IRQ clocked at the fetch schedule's A12 rise |
 | MMC1 (mapper 1) | done (R8): 7 of 18 surveyed movies in sync, 3 certified | 18 | took about 13 min to prove |
 | Power-on RAM as a stated parameter (a certificate names the RAM image, e.g. QuickNES's fill) | done (RP10): Hollywood Squares certified | | |
 | Sub-cycle timing (approved) | 0-1 directly: Metal Fighter and Roger Rabbit (password) still miss on Mesen; Roger Rabbit any% was made on NesHawk and might sync on a cycle-exact model | | 1-2 days. Also fixes TG1/DG1 (Dash Galaxy's inserted frames), blargg's cpu_interrupts_v2 2-5 and ppu_vbl_nmi 10, and movies made on accurate cores |
