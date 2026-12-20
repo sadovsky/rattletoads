@@ -523,3 +523,6 @@ Same meaning; a rename, not a scope change. The earlier "item 4" in this log is 
 approved to resume after the survey write-up: an MIT homebrew with a planted glitch, a RAM predicate
 for the glitched state, a replay certificate reaching it, then one glitch-absence property (or a
 write-up of why it is out of reach). Also approved: the sub-cycle timing model.
+06:22 (rattletoads): R8 MMC1 queued (spec next). BTTF survey run in background (results/phase6/survey/run-p3.log, final.log).
+06:27 (rattletoads): R8 MMC1 pushed (be3a80c); mutants running (results/phase6/r8/mutants), MMC1 survey running (run-mmc1.log, list-mmc1.txt).
+07:53 (rattletoads): G1 reachability certificate VALID (7db5bb2); glitch absence for warp-fixed assessed as out of reach now, plan written (results/phase6/g1/absence.md); MMC1 survey on superman-anypercent; Barbie cert tamper checks running.
