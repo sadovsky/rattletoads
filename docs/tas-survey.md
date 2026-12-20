@@ -150,6 +150,32 @@ Summary.
   - None was investigated in this pass. The next fidelity work (sub-cycle timing, the open bus, the
     DMC) is where they point.
 
+## Causes of the early splits, from Mesen2 traces (2026-12-20)
+
+Method: `results/phase6/sc2/tools/`. A headless Mesen2 run with a Lua logger and our proved replay
+record the same bus events: PPU and APU register accesses, OAM DMA and joypad strobes. The two
+agree to the CPU cycle and PPU dot from power-on. The first event that differs names the cause. A
+split counts when RAM outside the stack page differs for 30 frames in a row.
+- Many earlier "first differences" were stack bytes or spin-loop counters seen at slightly different
+  points of a frame: ours ends a frame at an instruction boundary, Mesen at an exact dot. Kid Niki's
+  frame-2 difference ($8BC6 against $8BC3) is two `JSR` return addresses of a VRAM upload loop. The
+  next frame agrees again, so it is not a split.
+- PPU warm-up (writes ignored for about 29,658 cycles after power-on) is ruled out for these games.
+  In Vice and Addams every $2000/$2001 write and $2002 read matches Mesen to the cycle from power-on
+  until the events below.
+
+| Game | First differing event | Cause | Fix |
+|---|---|---|---|
+| Vice: Project Doom | After the $4014 write in frame 6 (Mesen cycle 176,330), every event of ours is 1 cycle early: our DMA took 513 cycles, Mesen's 514 | OAM DMA parity (choice T-D) | SC2 (queued). With it: no split against Mesen |
+| Little Ninja Brothers, Punisher, G.I. Joe 2, Superman any%, Kid Niki (to 5,320), Godzilla (to 4,111), Robin Hood (to 17,504) | In a spin loop (e.g. Kid Niki `LDA $9E / BMI`, frame 28), Mesen takes the NMI right after the taken branch; ours one instruction later | Mesen polls NMI at the end of a taken branch's second cycle; our spec polls before the operand fetch (NESdev) | SC3 (Mesen's rule). With SC2 and SC3, Punisher (5,901 frames), Little Ninja Brothers (2,530), Superman any% (74,658) and G.I. Joe 2 (9,076) have no persistent split against Mesen |
+| Godzilla (frame 4,111) | The joypad strobe at scanline 240, dot 246, after the frame boundary: Mesen latches the previous frame's buttons ($91), ours the new ones ($80) | Input timing: Mesen polls the controllers at its `InputScanline` (after 240 here); our replay sets frame k's pads at the frame boundary (scanline 240) | A replay-spec change (new input visible from scanline 241), to be queued |
+| Muppet Adventure (frame 7), The Immortal (frame 2) | After a $4015 = $10 write (DMC on), Mesen's next instructions take 3-7 cycles more | DMC DMA cycle stealing (not modeled) | DMC |
+| Peter Pan and the Pirates (frame 30) | PPU one dot apart, (0, 2) against (0, 1), in a $2002 loop | The odd-frame dot skip decision (choice T-G; blargg ppu_vbl_nmi 10 fails #3) | A T-G fix |
+| Hollywood Squares | With SC2, ours leaves QuickNES (native RAM) at QuickNES frame 260. With zero RAM it equals Mesen for the whole movie (it split at 2,735 before) | QuickNES and Mesen differ in DMA parity: a power-on alignment | Proposed RP11: DMA parity as a stated certificate parameter |
+
+Not yet traced: Addams (624, after SC2), Flintstones 2 (216), Bartman (922), Robin Hood (17,504),
+Kid Niki (5,320: $0600 is $00 in ours and $FF in Mesen, probably power-on RAM).
+
 ## Cause classes
 
 The lead's classes are (a) sub-cycle timing, (b) missing hardware, (c) spec defect and (d) unknown.

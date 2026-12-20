@@ -10,7 +10,7 @@
 //! `frame` (Replay.antt): controller 1 holds PADS byte k (0 past the end) for frame k, exactly as a
 //! certificate replays it, and the picture and RAM are appended after each frame. With a fifth word
 //! `ram`, only the RAM is appended (2,048 bytes a frame); `ram2 PADS2` does the same with controller 2
-//! holding PADS2 byte k (RP9). `tail K [PADS2]` writes picture and RAM for the last K frames only. `ramimg FILE` (2,048 bytes) after OUT, in any of the PADS modes, starts from `boot_ram` with that CPU RAM (RP10). `nes_frames ROM FRAMES OUT PADS trace FROM`
+//! holding PADS2 byte k (RP9). `tail K [PADS2]` writes picture and RAM for the last K frames only. `ramimg FILE` (2,048 bytes) after OUT, in any of the PADS modes, starts from `boot_ram` with that CPU RAM (RP10). `nes_frames ROM FRAMES OUT PADS trace FROM` (columns: frame, PC, A, X, Y, I, cycles, scanline, dot, the three bytes at PC, S)
 //! replays the same way but, from frame FROM on, prints one line per instruction to OUT:
 //! `frame PC A X Y I cycles scanline dot` (hex, then the I flag and decimals), by the same loop as the proved `frame`
 //! (pad set, `tick`, boundary at the first instruction boundary with scanline ≥ 240 after one below).
@@ -243,7 +243,10 @@ fn trace_frames(cart: nes::Cartridge, words: &Vec<String>, image: &Vec<u8>) -> E
                     visible = line < 240;
                 }
                 first = false;
-                out.push_str(&format!("{} {:04X} {:02X} {:02X} {:02X} {} {} {} {}\n", k, cpu.pc, cpu.a, cpu.x, cpu.y, if cpu.i { 1 } else { 0 }, cpu.cycles, line, dot));
+                let b0 = read(&memory, cpu.pc);
+                let b1 = read(&memory, cpu.pc.wrapping_add(1));
+                let b2 = read(&memory, cpu.pc.wrapping_add(2));
+                out.push_str(&format!("{} {:04X} {:02X} {:02X} {:02X} {} {} {} {} {:02X}{:02X}{:02X} {:02X}\n", k, cpu.pc, cpu.a, cpu.x, cpu.y, if cpu.i { 1 } else { 0 }, cpu.cycles, line, dot, b0, b1, b2, cpu.s));
                 if !tick(&mut cpu, &mut memory) {
                     break;
                 }
