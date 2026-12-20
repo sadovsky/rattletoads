@@ -1,0 +1,19 @@
+$ tools/verify-cert.sh games/last-ninja/last-ninja.cert
+VALID
+exit 0
+$ nes_replay game.nes movie.pads 2007 0101 0E   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 2008
+$ nes_replay game.nes movie.pads 2008 0101 0F   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 2008 0101 0E   (first press cleared, frames 590-655)
+INVALID
+$ nes_replay game.nes short.pads 2008 0101 0E   (trace cut at 997 frames)
+INVALID
+$ nes_replay mapper5.nes movie.pads 2008 0101 0E   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-_b886wss/game.nes is 68f4dafb187818d5eea2ce332fb9f7e6c4fa10dfe50c8271448b1942833f8c1d, the certificate says 1b33cc18bcf07349a65340dccc8233c4881ea0befb3163391db51dc2d1287ccc
+exit 1
+$ nes_replay game.nes movie.pads 2008 0101 0E   (same ROM copy, verifier only)
+VALID

@@ -1,0 +1,14 @@
+# Replay certificate (spec/specs/Replay.antt, valid): The Last Ninja (NES, Beam Software / Jaleco 1990,
+# MMC3, R9), the user's password run (1,994 frames to the last input, BizHawk quickerNES: the computed
+# password 00000000000H241, then The Final Battle), with its inputs unmodified (movie.pads; no retiming
+# needed). Music_Request ($0101; the disassembly label: "$0e the ending, bit 7 = start it") is set to
+# $8E when the ending starts and reads $0E from the next frame on; it is never $0E earlier in the run.
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/last-ninja/last-ninja.cert
+rom ../../fixtures/tas/last-ninja/game.nes
+sha256 1b33cc18bcf07349a65340dccc8233c4881ea0befb3163391db51dc2d1287ccc
+pads movie.pads
+pads_sha256 d7f941a56572751791a7f872a76960a52e022907e1e9b4b2ec5818a28805e1c5
+frames 2008
+address 0101
+value 0E
