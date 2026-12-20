@@ -20,6 +20,8 @@
 --   5. If the instruction wrote $4014, OAM DMA copies the 256 bytes of that page to OAM, starting at
 --      oam_addr, and takes 513 cycles, or 514 when the cycle count after the write is even (SC2); the PPU runs
 --      3 dots per cycle.
+--   5b. If the DMC's sample buffer is empty and bytes remain (DM5), the DMC fetches its next byte:
+--      the CPU is stalled 3 cycles (load DMA) or 4 (reload DMA), the PPU running 3 dots per cycle.
 --   6. If an NMI edge was sampled in 2, the CPU takes the NMI (7 cycles, 21 dots) and the edge is
 --      cleared.
 --   7. Otherwise, if the IRQ line was asserted in 2 and the polled I flag is clear (I before the
@@ -41,6 +43,7 @@ from Rattle.hardware.specs.Ppu use Ppu
 from Rattle.hardware.specs.Cartridge use Cartridge
 from Rattle.hardware.specs.Render use render_line, scrolled
 from Rattle.hardware.specs.Bus use Bus, bus_read
+from Rattle.hardware.specs.Dmc use dmc_cost, dmc_cycles, dmc_due, dmc_fetched
 from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, flat, machine, nes
 from Rattle.hardware.specs.Stack use irq_entry, nmi
 from Rattle.hardware.specs.Modes use absolute_x, absolute_y, crosses, indirect_y
@@ -159,11 +162,15 @@ apu_run m bus = record bus {
     (bus.frame_count + m);
   apu_odd = eqb ((cond bus.apu_odd 1 0 + m) % 2) 1 }
 
--- The PPU of the NES memory runs n dots (and MMC3's IRQ counter their clocks, R9) and the APU frame
--- counter n / 3 CPU cycles; flat memory has neither.
+-- DM4: the DMC over m CPU cycles, at the rate of the stored $4010.
+abbrev pub dmc_run : ℕ → Bus → Bus
+dmc_run m bus = record bus { dmc = dmc_cycles m (get_or bus.apu 16 0) bus.dmc }
+
+-- The PPU of the NES memory runs n dots (and MMC3's IRQ counter their clocks, R9), and the APU frame
+-- counter and the DMC n / 3 CPU cycles; flat memory has none of them.
 abbrev pub advance : ℕ → Memory → Memory
 advance n (flat bytes) = flat bytes
-advance n (nes bus) = nes (apu_run (n / 3) (record bus { ppu = dots n bus.ppu bus.cart; cart = clocked n bus.ppu bus.cart }))
+advance n (nes bus) = nes (dmc_run (n / 3) (apu_run (n / 3) (record bus { ppu = dots n bus.ppu bus.cart; cart = clocked n bus.ppu bus.cart })))
 
 abbrev pub pending_of : Memory → Bool
 pending_of (flat bytes) = false
@@ -199,10 +206,32 @@ abbrev pub dma_done : Memory → Memory
 dma_done (flat bytes) = flat bytes
 dma_done (nes bus) = nes (record (dma_copy 256 bus) { dma_pending = false })
 
--- The IRQ line (the frame flag, or MMC3's IRQ flag, R9), sampled with the NMI edge.
+-- The IRQ line (the frame flag, MMC3's IRQ flag, R9, or the DMC flag, DM6), sampled with the NMI edge.
 abbrev pub irq_line : Memory → Bool
 irq_line (flat bytes) = false
-irq_line (nes bus) = bus.frame_irq || bus.cart.irq_flag
+irq_line (nes bus) = bus.frame_irq || bus.cart.irq_flag || bus.dmc.irq
+
+-- DM5: the DMC's sample fetch, due when its buffer is empty and bytes remain. The CPU is stalled
+-- `dmc_cost` cycles (the PPU and APU run them), then the byte at the reader's address is read without
+-- side effects into the buffer.
+abbrev pub dmc_requested : Memory → Bool
+dmc_requested (flat bytes) = false
+dmc_requested (nes bus) = dmc_due bus.dmc
+
+abbrev pub dmc_cost_of : Memory → ℕ
+dmc_cost_of (flat bytes) = 0
+dmc_cost_of (nes bus) = dmc_cost bus.dmc
+
+abbrev pub dmc_done : Memory → Memory
+dmc_done (flat bytes) = flat bytes
+dmc_done (nes bus) = nes (record bus { dmc = dmc_fetched (get_or bus.apu 16 0) (get_or bus.apu 18 0)
+  (get_or bus.apu 19 0) (bus_read bus bus.dmc.addr) bus.dmc })
+
+abbrev pub with_dmc : Machine → Machine
+with_dmc m = cond (dmc_requested m.memory)
+  (machine (record m.cpu { cycles = m.cpu.cycles + dmc_cost_of m.memory })
+    (dmc_done (advance (3 * dmc_cost_of m.memory) m.memory)))
+  m
 
 abbrev pub with_dma : Machine → Machine
 with_dma m = cond (dma_requested m.memory)
@@ -305,7 +334,7 @@ polled_i opcode before after = cond (eqb opcode 88 || eqb opcode 120 || eqb opco
 -- is taken, the line was asserted at the sample and the polled I flag is clear.
 abbrev pub finished : ℕ → Bool → Bool → Machine → Machine
 finished start pending irq m =
-  with_irq (not pending && irq) (with_nmi pending (with_dma (machine m.cpu (advance (3 * (m.cpu.cycles - start)) m.memory))))
+  with_irq (not pending && irq) (with_nmi pending (with_dmc (with_dma (machine m.cpu (advance (3 * (m.cpu.cycles - start)) m.memory)))))
 
 abbrev pub ticked : ℕ → Bool → Bool → ℕ → Bool → Option Machine → Option Machine
 ticked start pending line opcode before None = None

@@ -1,0 +1,97 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+[7 / 13] Checking the theorem of //core:nes.tests; 1s linux-sandbox ... (3 actions running)
+[10 / 13] Checking the theorem of //core:nes.tests; 2s linux-sandbox ... (2 actions, 1 running)
+[10 / 13] Checking the theorem of //core:nes.tests; 4s linux-sandbox ... (2 actions running)
+[10 / 13] Checking the theorem of //core:nes.tests; 13s linux-sandbox ... (2 actions running)
+ERROR: /home/sadovsky/code/rattletoads/core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `bus-apu_write` has goals that its tactic doesn't prove
+   --> core/src/bus.rt:112:1
+    |
+112 | fn apu_write(nes: &mut Bus, a: u16, v: u8)
+    | ^
+      this-call : ThisCall
+      args : { nes : MutValue bus-Bus-Value; a : ℕ; v : ℕ; }
+      requires : ⟦a ≥ 16384; a < 16408⟧ where a = args.a
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { a : args.a < (2 ^ 16); v : args.v < (2 ^ 8); }
+      fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; dma_alt : Bool; dmc : dmc-Dmc-Value; is : args.nes.old ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log fields_of-nes.frame_count fields_of-nes.frame_delay fields_of-nes.frame_irq fields_of-nes.apu_odd fields_of-nes.dma_alt fields_of-nes.dmc; }
+      ranges-fields_of-nes : { nes-ram-length : length fields_of-nes.ram ≡ 2048; nes-ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.ram; nes-prg_ram-length : length fields_of-nes.prg_ram ≡ 8192; nes-prg_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.prg_ram; nes-apu-length : length fields_of-nes.apu ≡ 24; nes-apu-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.apu; nes-pad1 : fields_of-nes.pad1 < (2 ^ 8); nes-pad2 : fields_of-nes.pad2 < (2 ^ 8); nes-shift1 : fields_of-nes.shift1 < (2 ^ 8); nes-shift2 : fields_of-nes.shift2 < (2 ^ 8); nes-dma_page : fields_of-nes.dma_page < (2 ^ 8); nes-log-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 64)) (λ item. NoFact) fields_of-nes.log; nes-frame_count : fields_of-nes.frame_count < (2 ^ 16); nes-frame_delay : fields_of-nes.frame_delay < (2 ^ 8); }
+      if-a-eq16400 : { is : ¬ (args.a ≡ 16400); }
+      if-a-eq16401 : { is : ¬ (args.a ≡ 16401); }
+      if-a-eq16405 : { is : ¬ (args.a ≡ 16405); }
+      -- no longer known: if-a-eq16400, if-a-eq16401, if-a-eq16405
+      if-a-eq16400 : { nes-apu : List ℕ; nes-dmc : dmc-Dmc-Value; branch :
+      | inl way
+        if-a-eq16400 : { is : args.a ≡ 16400; }
+        element-nes-apu : { value : ℕ; is : get_elem? fields_of-nes.apu 16 ≡ Some element-nes-apu.value; }
+        borrow-flags_write : { new : dmc-Dmc-Value; }
+        flags_write : { result : ⊤; ensures : { value : ⟦d.new ≡ dmc.flags_write v d.old⟧ where d = { old = fields_of-nes.dmc; new = borrow-flags_write.new; }, v = args.v; }; }
+        nes-apu-is : if-a-eq16400.nes-apu ≡ set fields_of-nes.apu 16 args.v
+        nes-dmc-is : if-a-eq16400.nes-dmc ≡ borrow-flags_write.new
+      | inr way
+        if-a-eq16400 : { is : ¬ (args.a ≡ 16400); }
+        if-a-eq16401 : { nes-apu : List ℕ; nes-dmc : dmc-Dmc-Value; branch :
+        | inl way
+          if-a-eq16401 : { is : args.a ≡ 16401; }
+          element-nes-apu : { value : ℕ; is : get_elem? fields_of-nes.apu 17 ≡ Some element-nes-apu.value; }
+          borrow-level_write : { new : dmc-Dmc-Value; }
+          level_write : { result : ⊤; ensures : { value : ⟦d.new ≡ dmc.level_write v d.old⟧ where d = { old = fields_of-nes.dmc; new = borrow-level_write.new; }, v = args.v; }; }
+          nes-apu-is : if-a-eq16401.nes-apu ≡ set fields_of-nes.apu 17 args.v
+          nes-dmc-is : if-a-eq16401.nes-dmc ≡ borrow-level_write.new
+        | inr way
+          if-a-eq16401 : { is : ¬ (args.a ≡ 16401); }
+          if-a-eq16405 : { nes-apu : List ℕ; nes-dmc : dmc-Dmc-Value; branch :
+          | inl way
+            if-a-eq16405 : { is : args.a ≡ 16405; }
+            element-nes-apu : { value : ℕ; is : get_elem? fields_of-nes.apu 21 ≡ Some element-nes-apu.value; }
+            element-nes-apu-2 : { value : ℕ; is : get_elem? (set fields_of-nes.apu 21 args.v) 18 ≡ Some element-nes-apu-2.value; }
+            ranges-start : { start : element-nes-apu-2.value < (2 ^ 8); }
+            element-nes-apu-3 : { value : ℕ; is : get_elem? (set fields_of-nes.apu 21 args.v) 19 ≡ Some element-nes-apu-3.value; }
+            ranges-length : { length : element-nes-apu-3.value < (2 ^ 8); }
+            borrow-control_write : { new : dmc-Dmc-Value; }
+            control_write : { result : ⊤; ensures : { value : ⟦d.new ≡ dmc.control_write v start length d.old⟧ where d = { old = fields_of-nes.dmc; new = borrow-control_write.new; }, v = args.v, start = element-nes-apu-2.value, length = element-nes-apu-3.value; }; }
+            nes-apu-is : if-a-eq16405.nes-apu ≡ set fields_of-nes.apu 21 args.v
+            nes-dmc-is : if-a-eq16405.nes-dmc ≡ borrow-control_write.new
+          | inr way
+            if-a-eq16405 : { is : ¬ (args.a ≡ 16405); }
+            element-nes-apu : { value : ℕ; is : get_elem? fields_of-nes.apu (args.a - 16384) ≡ Some element-nes-apu.value; }
+            nes-apu-is : if-a-eq16405.nes-apu ≡ set fields_of-nes.apu (args.a - 16384) args.v
+            nes-dmc-is : if-a-eq16405.nes-dmc ≡ fields_of-nes.dmc
+          }
+          ranges-if-a-eq16405 : { nes-apu-length; nes-apu-items; }
+          nes-apu-is : if-a-eq16401.nes-apu ≡ if-a-eq16405.nes-apu
+          nes-dmc-is : if-a-eq16401.nes-dmc ≡ if-a-eq16405.nes-dmc
+        }
+        ranges-if-a-eq16401 : { nes-apu-length; nes-apu-items; }
+        nes-apu-is : if-a-eq16400.nes-apu ≡ if-a-eq16401.nes-apu
+        nes-dmc-is : if-a-eq16400.nes-dmc ≡ if-a-eq16401.nes-dmc
+      }
+      ranges-if-a-eq16400 : { nes-apu-length; nes-apu-items; }
+      end-nes : args.nes.new ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu if-a-eq16400.nes-apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log fields_of-nes.frame_count fields_of-nes.frame_delay fields_of-nes.frame_irq fields_of-nes.apu_odd fields_of-nes.dma_alt if-a-eq16400.nes-dmc
+    goal returns, line 130 : ⟦nes.new ≡ bus.apu_write nes.old a v⟧ where nes = args.nes, a = args.a, v = args.v
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use bus-apu_write-returns-goal
+      pub bus-apu_write-returns {𝓁} : bus-apu_write-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      bus-apu_write-returns known = grind_qf
+
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 20.175s, Critical Path: 19.56s
+INFO: 12 processes: 3 internal, 9 linux-sandbox.
+ERROR: Build did NOT complete successfully
+exit 1

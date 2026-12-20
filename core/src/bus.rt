@@ -1,5 +1,6 @@
 // The NES CPU bus with an NROM cartridge (spec/specs/Bus.antt). PPU registers are ppu.rt; APU
-// registers are the spec's marked abstraction: stored on write, with no other effect.
+// registers are stored on write; $4010, $4011 and $4015 also act on the DMC (dmc.rt, DM2), and
+// $4017 on the frame counter (AF4).
 
 use super::*;
 
@@ -26,11 +27,12 @@ pub struct Bus {
     pub frame_irq: bool,
     pub apu_odd: bool,
     pub dma_alt: bool,
+    pub dmc: Dmc,
 }
 
 impl Model for Bus {
     ghost Value = { bus.Bus };
-    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dma_alt. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dma_alt = dma_alt } };
+    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dma_alt dmc. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dma_alt = dma_alt; dmc = dmc } };
 }
 
 #[total]
@@ -54,7 +56,7 @@ pub fn bus_read(nes: &Bus, a: u16) -> u8
     } else if a == 0x4017 {
         64 + pad_bit(nes.strobe, nes.pad2, nes.shift2)
     } else if a == 0x4015 {
-        if nes.frame_irq { 64 } else { 0 }
+        dmc_status(&nes.dmc) + if nes.frame_irq { 64 } else { 0 }
     } else if a < 0x6000 {
         0
     } else if a < 0x8000 {
@@ -104,6 +106,30 @@ pub fn bus_touch(nes: &mut Bus, a: u16)
     }
 }
 
+/// A write of another APU register (spec `apu_write`): stored; $4010, $4011 and $4015 also act on
+/// the DMC (DM2).
+#[total]
+fn apu_write(nes: &mut Bus, a: u16, v: u8)
+    requires { a ≥ 16384 }
+    requires { a < 16408 }
+    ensures { nes.new ≡ bus.apu_write nes.old a v }
+{
+    if a == 0x4010 {
+        nes.apu[16] = v;
+        flags_write(&mut nes.dmc, v);
+    } else if a == 0x4011 {
+        nes.apu[17] = v;
+        level_write(&mut nes.dmc, v);
+    } else if a == 0x4015 {
+        let start = nes.apu[18];
+        let length = nes.apu[19];
+        nes.apu[21] = v;
+        control_write(&mut nes.dmc, v, start, length);
+    } else {
+        nes.apu[(a - 0x4000) as usize] = v;
+    }
+}
+
 /// A write.
 #[total]
 pub fn bus_write(nes: &mut Bus, a: u16, v: u8)
@@ -133,7 +159,7 @@ pub fn bus_write(nes: &mut Bus, a: u16, v: u8)
         nes.frame_count = 0;
         nes.frame_delay = if nes.apu_odd { 3 } else { 2 };
     } else if a < 0x4018 {
-        nes.apu[(a - 0x4000) as usize] = v;
+        apu_write(nes, a, v);
     } else if a < 0x6000 {
         cart_low_write(&mut nes.cart, a, v);
     } else if a < 0x8000 {

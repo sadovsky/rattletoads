@@ -12,9 +12,10 @@
 > CPU/PPU timing (dots, vblank, NMI, OAM DMA, the system step), the APU frame-counter IRQ and
 > rendering (background, sprites, sprite 0 hit, overflow) are proved against the spec in `spec/`,
 > which still **awaits human review**. Independent checks: the whole nestest log (8,991 states) and
-> Klaus Dormann's functional test agree; blargg's ROMs pass where the modelled hardware suffices (31
-> reporting at $6000, 26 more on screen, including apu_test's frame-IRQ tests), and the final screens
-> match Mesen and Nestopia pixel for pixel. Not modeled: the APU's channels, length counters and DMC;
+> Klaus Dormann's functional test agree; blargg's ROMs pass where the modelled hardware suffices (37
+> reporting at $6000, including apu_test's frame-IRQ and DMC tests, 26 more on screen, and 2 of the 5
+> DMC DMA screen tests), and the final screens
+> match Mesen and Nestopia pixel for pixel. The APU's DMC channel (sample playback, its DMA cycle stealing and IRQ) is proved too (DM1-DM7). Not modeled: the APU's other channels and length counters;
 > mappers other than NROM, CNROM, UxROM, AxROM, Color Dreams, NINA-03/06, Camerica, MMC1 and MMC3; PAL; the 20 unstable unofficial opcodes; dummy bus cycles other than
 > those of indexed accesses and read-modify-writes; timing within a CPU cycle (TG1, DG1). Since RP8
 > and TG2b (user decisions) the power-on state, palette included, matches Mesen's. A replay verifier,

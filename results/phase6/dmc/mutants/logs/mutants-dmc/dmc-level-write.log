@@ -1,0 +1,34 @@
+INFO: Invocation ID: 7618e4b2-6f5c-497f-be0a-e4b36ab4b209
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `dmc-level_write` has goals that its tactic doesn't prove
+   --> core/src/dmc.rt:156:1
+    |
+156 | pub fn level_write(d: &mut Dmc, v: u8)
+    | ^
+      this-call : ThisCall
+      args : { d : MutValue dmc-Dmc-Value; v : ℕ; }
+      ranges : { v : args.v < (2 ^ 8); }
+      fields_of-d : { timer : ℕ; shift : ℕ; bits : ℕ; silent : Bool; level : ℕ; buffer : ℕ; full : Bool; addr : ℕ; left : ℕ; irq : Bool; load : Bool; is : args.d.old ≡ dmc-Dmc-make-Dmc fields_of-d.timer fields_of-d.shift fields_of-d.bits fields_of-d.silent fields_of-d.level fields_of-d.buffer fields_of-d.full fields_of-d.addr fields_of-d.left fields_of-d.irq fields_of-d.load; }
+      ranges-fields_of-d : { d-timer : fields_of-d.timer < (2 ^ 16); d-shift : fields_of-d.shift < (2 ^ 8); d-bits : fields_of-d.bits < (2 ^ 8); d-level : fields_of-d.level < (2 ^ 8); d-buffer : fields_of-d.buffer < (2 ^ 8); d-addr : fields_of-d.addr < (2 ^ 16); d-left : fields_of-d.left < (2 ^ 16); }
+      end-d : args.d.new ≡ dmc-Dmc-make-Dmc fields_of-d.timer fields_of-d.shift fields_of-d.bits fields_of-d.silent (args.v % 64) fields_of-d.buffer fields_of-d.full fields_of-d.addr fields_of-d.left fields_of-d.irq fields_of-d.load
+    goal returns, line 159 : ⟦d.new ≡ dmc.level_write v d.old⟧ where d = args.d, v = args.v
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.dmc-level_write-ensures-as-written {𝓁} record {} known.this-call known.args.d known.args.v record {}`
+      -- at `known.args.d.old.silent` = `std.Bool.false`, `known.args.d.old.full` = `std.Bool.true`, `known.args.d.old.irq` = `std.Bool.false`, `known.args.d.old.load` = `std.Bool.true`, `known.args.v` = `64`, `Prim.Native.Nat.◌%◌ known.args.v 128` = `64`, `known.args.d.old.timer` = `0`, `known.args.d.old.shift` = `0`, `known.args.d.old.bits` = `0`, `known.args.d.old.buffer` = `0`,
+      -- `known.args.d.old.addr` = `0`, `known.args.d.old.left` = `0`, and 17 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use dmc-level_write-returns-goal
+      pub dmc-level_write-returns {𝓁} : dmc-level_write-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      dmc-level_write-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 21.301s, Critical Path: 21.06s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

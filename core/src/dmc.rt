@@ -1,0 +1,184 @@
+// The APU's DMC channel (spec/specs/Dmc.antt, DM1-DM7): the output unit, the memory reader's
+// state and the interrupt flag. The DMA that fills the sample buffer is timing.rt `with_dmc`.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Dmc as dmc };
+
+#[derive(Clone, Copy)]
+pub struct Dmc {
+    pub timer: u16,
+    pub shift: u8,
+    pub bits: u8,
+    pub silent: bool,
+    pub level: u8,
+    pub buffer: u8,
+    pub full: bool,
+    pub addr: u16,
+    pub left: u16,
+    pub irq: bool,
+    pub load: bool,
+}
+
+impl Model for Dmc {
+    ghost Value = { dmc.Dmc };
+    ghost Dmc = { λ timer shift bits silent level buffer full addr left irq load. record { timer = timer; shift = shift; bits = bits; silent = silent; level = level; buffer = buffer; full = full; addr = addr; left = left; irq = irq; load = load } };
+}
+
+/// The DMC at power-on (choice DM-a).
+#[total]
+pub fn dmc_power_on() -> Dmc
+    ensures { result ≡ dmc.dmc_start }
+{
+    Dmc {
+        timer: 428, shift: 0, bits: 8, silent: true, level: 0, buffer: 0, full: false, addr: 0xC000,
+        left: 0, irq: false, load: false,
+    }
+}
+
+/// The NTSC period of the rate in $4010 bits 0-3, in CPU cycles.
+#[total]
+fn dmc_period(flags: u8) -> u16
+    ensures { result ≡ dmc.dmc_period flags }
+{
+    match flags % 16 {
+        0 => 428,
+        1 => 380,
+        2 => 340,
+        3 => 320,
+        4 => 286,
+        5 => 254,
+        6 => 226,
+        7 => 214,
+        8 => 190,
+        9 => 160,
+        10 => 142,
+        11 => 128,
+        12 => 106,
+        13 => 84,
+        14 => 72,
+        _ => 54,
+    }
+}
+
+/// The level after an output clock.
+#[total]
+fn level_after(d: &Dmc) -> u8
+    ensures { result ≡ dmc.level_after d.now }
+{
+    if d.silent {
+        d.level
+    } else if d.shift % 2 == 1 {
+        if d.level <= 125 { d.level + 2 } else { d.level }
+    } else {
+        if d.level >= 2 { d.level - 2 } else { d.level }
+    }
+}
+
+/// One output clock.
+#[total]
+fn dmc_clock(d: &mut Dmc, flags: u8)
+    ensures { d.new ≡ dmc.dmc_clock flags d.old }
+{
+    let level = level_after(d);
+    d.timer = dmc_period(flags);
+    d.level = level;
+    if d.bits <= 1 {
+        d.bits = 8;
+        d.shift = if d.full { d.buffer } else { d.shift / 2 };
+        d.silent = !d.full;
+        d.full = false;
+    } else {
+        d.bits = d.bits - 1;
+        d.shift = d.shift / 2;
+    }
+}
+
+/// One CPU cycle.
+#[total]
+fn dmc_cycle(d: &mut Dmc, flags: u8)
+    ensures { d.new ≡ dmc.dmc_cycle flags d.old }
+{
+    if d.timer <= 1 {
+        dmc_clock(d, flags);
+    } else {
+        d.timer = d.timer - 1;
+    }
+}
+
+/// `m` CPU cycles (spec `dmc_cycles`).
+#[total]
+pub fn dmc_cycles(d: &mut Dmc, flags: u8, m: u64)
+    ensures { d.new ≡ dmc.dmc_cycles m flags d.old }
+{
+    let mut done: u64 = 0;
+    while done < m {
+        dmc_cycle(d, flags);
+        done += 1;
+    }
+}
+
+/// After fetching byte `v` (spec `dmc_fetched`).
+#[total]
+pub fn dmc_fetched(d: &mut Dmc, flags: u8, start: u8, length: u8, v: u8)
+    ensures { d.new ≡ dmc.dmc_fetched flags start length v d.old }
+{
+    d.buffer = v;
+    d.full = true;
+    d.load = false;
+    if d.left <= 1 {
+        if flags / 64 % 2 == 1 {
+            d.addr = 0xC000 + start as u16 * 64;
+            d.left = length as u16 * 16 + 1;
+        } else {
+            d.addr = if d.addr == 0xFFFF { 0x8000 } else { d.addr + 1 };
+            d.left = 0;
+            d.irq = d.irq || flags / 128 % 2 == 1;
+        }
+    } else {
+        d.addr = if d.addr == 0xFFFF { 0x8000 } else { d.addr + 1 };
+        d.left = d.left - 1;
+    }
+}
+
+/// A write of $4010.
+#[total]
+pub fn flags_write(d: &mut Dmc, v: u8)
+    ensures { d.new ≡ dmc.flags_write v d.old }
+{
+    if v / 128 % 2 == 0 {
+        d.irq = false;
+    }
+}
+
+/// A write of $4011.
+#[total]
+pub fn level_write(d: &mut Dmc, v: u8)
+    ensures { d.new ≡ dmc.level_write v d.old }
+{
+    d.level = v % 128;
+}
+
+/// A write of $4015 (the DMC's part).
+#[total]
+pub fn control_write(d: &mut Dmc, v: u8, start: u8, length: u8)
+    ensures { d.new ≡ dmc.control_write v start length d.old }
+{
+    d.irq = false;
+    if v / 16 % 2 == 0 {
+        d.left = 0;
+        d.load = false;
+    } else if d.left == 0 {
+        d.addr = 0xC000 + start as u16 * 64;
+        d.left = length as u16 * 16 + 1;
+        d.load = !d.full;
+    }
+}
+
+/// The DMC's bits of a $4015 read.
+#[total]
+pub fn dmc_status(d: &Dmc) -> u8
+    ensures { result ≡ dmc.dmc_status d.now }
+{
+    (if d.irq { 128 } else { 0 }) + (if d.left > 0 { 16 } else { 0 })
+}

@@ -1,0 +1,114 @@
+-- The APU's DMC channel: sample playback (the output unit), the memory reader and the DMC interrupt
+-- flag. AWAITING HUMAN REVIEW (docs/review-queue.md, DM1-DM7).
+--
+-- Sources: NESdev wiki "APU DMC" (registers, output unit, memory reader, pitch table), "DMA" (load and
+-- reload DMAs), "APU" ($4015), "CPU power up state". The registers $4010-$4013 are stored by the bus
+-- in `apu` (indices 16-19); the functions here take the values they need.
+--
+-- The DMA that fills the sample buffer is done by the system step (Timing.antt `with_dmc`), at the
+-- next instruction boundary after a fetch becomes due (DM5).
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, leb, ltb, not, true, ◌&&◌, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌
+from native.List use get_or
+
+-- DM1. `timer`: CPU cycles to the next output clock. `bits`: bits left in the output cycle (1-8).
+-- `buffer`/`full`: the sample buffer. `addr`/`left`: the memory reader. `load`: the next fetch is a
+-- load DMA (started by $4015).
+pub record Dmc : Type 0 where
+  pub timer : ℕ
+  pub shift : ℕ
+  pub bits : ℕ
+  pub silent : Bool
+  pub level : ℕ
+  pub buffer : ℕ
+  pub full : Bool
+  pub addr : ℕ
+  pub left : ℕ
+  pub irq : Bool
+  pub load : Bool
+
+-- Power-on (choice DM-a): NESdev gives no timer value; rate 0's period is used.
+abbrev pub dmc_start : Dmc
+dmc_start = record { timer = 428; shift = 0; bits = 8; silent = true; level = 0; buffer = 0;
+  full = false; addr = 49152; left = 0; irq = false; load = false }
+
+-- The NTSC pitch table, in CPU cycles.
+abbrev pub dmc_periods : List ℕ
+dmc_periods = [ 428, 380, 340, 320, 286, 254, 226, 214, 190, 160, 142, 128, 106, 84, 72, 54 ]
+
+-- `flags` is the stored $4010 value: bit 7 IRQ enable, bit 6 loop, bits 0-3 rate.
+abbrev pub dmc_period : ℕ → ℕ
+dmc_period flags = get_or dmc_periods (flags % 16) 428
+
+-- DM4. The level after an output clock: +2 for a 1 bit up to 127, -2 for a 0 bit down to 0, unchanged
+-- when silent.
+abbrev pub level_after : Dmc → ℕ
+level_after d = cond d.silent d.level
+  (cond (eqb (d.shift % 2) 1) (cond (leb d.level 125) (d.level + 2) d.level)
+    (cond (leb 2 d.level) (d.level - 2) d.level))
+
+-- One output clock: the timer reloads, the level moves, the shift register moves right, and when the
+-- last bit is spent a new output cycle starts from the sample buffer (silent if it is empty).
+abbrev pub dmc_clock : ℕ → Dmc → Dmc
+dmc_clock flags d = cond (leb d.bits 1)
+  (record d { timer = dmc_period flags; level = level_after d; bits = 8;
+    shift = cond d.full d.buffer (d.shift / 2); full = false; silent = not d.full })
+  (record d { timer = dmc_period flags; level = level_after d; bits = d.bits - 1; shift = d.shift / 2 })
+
+-- One CPU cycle.
+abbrev pub dmc_cycle : ℕ → Dmc → Dmc
+dmc_cycle flags d = cond (leb d.timer 1) (dmc_clock flags d) (record d { timer = d.timer - 1 })
+
+-- m CPU cycles.
+unfoldable pub dmc_cycles : ℕ → ℕ → Dmc → Dmc
+dmc_cycles zero flags d = d
+dmc_cycles (suc m) flags d = dmc_cycle flags (dmc_cycles m flags d)
+
+-- DM5. A fetch is due when the buffer is empty and bytes remain; it stalls the CPU 3 cycles (load
+-- DMA) or 4 (reload DMA).
+abbrev pub dmc_due : Dmc → Bool
+dmc_due d = not d.full && ltb 0 d.left
+
+abbrev pub dmc_cost : Dmc → ℕ
+dmc_cost d = cond d.load 3 4
+
+abbrev pub next_addr : ℕ → ℕ
+next_addr a = cond (eqb a 65535) 32768 (a + 1)
+
+-- The sample's first address and length from the stored $4012 and $4013.
+abbrev pub sample_addr : ℕ → ℕ
+sample_addr start = 49152 + start * 64
+
+abbrev pub sample_length : ℕ → ℕ
+sample_length length = length * 16 + 1
+
+-- After fetching byte v: into the buffer; the address moves on; on the last byte the sample restarts
+-- with loop set, or the flag is set with IRQ enabled.
+abbrev pub dmc_fetched : ℕ → ℕ → ℕ → ℕ → Dmc → Dmc
+dmc_fetched flags start length v d = cond (leb d.left 1)
+  (cond (eqb (flags / 64 % 2) 1)
+    (record d { buffer = v; full = true; load = false; addr = sample_addr start; left = sample_length length })
+    (record d { buffer = v; full = true; load = false; addr = next_addr d.addr; left = 0;
+      irq = d.irq || eqb (flags / 128 % 2) 1 }))
+  (record d { buffer = v; full = true; load = false; addr = next_addr d.addr; left = d.left - 1 })
+
+-- DM2. A write of $4010: IRQ enable clear also clears the flag.
+abbrev pub flags_write : ℕ → Dmc → Dmc
+flags_write v d = cond (eqb (v / 128 % 2) 1) d (record d { irq = false })
+
+-- A write of $4011: the level.
+abbrev pub level_write : ℕ → Dmc → Dmc
+level_write v d = record d { level = v % 128 }
+
+-- A write of $4015: the flag clears; bit 4 clear stops the sample after the bytes already fetched,
+-- bit 4 set restarts it when no bytes remain (a load DMA if the buffer is empty).
+abbrev pub control_write : ℕ → ℕ → ℕ → Dmc → Dmc
+control_write v start length d = cond (eqb (v / 16 % 2) 0) (record d { irq = false; left = 0; load = false })
+  (cond (eqb d.left 0)
+    (record d { irq = false; addr = sample_addr start; left = sample_length length; load = not d.full })
+    (record d { irq = false }))
+
+-- DM3. The DMC's bits of a $4015 read: 128 for the flag, 16 while bytes remain.
+abbrev pub dmc_status : Dmc → ℕ
+dmc_status d = cond d.irq 128 0 + cond (ltb 0 d.left) 16 0

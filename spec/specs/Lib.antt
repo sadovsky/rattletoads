@@ -4,6 +4,7 @@
 
 pub mod Cartridge
 pub mod Ppu
+pub mod Dmc
 pub mod Render
 pub mod Replay
 pub mod Bus

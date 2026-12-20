@@ -1,0 +1,5 @@
+worker 0: mutants-dmc done (35 refused) at 14:29:41
+worker 0: mutants-dmc-timing done (10 refused) at 14:33:32
+worker 0: mutants-dmc-bus done (6 refused) at 14:35:46
+all lists: 51 refused, 0 accepted, 1109 s with 1 workers
+exit 0

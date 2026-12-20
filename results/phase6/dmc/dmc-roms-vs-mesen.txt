@@ -1,0 +1,10 @@
+dmc_tests/buffer_retained: mesen differing pixels min 0 max 0 at the last frame 0
+dmc_tests/latency: mesen differing pixels min 0 max 0 at the last frame 0
+dmc_tests/status: mesen differing pixels min 0 max 0 at the last frame 0
+dmc_tests/status_irq: mesen differing pixels min 0 max 0 at the last frame 0
+dmc_dma_during_read4/dma_2007_read: mesen differing pixels min 221 max 221 at the last frame 221
+dmc_dma_during_read4/double_2007_read: mesen differing pixels min 395 max 395 at the last frame 395
+dmc_dma_during_read4/dma_4016_read: mesen differing pixels min 647 max 647 at the last frame 647
+dmc_dma_during_read4/dma_2007_write: mesen differing pixels min 0 max 0 at the last frame 0
+dmc_dma_during_read4/read_write_2007: mesen differing pixels min 0 max 0 at the last frame 0
+sprdma_and_dmc_dma/sprdma_and_dmc_dma: mesen differing pixels min 1521 max 1521 at the last frame 1521

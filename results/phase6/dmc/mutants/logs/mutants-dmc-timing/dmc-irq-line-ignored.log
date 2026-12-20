@@ -1,0 +1,54 @@
+INFO: Invocation ID: 399d322f-0873-4600-b75b-e6facfa2873e
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-irq_line` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:273:1
+    |
+273 | fn irq_line(memory: &Memory) -> bool
+    | ^
+      this-call : ThisCall
+      args : { memory : RefValue Memory-Value; }
+      match-memory : { value : Bool; branch :
+      | inl way
+        in-Flat : { field-0 : List ℕ; is : args.memory.now ≡ Memory-make-Flat in-Flat.field-0; }
+        value-is : match-memory.value ≡ false
+      | inr way
+        in-Nes : { field-0 : bus-Bus-Value; is : args.memory.now ≡ Memory-make-Nes in-Nes.field-0; }
+        fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; dma_alt : Bool; dmc : dmc-Dmc-Value; is : in-Nes.field-0 ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log fields_of-nes.frame_count fields_of-nes.frame_delay fields_of-nes.frame_irq fields_of-nes.apu_odd fields_of-nes.dma_alt fields_of-nes.dmc; }
+        ranges-fields_of-nes : { nes-ram-length : length fields_of-nes.ram ≡ 2048; nes-ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.ram; nes-prg_ram-length : length fields_of-nes.prg_ram ≡ 8192; nes-prg_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.prg_ram; nes-apu-length : length fields_of-nes.apu ≡ 24; nes-apu-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.apu; nes-pad1 : fields_of-nes.pad1 < (2 ^ 8); nes-pad2 : fields_of-nes.pad2 < (2 ^ 8); nes-shift1 : fields_of-nes.shift1 < (2 ^ 8); nes-shift2 : fields_of-nes.shift2 < (2 ^ 8); nes-dma_page : fields_of-nes.dma_page < (2 ^ 8); nes-frame_count : fields_of-nes.frame_count < (2 ^ 16); nes-frame_delay : fields_of-nes.frame_delay < (2 ^ 8); }
+        fields_of-nes-cart : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; regs : List ℕ; select : ℕ; latch : ℕ; counter : ℕ; reload : Bool; irq_enabled : Bool; irq_flag : Bool; is : fields_of-nes.cart ≡ cartridge-Cartridge-make-Cartridge fields_of-nes-cart.rom fields_of-nes-cart.prg_units fields_of-nes-cart.vertical fields_of-nes-cart.battery fields_of-nes-cart.chr_ram fields_of-nes-cart.mapper fields_of-nes-cart.chr_units fields_of-nes-cart.chr_bank fields_of-nes-cart.prg_bank fields_of-nes-cart.single fields_of-nes-cart.page fields_of-nes-cart.shift fields_of-nes-cart.count fields_of-nes-cart.control fields_of-nes-cart.chr_bank2 fields_of-nes-cart.regs fields_of-nes-cart.select fields_of-nes-cart.latch fields_of-nes-cart.counter fields_of-nes-cart.reload fields_of-nes-cart.irq_enabled fields_of-nes-cart.irq_flag; }
+        ranges-fields_of-nes-cart : { nes-cart-prg_units : fields_of-nes-cart.prg_units < (2 ^ 8); nes-cart-mapper : fields_of-nes-cart.mapper < (2 ^ 8); nes-cart-chr_units : fields_of-nes-cart.chr_units < (2 ^ 8); nes-cart-chr_bank : fields_of-nes-cart.chr_bank < (2 ^ 8); nes-cart-prg_bank : fields_of-nes-cart.prg_bank < (2 ^ 8); nes-cart-page : fields_of-nes-cart.page < (2 ^ 8); nes-cart-shift : fields_of-nes-cart.shift < (2 ^ 8); nes-cart-count : fields_of-nes-cart.count < (2 ^ 8); nes-cart-control : fields_of-nes-cart.control < (2 ^ 8); nes-cart-chr_bank2 : fields_of-nes-cart.chr_bank2 < (2 ^ 8); nes-cart-regs-length : length fields_of-nes-cart.regs ≡ 8; nes-cart-regs-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-cart.regs; nes-cart-select : fields_of-nes-cart.select < (2 ^ 8); nes-cart-latch : fields_of-nes-cart.latch < (2 ^ 8); nes-cart-counter : fields_of-nes-cart.counter < (2 ^ 8); }
+        invariant_of-nes-cart : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-nes-cart.rom fields_of-nes-cart.prg_units fields_of-nes-cart.vertical fields_of-nes-cart.battery fields_of-nes-cart.chr_ram fields_of-nes-cart.mapper fields_of-nes-cart.chr_units fields_of-nes-cart.chr_bank fields_of-nes-cart.prg_bank fields_of-nes-cart.single fields_of-nes-cart.page fields_of-nes-cart.shift fields_of-nes-cart.count fields_of-nes-cart.control fields_of-nes-cart.chr_bank2 fields_of-nes-cart.regs fields_of-nes-cart.select fields_of-nes-cart.latch fields_of-nes-cart.counter fields_of-nes-cart.reload fields_of-nes-cart.irq_enabled fields_of-nes-cart.irq_flag
+        after-if-frame_irq : { value : Bool; branch :
+        | inl way
+          after-if-frame_irq-in-Nes : { branch :
+          | inl way
+            if-frame_irq : { is : fields_of-nes.frame_irq ≡ true; }
+          | inr way
+            if-frame_irq : { is : fields_of-nes.frame_irq ≡ false; }
+            if-irq_flag : { is : fields_of-nes-cart.irq_flag ≡ true; }
+          }
+          value-is : after-if-frame_irq.value ≡ true
+        | inr way
+          if-frame_irq : { is : fields_of-nes.frame_irq ≡ false; }
+          if-irq_flag : { is : fields_of-nes-cart.irq_flag ≡ false; }
+          value-is : after-if-frame_irq.value ≡ false
+        }
+        value-is : match-memory.value ≡ after-if-frame_irq.value
+      }
+    goal returns, line 279 : ⟦result ≡ timing.irq_line memory.now⟧ where memory = args.memory, result = match-memory.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-irq_line-returns-goal
+      pub timing-irq_line-returns {𝓁} : timing-irq_line-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-irq_line-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 21.708s, Critical Path: 21.40s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

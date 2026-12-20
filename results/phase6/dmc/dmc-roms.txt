@@ -1,0 +1,11 @@
+dmc_dma_during_read4/dma_2007_read.nes         RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent  
+dmc_dma_during_read4/dma_2007_write.nes        RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent  
+dmc_dma_during_read4/dma_4016_read.nes         RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent  
+dmc_dma_during_read4/double_2007_read.nes      RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent  
+dmc_dma_during_read4/read_write_2007.nes       RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent  
+sprdma_and_dmc_dma/sprdma_and_dmc_dma.nes      RESULT failed 1 after 1439400 instructions, 0 resets; $6000=01, signature present T+ Clocks (decimal) 00 528 
+sprdma_and_dmc_dma/sprdma_and_dmc_dma_512.nes  RESULT failed 1 after 1439400 instructions, 0 resets; $6000=01, signature present T+ Clocks (decimal) 00 528 
+dmc_tests/buffer_retained.nes                  RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent  
+dmc_tests/latency.nes                          RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent  
+dmc_tests/status.nes                           RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent  
+dmc_tests/status_irq.nes                       RESULT limit after 30000000 instructions, 0 resets; $6000=00, signature absent  

@@ -1,0 +1,28 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Invocation ID: a6ea9e28-05ee-4fc2-a9b5-3882407d8c66
+INFO: Analyzed target //core:nes (175 packages loaded, 8342 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `dmc-dmc_power_on` has goals that its tactic doesn't prove
+  --> core/src/dmc.rt:30:1
+   |
+30 | pub fn dmc_power_on() -> Dmc
+   | ^
+      this-call : ThisCall
+    goal returns, line 36 : ⟦result ≡ dmc.dmc_start⟧ where result = dmc-Dmc-make-Dmc 427 0 8 true 0 0 false 49152 0 false false
+      -- change the statement, or bring in a hypothesis that makes it hold — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.contracts.dmc-dmc_power_on-ensures-as-written {𝓁} record {} known.this-call (Rattle.nes.contracts.dmc-Dmc-make-Dmc {𝓁} 427 0 8 std.Bool.true 0 0 std.Bool.false 49152 0 std.Bool.false std.Bool.false)`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use dmc-dmc_power_on-returns-goal
+      pub dmc-dmc_power_on-returns {𝓁} : dmc-dmc_power_on-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      dmc-dmc_power_on-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 35.275s, Critical Path: 28.90s
+INFO: 12 processes: 65 action cache hit, 3 internal, 9 linux-sandbox.
+ERROR: Build did NOT complete successfully

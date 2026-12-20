@@ -24,6 +24,8 @@ mod cartridge;
 pub use cartridge::*;
 mod ppu;
 pub use ppu::*;
+mod dmc;
+pub use dmc::*;
 mod bus;
 pub use bus::*;
 mod render;

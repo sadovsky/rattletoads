@@ -1,0 +1,39 @@
+# DMC (DM1-DM7): deliberately broken variants of core/src/dmc.rt. Each must be refused by
+# `bazel build //core:nes`.
+file: core/src/dmc.rt
+target: //core:nes
+dmc-power-timer|/pub fn dmc_power_on/,/^}/ s/timer: 428/timer: 427/
+dmc-power-bits|/pub fn dmc_power_on/,/^}/ s/bits: 8/bits: 7/
+dmc-period-rate5|/fn dmc_period/,/^}/ s/5 => 254/5 => 256/
+dmc-period-mask|/fn dmc_period/,/^}/ s/match flags % 16/match flags % 8/
+dmc-level-up-bound|/fn level_after/,/^}/ s/d.level <= 125/d.level <= 126/
+dmc-level-down-bound|/fn level_after/,/^}/ s/d.level >= 2/d.level >= 1/
+dmc-level-step|/fn level_after/,/^}/ s/d.level + 2/d.level + 1/
+dmc-silent-ignored|/fn level_after/,/^}/ s/if d.silent {/if false {/
+dmc-bit-inverted|/fn level_after/,/^}/ s/d.shift % 2 == 1/d.shift % 2 == 0/
+dmc-clock-no-reload|/fn dmc_clock/,/^}/ s/d.timer = dmc_period(flags);/d.timer = 1;/
+dmc-new-cycle-bits|/fn dmc_clock/,/^}/ s/d.bits = 8;/d.bits = 7;/
+dmc-buffer-kept|/fn dmc_clock/,/^}/ s/d.full = false;/d.full = d.full;/
+dmc-silent-inverted|/fn dmc_clock/,/^}/ s/d.silent = !d.full;/d.silent = d.full;/
+dmc-shift-not-loaded|/fn dmc_clock/,/^}/ s/if d.full { d.buffer }/if false { d.buffer }/
+dmc-cycle-off-by-one|/fn dmc_cycle(/,/^}/ s/if d.timer <= 1/if d.timer <= 2/
+dmc-cycles-skip|/pub fn dmc_cycles/,/^}/ s/        dmc_cycle(d, flags);/        done += 0;/
+dmc-fetch-wrap|/pub fn dmc_fetched/,/^}/ s/{ 0x8000 }/{ 0x0000 }/
+dmc-fetch-loop-ignored|/pub fn dmc_fetched/,/^}/ s/if flags \/ 64 % 2 == 1 {/if false {/
+dmc-fetch-irq-always|/pub fn dmc_fetched/,/^}/ s/d.irq = d.irq || flags \/ 128 % 2 == 1;/d.irq = true;/
+dmc-fetch-irq-never|/pub fn dmc_fetched/,/^}/ s/d.irq = d.irq || flags \/ 128 % 2 == 1;/d.irq = d.irq;/
+dmc-fetch-left-kept|/pub fn dmc_fetched/,/^}/ s/d.left = d.left - 1;/d.left = d.left;/
+dmc-fetch-load-kept|/pub fn dmc_fetched/,/^}/ s/^    d.load = false;/    d.load = d.load;/
+dmc-fetch-buffer-kept|/pub fn dmc_fetched/,/^}/ s/d.full = true;/d.full = d.full;/
+dmc-fetch-last-byte|/pub fn dmc_fetched/,/^}/ s/if d.left <= 1 {/if d.left <= 0 {/
+dmc-loop-addr|/pub fn dmc_fetched/,/^}/ s/0xC000 + start as u16 \* 64/0xC000 + start as u16 * 32/
+dmc-flags-irq|/pub fn flags_write/,/^}/ s/v \/ 128 % 2 == 0/v \/ 128 % 2 == 1/
+dmc-level-write|/pub fn level_write/,/^}/ s/v % 128/v % 64/
+dmc-control-irq-kept|/pub fn control_write/,/^}/ s/^    d.irq = false;/    d.irq = d.irq;/
+dmc-control-restart-always|/pub fn control_write/,/^}/ s/} else if d.left == 0 {/} else if true {/
+dmc-control-stop-ignored|/pub fn control_write/,/^}/ s/        d.left = 0;/        d.left = d.left;/
+dmc-control-load-inverted|/pub fn control_write/,/^}/ s/d.load = !d.full;/d.load = d.full;/
+dmc-control-addr|/pub fn control_write/,/^}/ s/0xC000 + start as u16 \* 64/0x8000 + start as u16 * 64/
+dmc-control-length|/pub fn control_write/,/^}/ s/length as u16 \* 16 + 1/length as u16 * 16/
+dmc-status-irq-bit|/pub fn dmc_status/,/^}/ s/if d.irq { 128 }/if d.irq { 64 }/
+dmc-status-left|/pub fn dmc_status/,/^}/ s/if d.left > 0 { 16 }/if d.left > 1 { 16 }/

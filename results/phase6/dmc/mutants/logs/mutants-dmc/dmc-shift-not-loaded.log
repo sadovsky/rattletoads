@@ -1,0 +1,63 @@
+INFO: Invocation ID: 0a67d12c-216d-4980-b4f7-54152b95cb2b
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `dmc-dmc_clock` has goals that its tactic doesn't prove
+  --> core/src/dmc.rt:80:1
+   |
+80 | fn dmc_clock(d: &mut Dmc, flags: u8)
+   | ^
+      this-call : ThisCall
+      args : { d : MutValue dmc-Dmc-Value; flags : ℕ; }
+      ranges : { flags : args.flags < (2 ^ 8); }
+      level_after-level : { result : ℕ; ensures : { value : ⟦result ≡ dmc.level_after d.now⟧ where d = { now = args.d.old; }, result = level_after-level.result; }; range : level_after-level.result < (2 ^ 8); }
+      dmc_period-timer : { result : ℕ; ensures : { value : ⟦result ≡ dmc.dmc_period flags⟧ where flags = args.flags, result = dmc_period-timer.result; }; range : dmc_period-timer.result < (2 ^ 16); }
+      fields_of-d : { timer : ℕ; shift : ℕ; bits : ℕ; silent : Bool; level : ℕ; buffer : ℕ; full : Bool; addr : ℕ; left : ℕ; irq : Bool; load : Bool; is : args.d.old ≡ dmc-Dmc-make-Dmc fields_of-d.timer fields_of-d.shift fields_of-d.bits fields_of-d.silent fields_of-d.level fields_of-d.buffer fields_of-d.full fields_of-d.addr fields_of-d.left fields_of-d.irq fields_of-d.load; }
+      ranges-fields_of-d : { d-timer : fields_of-d.timer < (2 ^ 16); d-shift : fields_of-d.shift < (2 ^ 8); d-bits : fields_of-d.bits < (2 ^ 8); d-level : fields_of-d.level < (2 ^ 8); d-buffer : fields_of-d.buffer < (2 ^ 8); d-addr : fields_of-d.addr < (2 ^ 16); d-left : fields_of-d.left < (2 ^ 16); }
+      if-bits-le1 : { is : 1 < fields_of-d.bits; }
+      -- no longer known: if-bits-le1
+      if-bits-le1 : { d-shift : ℕ; d-bits : ℕ; d-silent : Bool; d-full : Bool; branch :
+      | inl way
+        if-bits-le1 : { is : fields_of-d.bits ≤ 1; }
+        if : { value : ℕ; branch :
+        | inl way
+          if : { is : false ≡ true; }
+          value-is : if.value ≡ fields_of-d.buffer
+        | inr way
+          if : { is : false ≡ false; }
+          value-is : if.value ≡ fields_of-d.shift / 2
+        }
+        ranges-if : { value : if.value < (2 ^ 8); }
+        d-shift-is : if-bits-le1.d-shift ≡ if.value
+        d-bits-is : if-bits-le1.d-bits ≡ 8
+        d-silent-is : if-bits-le1.d-silent ≡ not fields_of-d.full
+        d-full-is : if-bits-le1.d-full ≡ false
+      | inr way
+        if-bits-le1 : { is : 1 < fields_of-d.bits; }
+        d-shift-is : if-bits-le1.d-shift ≡ fields_of-d.shift / 2
+        d-bits-is : if-bits-le1.d-bits ≡ fields_of-d.bits - 1
+        d-silent-is : if-bits-le1.d-silent ≡ fields_of-d.silent
+        d-full-is : if-bits-le1.d-full ≡ fields_of-d.full
+      }
+      ranges-if-bits-le1 : { d-shift; d-bits; }
+      end-d : args.d.new ≡ dmc-Dmc-make-Dmc dmc_period-timer.result if-bits-le1.d-shift if-bits-le1.d-bits if-bits-le1.d-silent level_after-level.result fields_of-d.buffer if-bits-le1.d-full fields_of-d.addr fields_of-d.left fields_of-d.irq fields_of-d.load
+    goal returns, line 94 : ⟦d.new ≡ dmc.dmc_clock flags d.old⟧ where d = args.d, flags = args.flags
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.nes.crate.contracts.dmc-dmc_clock-ensures-as-written {𝓁} record {} known.this-call known.args.d known.args.flags record {}`
+      -- at `known.args.d.old.irq` = `std.Bool.false`, `known.args.d.old.load` = `std.Bool.true`, `known.args.d.old.bits` = `1`, `native.Bool.leb known.args.d.old.bits 1` = `std.Bool.true`, `Rattle.hardware.specs.Dmc.dmc_period known.args.flags` = `428`, `known.args.d.old.full` = `std.Bool.true`, `known.args.d.old.buffer` = `1`, `std.Bool.not known.args.d.old.full` = `std.Bool.false`,
+      -- `known.args.d.old.silent` = `std.Bool.false`, `known.args.d.old.level` = `4`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.d.old.shift 2) 1`
+      -- = `std.Bool.false`, `Prim.Native.Nat.compare known.args.d.old.level 125` = `Prim.Native.Nat.lt`, and 54 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use dmc-dmc_clock-returns-goal
+      pub dmc-dmc_clock-returns {𝓁} : dmc-dmc_clock-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      dmc-dmc_clock-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 20.687s, Critical Path: 20.39s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -243,7 +243,17 @@ pub fn apu_run(nes: &mut Bus, m: u64)
     nes.apu_odd = ((if nes.apu_odd { 1 } else { 0 }) + m) % 2 == 1;
 }
 
-/// The PPU of NES memory runs `n` dots and its APU frame counter n / 3 cycles; flat memory has neither.
+/// The DMC over `m` CPU cycles (spec `dmc_run`, DM4).
+#[total]
+pub fn dmc_run(nes: &mut Bus, m: u64)
+    ensures { nes.new ≡ timing.dmc_run m nes.old }
+{
+    let flags = nes.apu[16];
+    dmc_cycles(&mut nes.dmc, flags, m);
+}
+
+/// The PPU of NES memory runs `n` dots, and its APU frame counter and DMC n / 3 cycles; flat memory
+/// has none of them.
 #[total]
 pub fn advance(memory: &mut Memory, n: u64)
     ensures { memory.new ≡ timing.advance n memory.old }
@@ -253,18 +263,19 @@ pub fn advance(memory: &mut Memory, n: u64)
         Memory::Nes(nes) => {
             dots_clocked(nes, n);
             apu_run(nes, n / 3);
+            dmc_run(nes, n / 3);
         }
     }
 }
 
-/// The IRQ line: the APU frame flag, or MMC3's IRQ flag (R9).
+/// The IRQ line: the APU frame flag, MMC3's IRQ flag (R9) or the DMC flag (DM6).
 #[total]
 fn irq_line(memory: &Memory) -> bool
     ensures { result ≡ timing.irq_line memory.now }
 {
     match memory {
         Memory::Flat(_) => false,
-        Memory::Nes(nes) => nes.frame_irq || nes.cart.irq_flag,
+        Memory::Nes(nes) => nes.frame_irq || nes.cart.irq_flag || nes.dmc.irq,
     }
 }
 
@@ -317,6 +328,34 @@ fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
                 nes.dma_pending = false;
                 dots_clocked(nes, 3 * cost);
                 apu_run(nes, 3 * cost / 3);
+                dmc_run(nes, 3 * cost / 3);
+                cpu.cycles = cpu.cycles + cost;
+            }
+        }
+    }
+}
+
+/// Step 5b of `tick` (DM5): the DMC's sample fetch when its buffer is empty and bytes remain: the CPU
+/// is stalled 3 or 4 cycles, then the byte at the reader's address goes into the buffer.
+#[total]
+fn with_dmc(cpu: &mut Cpu, memory: &mut Memory)
+    requires { cpu.old.cycles < 2 ^ 63 - 1024 }
+    ensures { hw.machine cpu.new memory.new ≡ timing.with_dmc (hw.machine cpu.old memory.old) }
+    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 4 }
+{
+    match memory {
+        Memory::Flat(_) => {}
+        Memory::Nes(nes) => {
+            if !nes.dmc.full && nes.dmc.left > 0 {
+                let cost: u64 = if nes.dmc.load { 3 } else { 4 };
+                dots_clocked(nes, 3 * cost);
+                apu_run(nes, 3 * cost / 3);
+                dmc_run(nes, 3 * cost / 3);
+                let v = bus_read(nes, nes.dmc.addr);
+                let flags = nes.apu[16];
+                let start = nes.apu[18];
+                let length = nes.apu[19];
+                dmc_fetched(&mut nes.dmc, flags, start, length, v);
                 cpu.cycles = cpu.cycles + cost;
             }
         }
@@ -406,7 +445,7 @@ pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
     requires { cpu.old.cycles < 2 ^ 62 }
     ensures known { result ≡ true → timing.tick (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new) }
     ensures unknown { result ≡ false → timing.tick (hw.machine cpu.old memory.old) ≡ None }
-    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 536 }
+    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 540 }
 {
     let start = cpu.cycles;
     let opcode = read(memory, cpu.pc);
@@ -423,6 +462,7 @@ pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
     let rest = if cpu.cycles > mark { cpu.cycles - mark } else { 0 };
     advance(memory, 3 * rest);
     with_dma(cpu, memory);
+    with_dmc(cpu, memory);
     with_nmi(pending, cpu, memory);
     with_irq(!pending && line && !polled, cpu, memory);
     true

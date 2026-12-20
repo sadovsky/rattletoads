@@ -17,3 +17,9 @@ end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixel
 end ours-retimed vs quicknes-zero: endshot immortal-zero.npy: last 30 frames, differing pixels min 0 max 38 at the last frame 0
 end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 7494 max 7504 at the last frame 7494
 end mesen vs quicknes: endshot immortal-native.npy: last 30 frames, differing pixels min 9719 max 9899 at the last frame 9899
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 9719 max 9899 at the last frame 9899
+end ours-retimed vs quicknes: endshot immortal-native.npy: last 30 frames, differing pixels min 9718 max 9899 at the last frame 9898
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot immortal-zero.npy: last 30 frames, differing pixels min 9718 max 9899 at the last frame 9898
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot immortal-native.npy: last 30 frames, differing pixels min 9719 max 9899 at the last frame 9899

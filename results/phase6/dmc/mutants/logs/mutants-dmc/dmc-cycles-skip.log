@@ -1,0 +1,22 @@
+INFO: Invocation ID: 358bc376-6437-4a50-bbb3-53c5998d5da7
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> core/proofs/Lib.antt:295:44
+    |
+295 | dmc-dmc_cycles-loop-done-preserved known = grind_qf (dmc_cycles-suc known.loop-done.done known.args.flags known.args.d.old)
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `get_or {A = ℕ} (286 ∷ 254 ∷ 226 ∷ 214 ∷ 190 ∷ 160 ∷ 142 ∷ 128 ∷ 106 ∷ 84 ∷ 72 ∷ 54 ∷ [])`.
+      By the other facts alone, the goal fails, where it asks for `known.args.d.old.timer ≡ (dmc_cycles known.done-2.result known.args.flags known.args.d.old).timer`
+      at `(dmc_cycles known.done-2.result known.args.flags known.args.d.old).timer` = `428`, `known.args.d.old.timer` = `0`, `known.done-2.result` = `1`, `known.args.flags` = `0`
+      `dmc_period known.args.flags` = `428`, `known.args.d.old.silent` = `false`, `known.args.d.old.level` = `3`, `known.args.d.old.full` = `false`, `(dmc_cycles known.done-2.result known.args.flags known.args.d.old).bits`
+      = `8`, `(dmc_cycles known.done-2.result known.args.flags known.args.d.old).silent` = `true`, `(dmc_cycles known.done-2.result known.args.flags known.args.d.old).level` = `1`
+      `(dmc_cycles known.done-2.result known.args.flags known.args.d.old).full` = `false`, and 39 more terms
+      (to paste this, add: from Rattle.hardware.specs.Dmc use dmc_period; from RattleGenerated.Prelude use [], ◌∷◌; from RattleLanguage.Target use Target)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 19.919s, Critical Path: 19.65s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully
