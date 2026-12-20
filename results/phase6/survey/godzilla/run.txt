@@ -1,0 +1,19 @@
+# godzilla: 2026-12-20T06:52:13Z
+rom godzilla-u.nes sha256 0b48f43cb43f650940e4f218a6e05907f4fc44504864bcf97ab06da6084591a6 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/godzilla/dam12.bk2
+movie: frames 23958 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 24078 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+break at reference frame 997 (our frame 998): shift None
+no shift fixes it
+wrote fixtures/tas/godzilla/retimed.pads (23959 frames) and fixtures/tas/godzilla/retimed.map
+ours_vs_mesen: equal 1922 of 24075, last equal 2024, split 2112
+retimed_vs_ref: equal 1702 of 24075, last equal 2045, split 2108
+edits 1: 0+1
+native_vs_zero: equal 24075 of 24075, last equal 24077
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 125 at the last frame 125
+end ours-retimed vs quicknes: endshot godzilla-native.npy: last 30 frames, differing pixels min 0 max 125 at the last frame 125
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot godzilla-zero.npy: last 30 frames, differing pixels min 0 max 125 at the last frame 125
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 1360 max 1360 at the last frame 1360
+end mesen vs quicknes: endshot godzilla-native.npy: last 30 frames, differing pixels min 0 max 125 at the last frame 125

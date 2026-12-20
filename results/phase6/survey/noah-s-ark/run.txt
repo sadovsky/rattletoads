@@ -1,0 +1,12 @@
+# noah-s-ark: 2026-12-20T09:07:39Z
+rom noah.nes sha256 f9bfe12a119bfe6211c2ed4010280daca2f66f94679ea82cf55ebad9a4810208 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/noah-s-ark/noah-s-ark-debug.bk2
+movie: frames 2462 core NesHawk p2_frames 0 reset 0 power 0 opposite 0
+reference: mesen (and mesen with zeroed RAM, the retime reference), 2582 frames (movie + 120)
+break at reference frame 4 (our frame 4): shift None
+no shift fixes it
+wrote fixtures/tas/noah-s-ark/retimed.pads (2462 frames) and fixtures/tas/noah-s-ark/retimed.map
+ours_vs_mesen: equal 522 of 2579, last equal 873, split 1394
+retimed_vs_ref: equal 522 of 2579, last equal 873, split 1394
+edits 0: 
+native_vs_zero: equal 2579 of 2579, last equal 2581

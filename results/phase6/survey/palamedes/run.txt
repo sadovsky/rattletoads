@@ -1,0 +1,18 @@
+# palamedes: 2026-12-20T06:45:30Z
+rom palamedes-u.nes sha256 64b969429018f1064ae9e6fc4ee020e17c7d63069b02cca4903958e1d3a95fb6 size 65552
+movie /home/sadovsky/code/rob-data/sources/tas/palamedes/runs/v2/palamedes-tournament.bk2
+movie: frames 19537 core QuickNes p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 19657 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+in sync up to reference frame 19657 with 1 edits
+wrote fixtures/tas/palamedes/retimed.pads (19538 frames) and fixtures/tas/palamedes/retimed.map
+ours_vs_mesen: equal 19652 of 19654, last equal 19656, split None
+retimed_vs_ref: equal 19626 of 19654, last equal 19656, split None
+edits 1: 0+1
+native_vs_zero: equal 19654 of 19654, last equal 19656
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 26956 max 28492 at the last frame 26959
+end ours-retimed vs quicknes: endshot palamedes-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot palamedes-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot palamedes-native.npy: last 30 frames, differing pixels min 26956 max 28492 at the last frame 26959

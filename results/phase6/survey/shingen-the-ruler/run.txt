@@ -1,0 +1,18 @@
+# shingen-the-ruler: 2026-12-20T06:27:33Z
+rom shingen.nes sha256 50663546001abb3efa001a036cdbf4dd4c18f1d79498bd92c5980f6e18634164 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/shingen-the-ruler/shingen-the-ruler-debug.bk2
+movie: frames 220 core quickerNES p2_frames 1 reset 0 power 0 opposite 1
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 340 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+in sync up to reference frame 340 with 1 edits
+wrote fixtures/tas/shingen-the-ruler/retimed.pads (221 frames) and fixtures/tas/shingen-the-ruler/retimed.map
+ours_vs_mesen: equal 336 of 337, last equal 339, split None
+retimed_vs_ref: equal 335 of 337, last equal 339, split None
+edits 1: 0+1
+native_vs_zero: equal 337 of 337, last equal 339
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes: endshot shingen-the-ruler-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot shingen-the-ruler-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot shingen-the-ruler-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0

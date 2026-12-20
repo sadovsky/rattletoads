@@ -1,0 +1,12 @@
+# last-ninja: 2026-12-20T08:47:40Z
+rom last-ninja.nes sha256 1b33cc18bcf07349a65340dccc8233c4881ea0befb3163391db51dc2d1287ccc size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/last-ninja/last-ninja-password.bk2
+movie: frames 1994 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 2114 frames (movie + 120)
+break at reference frame 1491 (our frame 1491): shift None
+no shift fixes it
+wrote fixtures/tas/last-ninja/retimed.pads (1994 frames) and fixtures/tas/last-ninja/retimed.map
+ours_vs_mesen: equal 1317 of 2111, last equal 2113, split None
+retimed_vs_ref: equal 1487 of 2111, last equal 2113, split None
+edits 0: 
+native_vs_zero: equal 2111 of 2111, last equal 2113

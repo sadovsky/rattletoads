@@ -1,0 +1,12 @@
+# muppet-adventure: 2026-12-20T08:29:31Z
+rom muppet-adventure.nes sha256 290580783d6a3be1dd56f9c88318b088211a6215904a08b25774edb2793b6eda size 131088
+movie /home/sadovsky/code/rob-data/sources/tas/muppet-adventure/muppet-adventure-anypercent.bk2
+movie: frames 83468 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 83588 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/muppet-adventure/retimed.pads (83468 frames) and fixtures/tas/muppet-adventure/retimed.map
+ours_vs_mesen: equal 24 of 83585, last equal 38, split 18094
+retimed_vs_ref: equal 0 of 83585, last equal None, split 38
+edits 0: 
+native_vs_zero: equal 83585 of 83585, last equal 83587

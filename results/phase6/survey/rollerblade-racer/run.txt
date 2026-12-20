@@ -1,0 +1,13 @@
+# rollerblade-racer: 2026-12-20T08:45:14Z
+rom rollerblade-racer.nes sha256 1c3e45954a86a0662f45dc18f4b110e83ad9598a9871414db3969d81619e6624 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/rollerblade-racer/run/rollerblade-racer-debug.bk2
+movie: frames 610 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 730 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+break at reference frame 26 (our frame 27): shift None
+no shift fixes it
+wrote fixtures/tas/rollerblade-racer/retimed.pads (611 frames) and fixtures/tas/rollerblade-racer/retimed.map
+ours_vs_mesen: equal 726 of 727, last equal 729, split None
+retimed_vs_ref: equal 20 of 727, last equal 25, split 227
+edits 1: 0+1
+native_vs_zero: equal 727 of 727, last equal 729

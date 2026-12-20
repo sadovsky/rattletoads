@@ -1,0 +1,35 @@
+08:44:16 start vice-project-doom
+08:44:21 done vice-project-doom: ours_vs_mesen: equal 7 of 136, last equal 9, split None retimed_vs_ref: equal 0 of 136, last equal None, split 7 edits 0:  
+08:44:21 start flintstones-2
+08:44:37 done flintstones-2: ours_vs_mesen: equal 179 of 495, last equal 215, split None retimed_vs_ref: equal 146 of 495, last equal 151, split None edits 0:  
+08:44:37 start zombie-nation
+08:45:14 done zombie-nation: ours_vs_mesen: equal 533 of 689, last equal 567, split None retimed_vs_ref: equal 540 of 689, last equal 567, split None edits 1: 0+1 
+08:45:14 start rollerblade-racer
+08:45:37 done rollerblade-racer: ours_vs_mesen: equal 726 of 727, last equal 729, split None retimed_vs_ref: equal 20 of 727, last equal 25, split 227 edits 1: 0+1 
+08:45:37 start jungle-book
+08:46:12 done jungle-book: ours_vs_mesen: equal 1253 of 1256, last equal 1258, split None retimed_vs_ref: equal 1246 of 1256, last equal 1258, split None edits 1: 0+1 
+08:46:12 start wurm
+08:46:52 done wurm: ours_vs_mesen: equal 1493 of 1494, last equal 1496, split None retimed_vs_ref: equal 0 of 1494, last equal None, split 8 edits 0:  
+08:46:52 start rocky-bullwinkle
+08:47:40 done rocky-bullwinkle: ours_vs_mesen: equal 1829 of 1829, last equal 1831, split None retimed_vs_ref: equal 1829 of 1829, last equal 1831, split None edits 1: 0+1 
+08:47:40 start last-ninja
+08:49:11 done last-ninja: ours_vs_mesen: equal 1317 of 2111, last equal 2113, split None retimed_vs_ref: equal 1487 of 2111, last equal 2113, split None edits 0:  
+08:49:11 start little-ninja-brothers
+08:50:01 done little-ninja-brothers: ours_vs_mesen: equal 259 of 2527, last equal 276, split 2362 retimed_vs_ref: equal 1 of 2527, last equal 3, split 249 edits 0:  
+08:50:01 start whomp-em
+08:52:26 done whomp-em: ours_vs_mesen: equal 1268 of 2694, last equal 1270, split None retimed_vs_ref: equal 1925 of 2694, last equal 2696, split None edits 1: 4+2 
+08:52:26 start terminator
+08:54:56 done terminator: ours_vs_mesen: equal 3432 of 3432, last equal 3434, split None retimed_vs_ref: equal 3371 of 3432, last equal 3434, split None edits 1: 0+1 
+08:54:56 start wacky-races
+08:59:26 done wacky-races: ours_vs_mesen: equal 5500 of 5544, last equal 5546, split None retimed_vs_ref: equal 5111 of 5544, last equal 5546, split None edits 1: 0+1 
+08:59:26 start immortal
+09:02:37 done immortal: ours_vs_mesen: equal 50 of 5788, last equal 195, split 200 retimed_vs_ref: equal 196 of 5788, last equal 541, split None edits 1: 0+1 
+09:02:37 start punisher
+09:07:39 done punisher: ours_vs_mesen: equal 245 of 5898, last equal 247, split 261 retimed_vs_ref: equal 600 of 5898, last equal 615, split 1655 edits 6: 0+2 173-1 225-1 356+1 500-1 558+1 
+09:07:39 start noah-s-ark
+09:08:53 done noah-s-ark: ours_vs_mesen: equal 522 of 2579, last equal 873, split 1394 retimed_vs_ref: equal 522 of 2579, last equal 873, split 1394 edits 0:  
+09:08:53 start trolls-in-crazyland
+09:10:33 done trolls-in-crazyland: ours_vs_mesen: equal 0 of 3751, last equal None, split 1471 retimed_vs_ref: equal 0 of 3751, last equal None, split 1471 edits 0:  
+09:10:33 start bartman-radioactive-man
+09:14:16 done bartman-radioactive-man: ours_vs_mesen: equal 1041 of 6784, last equal 1459, split 1715 retimed_vs_ref: equal 1041 of 6784, last equal 1459, split 1715 edits 0:  
+09:14:16 start gi-joe-2

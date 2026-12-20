@@ -1,0 +1,12 @@
+# kid-niki: 2026-12-20T07:12:10Z
+rom kidniki-prg0.nes sha256 01eae135185618291dca0fc0b19861a38c8e2af7dfb0efba4642ead612f79aaf size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/kid-niki/3391M/ouijawii-kidnikiradicalninja.bk2
+movie: frames 35121 core QuickNes p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 35241 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/kid-niki/retimed.pads (35121 frames) and fixtures/tas/kid-niki/retimed.map
+ours_vs_mesen: equal 461 of 35238, last equal 554, split 684
+retimed_vs_ref: equal 0 of 35238, last equal None, split 25
+edits 0: 
+native_vs_zero: equal 718 of 35238, last equal 726

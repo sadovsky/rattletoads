@@ -1,0 +1,13 @@
+# whomp-em: 2026-12-20T08:50:01Z
+rom whomp-em.nes sha256 44900e3a504d1d98e90e849f1d7f0f303219f3d5b58736c092de98b20fa872a4 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/whomp-em/run/whomp-em-debug.bk2
+movie: frames 2577 core quickerNES p2_frames 40 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 2697 frames (movie + 120)
+break at reference frame 4 (our frame 4): shift 2
+break at reference frame 103 (our frame 105): shift None
+no shift fixes it
+wrote fixtures/tas/whomp-em/retimed.pads (2579 frames) and fixtures/tas/whomp-em/retimed.map
+ours_vs_mesen: equal 1268 of 2694, last equal 1270, split None
+retimed_vs_ref: equal 1925 of 2694, last equal 2696, split None
+edits 1: 4+2
+native_vs_zero: equal 2660 of 2694, last equal 2696

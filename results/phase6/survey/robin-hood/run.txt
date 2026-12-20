@@ -1,0 +1,13 @@
+# robin-hood: 2026-12-20T08:02:51Z
+rom robin-hood.nes sha256 9f60c594b5f08b9b1262b53c86d509a16052582ee5af0392a022c98340a9197c size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/robin-hood/robin-hood-full-v2.bk2
+movie: frames 81259 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 81379 frames (movie + 120)
+break at reference frame 7 (our frame 7): shift 1
+break at reference frame 992 (our frame 993): shift None
+no shift fixes it
+wrote fixtures/tas/robin-hood/retimed.pads (81260 frames) and fixtures/tas/robin-hood/retimed.map
+ours_vs_mesen: equal 1759 of 81376, last equal 1764, split 1765
+retimed_vs_ref: equal 4156 of 81376, last equal 4596, split 4601
+edits 1: 7+1
+native_vs_zero: equal 81367 of 81376, last equal 81378

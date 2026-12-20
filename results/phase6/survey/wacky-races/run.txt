@@ -1,0 +1,12 @@
+# wacky-races: 2026-12-20T08:54:56Z
+rom wacky-races.nes sha256 3a8eb93c6225cf30be9d752715ca9592eba6053b4f6445e1ce15c3bbe47d7bef size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/wacky-races/wacky-races-debug.bk2
+movie: frames 5427 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 5547 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+in sync up to reference frame 5547 with 1 edits
+wrote fixtures/tas/wacky-races/retimed.pads (5428 frames) and fixtures/tas/wacky-races/retimed.map
+ours_vs_mesen: equal 5500 of 5544, last equal 5546, split None
+retimed_vs_ref: equal 5111 of 5544, last equal 5546, split None
+edits 1: 0+1
+native_vs_zero: equal 5544 of 5544, last equal 5546

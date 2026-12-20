@@ -1,0 +1,13 @@
+# zombie-nation: 2026-12-20T08:44:37Z
+rom zombie-nation-u.nes sha256 b4307f7edf81363fb3724691509ba73859484cb5a4c11d30b3e48dbc5d3af7df size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/zombie-nation/debug/run/zombie-nation-debug.bk2
+movie: frames 572 core QuickNes p2_frames 0 reset 25 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 692 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+break at reference frame 568 (our frame 569): shift None
+no shift fixes it
+wrote fixtures/tas/zombie-nation/retimed.pads (573 frames) and fixtures/tas/zombie-nation/retimed.map
+ours_vs_mesen: equal 533 of 689, last equal 567, split None
+retimed_vs_ref: equal 540 of 689, last equal 567, split None
+edits 1: 0+1
+native_vs_zero: equal 689 of 689, last equal 691

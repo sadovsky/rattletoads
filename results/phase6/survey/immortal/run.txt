@@ -1,0 +1,13 @@
+# immortal: 2026-12-20T08:59:26Z
+rom immortal.nes sha256 281eacacd2ccf00498047b66a27abb3b74704d54070fe93faf82191fdb023d4c size 393232
+movie /home/sadovsky/code/rob-data/sources/tas/immortal/immortal-forged.bk2
+movie: frames 5671 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 5791 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+break at reference frame 38 (our frame 39): shift None
+no shift fixes it
+wrote fixtures/tas/immortal/retimed.pads (5672 frames) and fixtures/tas/immortal/retimed.map
+ours_vs_mesen: equal 50 of 5788, last equal 195, split 200
+retimed_vs_ref: equal 196 of 5788, last equal 541, split None
+edits 1: 0+1
+native_vs_zero: equal 5788 of 5788, last equal 5790

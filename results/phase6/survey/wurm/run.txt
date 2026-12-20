@@ -1,0 +1,12 @@
+# wurm: 2026-12-20T08:46:12Z
+rom wurm.nes sha256 adc074d94bfbd698b3cf508258b0ab19b79f874dfd797b190498efeec0cc7d0c size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/wurm/run/wurm-debug.bk2
+movie: frames 1377 core quickerNES p2_frames 1 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 1497 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/wurm/retimed.pads (1377 frames) and fixtures/tas/wurm/retimed.map
+ours_vs_mesen: equal 1493 of 1494, last equal 1496, split None
+retimed_vs_ref: equal 0 of 1494, last equal None, split 8
+edits 0: 
+native_vs_zero: equal 1494 of 1494, last equal 1496

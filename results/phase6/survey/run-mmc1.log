@@ -1,0 +1,38 @@
+06:27:21 start dynowarz
+06:27:29 done dynowarz: ours_vs_mesen: equal 148 of 148, last equal 150, split None retimed_vs_ref: equal 1 of 148, last equal 3, split 6 edits 0:  
+06:27:29 start ghoul-school
+error: rejected by the iNES parser
+ghoul-school: exit 1
+06:27:33 done ghoul-school: 
+06:27:33 start shingen-the-ruler
+06:27:41 done shingen-the-ruler: ours_vs_mesen: equal 336 of 337, last equal 339, split None retimed_vs_ref: equal 335 of 337, last equal 339, split None edits 1: 0+1 
+06:27:41 start jekyll-hyde
+06:28:17 done jekyll-hyde: ours_vs_mesen: equal 454 of 1253, last equal 1248, split None retimed_vs_ref: equal 0 of 1253, last equal None, split 66 edits 0:  
+06:28:17 start rocketeer
+06:29:01 done rocketeer: ours_vs_mesen: equal 1619 of 1657, last equal 1659, split None retimed_vs_ref: equal 1344 of 1657, last equal 1659, split None edits 0:  
+06:29:01 start space-shuttle-project
+06:29:53 done space-shuttle-project: ours_vs_mesen: equal 2203 of 2469, last equal 2471, split None retimed_vs_ref: equal 0 of 2469, last equal None, split 540 edits 0:  
+06:29:53 start superman
+06:32:25 done superman: ours_vs_mesen: equal 911 of 3280, last equal 3063, split None retimed_vs_ref: equal 1979 of 3280, last equal 3282, split None edits 1: 0+1 
+06:32:25 start predator
+06:34:49 done predator: ours_vs_mesen: equal 2290 of 5514, last equal 5516, split None retimed_vs_ref: equal 5181 of 5514, last equal 5516, split None edits 1: 0+1 
+06:34:49 start motor-city-patrol
+06:38:52 done motor-city-patrol: ours_vs_mesen: equal 11434 of 11446, last equal 11448, split None retimed_vs_ref: equal 11430 of 11446, last equal 11448, split None edits 1: 0+1 
+06:38:52 start peter-pan-the-pirates
+06:45:30 done peter-pan-the-pirates: ours_vs_mesen: equal 49 of 19596, last equal 114, split 158 retimed_vs_ref: equal 174 of 19596, last equal 201, split 217 edits 1: 58+1 
+06:45:30 start palamedes
+06:52:13 done palamedes: ours_vs_mesen: equal 19652 of 19654, last equal 19656, split None retimed_vs_ref: equal 19626 of 19654, last equal 19656, split None edits 1: 0+1 
+06:52:13 start godzilla
+07:01:57 done godzilla: ours_vs_mesen: equal 1922 of 24075, last equal 2024, split 2112 retimed_vs_ref: equal 1702 of 24075, last equal 2045, split 2108 edits 1: 0+1 
+07:01:57 start addams-family
+07:12:10 done addams-family: ours_vs_mesen: equal 269 of 32684, last equal 425, split 353 retimed_vs_ref: equal 2 of 32684, last equal 7, split 353 edits 0:  
+07:12:10 start kid-niki
+07:21:15 done kid-niki: ours_vs_mesen: equal 461 of 35238, last equal 554, split 684 retimed_vs_ref: equal 0 of 35238, last equal None, split 25 edits 0:  
+07:21:15 start barbie
+07:34:50 done barbie: ours_vs_mesen: equal 43319 of 43324, last equal 43326, split None retimed_vs_ref: equal 0 of 43324, last equal None, split 16 edits 0:  
+07:34:50 start superman-anypercent
+08:02:51 done superman-anypercent: ours_vs_mesen: equal 9914 of 74655, last equal 14693, split 14754 retimed_vs_ref: equal 849 of 74655, last equal 1357, split 2953 edits 1: 0+1 
+08:02:51 start robin-hood
+08:29:31 done robin-hood: ours_vs_mesen: equal 1759 of 81376, last equal 1764, split 1765 retimed_vs_ref: equal 4156 of 81376, last equal 4596, split 4601 edits 1: 7+1 
+08:29:31 start muppet-adventure
+08:54:29 done muppet-adventure: ours_vs_mesen: equal 24 of 83585, last equal 38, split 18094 retimed_vs_ref: equal 0 of 83585, last equal None, split 38 edits 0:  

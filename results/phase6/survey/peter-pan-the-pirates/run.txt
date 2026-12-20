@@ -1,0 +1,19 @@
+# peter-pan-the-pirates: 2026-12-20T06:38:52Z
+rom peter-pan-the-pirates-good.nes sha256 048b8ee7fa221bd3d923073e9d96070322c21e2cb42adf5c4d7e95aff5a6c49a size 196624
+movie /home/sadovsky/code/rob-data/sources/tas/peter-pan-the-pirates/peter-pan-the-pirates-anypercent.bk2
+movie: frames 19479 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 19599 frames (movie + 120)
+break at reference frame 58 (our frame 58): shift 1
+break at reference frame 202 (our frame 203): shift None
+no shift fixes it
+wrote fixtures/tas/peter-pan-the-pirates/retimed.pads (19480 frames) and fixtures/tas/peter-pan-the-pirates/retimed.map
+ours_vs_mesen: equal 49 of 19596, last equal 114, split 158
+retimed_vs_ref: equal 174 of 19596, last equal 201, split 217
+edits 1: 58+1
+native_vs_zero: equal 19596 of 19596, last equal 19598
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 35209 max 35209 at the last frame 35209
+end ours-retimed vs quicknes: endshot peter-pan-the-pirates-native.npy: last 30 frames, differing pixels min 30912 max 30931 at the last frame 30912
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot peter-pan-the-pirates-zero.npy: last 30 frames, differing pixels min 30912 max 30931 at the last frame 30912
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 35446 max 35446 at the last frame 35446
+end mesen vs quicknes: endshot peter-pan-the-pirates-native.npy: last 30 frames, differing pixels min 30912 max 30931 at the last frame 30912

@@ -1,0 +1,12 @@
+# terminator: 2026-12-20T08:52:26Z
+rom terminator.nes sha256 acaf5fac5e6859b23b424e97b994723e923d314d6a0efb6912e14f5747f1039f size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/terminator/terminator-debug.bk2
+movie: frames 3315 core quickerNES p2_frames 5 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 3435 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+in sync up to reference frame 3435 with 1 edits
+wrote fixtures/tas/terminator/retimed.pads (3316 frames) and fixtures/tas/terminator/retimed.map
+ours_vs_mesen: equal 3432 of 3432, last equal 3434, split None
+retimed_vs_ref: equal 3371 of 3432, last equal 3434, split None
+edits 1: 0+1
+native_vs_zero: equal 0 of 3432, last equal None

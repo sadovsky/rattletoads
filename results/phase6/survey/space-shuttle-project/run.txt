@@ -1,0 +1,18 @@
+# space-shuttle-project: 2026-12-20T06:29:01Z
+rom space-shuttle-project.nes sha256 0201456de72cc611d9143557b75e6a584336cb34d12be8dbe37301d4f2752b20 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/space-shuttle-project/run/space-shuttle-project-debug.bk2
+movie: frames 2352 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 2472 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/space-shuttle-project/retimed.pads (2352 frames) and fixtures/tas/space-shuttle-project/retimed.map
+ours_vs_mesen: equal 2203 of 2469, last equal 2471, split None
+retimed_vs_ref: equal 0 of 2469, last equal None, split 540
+edits 0: 
+native_vs_zero: equal 0 of 2469, last equal None
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes: endshot space-shuttle-project-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 37900 max 37933 at the last frame 37908
+end ours-retimed vs quicknes-zero: endshot space-shuttle-project-zero.npy: last 30 frames, differing pixels min 37900 max 37933 at the last frame 37908
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot space-shuttle-project-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0

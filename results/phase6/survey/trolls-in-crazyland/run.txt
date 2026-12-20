@@ -1,0 +1,12 @@
+# trolls-in-crazyland: 2026-12-20T09:08:53Z
+rom trolls.nes sha256 063951548426f1cf9f39339b55d7933e7f426d67bf70df08a316069147f809be size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/trolls-in-crazyland/trolls-in-crazyland-debug.bk2
+movie: frames 3634 core NesHawk p2_frames 0 reset 0 power 0 opposite 0
+reference: mesen (and mesen with zeroed RAM, the retime reference), 3754 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/trolls-in-crazyland/retimed.pads (3634 frames) and fixtures/tas/trolls-in-crazyland/retimed.map
+ours_vs_mesen: equal 0 of 3751, last equal None, split 1471
+retimed_vs_ref: equal 0 of 3751, last equal None, split 1471
+edits 0: 
+native_vs_zero: equal 3751 of 3751, last equal 3753

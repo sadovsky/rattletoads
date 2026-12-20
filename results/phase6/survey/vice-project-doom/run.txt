@@ -1,0 +1,12 @@
+# vice-project-doom: 2026-12-20T08:44:16Z
+rom vice-project-doom.nes sha256 0761fb1020e930bb0731dc576d3c3a4c251a2c2ee289b735eefe5682c5422e75 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/vice-project-doom/run/vice-project-doom-debug.bk2
+movie: frames 19 core quickerNES p2_frames 1 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 139 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/vice-project-doom/retimed.pads (19 frames) and fixtures/tas/vice-project-doom/retimed.map
+ours_vs_mesen: equal 7 of 136, last equal 9, split None
+retimed_vs_ref: equal 0 of 136, last equal None, split 7
+edits 0: 
+native_vs_zero: equal 136 of 136, last equal 138

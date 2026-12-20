@@ -526,3 +526,4 @@ write-up of why it is out of reach). Also approved: the sub-cycle timing model.
 06:22 (rattletoads): R8 MMC1 queued (spec next). BTTF survey run in background (results/phase6/survey/run-p3.log, final.log).
 06:27 (rattletoads): R8 MMC1 pushed (be3a80c); mutants running (results/phase6/r8/mutants), MMC1 survey running (run-mmc1.log, list-mmc1.txt).
 07:53 (rattletoads): G1 reachability certificate VALID (7db5bb2); glitch absence for warp-fixed assessed as out of reach now, plan written (results/phase6/g1/absence.md); MMC1 survey on superman-anypercent; Barbie cert tamper checks running.
+09:17 (rattletoads): MMC1 and MMC3 surveyed (docs/tas-survey.md section); certificates Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races; G.I. Joe 2 still running; next: goal bytes for Shingen, Motor City, Terminator, Last Ninja, then fidelity (the 14 D movies).

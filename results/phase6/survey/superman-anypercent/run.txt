@@ -1,0 +1,13 @@
+# superman-anypercent: 2026-12-20T07:34:50Z
+rom superman.nes sha256 70a5fd4daea08f463ef772a5d63fe537d5242077120f1c302972c86c73eea2e5 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/superman/superman-anypercent-v2.bk2
+movie: frames 74538 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 74658 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+break at reference frame 114 (our frame 115): shift None
+no shift fixes it
+wrote fixtures/tas/superman-anypercent/retimed.pads (74539 frames) and fixtures/tas/superman-anypercent/retimed.map
+ours_vs_mesen: equal 9914 of 74655, last equal 14693, split 14754
+retimed_vs_ref: equal 849 of 74655, last equal 1357, split 2953
+edits 1: 0+1
+native_vs_zero: equal 74655 of 74655, last equal 74657

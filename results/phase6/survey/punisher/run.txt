@@ -1,0 +1,17 @@
+# punisher: 2026-12-20T09:02:37Z
+rom punisher.nes sha256 70316972e06528803ea7140d5c700f60bd29fae4986b5f4aaba634681411c15a size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/punisher/punisher-debug.bk2
+movie: frames 5781 core quickerNES p2_frames 8 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 5901 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 2
+break at reference frame 173 (our frame 175): shift -1
+break at reference frame 225 (our frame 226): shift -1
+break at reference frame 356 (our frame 356): shift 1
+break at reference frame 500 (our frame 501): shift -1
+break at reference frame 558 (our frame 558): shift 1
+stopped at 6 edits (--max-edits)
+wrote fixtures/tas/punisher/retimed.pads (5782 frames) and fixtures/tas/punisher/retimed.map
+ours_vs_mesen: equal 245 of 5898, last equal 247, split 261
+retimed_vs_ref: equal 600 of 5898, last equal 615, split 1655
+edits 6: 0+2 173-1 225-1 356+1 500-1 558+1
+native_vs_zero: equal 5898 of 5898, last equal 5900

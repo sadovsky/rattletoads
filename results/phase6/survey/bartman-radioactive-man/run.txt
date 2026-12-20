@@ -1,0 +1,12 @@
+# bartman-radioactive-man: 2026-12-20T09:10:33Z
+rom bartman-radioactive-man.nes sha256 09916defafbf088a0a8f0e6728f869e42e1035d6eb5bc405af96b705ef048536 size 393232
+movie /home/sadovsky/code/rob-data/sources/tas/bartman-radioactive-man/bartman-debug-v2.bk2
+movie: frames 6667 core NesHawk p2_frames 0 reset 0 power 0 opposite 0
+reference: mesen (and mesen with zeroed RAM, the retime reference), 6787 frames (movie + 120)
+break at reference frame 915 (our frame 915): shift None
+no shift fixes it
+wrote fixtures/tas/bartman-radioactive-man/retimed.pads (6667 frames) and fixtures/tas/bartman-radioactive-man/retimed.map
+ours_vs_mesen: equal 1041 of 6784, last equal 1459, split 1715
+retimed_vs_ref: equal 1041 of 6784, last equal 1459, split 1715
+edits 0: 
+native_vs_zero: equal 6784 of 6784, last equal 6786

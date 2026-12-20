@@ -1,0 +1,18 @@
+# back-to-the-future: 2026-12-20T05:50:04Z
+rom back-to-the-future.nes sha256 046af920590c2361d465bd0e86f04bba5b2f25fd7d89bea2e7f331d1117fd98f size 65552
+movie /home/sadovsky/code/rob-data/sources/tas/back-to-the-future/5002M-adelikat.bk2
+movie: frames 61807 core NesHawk p2_frames 0 reset 0 power 0 opposite 1226
+reference: fceumm (and fceumm with zeroed RAM, the retime reference), 61927 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/back-to-the-future/retimed.pads (61807 frames) and fixtures/tas/back-to-the-future/retimed.map
+ours_vs_mesen: equal 1155 of 61924, last equal 1157, split 1506
+retimed_vs_ref: equal 0 of 61924, last equal None, split 585
+edits 0: 
+native_vs_zero: equal 61924 of 61924, last equal 61926
+end ours-original vs fceumm: endshot fceumm: last 30 frames, differing pixels min 12480 max 12480 at the last frame 12480
+end ours-retimed vs fceumm: endshot back-to-the-future-native.npy: last 30 frames, differing pixels min 12480 max 12480 at the last frame 12480
+end fceumm-zero vs fceumm: endshot fceumm: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs fceumm-zero: endshot back-to-the-future-zero.npy: last 30 frames, differing pixels min 12480 max 12480 at the last frame 12480
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 12480 max 12480 at the last frame 12480
+end mesen vs fceumm: endshot back-to-the-future-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0

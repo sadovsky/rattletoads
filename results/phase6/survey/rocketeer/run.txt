@@ -1,0 +1,18 @@
+# rocketeer: 2026-12-20T06:28:17Z
+rom rocketeer.nes sha256 2f04a8bea2f50ce29acfc57513008c70081bc4ce4edd666d98a815f0f02c0661 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/rocketeer/run/rocketeer-debug.bk2
+movie: frames 1540 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 1660 frames (movie + 120)
+break at reference frame 6 (our frame 6): shift None
+no shift fixes it
+wrote fixtures/tas/rocketeer/retimed.pads (1540 frames) and fixtures/tas/rocketeer/retimed.map
+ours_vs_mesen: equal 1619 of 1657, last equal 1659, split None
+retimed_vs_ref: equal 1344 of 1657, last equal 1659, split None
+edits 0: 
+native_vs_zero: equal 1657 of 1657, last equal 1659
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes: endshot rocketeer-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot rocketeer-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot rocketeer-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0

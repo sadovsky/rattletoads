@@ -74,7 +74,75 @@ against frame k. Frame counts are to the movie's last input.
 | Roger Rabbit (any%) | 7 | 13,515 | NesHawk (Mesen as ref) | | none found | 3,915 against Mesen | 13 / 729 | (Mesen is the ref) | A | |
 | Menace Beach | 11 | 188 | quickerNES | yes | break at 13, no fix | 29,958 | 50 / 61 | 30,225 | D (ours one frame behind Mesen from 51) | |
 | Robo Warrior | 2 | 4,351 | quickerNES | yes | break at 12, no fix | 30,737 | 12 / 26 | 28,155 | D (ours one frame behind Mesen from 12) | |
-| Back to the Future (TASVideos 5002M) | 3 | 61,807 | NesHawk (FCEUmm as ref) | | running | | | | | |
+| Back to the Future (TASVideos 5002M) | 3 | 61,807 | NesHawk (FCEUmm as ref; opposite directions in 1,226 frames) | | break at 3, no fix | 12,480 | 1,157 / 1,506 | 0 | D (ours leaves Mesen at 1,157; Mesen and FCEUmm end on the same screen) | |
+
+## MMC1 and MMC3 survey (after R8 and R9, 2026-12-20)
+
+MMC1 (R8) and MMC3 (R9) were added after the first survey. The same method was then run on 18 MMC1
+movies (`list-mmc1.txt`, 17 games; Superman twice) and 18 MMC3 movies (`list-mmc3.txt`, the shorter
+ones first). The Legend of Prince Valiant (MMC1) is PAL and was skipped. "Retimed = ref" is the last
+frame where our RAM on the retimed inputs equals the reference core with zeroed RAM. "Ours = Mesen"
+compares the original inputs, frame k against frame k. Both columns give the last equal frame, then
+the split.
+
+| Game | Mapper | Frames | Core | P2 | Retime edits | Retimed = ref (last / split) | Ours = Mesen (last / split) | Class | Certificate |
+|---|---|---|---|---|---|---|---|---|---|
+| Shingen the Ruler (debug) | 1 | 220 | quickerNES | yes | boot +1 | end / none | end / none | S | eligible, no goal byte chosen yet |
+| Predator (debug) | 1 | 5,397 | quickerNES | | boot +1 | end / none | end / none | S (opposite directions in 3,224 frames) | `games/predator/` |
+| Motor City Patrol | 1 | 11,329 | quickerNES | | boot +1 | end / none | end / none | S | eligible, no goal byte chosen yet |
+| Palamedes (Tournament) | 1 | 19,537 | QuickNes | | boot +1 | end / none | end / none | S | `games/palamedes/` |
+| Rocketeer (debug) | 1 | 1,540 | quickerNES | | break at 6, no fix | end / none (equal 1,344 of 1,657 frames) | end / none | S (RAM differs for a while, then agrees) | |
+| Superman (password) | 1 | 3,163 | quickerNES | | boot +1, a break at 805 | end / none (1,979 of 3,280) | 3,063 / none | S (RAM differs for a while) | |
+| Barbie | 1 | 43,207 | NesHawk (FCEUmm as ref) | | (not needed) | FCEUmm splits at 16 | end / none | S against Mesen (NesHawk boots as ours and Mesen do) | `games/barbie/` (inputs unmodified) |
+| Dynowarz (debug) | 1 | 31 | quickerNES | | break at 4, no fix | 3 / 6 | end / none | Q | |
+| Jekyll & Hyde (debug) | 1 | 1,136 | quickerNES | yes | break at 3, no fix | none / 66 (end screen 0 px) | 1,248 / none | Q | |
+| Space Shuttle Project (debug) | 1 | 2,352 | quickerNES | | break at 3 | none / 540 | end / none | P (zeroed QuickNES differs from native in every frame) | |
+| Kid Niki | 1 | 35,121 | QuickNes | | break at 25 | none / 25 | 554 / 684 | P, then D | |
+| Godzilla (password) | 1 | 23,958 | quickerNES | | boot +1 | 2,045 / 2,108 | 2,024 / 2,112 | D | |
+| The Addams Family | 1 | 32,567 | NesHawk (FCEUmm as ref) | | break at 7 | 7 / 353 | 425 / 353 | D | |
+| Superman (any%) | 1 | 74,538 | quickerNES | | boot +1 | 1,357 / 2,953 | 14,693 / 14,754 | D | |
+| Robin Hood | 1 | 81,259 | quickerNES | | +1 at 7 | 4,596 / 4,601 | 1,764 / 1,765 | D | |
+| Muppet Adventure | 1 | 83,468 | quickerNES | | break at 38 | none / 38 | 38 / 18,094 | D | |
+| Peter Pan and the Pirates | 1 | 19,479 | quickerNES | | +1 at 58 | 201 / 217 | 114 / 158 | D | |
+| Ghoul School (debug) | 1 | 211 | quickerNES | | | | | rejected: the ROM's header sets the four-screen bit (byte 6 = $19) | |
+| Rocky and Bullwinkle (debug) | 4 | 1,712 | quickerNES | yes | boot +1 | end / none | end / none | S | `games/rocky-bullwinkle/` (pads 1 and 2) |
+| Wacky Races (debug) | 4 | 5,427 | quickerNES | | boot +1 | end / none | end / none | S | `games/wacky-races/` |
+| The Terminator (debug) | 4 | 3,315 | quickerNES | yes | boot +1 | end / none | end / none | S | eligible, no goal byte chosen yet |
+| The Last Ninja (password) | 4 | 1,994 | quickerNES | | none | end / none | end / none | S | eligible, no goal byte chosen yet |
+| Whomp 'Em (debug) | 4 | 2,577 | quickerNES | yes | +2 at 4 | end / none | 1,270 / none | S, edit not yet explained | |
+| Zombie Nation (debug) | 4 | 572 | QuickNes | | boot +1 | end / none | end / none | not meaningful: the movie presses the console Reset 25 times, and replays (ours and the survey's cores) don't model Reset | |
+| The Jungle Book (debug) | 4 | 1,139 | quickerNES | | boot +1 | end / none | end / none | not meaningful: one console Reset | |
+| Rollerblade Racer (debug) | 4 | 610 | quickerNES | | boot +1 | 25 / 227 | end / none | Q | |
+| Wurm (debug) | 4 | 1,377 | quickerNES | yes | break at 8 | none / 8 | end / none | Q | |
+| Flintstones 2 (debug) | 4 | 378 | quickerNES | yes | break | 151 / none | 215 / none | D | |
+| Vice: Project Doom (debug) | 4 | 19 | quickerNES | yes | break at 7 | none / 7 | 9 / none | D | |
+| Little Ninja Brothers (debug) | 4 | 2,410 | quickerNES | | break at 3 | 3 / 249 | 276 / 2,362 | D | |
+| The Immortal | 4 | 5,671 | quickerNES | | boot +1 | 541 / none | 195 / 200 | D | |
+| The Punisher (debug) | 4 | 5,781 | quickerNES | yes | 6 edits | 615 / 1,655 | 247 / 261 | D | |
+| Noah's Ark (debug) | 4 | 2,462 | NesHawk (Mesen as ref) | | none | 873 / 1,394 | 873 / 1,394 | D | |
+| Trolls in Crazyland (debug) | 4 | 3,634 | NesHawk (Mesen as ref) | | none | none / 1,471 | none / 1,471 | D | |
+| Bartman Meets Radioactive Man (debug) | 4 | 6,667 | NesHawk (Mesen as ref) | | none | 1,459 / 1,715 | 1,459 / 1,715 | D | |
+
+Summary.
+
+- **Counts over the 32 meaningful movies** (Ghoul School rejected, the two Reset movies set aside; G.I. Joe 2 still running): 12 S, 4 Q, 2 P and 14 D.
+- **In sync to the end (S): 12 movies.**
+  - 7 MMC1: Shingen, Predator, Motor City Patrol, Palamedes, Rocketeer, Superman password, Barbie.
+  - 5 MMC3: Rocky and Bullwinkle, Wacky Races, Terminator, Last Ninja, Whomp 'Em.
+  - The scanline IRQ is exercised: Rocky and Bullwinkle, Wacky Races and Terminator are MMC3 games
+    with status bars.
+- **Certified: Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races.**
+  - Shingen, Motor City Patrol, Terminator and Last Ninja are eligible. They wait only for a RAM byte
+    whose meaning is checked in the game's notes.
+  - Zombie Nation and The Jungle Book can't be judged: they press the console Reset, which no replay
+    here models.
+  - Kid Niki, Space Shuttle Project and Rocky and Bullwinkle differ between QuickNES's own power-on RAM
+    and zeroed RAM. Rocky's certificate holds from zeroed RAM, the spec's power-on state.
+- **Fidelity gaps (D): 14 movies.**
+  - Of these, 3 are NesHawk movies where ours leaves Mesen: Noah's Ark, Trolls in Crazyland and
+    Bartman.
+  - None was investigated in this pass. The next fidelity work (sub-cycle timing, the open bus, the
+    DMC) is where they point.
 
 ## Cause classes
 
@@ -161,6 +229,12 @@ certificate VALID, because the game does not read the pad during those boot fram
 deletes no input the run needs. With these, seven certificates exist: Maze, Thwaite, Dash Galaxy and
 these four.
 
+With MMC1 and MMC3, five more were made: Predator, Palamedes and Barbie (MMC1), and Rocky and
+Bullwinkle and Wacky Races (MMC3). Each has its tamper checks in `results/phase6/certs/`.
+- All variants are INVALID except one expected case. Clearing Rocky and Bullwinkle's single pad-1
+  press at frame 1,361 leaves it VALID, because the run doesn't need that press.
+- The "bad mapper" variant now uses mapper 5. Mapper 1 is accepted since R8.
+
 After the survey, RP10 (power-on RAM as a stated certificate parameter) certified Hollywood Squares, a
 class P game. It uses the user's v3-full movie, which wins the car, from QuickNES's power-on RAM image:
 `games/hollywood-squares/`, `results/phase6/rp10/`.
@@ -172,9 +246,9 @@ and a movie (mapper 4: 29, mapper 1: 18, the discrete mappers: 28).
 
 | Blocker | Surveyed games it would unblock | Library games | Cost |
 |---|---|---|---|
-| MMC3 (mapper 4) | (not surveyed) | 29 | Large: banking plus a scanline IRQ clocked by PPU A12, which our line renderer does not model per dot |
-| MMC1 (mapper 1) | (not surveyed) | 18 | Medium: serial shift register, PRG/CHR modes, mirroring; no IRQ |
-| Power-on RAM as a stated parameter (a certificate names the RAM image, e.g. QuickNES's fill) | 2-3 (Hollywood Squares, Pesterminator, Moon Ranger in part) | | Small spec extension |
+| MMC3 (mapper 4) | done (R9): 5 of 17 surveyed movies in sync, 2 certified | 29 | took about 25 min to prove, the IRQ clocked at the fetch schedule's A12 rise |
+| MMC1 (mapper 1) | done (R8): 7 of 18 surveyed movies in sync, 3 certified | 18 | took about 13 min to prove |
+| Power-on RAM as a stated parameter (a certificate names the RAM image, e.g. QuickNES's fill) | done (RP10): Hollywood Squares certified | | |
 | Sub-cycle timing (approved) | 0-1 directly: Metal Fighter and Roger Rabbit (password) still miss on Mesen; Roger Rabbit any% was made on NesHawk and might sync on a cycle-exact model | | 1-2 days. Also fixes TG1/DG1 (Dash Galaxy's inserted frames), blargg's cpu_interrupts_v2 2-5 and ppu_vbl_nmi 10, and movies made on accurate cores |
 | Re-syncing QuickNES-only movies on an accurate core | 7 | | TAS work (the user's tools), outside verification |
 | PAL timing | 4 | | A second timing table; not asked |

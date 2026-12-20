@@ -1,0 +1,12 @@
+# little-ninja-brothers: 2026-12-20T08:49:11Z
+rom lnb.nes sha256 d1ac260d9b0084469da292a42f06a49ec9042f80be85ad6d8909daa15828aaaa size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/little-ninja-brothers/little-ninja-brothers-debug.bk2
+movie: frames 2410 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 2530 frames (movie + 120)
+break at reference frame 4 (our frame 4): shift None
+no shift fixes it
+wrote fixtures/tas/little-ninja-brothers/retimed.pads (2410 frames) and fixtures/tas/little-ninja-brothers/retimed.map
+ours_vs_mesen: equal 259 of 2527, last equal 276, split 2362
+retimed_vs_ref: equal 1 of 2527, last equal 3, split 249
+edits 0: 
+native_vs_zero: equal 2527 of 2527, last equal 2529

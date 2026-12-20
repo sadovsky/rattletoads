@@ -15,8 +15,7 @@
 > Klaus Dormann's functional test agree; blargg's ROMs pass where the modelled hardware suffices (31
 > reporting at $6000, 26 more on screen, including apu_test's frame-IRQ tests), and the final screens
 > match Mesen and Nestopia pixel for pixel. Not modeled: the APU's channels, length counters and DMC;
-> mappers other than NROM, CNROM, UxROM, AxROM, Color Dreams, NINA-03/06 and Camerica (MMC1 and MMC3 not
-> yet); PAL; the 20 unstable unofficial opcodes; dummy bus cycles other than
+> mappers other than NROM, CNROM, UxROM, AxROM, Color Dreams, NINA-03/06, Camerica, MMC1 and MMC3; PAL; the 20 unstable unofficial opcodes; dummy bus cycles other than
 > those of indexed accesses and read-modify-writes; timing within a CPU cycle (TG1, DG1). Since RP8
 > and TG2b (user decisions) the power-on state, palette included, matches Mesen's. A replay verifier,
 > proved to accept only certificates that the spec's `valid` holds for, and itself rechecked with
@@ -26,7 +25,11 @@
 > (`docs/tas-survey.md`) found 11 that reach the recording emulator's ending on the model; four of
 > them now have certificates: Shockwave (unmodified movie), Dudes With Attitude, Fun House (67,333
 > frames) and Commando (both controllers). A fifth, Hollywood Squares, needs the emulator's power-on
-> RAM and is certified from a stated RAM image (RP10). So the tagline is still the goal, not the current state.
+> RAM and is certified from a stated RAM image (RP10). MMC1 and MMC3 (with its scanline IRQ) followed:
+> five more certificates, for Predator, Palamedes, Barbie, Rocky and Bullwinkle and Wacky Races. Glitch
+> detection has its first certificate: a planted out-of-range room index in an MIT homebrew,
+> `homebrew/warp/`. Proof of glitch absence for its fixed build is still open. So the tagline is still
+> the goal, not the current state.
 > Measured results against "Measuring Success", with negative results and open items:
 > [docs/RESULTS.md](docs/RESULTS.md). See [the verification matrix](docs/verification-matrix.md).
 

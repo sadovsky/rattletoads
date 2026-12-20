@@ -1,0 +1,12 @@
+# jungle-book: 2026-12-20T08:45:37Z
+rom jungle-book.nes sha256 6b9d11d61c2df86be6586f445e18bf0470fc6a6322b790b496f41d44277d1835 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/jungle-book/jungle-book-debug.bk2
+movie: frames 1139 core quickerNES p2_frames 0 reset 1 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 1259 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+in sync up to reference frame 1259 with 1 edits
+wrote fixtures/tas/jungle-book/retimed.pads (1140 frames) and fixtures/tas/jungle-book/retimed.map
+ours_vs_mesen: equal 1253 of 1256, last equal 1258, split None
+retimed_vs_ref: equal 1246 of 1256, last equal 1258, split None
+edits 1: 0+1
+native_vs_zero: equal 0 of 1256, last equal None

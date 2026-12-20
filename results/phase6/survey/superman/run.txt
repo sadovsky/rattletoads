@@ -1,0 +1,19 @@
+# superman: 2026-12-20T06:29:53Z
+rom superman.nes sha256 70a5fd4daea08f463ef772a5d63fe537d5242077120f1c302972c86c73eea2e5 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/superman/superman-password.bk2
+movie: frames 3163 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 3283 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+break at reference frame 805 (our frame 806): shift None
+no shift fixes it
+wrote fixtures/tas/superman/retimed.pads (3164 frames) and fixtures/tas/superman/retimed.map
+ours_vs_mesen: equal 911 of 3280, last equal 3063, split None
+retimed_vs_ref: equal 1979 of 3280, last equal 3282, split None
+edits 1: 0+1
+native_vs_zero: equal 3280 of 3280, last equal 3282
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 1046 max 1258 at the last frame 1075
+end ours-retimed vs quicknes: endshot superman-native.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot superman-zero.npy: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 4 at the last frame 4
+end mesen vs quicknes: endshot superman-native.npy: last 30 frames, differing pixels min 1046 max 1258 at the last frame 1075

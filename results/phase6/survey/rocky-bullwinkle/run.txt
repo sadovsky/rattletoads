@@ -1,0 +1,12 @@
+# rocky-bullwinkle: 2026-12-20T08:46:52Z
+rom rocky-bullwinkle.nes sha256 9785d5458bd1ca4b5dea335ecb1ffa8c84d0c5d685d3b51d370ad43860c79988 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/rocky-bullwinkle/rocky-debug.bk2
+movie: frames 1712 core quickerNES p2_frames 775 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 1832 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift 1
+in sync up to reference frame 1832 with 1 edits
+wrote fixtures/tas/rocky-bullwinkle/retimed.pads (1713 frames) and fixtures/tas/rocky-bullwinkle/retimed.map
+ours_vs_mesen: equal 1829 of 1829, last equal 1831, split None
+retimed_vs_ref: equal 1829 of 1829, last equal 1831, split None
+edits 1: 0+1
+native_vs_zero: equal 254 of 1829, last equal 256

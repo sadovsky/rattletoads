@@ -1,0 +1,18 @@
+# dynowarz: 2026-12-20T06:27:21Z
+rom dynowarz.nes sha256 4bd42f45e77e4b962cdeaf53187f1322cb1f272304bc563ebfe02e2a483869ea size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/dynowarz/dynowarz-debug.bk2
+movie: frames 31 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 151 frames (movie + 120)
+break at reference frame 4 (our frame 4): shift None
+no shift fixes it
+wrote fixtures/tas/dynowarz/retimed.pads (31 frames) and fixtures/tas/dynowarz/retimed.map
+ours_vs_mesen: equal 148 of 148, last equal 150, split None
+retimed_vs_ref: equal 1 of 148, last equal 3, split 6
+edits 0: 
+native_vs_zero: equal 148 of 148, last equal 150
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 12346 at the last frame 12346
+end ours-retimed vs quicknes: endshot dynowarz-native.npy: last 30 frames, differing pixels min 0 max 12346 at the last frame 12346
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot dynowarz-zero.npy: last 30 frames, differing pixels min 0 max 12346 at the last frame 12346
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot dynowarz-native.npy: last 30 frames, differing pixels min 0 max 12346 at the last frame 12346

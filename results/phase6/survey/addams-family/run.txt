@@ -1,0 +1,12 @@
+# addams-family: 2026-12-20T07:01:57Z
+rom game.nes sha256 f1ea177a4b51cc4a08799ac17ed5ace63f6e5701febdf310dfb891e6a77da926 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/addams-family/addams-family-anypercent.bk2
+movie: frames 32567 core NesHawk p2_frames 0 reset 0 power 0 opposite 0
+reference: fceumm (and fceumm with zeroed RAM, the retime reference), 32687 frames (movie + 120)
+break at reference frame 8 (our frame 8): shift None
+no shift fixes it
+wrote fixtures/tas/addams-family/retimed.pads (32567 frames) and fixtures/tas/addams-family/retimed.map
+ours_vs_mesen: equal 269 of 32684, last equal 425, split 353
+retimed_vs_ref: equal 2 of 32684, last equal 7, split 353
+edits 0: 
+native_vs_zero: equal 32684 of 32684, last equal 32686

@@ -1,0 +1,12 @@
+# flintstones-2: 2026-12-20T08:44:21Z
+rom flintstones-2.nes sha256 707f6affd38d066519b3b81de27277980fba053e100d17e6485ab092f9da7189 size 393232
+movie /home/sadovsky/code/rob-data/sources/tas/flintstones-2/flintstones-2-debug.bk2
+movie: frames 378 core quickerNES p2_frames 1 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 498 frames (movie + 120)
+break at reference frame 152 (our frame 152): shift None
+no shift fixes it
+wrote fixtures/tas/flintstones-2/retimed.pads (378 frames) and fixtures/tas/flintstones-2/retimed.map
+ours_vs_mesen: equal 179 of 495, last equal 215, split None
+retimed_vs_ref: equal 146 of 495, last equal 151, split None
+edits 0: 
+native_vs_zero: equal 495 of 495, last equal 497

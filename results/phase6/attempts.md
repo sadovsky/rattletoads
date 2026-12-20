@@ -46,3 +46,20 @@ with explicit implicit arguments). Build 13 proved. Builds 14-15: the `its_claim
   controller 2 after frame 547. Fixed and rerun.
 - The full mutant rerun omitted `core/mutants.txt`, and `mutants-parallel.sh`'s total counted its own
   lines. The list was run separately and the count fixed.
+
+## MMC1, MMC3, glitch detection (2026-12-20)
+
+- R8's first build failed because `wrap` was used before its declaration. Two goals followed: a u8
+  overflow in `2 * chr_units` (the code now computes in `usize`) and the count bound for
+  `mmc1_write` (moved into the cartridge's struct invariant).
+- R9: the renderer's `bg_index` proof failed once `chr_index` grew the MMC3 branch. The definition
+  became `unfoldable`, and its function got a one-line answer. A spec list literal also needed
+  `replicate`.
+- One MMC3 mutant was accepted, `mmc3-prg-64`. It turned out to be equivalent (`pow2_upto` stops at
+  32) and was replaced by `mmc3-prg-16`, which is refused.
+- `cert-tamper.py`'s "mapper 1 header" variant became VALID on an MMC1 game once mapper 1 was
+  accepted. The variant now uses mapper 5.
+- Zombie Nation and The Jungle Book "synced" in the survey only because neither the cores nor our
+  replay apply the movie's console Resets. They are set aside, not counted.
+- Glitch absence for the Warp homebrew's fixed build was not proved. The reasons are in
+  `results/phase6/g1/absence.md`.

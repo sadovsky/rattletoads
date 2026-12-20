@@ -1,0 +1,18 @@
+# jekyll-hyde: 2026-12-20T06:27:41Z
+rom jekyll-hyde.nes sha256 3e2872c000e97f052b3092e03be2071adca572173cbdc90f48dc9148f06f8450 size 163856
+movie /home/sadovsky/code/rob-data/sources/tas/jekyll-hyde/jekyll-hyde-debug.bk2
+movie: frames 1136 core quickerNES p2_frames 7 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 1256 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/jekyll-hyde/retimed.pads (1136 frames) and fixtures/tas/jekyll-hyde/retimed.map
+ours_vs_mesen: equal 454 of 1253, last equal 1248, split None
+retimed_vs_ref: equal 0 of 1253, last equal None, split 66
+edits 0: 
+native_vs_zero: equal 1253 of 1253, last equal 1255
+end ours-original vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 94 at the last frame 0
+end ours-retimed vs quicknes: endshot jekyll-hyde-native.npy: last 30 frames, differing pixels min 0 max 94 at the last frame 0
+end quicknes-zero vs quicknes: endshot quicknes: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end ours-retimed vs quicknes-zero: endshot jekyll-hyde-zero.npy: last 30 frames, differing pixels min 0 max 94 at the last frame 0
+end ours-original vs mesen: endshot mesen: last 30 frames, differing pixels min 0 max 0 at the last frame 0
+end mesen vs quicknes: endshot jekyll-hyde-native.npy: last 30 frames, differing pixels min 0 max 94 at the last frame 0

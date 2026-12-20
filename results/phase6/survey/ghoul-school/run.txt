@@ -1,0 +1,16 @@
+# ghoul-school: 2026-12-20T06:27:29Z
+rom ghoul-school.nes sha256 508550451d5b1f83c18b255cdc0d62392db0bc0dc9ef4285f7331b5ea36e09b2 size 262160
+movie /home/sadovsky/code/rob-data/sources/tas/ghoul-school/run/ghoul-school-debug.bk2
+movie: frames 211 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 331 frames (movie + 120)
+Traceback (most recent call last):
+  File "/home/sadovsky/code/rattletoads/tools/retime.py", line 218, in <module>
+    main()
+  File "/home/sadovsky/code/rattletoads/tools/retime.py", line 116, in main
+    ours = run(a.rom, trace, n, edits)
+  File "/home/sadovsky/code/rattletoads/tools/retime.py", line 76, in run
+    subprocess.run(cmd, check=True, capture_output=True)
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/sadovsky/code/rattletoads/bazel-bin/harness/frames/nes_frames', 'fixtures/tas/ghoul-school/game.nes', '341', '/tmp/retime-1445034.ram', '/tmp/retime-1445034.pads', 'ram']' returned non-zero exit status 1.
+retime exit 1

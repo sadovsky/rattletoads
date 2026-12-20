@@ -1,0 +1,8 @@
+# gi-joe-2: 2026-12-20T09:14:16Z
+rom gi-joe-2.nes sha256 85933c94bec475d676d93ffbbe0e0097f645c63af9bd11bc5ace15ac0d5150e1 size 393232
+movie /home/sadovsky/code/rob-data/sources/tas/gi-joe-2/gi-joe-2-password.bk2
+movie: frames 8956 core quickerNES p2_frames 0 reset 0 power 0 opposite 0
+reference: quicknes (and quicknes with zeroed RAM, the retime reference), 9076 frames (movie + 120)
+break at reference frame 3 (our frame 3): shift None
+no shift fixes it
+wrote fixtures/tas/gi-joe-2/retimed.pads (8956 frames) and fixtures/tas/gi-joe-2/retimed.map
