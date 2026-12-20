@@ -1,0 +1,19 @@
+INFO: Invocation ID: 34662d2e-3a37-45d6-a905-52a47bc28e15
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: check the values shown by hand: change the goal if they break it, or list a lemma that rules them out; list the hypothesis that the call needs, or take `only` out
+   --> core/proofs/Lib.antt:227:5
+    |
+227 |     grind only (known.after-if-scanline-lt240, known.fields_of-ppu) in
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      under `only` the hypotheses are just those that the goal binds: `grind` found no proof, and could not check its values, so these may not break the goal: the goal fails, where it asks for `known.after-if-scanline-lt240.e ≡ quiet_e1 known.args.ppu.now`
+      at `quiet_e1 known.args.ppu.now` = `1`, `known.after-if-scanline-lt240.e` = `339`, `ltb known.args.ppu.now.scanline 240` = `true`, `known.args.ppu.now.hit_dot` = `1`, `eqb known.args.ppu.now.hit_dot 0` = `false`, `not (eqb known.args.ppu.now.hit_dot 0)` = `true`, `ltb known.args.ppu.now.hit_dot 339` = `true`, `known.args.ppu.now.scanline` = `0`, `known.args.ppu.now.dot` = `0`,
+        `known.fields_of-ppu.hit_dot` = `1`, `known.fields_of-ppu.scanline` = `0`, `known.fields_of-ppu.dot` = `0`, and 4 more terms
+      (to paste this, add: from RattleGenerated.Prelude use false)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 27.481s, Critical Path: 26.87s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

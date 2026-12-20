@@ -1,0 +1,19 @@
+INFO: Invocation ID: 87b57aba-714d-4f28-b4d9-db0c76e85135
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: check the values shown by hand: change the goal if they break it, or list a lemma that rules them out; list the hypothesis that the call needs, or take `only` out
+   --> core/proofs/Lib.antt:229:5
+    |
+229 |     grind only (known.after-if-scanline-lt240-2, known.fields_of-ppu, e1) in
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      under `only` the hypotheses are just those that the goal binds: `grind` found no proof, and could not check its values, so these may not break the goal: the goal fails, where it asks for `known.after-if-scanline-lt240-2.e ≡ quiet_e2 known.args.ppu.now`
+      at `quiet_e2 known.args.ppu.now` = `2`, `known.after-if-scanline-lt240-2.e` = `339`, `compare (suc known.args.ppu.now.scanline) 240` = `Prim.Native.Nat.lt`, `ltb known.args.ppu.now.scanline 240` = `true`, `known.args.ppu.now.hit_dot` = `1`, `eqb known.args.ppu.now.hit_dot 0` = `false`, `not (eqb known.args.ppu.now.hit_dot 0)` = `true`, `known.args.ppu.now.dot` = `2`,
+        `compare (suc known.args.ppu.now.hit_dot) 339` = `Prim.Native.Nat.lt`, `ltb known.args.ppu.now.hit_dot 339` = `true`, `quiet_e1 known.args.ppu.now` = `339`, `known.args.ppu.now.overflow_dot` = `2`, and 21 more terms
+      (to paste this, add: from Prim.Native.Nat use compare; from RattleGenerated.Prelude use false)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 27.934s, Critical Path: 27.54s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

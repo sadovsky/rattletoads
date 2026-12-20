@@ -1,0 +1,13 @@
+# Replay certificate (spec/specs/Replay.antt, valid): Dash Galaxy in the Alien Asylum (NES, CNROM),
+# the user's any% TAS v7 (22,077 frames to the last input, BizHawk QuickNes), retimed for our model by
+# three inserted frames (v7-retimed.map; why: docs/dash-galaxy.md). The game sets Game_Completed
+# ($056F) = 1 at the MISSION COMPLETE screen of the ending.
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/dash-galaxy/dash-galaxy.cert
+rom ../../fixtures/dash-galaxy/dash.nes
+sha256 aefed6e4d3ee8eea1787fcbd83db78a49792a6a7d55a16e4f3f2666e231446d8
+pads v7-retimed.pads
+pads_sha256 1ae17f89029079ef3d292004b58dac3371b6c323ebcc60265d84ed3481148ae4
+frames 23608
+address 056F
+value 01

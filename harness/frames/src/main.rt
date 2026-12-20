@@ -9,7 +9,10 @@
 //! `nes_frames ROM FRAMES OUT PADS` instead runs from the proved `boot` with the proved replay step
 //! `frame` (Replay.antt): controller 1 holds PADS byte k (0 past the end) for frame k, exactly as a
 //! certificate replays it, and the picture and RAM are appended after each frame. With a fifth word
-//! `ram`, only the RAM is appended (2,048 bytes a frame).
+//! `ram`, only the RAM is appended (2,048 bytes a frame). `nes_frames ROM FRAMES OUT PADS trace FROM`
+//! replays the same way but, from frame FROM on, prints one line per instruction to OUT:
+//! `frame PC A X Y I cycles scanline dot` (hex, then the I flag and decimals), by the same loop as the proved `frame`
+//! (pad set, `tick`, boundary at the first instruction boundary with scanline ≥ 240 after one below).
 
 #![targets("x86_64-linux")]
 
@@ -48,6 +51,9 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    if words.len() == 6 && words[4] == "trace" {
+        return trace_frames(cart, &words);
+    }
     if words.len() == 4 || (words.len() == 5 && words[4] == "ram") {
         let ram_only = words.len() == 5;
         let Ok(pads) = fs::read(&words[3]) else {
@@ -138,4 +144,64 @@ fn main() -> ExitCode {
 #[unconfined]
 fn fail(text: &str) {
     let _ = io::stderr().write_all(format!("{text}\n").as_bytes());
+}
+
+fn trace_frames(cart: nes::Cartridge, words: &Vec<String>) -> ExitCode {
+    let Ok(frames) = words[1].parse::<u64>() else {
+        fail("error: FRAMES must be a number");
+        return ExitCode::FAILURE;
+    };
+    let Ok(from) = words[5].parse::<u64>() else {
+        fail("error: FROM must be a number");
+        return ExitCode::FAILURE;
+    };
+    let Ok(pads) = fs::read(&words[3]) else {
+        fail("error: can't read PADS");
+        return ExitCode::FAILURE;
+    };
+    let (mut cpu, mut memory) = boot(cart);
+    let mut out = String::new();
+    let mut k: u64 = 0;
+    while k < frames && cpu.cycles < 1 << 61 {
+        let pad = if (k as usize) < pads.len() { pads[k as usize] } else { 0 };
+        if k < from {
+            if !frame(&mut cpu, &mut memory, pad) {
+                break;
+            }
+        } else {
+            let mut visible = true;
+            if let Memory::Nes(bus) = &mut memory {
+                visible = bus.ppu.scanline < 240;
+                bus.pad1 = pad;
+            }
+            let mut first = true;
+            let mut fuel: u64 = 30000;
+            while fuel > 0 && cpu.cycles < 1 << 61 {
+                let mut line: u16 = 0;
+                let mut dot: u16 = 0;
+                if let Memory::Nes(bus) = &memory {
+                    line = bus.ppu.scanline;
+                    dot = bus.ppu.dot;
+                }
+                if !first {
+                    if visible && line >= 240 {
+                        break;
+                    }
+                    visible = line < 240;
+                }
+                first = false;
+                out.push_str(&format!("{} {:04X} {:02X} {:02X} {:02X} {} {} {} {}\n", k, cpu.pc, cpu.a, cpu.x, cpu.y, if cpu.i { 1 } else { 0 }, cpu.cycles, line, dot));
+                if !tick(&mut cpu, &mut memory) {
+                    break;
+                }
+                fuel -= 1;
+            }
+        }
+        k += 1;
+    }
+    if fs::write(&words[2], out.as_bytes()).is_err() {
+        fail("error: can't write OUT");
+        return ExitCode::FAILURE;
+    }
+    ExitCode::SUCCESS
 }

@@ -311,6 +311,7 @@ flowchart LR
 | `results/phase2/` | Failed attempts, cost per increment, mutant refusals, nestest on the bus, trace determinism, blargg results | — |
 | `docs/phase-summary.md` | Cost per phase: wall time, refused attempts, handwritten lines, mutants, tests | — |
 | `docs/RESULTS.md` | The "Measuring Success" metrics answered with measured numbers; negative results and open items | — |
+| `games/dash-galaxy/` | Certificate for the user's Dash Galaxy TAS (CNROM; ROM not committed, sha256-checked): the retimed trace, its edit map and the certificate; `docs/dash-galaxy.md` says what it establishes | `tools/verify-cert.sh games/dash-galaxy/dash-galaxy.cert` |
 | `games/thwaite/` | Build script (pinned cc65 and Thwaite sources; ROM not committed), input trace and certificate for a third-party game | `tools/verify-cert.sh games/thwaite/thwaite.cert` |
 | `tools/gamecompare.py` | Unproved: frame-by-frame RAM and picture comparison of the proved replay with a libretro core, with input | `results/phase4/thwaite-compare.txt` |
 | `phase0/` | Probe crate: 8-bit add with carry, and a mirrored RAM read | `bazel build //phase0` (proved), `tools/phase0-mutants.sh` |

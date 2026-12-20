@@ -1,0 +1,7 @@
+worker 0: mutants-timing done (35 refused) at 00:28:03
+worker 0: mutants-ppu done (24 refused) at 00:39:45
+worker 0: mutants-cartridge done (22 refused) at 00:48:22
+worker 0: mutants-unofficial done (21 refused) at 00:58:05
+worker 0: mutants-bus done (17 refused) at 01:05:41
+worker 0: mutants-step done (14 refused) at 01:13:42
+all lists: 133 refused, 0 accepted, 3680 s with 1 workers

@@ -459,3 +459,22 @@
   - blargg's cpu_dummy_reads is a CNROM ROM. Rejected until now, it now runs and passes, with pictures
     identical to Mesen and Nestopia.
   - NROM results are unchanged.
+
+## 2026-12-20 — Certificate for the user's Dash Galaxy TAS
+
+- **Movie on QuickNES:** played through our own ctypes harness, the user's v7 completes the game
+  (Game_Completed at frame 23604).
+- **Movie on our model and Mesen:** both start one frame later than QuickNES and miss the alternating
+  Start presses. One inserted frame at power-on fixes floors 1-6.
+- **Divergence at floor 6:** a level load ends one frame later on our model than on Mesen and
+  QuickNES.
+  - The new `nes_frames … trace` mode showed the cause: the load's vblank-wait `LDA $2002` reads one
+    dot before vblank, so by T5 the flag is not set that frame.
+  - This is TG1's access-placement limit, logged as DG1.
+  - Ruled out: the frame IRQ (I is set during the load), $4015, DMA and NMI.
+  - Nestopia shares our outcome; Mesen and QuickNES share theirs.
+- **Retiming:** `tools/retime.py` needed 3 edits, each inserting one frame (boot, DG1 twice), to stay in
+  sync with QuickNES for all 24,000 frames.
+- **Certificate:** Game_Completed = 1 after 23,608 frames, VALID in 169 s.
+  - Mesen also completes the game on the retimed trace.
+  - What it establishes, and what not, is in `docs/dash-galaxy.md`.

@@ -1,0 +1,117 @@
+INFO: Invocation ID: 428f613a-6635-401e-882f-25b18cc324ce
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-status_after` has goals that its tactic doesn't prove
+  --> core/src/timing.rt:48:1
+   |
+48 | fn status_after(ppu: &Ppu) -> u8
+   | ^
+      this-call : ThisCall
+      args : { ppu : RefValue ppu-Ppu-Value; }
+      fields_of-ppu : { ctrl : ℕ; mask : ℕ; status : ℕ; oam_addr : ℕ; oam : List ℕ; v : ℕ; t : ℕ; x : ℕ; w : Bool; buffer : ℕ; latch : ℕ; vram : List ℕ; palette : List ℕ; chr_ram : List ℕ; scanline : ℕ; dot : ℕ; odd : Bool; nmi_line : Bool; nmi_pending : Bool; suppress : Bool; frame : List ℕ; hit_dot : ℕ; overflow_dot : ℕ; is : args.ppu.now ≡ ppu-Ppu-make-Ppu fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot; }
+      ranges-fields_of-ppu : { ppu-ctrl : fields_of-ppu.ctrl < (2 ^ 8); ppu-mask : fields_of-ppu.mask < (2 ^ 8); ppu-status : fields_of-ppu.status < (2 ^ 8); ppu-oam_addr : fields_of-ppu.oam_addr < (2 ^ 8); ppu-oam-length : length fields_of-ppu.oam ≡ 256; ppu-oam-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.oam; ppu-v : fields_of-ppu.v < (2 ^ 16); ppu-t : fields_of-ppu.t < (2 ^ 16); ppu-x : fields_of-ppu.x < (2 ^ 8); ppu-buffer : fields_of-ppu.buffer < (2 ^ 8); ppu-latch : fields_of-ppu.latch < (2 ^ 8); ppu-vram-length : length fields_of-ppu.vram ≡ 2048; ppu-vram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.vram; ppu-palette-length : length fields_of-ppu.palette ≡ 32; ppu-palette-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.palette; ppu-chr_ram-length : length fields_of-ppu.chr_ram ≡ 8192; ppu-chr_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.chr_ram; ppu-scanline : fields_of-ppu.scanline < (2 ^ 16); ppu-dot : fields_of-ppu.dot < (2 ^ 16); ppu-frame-length : length fields_of-ppu.frame ≡ 61440; ppu-frame-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-ppu.frame; ppu-hit_dot : fields_of-ppu.hit_dot < (2 ^ 16); ppu-overflow_dot : fields_of-ppu.overflow_dot < (2 ^ 16); }
+      invariant_of-ppu : ppu-Ppu-invariant-Ppu-as-written fields_of-ppu.ctrl fields_of-ppu.mask fields_of-ppu.status fields_of-ppu.oam_addr fields_of-ppu.oam fields_of-ppu.v fields_of-ppu.t fields_of-ppu.x fields_of-ppu.w fields_of-ppu.buffer fields_of-ppu.latch fields_of-ppu.vram fields_of-ppu.palette fields_of-ppu.chr_ram fields_of-ppu.scanline fields_of-ppu.dot fields_of-ppu.odd fields_of-ppu.nmi_line fields_of-ppu.nmi_pending fields_of-ppu.suppress fields_of-ppu.frame fields_of-ppu.hit_dot fields_of-ppu.overflow_dot
+      if-scanline-eq241 : { is : fields_of-ppu.scanline ≡ 241; }
+      if-dot-eq1 : { is : fields_of-ppu.dot ≡ 1; }
+      -- no longer known: if-scanline-eq241, if-dot-eq1
+      after-if-scanline-eq241 : { status : ℕ; branch :
+      | inl way
+        if-scanline-eq241 : { is : fields_of-ppu.scanline ≡ 241; }
+        if-dot-eq1 : { is : fields_of-ppu.dot ≡ 1; }
+        status : { result : ℕ; is : status.result ≡ (fields_of-ppu.status % 128) + 128; range : status.result < (2 ^ 8); }
+        status-is : after-if-scanline-eq241.status ≡ status.result
+      | inr way
+        not-then-scanline-eq241 : { branch :
+        | inl way
+          if-scanline-eq241 : { is : ¬ (fields_of-ppu.scanline ≡ 241); }
+        | inr way
+          if-scanline-eq241 : { is : fields_of-ppu.scanline ≡ 241; }
+          if-dot-eq1 : { is : ¬ (fields_of-ppu.dot ≡ 1); }
+        }
+        after-if-scanline-eq261 : { status : ℕ; branch :
+        | inl way
+          if-scanline-eq261 : { is : fields_of-ppu.scanline ≡ 261; }
+          if-dot-eq1-then-scanline-eq261 : { is : fields_of-ppu.dot ≡ 1; }
+          status : { result : ℕ; is : status.result ≡ fields_of-ppu.status % 32; range : status.result < (2 ^ 8); }
+          status-is : after-if-scanline-eq261.status ≡ status.result
+        | inr way
+          not-then-scanline-eq261 : { branch :
+          | inl way
+            if-scanline-eq261 : { is : ¬ (fields_of-ppu.scanline ≡ 261); }
+          | inr way
+            if-scanline-eq261 : { is : fields_of-ppu.scanline ≡ 261; }
+            if-dot-eq1-then-scanline-eq261 : { is : ¬ (fields_of-ppu.dot ≡ 1); }
+          }
+          status-is : after-if-scanline-eq261.status ≡ fields_of-ppu.status
+        }
+        ranges-after-if-scanline-eq261 : { status : after-if-scanline-eq261.status < (2 ^ 8); }
+        status-is : after-if-scanline-eq241.status ≡ after-if-scanline-eq261.status
+      }
+      ranges-after-if-scanline-eq241 : { status : after-if-scanline-eq241.status < (2 ^ 8); }
+      if-scanline-lt240 : { is : fields_of-ppu.scanline < 240; }
+      if-hit_dot-ne0 : { is : ¬ (fields_of-ppu.hit_dot ≡ 0); }
+      if-dot-hit_dot : { is : fields_of-ppu.dot ≡ fields_of-ppu.hit_dot; }
+      -- no longer known: if-scanline-lt240, if-hit_dot-ne0, if-dot-hit_dot
+      after-if-scanline-lt240 : { status : ℕ; branch :
+      | inl way
+        if-scanline-lt240 : { is : fields_of-ppu.scanline < 240; }
+        if-hit_dot-ne0 : { is : ¬ (fields_of-ppu.hit_dot ≡ 0); }
+        if-dot-hit_dot : { is : fields_of-ppu.dot ≡ fields_of-ppu.hit_dot; }
+        status : { result : ℕ; is : status.result ≡ (((after-if-scanline-eq241.status / 128) * 128) + 64) + (after-if-scanline-eq241.status % 64); range : status.result < (2 ^ 8); }
+        status-is : after-if-scanline-lt240.status ≡ status.result
+      | inr way
+        not-then-scanline-lt240 : { branch :
+        | inl way
+          if-scanline-lt240 : { is : 240 ≤ fields_of-ppu.scanline; }
+        | inr (inl way)
+          if-scanline-lt240 : { is : fields_of-ppu.scanline < 240; }
+          if-hit_dot-ne0 : { is : fields_of-ppu.hit_dot ≡ 0; }
+        | inr (inr way)
+          -- as in the way before, through if-scanline-lt240
+          if-hit_dot-ne0 : { is : ¬ (fields_of-ppu.hit_dot ≡ 0); }
+          if-dot-hit_dot : { is : ¬ (fields_of-ppu.dot ≡ fields_of-ppu.hit_dot); }
+        }
+        status-is : after-if-scanline-lt240.status ≡ after-if-scanline-eq241.status
+      }
+      ranges-after-if-scanline-lt240 : { status : after-if-scanline-lt240.status < (2 ^ 8); }
+      if-scanline-lt240-2 : { is : fields_of-ppu.scanline < 240; }
+      if-overflow_dot-ne0 : { is : ¬ (fields_of-ppu.overflow_dot ≡ 0); }
+      if-dot-overflow_dot : { is : fields_of-ppu.dot ≡ fields_of-ppu.overflow_dot; }
+      -- no longer known: if-scanline-lt240-2, if-overflow_dot-ne0, if-dot-overflow_dot
+      after-if-scanline-lt240-2 : { value : ℕ; branch :
+      | inl way
+        if-scanline-lt240-2 : { is : fields_of-ppu.scanline < 240; }
+        if-overflow_dot-ne0 : { is : ¬ (fields_of-ppu.overflow_dot ≡ 0); }
+        if-dot-overflow_dot : { is : fields_of-ppu.dot ≡ fields_of-ppu.overflow_dot; }
+        value-is : after-if-scanline-lt240-2.value ≡ (((after-if-scanline-lt240.status / 64) * 64) + 32) + (after-if-scanline-lt240.status % 32)
+      | inr way
+        not-then-scanline-lt240-2 : { branch :
+        | inl way
+          if-scanline-lt240-2 : { is : 240 ≤ fields_of-ppu.scanline; }
+        | inr (inl way)
+          if-scanline-lt240-2 : { is : fields_of-ppu.scanline < 240; }
+          if-overflow_dot-ne0 : { is : fields_of-ppu.overflow_dot ≡ 0; }
+        | inr (inr way)
+          -- as in the way before, through if-scanline-lt240-2
+          if-overflow_dot-ne0 : { is : ¬ (fields_of-ppu.overflow_dot ≡ 0); }
+          if-dot-overflow_dot : { is : ¬ (fields_of-ppu.dot ≡ fields_of-ppu.overflow_dot); }
+        }
+        value-is : after-if-scanline-lt240-2.value ≡ after-if-scanline-lt240.status
+      }
+      ranges-after-if-scanline-lt240-2 : { value : after-if-scanline-lt240-2.value < (2 ^ 8); }
+    goal returns, line 67 : ⟦result ≡ timing.status_after ppu.now⟧ where ppu = args.ppu, result = after-if-scanline-lt240-2.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-status_after-returns-goal
+      pub timing-status_after-returns {𝓁} : timing-status_after-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-status_after-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 24.432s, Critical Path: 24.10s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

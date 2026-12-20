@@ -136,8 +136,11 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
   22:43 to 00:09 UTC, 5,133 s): **231 of 231 refused**, 0 accepted
   (`results/results-md/full2/mutants-parallel.txt`, per-list logs beside it). The earlier full rerun
   (220 of 220, 3 workers, 2,471 s) is in `results/results-md/mutants-parallel.txt`.
-- **Added since, not yet run:** 25 for the unofficial opcodes, 3 for the power-on palette, 11 for
-  CNROM. They will get a partial rerun (changed lists only) next.
+- **Added since:** 25 for the unofficial opcodes, 3 for the power-on palette, 11 for CNROM (and the
+  `brk-6-cycles` pattern updated to the regenerated table). Partial rerun of the six changed lists
+  (unofficial, step, ppu, cartridge, bus, timing; one worker, 3,680 s, ending 01:13 UTC 2026-12-20):
+  **133 of 133 refused** (`results/phase6/mutants/`). So there are 270 mutants in all; the last full
+  rerun counted 231, and the next full rerun will count all 270 together.
 - **Equivalent mutants:** one, `first-stops-at-63` (Phase 5), was documented and replaced by one that
   changes behaviour.
 - **Probe crate:** Phase 0 adds 4 mutants on it (`results/phase0/`).
@@ -155,6 +158,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Mesen and Nestopia, every blargg ROM (refcompare) | pictures identical on every passing ROM | `results/phase4/rp8/refcompare.txt` |
 | Mesen, Thwaite with input, 5,300 frames | RAM (outside the stack page) equal in 5,299, pictures in 5,294 | `results/phase4/thwaite-compare.txt` |
 | Unofficial ANC/ALR/ARR/AXS over every operand, A and carry (our MIT ROM `homebrew/unoffcheck`) | final RAM identical on Mesen and Nestopia at every offset | `results/phase6/unofficial/unoffcheck-*.txt` |
+| Dash Galaxy (the user's any% TAS, CNROM), retimed by 3 inserted frames | Game_Completed after 23,608 frames: VALID in 169 s; Mesen also completes the game on the retimed trace (2 frames earlier); finding DG1 ($2002 race, TG1 class) | `docs/dash-galaxy.md`, `results/phase6/dash-galaxy/` |
 | Certificates | Maze VALID (1,216 frames), Thwaite VALID (3,428 frames); every tampered variant INVALID | `results/phase4/rp8/replay-checks.txt`, `results/phase4/thwaite-checks.txt` |
 
 ## Specification defects

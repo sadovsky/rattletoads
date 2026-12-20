@@ -1,0 +1,95 @@
+INFO: Invocation ID: 09f6daa1-bcfd-4a6e-9fbf-dec26a4b9e01
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `bus-bus_touch` has goals that its tactic doesn't prove
+  --> core/src/bus.rt:84:1
+   |
+84 | pub fn bus_touch(nes: &mut Bus, a: u16)
+   | ^
+      this-call : ThisCall
+      args : { nes : MutValue bus-Bus-Value; a : ℕ; }
+      ranges : { a : args.a < (2 ^ 16); }
+      bus_read-v : { result : ℕ; ensures : { value : ⟦result ≡ bus.bus_read nes.now a⟧ where nes = { now = args.nes.old; }, a = args.a, result = bus_read-v.result; }; range : bus_read-v.result < (2 ^ 8); }
+      borrow-logged : { new : bus-Bus-Value; }
+      logged : { result : ⊤; ensures : { value : ⟦nes.new ≡ bus.logged nes.old kind a v⟧ where nes = { old = args.nes.old; new = borrow-logged.new; }, kind = 0, a = args.a, v = bus_read-v.result; }; }
+      fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; is : borrow-logged.new ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log; }
+      ranges-fields_of-nes : { nes-ram-length : length fields_of-nes.ram ≡ 2048; nes-ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.ram; nes-prg_ram-length : length fields_of-nes.prg_ram ≡ 8192; nes-prg_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.prg_ram; nes-apu-length : length fields_of-nes.apu ≡ 24; nes-apu-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.apu; nes-pad1 : fields_of-nes.pad1 < (2 ^ 8); nes-pad2 : fields_of-nes.pad2 < (2 ^ 8); nes-shift1 : fields_of-nes.shift1 < (2 ^ 8); nes-shift2 : fields_of-nes.shift2 < (2 ^ 8); nes-dma_page : fields_of-nes.dma_page < (2 ^ 8); }
+      not-then-a-ge8192 : { branch :
+      | inl way
+        if-a-ge8192 : { is : args.a < 8192; }
+      | inr way
+        if-a-ge8192 : { is : 8192 ≤ args.a; }
+        if-a-lt16384 : { is : 16384 ≤ args.a; }
+      }
+      if-a-eq16406 : { is : args.a ≡ 16406; }
+      -- no longer known: if-a-eq16406
+      if-a-eq16406 : { is : ¬ (args.a ≡ 16406); }
+      if-a-eq16407 : { is : args.a ≡ 16407; }
+      if-not-strobe : { is : fields_of-nes.strobe ≡ false; }
+      -- no longer known: not-then-a-ge8192, if-a-eq16406, if-a-eq16407, if-not-strobe
+      after-if-a-ge8192 : { nes-ppu : ppu-Ppu-Value; nes-shift1 : ℕ; nes-shift2 : ℕ; branch :
+      | inl way
+        if-a-ge8192 : { is : 8192 ≤ args.a; }
+        if-a-lt16384 : { is : args.a < 16384; }
+        borrow-register_touch : { new : ppu-Ppu-Value; }
+        register_touch : { result : ⊤; ensures : { value : ⟦ppu.new ≡ video.register_touch ppu.old image.now r⟧ where ppu = { old = fields_of-nes.ppu; new = borrow-register_touch.new; }, image = { now = fields_of-nes.cart; }, r = args.a % 8; }; }
+        nes-ppu-is : after-if-a-ge8192.nes-ppu ≡ borrow-register_touch.new
+        nes-shift1-is : after-if-a-ge8192.nes-shift1 ≡ fields_of-nes.shift1
+        nes-shift2-is : after-if-a-ge8192.nes-shift2 ≡ fields_of-nes.shift2
+      | inr way
+        not-then-a-ge8192 : { branch :
+        | inl way
+          if-a-ge8192 : { is : args.a < 8192; }
+        | inr way
+          if-a-ge8192 : { is : 8192 ≤ args.a; }
+          if-a-lt16384 : { is : 16384 ≤ args.a; }
+        }
+        if-a-eq16406 : { nes-shift1 : ℕ; nes-shift2 : ℕ; branch :
+        | inl way
+          if-a-eq16406 : { is : args.a ≡ 16406; }
+          nes-shift1-is : if-a-eq16406.nes-shift1 ≡ (fields_of-nes.shift1 / 2) + 128
+          nes-shift2-is : if-a-eq16406.nes-shift2 ≡ fields_of-nes.shift2
+        | inr way
+          if-a-eq16406 : { is : ¬ (args.a ≡ 16406); }
+          after-if-a-eq16407 : { nes-shift2 : ℕ; branch :
+          | inl way
+            if-a-eq16407 : { is : args.a ≡ 16407; }
+            if-not-strobe : { is : fields_of-nes.strobe ≡ false; }
+            nes-shift2-is : after-if-a-eq16407.nes-shift2 ≡ (fields_of-nes.shift2 / 2) + 128
+          | inr way
+            not-then-a-eq16407 : { branch :
+            | inl way
+              if-a-eq16407 : { is : ¬ (args.a ≡ 16407); }
+            | inr way
+              if-a-eq16407 : { is : args.a ≡ 16407; }
+              if-not-strobe : { is : fields_of-nes.strobe ≡ true; }
+            }
+            nes-shift2-is : after-if-a-eq16407.nes-shift2 ≡ fields_of-nes.shift2
+          }
+          ranges-after-if-a-eq16407 : { nes-shift2 : after-if-a-eq16407.nes-shift2 < (2 ^ 8); }
+          nes-shift1-is : if-a-eq16406.nes-shift1 ≡ fields_of-nes.shift1
+          nes-shift2-is : if-a-eq16406.nes-shift2 ≡ after-if-a-eq16407.nes-shift2
+        }
+        ranges-if-a-eq16406 : { nes-shift1; nes-shift2; }
+        nes-ppu-is : after-if-a-ge8192.nes-ppu ≡ fields_of-nes.ppu
+        nes-shift1-is : after-if-a-ge8192.nes-shift1 ≡ if-a-eq16406.nes-shift1
+        nes-shift2-is : after-if-a-ge8192.nes-shift2 ≡ if-a-eq16406.nes-shift2
+      }
+      ranges-after-if-a-ge8192 : { nes-shift1; nes-shift2; }
+      end-nes : args.nes.new ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart after-if-a-ge8192.nes-ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 after-if-a-ge8192.nes-shift1 after-if-a-ge8192.nes-shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log
+    goal returns, line 95 : ⟦nes.new ≡ bus.bus_touch nes.old a⟧ where nes = args.nes, a = args.a
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use bus-bus_touch-returns-goal
+      pub bus-bus_touch-returns {𝓁} : bus-bus_touch-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      bus-bus_touch-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 27.181s, Critical Path: 26.84s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully
