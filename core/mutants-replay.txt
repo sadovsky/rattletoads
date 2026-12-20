@@ -6,7 +6,7 @@ boundary-241|s/if visible \&\& s >= 240/if visible \&\& s >= 241/
 no-visible-check|s/if visible \&\& s >= 240/if s >= 240/
 start-visible-flipped|s/let start = scanline_of(memory) < 240;/let start = scanline_of(memory) >= 240;/
 pad-not-set|s/^    set_pad(memory, pad);$//
-pad-sets-pad2|s/Memory::Nes(nes) => nes.pad1 = pad,/Memory::Nes(nes) => nes.pad2 = pad,/
+pad1-from-high-byte|/fn set_pad/,/^}/ s|nes.pad1 = (pad % 256) as u8;|nes.pad1 = (pad / 256 % 256) as u8;|
 past-end-reads-1|/fn pad_at/,/^}/ s/else { 0 }/else { 1 }/
 ram-mask-1024|s/address % 2048/address % 1024/
 verify-ignores-value|s/ram_byte(\&memory, address) == value/true/

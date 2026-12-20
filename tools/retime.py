@@ -198,10 +198,14 @@ def main():
             print(f"stopped at {len(edits)} edits (--max-edits)", flush=True)
             break
     trace, offset = build(pads, sorted(edits))
-    trace = trace.rstrip(b"\0") if not any(trace[len(trace.rstrip(b"\0")):]) else trace
+    trace2 = build(PADS2, sorted(edits), len(trace))[0] if PADS2 is not None else b""
+    # Trailing frames with no button on either controller are dropped (controller 2 may press after
+    # controller 1's last press, so both decide the length).
+    keep_n = max(len(trace.rstrip(b"\0")), len(trace2.rstrip(b"\0")))
+    trace = trace[:keep_n]
     open(a.out_pads, "wb").write(trace)
     if PADS2 is not None:
-        open(a.out_pads + "2", "wb").write(build(PADS2, sorted(edits), len(trace))[0][:len(trace)])
+        open(a.out_pads + "2", "wb").write(trace2[:keep_n].ljust(keep_n, b"\0"))
     with open(a.out_map, "w") as f:
         f.write(f"# retimed trace for our model; reference frames {until}; original {len(pads)} frames, "
                 f"retimed {len(trace)}\n# edit REF_FRAME SHIFT: +s inserts s copies of the previous input "

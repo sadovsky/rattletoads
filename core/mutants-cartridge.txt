@@ -7,21 +7,21 @@ magic-unchecked-byte3|/pub fn parse/,/^}/ s/ || rom\[3\] != 0x1A//
 nes2-wrong-bits|/pub fn parse/,/^}/ s/if f7 \/ 4 % 4 == 2 {/if f7 \/ 4 % 4 == 3 {/
 accepts-trainer|/pub fn parse/,/^}/ s/if f6 \/ 4 % 2 == 1 {/if false {/
 mapper-low-only|/pub fn parse/,/^}/ s/let mapper = f6 \/ 16 + f7 \/ 16 \* 16;/let mapper = f6 \/ 16;/
-accepts-prg-3|/pub fn parse/,/^}/ s/if prg != 1 \&\& prg != 2 {/if prg != 1 \&\& prg != 2 \&\& prg != 3 {/
+accepts-prg-3|/fn prg_size_ok/,/^}/ s/pow2_upto(2, units)$/pow2_upto(2, units) || units == 3/
 length-without-chr|/pub fn parse/,/^}/ s/16384 \* (prg as usize) + 8192/16384 * (prg as usize)/
 mirroring-flipped|/pub fn parse/,/^}/ s/vertical: f6 % 2 == 1/vertical: f6 % 2 == 0/
 wrong-reason|/pub fn parse/,/^}/ s/return Err(Rejection::FourScreen);/return Err(Rejection::Trainer);/
 chr-at-prg|/pub fn chr_byte/,/^}/ s/let i = 16 + 16384 \* (image.prg_units as usize) + 8192 \* (image.chr_bank as usize) + (offset as usize);/let i = 16 + (offset as usize);/
-accepts-chr-2|/pub fn parse/,/^}/ s/if chr != 0 \&\& chr != 1 {/if chr > 2 {/
+accepts-chr-2|/fn chr_size_ok/,/^}/ s/units == 0 || units == 1$/units <= 2/
 chr-ram-flag-inverted|/pub fn parse/,/^}/ s/chr_ram: chr == 0/chr_ram: chr == 1/
 chr-past-end-reads-rom|/pub fn chr_byte/,/^}/ s/if i < image.rom.len() { image.rom\[i\] } else { 0 }/if i < image.rom.len() { image.rom[i] } else { image.rom[16] }/
-cnrom-rejected|/pub fn parse/,/^}/ s/if mapper != 0 \&\& mapper != 3 {/if mapper != 0 {/
-cnrom-accepts-mapper-2|/pub fn parse/,/^}/ s/if mapper != 0 \&\& mapper != 3 {/if mapper != 0 \&\& mapper != 3 \&\& mapper != 2 {/
-cnrom-accepts-chr-3|/pub fn parse/,/^}/ s/} else if chr != 1 \&\& chr != 2 \&\& chr != 4 {/} else if chr != 1 \&\& chr != 2 \&\& chr != 3 \&\& chr != 4 {/
+cnrom-rejected|/fn mapper_ok/,/^}/ s/m == 0 || m == 3 || m == 2/m == 0 || m == 2/
+accepts-mapper-4|/fn mapper_ok/,/^}/ s/|| m == 71$/|| m == 71 || m == 4/
+cnrom-accepts-chr-3|/fn chr_size_ok/,/^}/ s/pow2_upto(if m == 3 { 4 }/(m == 3 \&\& units == 3) || pow2_upto(if m == 3 { 4 }/
 cnrom-no-bus-conflict|/pub fn cart_write/,/^}/ s/(v \& rom_byte) % image.chr_units/v % image.chr_units/
 cnrom-or-conflict|/pub fn cart_write/,/^}/ s/(v \& rom_byte) % image.chr_units/(v | rom_byte) % image.chr_units/
 cnrom-no-mask|/pub fn cart_write/,/^}/ s/(v \& rom_byte) % image.chr_units/(v \& rom_byte) % 4/
-cnrom-on-nrom|/pub fn cart_write/,/^}/ s/if image.mapper == 3 {/if image.mapper == 3 || image.mapper == 0 {/
+cnrom-on-nrom|/pub fn cart_write/,/^}/ s/if m == 3 {/if m == 3 || m == 0 {/
 cnrom-bank-ignored|/pub fn chr_byte/,/^}/ s/ + 8192 \* (image.chr_bank as usize)//
 cnrom-bank-unit-4k|/pub fn chr_byte/,/^}/ s/8192 \* (image.chr_bank as usize)/4096 * (image.chr_bank as usize)/
 

@@ -1,0 +1,2 @@
+# game ROM movie core (NTSC discrete-mapper movies found after the first lists; Aladdin and The Lion King are PAL, skipped)
+back-to-the-future ~/code/rob-data/sources/tas/back-to-the-future/back-to-the-future.nes ~/code/rob-data/sources/tas/back-to-the-future/5002M-adelikat.bk2 fceumm
