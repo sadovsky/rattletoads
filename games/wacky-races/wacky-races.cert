@@ -1,0 +1,14 @@
+# Replay certificate (spec/specs/Replay.antt, valid): Wacky Races (NES, Atlus 1992, MMC3, R9), the
+# user's debug-code run (5,427 frames to the last input, BizHawk quickerNES: the title code and the
+# pause cheats it turns on), retimed by the one-frame boot shift (retimed.map). The screen byte
+# ($040B: 3 map, 6 game over, 7 story, 8 ending; the user's README) becomes 8, the ending, and is never 8
+# earlier in the run.
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/wacky-races/wacky-races.cert
+rom ../../fixtures/tas/wacky-races/game.nes
+sha256 3a8eb93c6225cf30be9d752715ca9592eba6053b4f6445e1ce15c3bbe47d7bef
+pads retimed.pads
+pads_sha256 98e5b350ff76908ab4cac2bb00885717b06800393521bf7ad4f697d1e4e02b29
+frames 5437
+address 040B
+value 08

@@ -1,0 +1,19 @@
+$ tools/verify-cert.sh games/wacky-races/wacky-races.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 5436 040B 08   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 5437
+$ nes_replay game.nes retimed.pads 5437 040B 09   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 5437 040B 08   (first press cleared, frames 7-7)
+INVALID
+$ nes_replay game.nes short.pads 5437 040B 08   (trace cut at 2714 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 5437 040B 08   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-ti6mhk1z/game.nes is 91ff6e2077701051dd20d231965c7f4c22c5ac9b602de88d06d24ae8effb41ca, the certificate says 3a8eb93c6225cf30be9d752715ca9592eba6053b4f6445e1ce15c3bbe47d7bef
+exit 1
+$ nes_replay game.nes retimed.pads 5437 040B 08   (same ROM copy, verifier only)
+INVALID
