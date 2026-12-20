@@ -18,7 +18,7 @@
 --   4. The PPU runs 3 dots for each remaining cycle (the last cycle; for a taken branch on the same
 --      page, its third cycle too, since such a branch polls interrupts before its operand fetch only).
 --   5. If the instruction wrote $4014, OAM DMA copies the 256 bytes of that page to OAM, starting at
---      oam_addr, and takes 513 cycles, or 514 when the cycle count after the write is odd; the PPU runs
+--      oam_addr, and takes 513 cycles, or 514 when the cycle count after the write is even (SC2); the PPU runs
 --      3 dots per cycle.
 --   6. If an NMI edge was sampled in 2, the CPU takes the NMI (7 cycles, 21 dots) and the edge is
 --      cleared.
@@ -182,8 +182,14 @@ unfoldable pub dma_copy : ℕ → Bus → Bus
 dma_copy zero bus = bus
 dma_copy (suc n) bus = dma_byte (dma_copy n bus) n
 
-abbrev pub dma_cycles : Cpu → ℕ
-dma_cycles cpu = 513 + cpu.cycles % 2
+-- SC2: 514 cycles when the count after the write is even (Mesen2's parity); RP11: a certificate may
+-- state the other alignment (`dma_alt`, QuickNES's parity, the rule before SC2).
+abbrev pub alt_of : Memory → Bool
+alt_of (flat bytes) = false
+alt_of (nes bus) = bus.dma_alt
+
+abbrev pub dma_cycles : Cpu → Memory → ℕ
+dma_cycles cpu memory = 513 + (cpu.cycles + cond (alt_of memory) 0 1) % 2
 
 abbrev pub dma_requested : Memory → Bool
 dma_requested (flat bytes) = false
@@ -200,8 +206,8 @@ irq_line (nes bus) = bus.frame_irq || bus.cart.irq_flag
 
 abbrev pub with_dma : Machine → Machine
 with_dma m = cond (dma_requested m.memory)
-  (machine (record m.cpu { cycles = m.cpu.cycles + dma_cycles m.cpu })
-    (advance (3 * dma_cycles m.cpu) (dma_done m.memory)))
+  (machine (record m.cpu { cycles = m.cpu.cycles + dma_cycles m.cpu m.memory })
+    (advance (3 * dma_cycles m.cpu m.memory) (dma_done m.memory)))
   m
 
 abbrev pub with_nmi : Bool → Machine → Machine

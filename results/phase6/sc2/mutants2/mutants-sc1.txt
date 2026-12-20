@@ -1,0 +1,15 @@
+sc1-cross-ignored: refused with open goals
+sc1-cross-two: refused with open goals
+sc1-branch-ignored: refused with open goals
+sc1-branch-one: refused with open goals
+sc1-branch-same-page: refused with open goals
+sc1-branch-not-taken: refused with open goals
+sc1-branch-flag-n-as-z: refused with open goals
+sc1-branch-mask: refused with open goals
+sc1-absy-uses-x: refused with open goals
+sc1-izy-ignored: refused with open goals
+sc1-kind-drops-ora-absy: refused with open goals
+sc1-tick-base-only: refused with open goals
+sc2-dma-old-parity: refused with open goals
+rp11-dma-alt-ignored: refused with open goals
+rp11-dma-alt-inverted: refused with open goals

@@ -6,12 +6,14 @@
 //! `verify_pads2` instead, with trace entry k = PADS byte k + 256 × PADS2 byte k (0 past either end).
 //! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE [PADS2]` asks `verify_ram` (RP10): CPU RAM at
 //! power-on is RAMFILE (exactly 2,048 bytes), controller 2 from PADS2 if given.
+//! `nes_replay ROM PADS FRAMES ADDRESS VALUE ram RAMFILE quicknes|mesen [PADS2]` asks `verify_with`
+//! (RP11): the same with the OAM DMA alignment stated (quicknes: `dma_alt` true; mesen: false).
 //! I/O glue only: reading the files and the numbers is not proved. tools/verify-cert.sh checks the
 //! certificate's SHA-256 before calling this.
 
 #![targets("x86_64-linux")]
 
-use nes::{verify, verify_pads2, verify_ram};
+use nes::{verify, verify_pads2, verify_ram, verify_with};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -64,9 +66,12 @@ fn main() -> ExitCode {
             ram[i] = image[i];
             i += 1;
         }
+        let stated = words.len() >= 8 && (words[7] == "quicknes" || words[7] == "mesen");
+        let alt = stated && words[7] == "quicknes";
+        let p2_at: usize = if stated { 8 } else { 7 };
         let mut pads2: Vec<u8> = Vec::new();
-        if words.len() >= 8 {
-            let Ok(p2) = fs::read(&words[7]) else {
+        if words.len() > p2_at {
+            let Ok(p2) = fs::read(&words[p2_at]) else {
                 say("error: can't read PADS2");
                 return ExitCode::FAILURE;
             };
@@ -81,7 +86,11 @@ fn main() -> ExitCode {
             trace.push(p1 + 256 * p2);
             k += 1;
         }
-        verify_ram(rom, ram, &trace, frames, address, value)
+        if stated {
+            verify_with(rom, ram, alt, &trace, frames, address, value)
+        } else {
+            verify_ram(rom, ram, &trace, frames, address, value)
+        }
     } else if words.len() >= 6 {
         // RP9: a second pads file holds controller 2; entry k = controller 1 + 256 × controller 2.
         let Ok(pads2) = fs::read(&words[5]) else {

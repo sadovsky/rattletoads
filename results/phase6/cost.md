@@ -21,3 +21,5 @@ Times are UTC, wall clock, on the shared 16-core machine (other sessions loaded 
 | MMC1 and MMC3 survey (36 movies) and 5 certificates | 06:27 | 09:20 | about 3 h, mostly background runs | 0 | goal bytes chosen from the user's notes; tamper checks of the 44k-frame Barbie certificate took about 70 min |
 | G1 glitch detection (homebrew, certificate, absence assessment) | 07:44 | 08:00 | about 15 min | 0 | the reachability certificate is VALID on the first build of the homebrew |
 | SC1 page-cross and far-branch timing | 09:28 | 10:05 | about 15 min to the proved build, 37 min with the checks and mutants | 3 (2) | `eqb` on Bools; a bound the prover could not see. 0 handwritten proof lines; 12 mutants refused (306 s). |
+| Mesen2 trace path and cause table | 10:25 | 11:30 | about 1 h: Mesen2 headless with Lua (two settings pitfalls: the first-run settings file, and I/O access off by default), the event converter, first causes | 0 | |
+| SC2 DMA parity and RP11 stated alignment | 11:00 | 12:07 | about 15 min of code (both proved at the first build); the rest checks and 109 mutants (2,349 s) | 2 (0) | |

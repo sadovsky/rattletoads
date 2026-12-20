@@ -1,0 +1,75 @@
+INFO: Invocation ID: 61ca2e55-011b-477d-bbdf-96b211060c53
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-with_dma` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:306:1
+    |
+306 | fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
+    | ^
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; }
+      requires : ⟦cpu.old.cycles < 2 ^ 63 - 1024⟧ where cpu = args.cpu
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.old ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      in-Nes : { field-0 : bus-Bus-Value; is : args.memory.old ≡ Memory-make-Nes in-Nes.field-0; }
+      borrow-nes : { new : bus-Bus-Value; }
+      fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; is : in-Nes.field-0 ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log fields_of-nes.frame_count fields_of-nes.frame_delay fields_of-nes.frame_irq fields_of-nes.apu_odd; }
+      ranges-fields_of-nes : { nes-ram-length : length fields_of-nes.ram ≡ 2048; nes-ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.ram; nes-prg_ram-length : length fields_of-nes.prg_ram ≡ 8192; nes-prg_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.prg_ram; nes-apu-length : length fields_of-nes.apu ≡ 24; nes-apu-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.apu; nes-pad1 : fields_of-nes.pad1 < (2 ^ 8); nes-pad2 : fields_of-nes.pad2 < (2 ^ 8); nes-shift1 : fields_of-nes.shift1 < (2 ^ 8); nes-shift2 : fields_of-nes.shift2 < (2 ^ 8); nes-dma_page : fields_of-nes.dma_page < (2 ^ 8); nes-frame_count : fields_of-nes.frame_count < (2 ^ 16); nes-frame_delay : fields_of-nes.frame_delay < (2 ^ 8); }
+      if-dma_pending : { is : fields_of-nes.dma_pending ≡ true; }
+      borrow-dma_copy : { new : bus-Bus-Value; }
+      dma_copy : { result : ⊤; ensures : { value : ⟦nes.new ≡ timing.dma_copy n nes.old⟧ where nes = { old = in-Nes.field-0; new = borrow-dma_copy.new; }, n = 256; }; }
+      fields_of-nes-2 : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; is : borrow-dma_copy.new ≡ bus-Bus-make-Bus fields_of-nes-2.ram fields_of-nes-2.prg_ram fields_of-nes-2.cart fields_of-nes-2.ppu fields_of-nes-2.apu fields_of-nes-2.pad1 fields_of-nes-2.pad2 fields_of-nes-2.shift1 fields_of-nes-2.shift2 fields_of-nes-2.strobe fields_of-nes-2.dma_pending fields_of-nes-2.dma_page fields_of-nes-2.logging fields_of-nes-2.log fields_of-nes-2.frame_count fields_of-nes-2.frame_delay fields_of-nes-2.frame_irq fields_of-nes-2.apu_odd; }
+      ranges-fields_of-nes-2 : { nes-ram-length; nes-ram-items; nes-prg_ram-length; nes-prg_ram-items; nes-apu-length; nes-apu-items; nes-pad1; nes-pad2; nes-shift1; nes-shift2; nes-dma_page; nes-frame_count; nes-frame_delay; }
+      borrow-dots_clocked : { new : bus-Bus-Value; }
+      dots_clocked : { result : ⊤; ensures : { value : ⟦nes.new ≡ record nes.old { ppu = timing.dots n nes.old.ppu nes.old.cart; cart = timing.clocked n nes.old.ppu nes.old.cart }⟧ where nes = { old = bus-Bus-make-Bus fields_of-nes-2.ram fields_of-nes-2.prg_ram fields_of-nes-2.cart fields_of-nes-2.ppu fields_of-nes-2.apu fields_of-nes-2.pad1 fields_of-nes-2.pad2 fields_of-nes-2.shift1 fields_of-nes-2.shift2 fields_of-nes-2.strobe false fields_of-nes-2.dma_page fields_of-nes-2.logging fields_of-nes-2.log fields_of-nes-2.frame_count fields_of-nes-2.frame_delay fields_of-nes-2.frame_irq fields_of-nes-2.apu_odd; new = borrow-dots_clocked.new; }, n = 3 * 513; }; }
+      apu_run : { result : ⊤; ensures : { value : ⟦nes.new ≡ timing.apu_run m nes.old⟧ where nes = { old = borrow-dots_clocked.new; new = borrow-nes.new; }, m = (3 * 513) / 3; }; }
+      -- no longer known: in-Nes, borrow-nes, fields_of-nes, ranges-fields_of-nes, if-dma_pending, borrow-dma_copy, dma_copy, fields_of-nes-2, ranges-fields_of-nes-2, borrow-dots_clocked, dots_clocked, apu_run
+      match-memory : { cpu-cycles : ℕ; memory : Memory-Value; branch :
+      | inl way
+        in-Flat : { field-0 : List ℕ; is : args.memory.old ≡ Memory-make-Flat in-Flat.field-0; }
+        cpu-cycles-is : match-memory.cpu-cycles ≡ fields_of-cpu.cycles
+        memory-is : match-memory.memory ≡ args.memory.old
+      | inr way
+        in-Nes : { field-0 : bus-Bus-Value; is : args.memory.old ≡ Memory-make-Nes in-Nes.field-0; }
+        borrow-nes : { new : bus-Bus-Value; }
+        fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; is : in-Nes.field-0 ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log fields_of-nes.frame_count fields_of-nes.frame_delay fields_of-nes.frame_irq fields_of-nes.apu_odd; }
+        ranges-fields_of-nes : { nes-ram-length; nes-ram-items; nes-prg_ram-length; nes-prg_ram-items; nes-apu-length; nes-apu-items; nes-pad1; nes-pad2; nes-shift1; nes-shift2; nes-dma_page; nes-frame_count; nes-frame_delay; }
+        if-dma_pending : { cpu-cycles : ℕ; branch :
+        | inl way
+          if-dma_pending : { is : fields_of-nes.dma_pending ≡ true; }
+          borrow-dma_copy : { new : bus-Bus-Value; }
+          dma_copy : { result : ⊤; ensures : { value : ⟦nes.new ≡ timing.dma_copy n nes.old⟧ where nes = { old = in-Nes.field-0; new = borrow-dma_copy.new; }, n = 256; }; }
+          fields_of-nes-2 : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; is : borrow-dma_copy.new ≡ bus-Bus-make-Bus fields_of-nes-2.ram fields_of-nes-2.prg_ram fields_of-nes-2.cart fields_of-nes-2.ppu fields_of-nes-2.apu fields_of-nes-2.pad1 fields_of-nes-2.pad2 fields_of-nes-2.shift1 fields_of-nes-2.shift2 fields_of-nes-2.strobe fields_of-nes-2.dma_pending fields_of-nes-2.dma_page fields_of-nes-2.logging fields_of-nes-2.log fields_of-nes-2.frame_count fields_of-nes-2.frame_delay fields_of-nes-2.frame_irq fields_of-nes-2.apu_odd; }
+          ranges-fields_of-nes-2 : { nes-ram-length; nes-ram-items; nes-prg_ram-length; nes-prg_ram-items; nes-apu-length; nes-apu-items; nes-pad1; nes-pad2; nes-shift1; nes-shift2; nes-dma_page; nes-frame_count; nes-frame_delay; }
+          borrow-dots_clocked : { new : bus-Bus-Value; }
+          dots_clocked : { result : ⊤; ensures : { value : ⟦nes.new ≡ record nes.old { ppu = timing.dots n nes.old.ppu nes.old.cart; cart = timing.clocked n nes.old.ppu nes.old.cart }⟧ where nes = { old = bus-Bus-make-Bus fields_of-nes-2.ram fields_of-nes-2.prg_ram fields_of-nes-2.cart fields_of-nes-2.ppu fields_of-nes-2.apu fields_of-nes-2.pad1 fields_of-nes-2.pad2 fields_of-nes-2.shift1 fields_of-nes-2.shift2 fields_of-nes-2.strobe false fields_of-nes-2.dma_page fields_of-nes-2.logging fields_of-nes-2.log fields_of-nes-2.frame_count fields_of-nes-2.frame_delay fields_of-nes-2.frame_irq fields_of-nes-2.apu_odd; new = borrow-dots_clocked.new; }, n = 3 * 513; }; }
+          apu_run : { result : ⊤; ensures : { value : ⟦nes.new ≡ timing.apu_run m nes.old⟧ where nes = { old = borrow-dots_clocked.new; new = borrow-nes.new; }, m = (3 * 513) / 3; }; }
+          cpu-cycles-is : if-dma_pending.cpu-cycles ≡ fields_of-cpu.cycles + 513
+        | inr way
+          if-dma_pending : { is : fields_of-nes.dma_pending ≡ false; }
+          end-nes : borrow-nes.new ≡ in-Nes.field-0
+          cpu-cycles-is : if-dma_pending.cpu-cycles ≡ fields_of-cpu.cycles
+        }
+        ranges-if-dma_pending : { cpu-cycles : if-dma_pending.cpu-cycles < (2 ^ 64); }
+        cpu-cycles-is : match-memory.cpu-cycles ≡ if-dma_pending.cpu-cycles
+        memory-is : match-memory.memory ≡ Memory-make-Nes borrow-nes.new
+      }
+      ranges-match-memory : { cpu-cycles : match-memory.cpu-cycles < (2 ^ 64); }
+      end-memory : args.memory.new ≡ match-memory.memory
+      end-cpu : args.cpu.new ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n match-memory.cpu-cycles
+    goal returns, line 323 : ⟦hw.machine cpu.new memory.new ≡ timing.with_dma (hw.machine cpu.old memory.old)⟧ where cpu = args.cpu, memory = args.memory
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-with_dma-returns-goal
+      pub timing-with_dma-returns {𝓁} : timing-with_dma-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-with_dma-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 20.110s, Critical Path: 19.87s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

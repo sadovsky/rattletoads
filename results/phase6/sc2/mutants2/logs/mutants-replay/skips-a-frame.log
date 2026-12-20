@@ -1,0 +1,120 @@
+INFO: Invocation ID: 4bcfe895-1f6b-4149-a64a-46e499ae2a04
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> core/proofs/Lib.antt:384:3
+    |
+384 |   grind_qf (replay-suc-some (known.args.n - known.loop-k.k - 1) known.args.trace.now known.loop-k.k
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `All known.args.trace.now (λ item. item < 2 ^ 8)`, and more: 1. By the other facts alone, the goal fails, where it asks for
+        `replay known.args.n known.args.trace.now 0 (Some record {cpu = known.args.cpu.old; memory = known.args.memory.old}) ≡ replay (known.args.n - known.k.result) known.args.trace.now known.k.result (Some record {cpu = known.borrow-frame-2.new; memory = known.borrow-frame.new})`
+      at `replay known.args.n known.args.trace.now 0 (Some record {cpu = known.args.cpu.old; memory = known.args.memory.old})` = `std.Option.none`
+      `replay (known.args.n - known.k.result) known.args.trace.now known.k.result (Some record {cpu = known.borrow-frame-2.new; memory = known.borrow-frame.new})` = `Some x''`, `known.args.n` = `3`
+      `known.k.result` = `3`, `known.args.n - known.k.result` = `0`, `known.loop-k.k` = `1`, `known.args.n - known.loop-k.k` = `2`, `known.args.n - known.loop-k.k - 1` = `1`, `known.loop-k.memory` = `flat x4`, `known.loop-k.cpu.n` = `false`, `known.loop-k.cpu.v` = `false`, `known.loop-k.cpu.c` = `false`, and 95 more terms
+      these don't unfold here, and an `unfolding` line may name them: `replay`, `frame_from`, `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.alloc.specs.Vec use All; from Rattle.hardware.specs.Cpu use flat; from RattleLanguage.Target use Target)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> core/proofs/Lib.antt:393:3
+    |
+393 |   grind_qf (replay-suc-some (known.args.n - known.loop-k.k - 1) known.args.trace.now known.loop-k.k
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `All known.args.trace.now (λ item. item < 2 ^ 16)`, and more: 1. By the other facts alone, the goal fails, where it asks for
+        `replay known.args.n known.args.trace.now 0 (Some record {cpu = known.args.cpu.old; memory = known.args.memory.old}) ≡ replay (known.args.n - known.k.result) known.args.trace.now known.k.result (Some record {cpu = known.borrow-frame-2.new; memory = known.borrow-frame.new})`
+      at `replay known.args.n known.args.trace.now 0 (Some record {cpu = known.args.cpu.old; memory = known.args.memory.old})` = `std.Option.none`
+      `replay (known.args.n - known.k.result) known.args.trace.now known.k.result (Some record {cpu = known.borrow-frame-2.new; memory = known.borrow-frame.new})` = `Some x''`, `known.args.n` = `3`
+      `known.k.result` = `3`, `known.args.n - known.k.result` = `0`, `known.loop-k.k` = `1`, `known.args.n - known.loop-k.k` = `2`, `known.args.n - known.loop-k.k - 1` = `1`, `known.loop-k.memory` = `flat x4`, `known.loop-k.cpu.n` = `false`, `known.loop-k.cpu.v` = `false`, `known.loop-k.cpu.c` = `false`, and 95 more terms
+      these don't unfold here, and an `unfolding` line may name them: `replay`, `frame_from`, `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.alloc.specs.Vec use All; from Rattle.hardware.specs.Cpu use flat; from RattleLanguage.Target use Target)
+error: `replay-replay_pads2` has goals that its tactic doesn't prove
+   --> core/src/replay.rt:118:1
+    |
+118 | pub fn replay_pads2(cpu: &mut Cpu, memory: &mut Memory, trace: &Vec<u16>, n: u64) -> bool
+    | ^
+    given loop-k : replay-replay_pads2-loop-k → Type κ
+    given loop-k-measure : replay-replay_pads2-loop-k-measure → ℕ
+      -- replay-replay_pads2-loop-k is { this-call : ThisCall; args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; trace : RefValue (vec-Vec-Value ℕ alloc-Global-Value); n : ℕ; }; cpu : MutValue Cpu-Value; cpu-initial : MutValue Cpu-Value; memory : MutValue Memory-Value; memory-initial : MutValue Memory-Value; trace : RefValue (vec-Vec-Value ℕ alloc-Global-Value); n : ℕ; k : ℕ; k-initial : ℕ; target : Target; }
+      -- replay-replay_pads2-loop-k-measure is { args : { cpu : Cpu-Value; memory : Memory-Value; trace : vec-Vec-Value ℕ alloc-Global-Value; n : ℕ; }; cpu : Cpu-Value; memory : Memory-Value; trace : vec-Vec-Value ℕ alloc-Global-Value; n : ℕ; k : ℕ; }
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; trace : RefValue (vec-Vec-Value ℕ alloc-Global-Value); n : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { trace-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 16)) (λ item. NoFact) args.trace.now; n : args.n < (2 ^ 64); }
+      loop-k : { cpu : Cpu-Value; memory : Memory-Value; k : ℕ; invariant : replay-replay_pads2.loop-k { this-call = this-call; args = args; cpu = { old = loop-k.cpu; new = args.cpu.new; }; memory = { old = loop-k.memory; new = args.memory.new; }; trace = args.trace; n = args.n; k = loop-k.k; cpu-initial = args.cpu; memory-initial = args.memory; k-initial = 0; target = target; }; }
+      ranges-loop-k : { k : loop-k.k < (2 ^ 64); }
+      loop-k-test : { is : loop-k.k < args.n; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : loop-k.cpu ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-cycles : { is : ((1 * (2 ^ 61)) % (2 ^ 64)) ≤ fields_of-cpu.cycles; }
+      end-memory : args.memory.new ≡ loop-k.memory
+      end-cpu : args.cpu.new ≡ loop-k.cpu
+      -- no longer known: if-cycles, end-memory, end-cpu
+      if-cycles : { is : fields_of-cpu.cycles < ((1 * (2 ^ 61)) % (2 ^ 64)); }
+      pad_at2-pad : { result : ℕ; ensures : { value : ⟦result ≡ get_or trace.now k 0⟧ where trace = args.trace, k = loop-k.k, result = pad_at2-pad.result; }; range : pad_at2-pad.result < (2 ^ 16); }
+      borrow-frame : { new : Memory-Value; }
+      borrow-frame-2 : { new : Cpu-Value; }
+      frame : { result : Bool; ensures : { value : ⟦result ≡ true → replay.frame pad (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new)⟧ where cpu = { old = loop-k.cpu; new = borrow-frame-2.new; }, memory = { old = loop-k.memory; new = borrow-frame.new; }, pad = pad_at2-pad.result, result = frame.result; }; }
+      if-not-frame : { is : frame.result ≡ false; }
+      end-memory : args.memory.new ≡ borrow-frame.new
+      end-cpu : args.cpu.new ≡ borrow-frame-2.new
+      -- no longer known: if-not-frame, end-memory, end-cpu
+      if-not-frame : { is : frame.result ≡ true; }
+    goal overflow_add-k, line 130 : (loop-k.k + 2) < (2 ^ 64)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use replay-replay_pads2-overflow_add-k-goal
+      pub replay-replay_pads2-overflow_add-k {𝓁} : replay-replay_pads2-overflow_add-k-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      replay-replay_pads2-overflow_add-k known = grind_qf
+error: `replay-replay` has goals that its tactic doesn't prove
+   --> core/src/replay.rt:198:1
+    |
+198 | pub fn replay(cpu: &mut Cpu, memory: &mut Memory, trace: &Vec<u8>, n: u64) -> bool
+    | ^
+    given loop-k : replay-replay-loop-k → Type κ
+    given loop-k-measure : replay-replay-loop-k-measure → ℕ
+      -- replay-replay-loop-k is { this-call : ThisCall; args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; trace : RefValue (vec-Vec-Value ℕ alloc-Global-Value); n : ℕ; }; cpu : MutValue Cpu-Value; cpu-initial : MutValue Cpu-Value; memory : MutValue Memory-Value; memory-initial : MutValue Memory-Value; trace : RefValue (vec-Vec-Value ℕ alloc-Global-Value); n : ℕ; k : ℕ; k-initial : ℕ; target : Target; }
+      -- replay-replay-loop-k-measure is { args : { cpu : Cpu-Value; memory : Memory-Value; trace : vec-Vec-Value ℕ alloc-Global-Value; n : ℕ; }; cpu : Cpu-Value; memory : Memory-Value; trace : vec-Vec-Value ℕ alloc-Global-Value; n : ℕ; k : ℕ; }
+      this-call : ThisCall
+      args : { cpu : MutValue Cpu-Value; memory : MutValue Memory-Value; trace : RefValue (vec-Vec-Value ℕ alloc-Global-Value); n : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { trace-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) args.trace.now; n : args.n < (2 ^ 64); }
+      loop-k : { cpu : Cpu-Value; memory : Memory-Value; k : ℕ; invariant : replay-replay.loop-k { this-call = this-call; args = args; cpu = { old = loop-k.cpu; new = args.cpu.new; }; memory = { old = loop-k.memory; new = args.memory.new; }; trace = args.trace; n = args.n; k = loop-k.k; cpu-initial = args.cpu; memory-initial = args.memory; k-initial = 0; target = target; }; }
+      ranges-loop-k : { k : loop-k.k < (2 ^ 64); }
+      loop-k-test : { is : loop-k.k < args.n; }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : loop-k.cpu ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-cycles : { is : ((1 * (2 ^ 61)) % (2 ^ 64)) ≤ fields_of-cpu.cycles; }
+      end-memory : args.memory.new ≡ loop-k.memory
+      end-cpu : args.cpu.new ≡ loop-k.cpu
+      -- no longer known: if-cycles, end-memory, end-cpu
+      if-cycles : { is : fields_of-cpu.cycles < ((1 * (2 ^ 61)) % (2 ^ 64)); }
+      pad_at-pad : { result : ℕ; ensures : { value : ⟦result ≡ get_or trace.now k 0⟧ where trace = args.trace, k = loop-k.k, result = pad_at-pad.result; }; range : pad_at-pad.result < (2 ^ 16); }
+      borrow-frame : { new : Memory-Value; }
+      borrow-frame-2 : { new : Cpu-Value; }
+      frame : { result : Bool; ensures : { value : ⟦result ≡ true → replay.frame pad (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new)⟧ where cpu = { old = loop-k.cpu; new = borrow-frame-2.new; }, memory = { old = loop-k.memory; new = borrow-frame.new; }, pad = pad_at-pad.result, result = frame.result; }; }
+      if-not-frame : { is : frame.result ≡ false; }
+      end-memory : args.memory.new ≡ borrow-frame.new
+      end-cpu : args.cpu.new ≡ borrow-frame-2.new
+      -- no longer known: if-not-frame, end-memory, end-cpu
+      if-not-frame : { is : frame.result ≡ true; }
+    goal overflow_add-k, line 210 : (loop-k.k + 2) < (2 ^ 64)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use replay-replay-overflow_add-k-goal
+      pub replay-replay-overflow_add-k {𝓁} : replay-replay-overflow_add-k-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      replay-replay-overflow_add-k known = grind_qf
+found 4 errors
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 18.875s, Critical Path: 18.61s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

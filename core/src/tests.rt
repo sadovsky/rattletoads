@@ -667,7 +667,7 @@ fn chr_ram() {
     let (mut memory, ok) = match parse(image(1, 0, 0, 0, 16 + 16384)) {
         Ok(cart) => (Memory::Nes(Bus {
             ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
-            pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false,
+            pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dma_alt: false,
         }), true),
         Err(_) => (Memory::Flat([0u8; 65536]), false),
     };
@@ -705,7 +705,7 @@ fn nes_bus() -> Memory {
             pad2: 0,
             shift1: 0,
             shift2: 0,
-            strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false,
+            strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dma_alt: false,
         }),
         Err(_) => Memory::Flat([0u8; 65536]),
     }
@@ -843,7 +843,7 @@ fn nes_program(code: [u8; 24]) -> Memory {
     let mut memory = match parse(rom) {
         Ok(cart) => Memory::Nes(Bus {
             ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
-            pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false,
+            pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dma_alt: false,
         }),
         Err(_) => Memory::Flat([0u8; 65536]),
     };
@@ -952,8 +952,8 @@ fn oam_dma() {
         a += 1;
     }
     check(ticks(&mut cpu, &mut memory, 10_000));
-    // 7 (reset) + 2 (LDA) + 4 (STA) = 13, odd, so the DMA takes 514 cycles.
-    check(cpu.cycles == 13 + 514 && cpu.pc == 0x0205);
+    // 7 (reset) + 2 (LDA) + 4 (STA) = 13, odd, so the DMA takes 513 cycles (SC2: 514 when even).
+    check(cpu.cycles == 13 + 513 && cpu.pc == 0x0205);
     match &memory {
         Memory::Nes(bus) => check(bus.ppu.oam[0] == 255 && bus.ppu.oam[255] == 0 && !bus.dma_pending),
         Memory::Flat(_) => check(false),

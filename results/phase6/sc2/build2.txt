@@ -1,0 +1,25 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 19 targets (0 packages loaded, 0 targets configured)
+Analyzing: 19 targets (0 packages loaded, 2 targets configured)
+
+INFO: Analyzed 19 targets (0 packages loaded, 10 targets configured).
+INFO: From Running the build step of //harness/frames:nes_frames_o3:
+note: this build checks no proof, so no theorem covers it
+INFO: From Running the build step of //harness/replay:nes_replay_o3:
+note: this build checks no proof, so no theorem covers it
+[66 / 77] [Prepa] Checking the theorem of //spec:hardware
+[67 / 77] Checking the contracts of //core:nes; 1s linux-sandbox ... (3 actions, 2 running)
+[70 / 77] Checking the theorem of //core:nes.tests; 2s linux-sandbox ... (2 actions, 1 running)
+[70 / 77] Checking the theorem of //core:nes.tests; 3s linux-sandbox ... (3 actions running)
+[71 / 77] Checking the theorem of //core:nes.tests; 7s linux-sandbox ... (2 actions running)
+[71 / 77] Checking the theorem of //core:nes.tests; 17s linux-sandbox ... (2 actions running)
+[72 / 77] Checking the theorem of //core:nes; 17s linux-sandbox
+[73 / 77] Checking the typing of //core:nes; 0s linux-sandbox
+[74 / 77] Checking the verdict of //harness/check:nes_check; 1s linux-sandbox
+INFO: Found 19 targets...
+INFO: Elapsed time: 25.211s, Critical Path: 24.29s
+INFO: 59 processes: 6 action cache hit, 10 internal, 49 linux-sandbox.
+INFO: Build completed successfully, 59 total actions
+exit 0

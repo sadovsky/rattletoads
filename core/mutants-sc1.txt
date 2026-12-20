@@ -14,3 +14,7 @@ sc1-absy-uses-x|/fn access_cycles/,/^}/ s/absolute_indexed(cpu, memory, cpu.y).1
 sc1-izy-ignored|/fn access_cycles/,/^}/ s/        indirect_y(cpu, memory).1/        false/
 sc1-kind-drops-ora-absy|/fn cross_kind/,/^}/ s/0x19 | 0x39/0x39/
 sc1-tick-base-only|/pub fn tick/,/^}/ s/    let k = access_cycles(cpu, memory, opcode);/    let k = access_cycles(cpu, memory, opcode) % 4;/
+# SC2: the OAM DMA parity.
+sc2-dma-old-parity|/fn with_dma/,/^}/ s/let cost = 513 + (cpu.cycles + if nes.dma_alt { 0 } else { 1 }) % 2;/let cost = 513 + cpu.cycles % 2;/
+rp11-dma-alt-ignored|/fn with_dma/,/^}/ s/let cost = 513 + (cpu.cycles + if nes.dma_alt { 0 } else { 1 }) % 2;/let cost = 513 + (cpu.cycles + 1) % 2;/
+rp11-dma-alt-inverted|/fn with_dma/,/^}/ s/if nes.dma_alt { 0 } else { 1 }/if nes.dma_alt { 1 } else { 0 }/

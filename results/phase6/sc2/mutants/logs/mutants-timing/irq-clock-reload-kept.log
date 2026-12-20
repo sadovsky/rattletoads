@@ -1,0 +1,22 @@
+INFO: Invocation ID: 765915e2-4cb6-4c95-b878-4a8c317f568d
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+   --> core/proofs/Lib.antt:278:3
+    |
+278 |   grind (dots-suc known.loop-done.done known.args.nes.old.ppu known.args.nes.old.cart,
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `clocked`, `dots`, `draw`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `known.loop-done.reload ≡ (clocked known.done.result known.args.nes.old.ppu known.args.nes.old.cart).reload`
+      at `(clocked known.done.result known.args.nes.old.ppu known.args.nes.old.cart).reload` = `false`, `known.loop-done.reload` = `true`, `known.done.result` = `1`, `known.args.nes.old.cart.mapper` = `4`
+      `compare known.args.nes.old.cart.mapper 4` = `eq`, `eqb known.args.nes.old.cart.mapper 4` = `true`, `compare (suc known.loop-done.nes-ppu.scanline) 240` = `Prim.Native.Nat.lt`, `ltb known.loop-done.nes-ppu.scanline 240` = `true`, `known.loop-done.nes-ppu.dot` = `260`, `compare known.loop-done.nes-ppu.dot 1` = `gt`, `eqb known.loop-done.nes-ppu.dot 1` = `false`,
+        `ltb known.loop-done.nes-ppu.scanline 240 && eqb known.loop-done.nes-ppu.dot 1`
+      = `false`, and 1133 more terms
+      the first search took no instance of `known.ranges-fields_of-nes.nes-ram-items`, `known.ranges-fields_of-nes.nes-prg_ram-items`, `known.ranges-fields_of-nes.nes-apu-items` (if the goal needs one, list it with its arguments)
+      (to paste this, add: from Prim.Native.Nat use compare, eq, gt)
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 20.102s, Critical Path: 19.82s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -531,3 +531,5 @@ write-up of why it is out of reach). Also approved: the sub-cycle timing model.
 10:06 (rattletoads): SC1 committed (proved, 12 mutants refused, checks unchanged); D-game splits unmoved. Next: what differs at the D games' first splits (interrupt entry timing).
 10:15 (rattletoads): nes_check AnTT recheck running at 2e8f032 -> results/phase6/sc1/recheck-nes_check.txt; Nestopia (zeroed RAM) differs from both ours and Mesen by frame 3-25 in the D games, so it is no tie-breaker without retiming.
 10:18 (rattletoads): nes_check recheck at 2e8f032 (MMC1, MMC3, RP10, SC1 included) passed: 'nes_check-rechecked meets claims/nes_check.antt', 2:53 wall.
+10:49 (rattletoads): SC2 (DMA parity) proved + nes_test pass, uncommitted; checks and mutants running (results/phase6/sc2/). Hollywood Squares cert expected INVALID (reissue needed).
+12:08 (rattletoads): SC2 + RP11 committed (proved first build; 109 mutants refused; 15 certificates VALID, Hollywood Squares reissued with dma_parity quicknes). Next: SC3 (Mesen's taken-branch NMI poll) queue entry, then RP12 (input visible from scanline 241).

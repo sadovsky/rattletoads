@@ -1,0 +1,18 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 2 targets (0 packages loaded, 0 targets configured).
+[12 / 18] [Prepa] Checking the theorem of //spec:hardware
+[12 / 18] Checking the theorem of //spec:hardware; 1s linux-sandbox ... (3 actions running)
+[14 / 18] Checking the theorem of //core:nes.tests; 2s linux-sandbox ... (3 actions running)
+[15 / 18] Checking the theorem of //core:nes.tests; 3s linux-sandbox ... (2 actions running)
+[15 / 18] Checking the theorem of //core:nes.tests; 13s linux-sandbox ... (2 actions running)
+[16 / 18] Checking the theorem of //core:nes; 17s linux-sandbox
+INFO: Found 2 targets...
+INFO: Elapsed time: 23.056s, Critical Path: 22.65s
+INFO: 16 processes: 2 action cache hit, 2 internal, 14 linux-sandbox.
+INFO: Build completed successfully, 16 total actions
+exit 0

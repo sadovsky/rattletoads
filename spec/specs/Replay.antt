@@ -55,7 +55,7 @@ abbrev pub bus_start : Cartridge → Bus
 bus_start cart = record {
   ram = replicate 2048 0; prg_ram = replicate 8192 0; cart = cart; ppu = ppu_start; apu = replicate 24 0;
   pad1 = 0; pad2 = 0; shift1 = 0; shift2 = 0; strobe = false; dma_pending = false; dma_page = 0;
-  logging = false; log = []; frame_count = 0; frame_delay = 0; frame_irq = false; apu_odd = false }
+  logging = false; log = []; frame_count = 0; frame_delay = 0; frame_irq = false; apu_odd = false; dma_alt = false }
 
 abbrev pub boot : Cartridge → Machine
 boot cart = power_on (nes (bus_start cart))
@@ -123,3 +123,18 @@ checked_ram ram (rejected why) trace n address value = false
 
 abbrev pub valid_ram : List ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → Bool
 valid_ram ram rom trace n address value = checked_ram ram (parse rom) trace n address value
+
+-- RP11: the same with the OAM DMA alignment stated too (`alt`: QuickNES's parity, Timing.antt
+-- `dma_cycles`); with alt false it is `valid_ram`.
+abbrev pub bus_start_with : List ℕ → Bool → Cartridge → Bus
+bus_start_with ram alt cart = record (bus_start cart) { ram = ram; dma_alt = alt }
+
+abbrev pub boot_with : List ℕ → Bool → Cartridge → Machine
+boot_with ram alt cart = power_on (nes (bus_start_with ram alt cart))
+
+abbrev pub checked_with : List ℕ → Bool → Parsed → List ℕ → ℕ → ℕ → ℕ → Bool
+checked_with ram alt (accepted cart) trace n address value = holds (replay n trace 0 (Some (boot_with ram alt cart))) address value
+checked_with ram alt (rejected why) trace n address value = false
+
+abbrev pub valid_with : List ℕ → Bool → List ℕ → List ℕ → ℕ → ℕ → ℕ → Bool
+valid_with ram alt rom trace n address value = checked_with ram alt (parse rom) trace n address value

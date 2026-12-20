@@ -52,6 +52,7 @@ pub record Bus : Type 0 where
   pub frame_delay : ℕ
   pub frame_irq : Bool
   pub apu_odd : Bool
+  pub dma_alt : Bool
 
 abbrev pub pad_bit : Bool → ℕ → ℕ → ℕ
 pad_bit strobe pad shift = cond strobe (pad % 2) (shift % 2)

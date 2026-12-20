@@ -15,7 +15,7 @@ pub fn boot(cart: Cartridge) -> (Cpu, Memory)
 {
     let bus = Bus {
         ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
-        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false,
+        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dma_alt: false,
     };
     power_on(Memory::Nes(bus))
 }
@@ -27,7 +27,7 @@ pub fn boot_ram(cart: Cartridge, ram: [u8; 2048]) -> (Cpu, Memory)
 {
     let bus = Bus {
         ram, prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
-        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false,
+        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dma_alt: false,
     };
     power_on(Memory::Nes(bus))
 }
@@ -158,6 +158,35 @@ pub fn verify_ram(rom: Vec<u8>, ram: [u8; 2048], trace: &Vec<u16>, n: u64, addre
         Err(_) => return false,
     };
     let (mut cpu, mut memory) = boot_ram(cart, ram);
+    if !replay_pads2(&mut cpu, &mut memory, trace, n) {
+        return false;
+    }
+    ram_byte(&memory, address) == value
+}
+
+/// The start state with CPU RAM and the DMA alignment given (RP11).
+#[total]
+pub fn boot_with(cart: Cartridge, ram: [u8; 2048], alt: bool) -> (Cpu, Memory)
+    ensures { hw.machine result.0 result.1 ≡ replay.boot_with ram alt cart }
+{
+    let bus = Bus {
+        ram, prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
+        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dma_alt: alt,
+    };
+    power_on(Memory::Nes(bus))
+}
+
+/// The verdict on a certificate with stated power-on RAM and DMA alignment (RP11): true only if
+/// `valid_with` holds.
+#[total]
+pub fn verify_with(rom: Vec<u8>, ram: [u8; 2048], alt: bool, trace: &Vec<u16>, n: u64, address: u16, value: u8) -> bool
+    ensures { result ≡ true → replay.valid_with ram alt rom trace.now n address value ≡ true }
+{
+    let cart = match parse(rom) {
+        Ok(cart) => cart,
+        Err(_) => return false,
+    };
+    let (mut cpu, mut memory) = boot_with(cart, ram, alt);
     if !replay_pads2(&mut cpu, &mut memory, trace, n) {
         return false;
     }

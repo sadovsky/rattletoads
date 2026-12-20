@@ -1,0 +1,108 @@
+INFO: Invocation ID: 73ed64f4-5424-472a-bb7a-bab1aaa60626
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-dots_clocked` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:195:1
+    |
+195 | pub fn dots_clocked(nes: &mut Bus, n: u64)
+    | ^
+    given loop-done : timing-dots_clocked-loop-done → Type κ
+    given loop-done-measure : timing-dots_clocked-loop-done-measure → ℕ
+      -- timing-dots_clocked-loop-done is { this-call : ThisCall; args : { nes : MutValue bus-Bus-Value; n : ℕ; }; nes : MutValue bus-Bus-Value; nes-initial : MutValue bus-Bus-Value; n : ℕ; latch : ℕ; enabled : Bool; counter : ℕ; counter-initial : ℕ; reload : Bool; reload-initial : Bool; flag : Bool; flag-initial : Bool; done : ℕ; done-initial : ℕ; fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; }; fields_of-nes-initial : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; }; fields_of-nes-cart : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; regs : List ℕ; select : ℕ; latch : ℕ; counter : ℕ; reload : Bool; irq_enabled : Bool; irq_flag : Bool; }; }
+      -- timing-dots_clocked-loop-done-measure is { args : { nes : bus-Bus-Value; n : ℕ; }; nes : bus-Bus-Value; n : ℕ; latch : ℕ; enabled : Bool; counter : ℕ; reload : Bool; flag : Bool; done : ℕ; fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; }; fields_of-nes-cart : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; regs : List ℕ; select : ℕ; latch : ℕ; counter : ℕ; reload : Bool; irq_enabled : Bool; irq_flag : Bool; }; }
+      this-call : ThisCall
+      args : { nes : MutValue bus-Bus-Value; n : ℕ; }
+      ranges : { n : args.n < (2 ^ 64); }
+      fields_of-nes : { ram : List ℕ; prg_ram : List ℕ; cart : cartridge-Cartridge-Value; ppu : ppu-Ppu-Value; apu : List ℕ; pad1 : ℕ; pad2 : ℕ; shift1 : ℕ; shift2 : ℕ; strobe : Bool; dma_pending : Bool; dma_page : ℕ; logging : Bool; log : vec-Vec-Value ℕ alloc-Global-Value; frame_count : ℕ; frame_delay : ℕ; frame_irq : Bool; apu_odd : Bool; is : args.nes.old ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart fields_of-nes.ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log fields_of-nes.frame_count fields_of-nes.frame_delay fields_of-nes.frame_irq fields_of-nes.apu_odd; }
+      ranges-fields_of-nes : { nes-ram-length : length fields_of-nes.ram ≡ 2048; nes-ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.ram; nes-prg_ram-length : length fields_of-nes.prg_ram ≡ 8192; nes-prg_ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.prg_ram; nes-apu-length : length fields_of-nes.apu ≡ 24; nes-apu-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes.apu; nes-pad1 : fields_of-nes.pad1 < (2 ^ 8); nes-pad2 : fields_of-nes.pad2 < (2 ^ 8); nes-shift1 : fields_of-nes.shift1 < (2 ^ 8); nes-shift2 : fields_of-nes.shift2 < (2 ^ 8); nes-dma_page : fields_of-nes.dma_page < (2 ^ 8); nes-frame_count : fields_of-nes.frame_count < (2 ^ 16); nes-frame_delay : fields_of-nes.frame_delay < (2 ^ 8); }
+      fields_of-nes-cart : { rom : vec-Vec-Value ℕ alloc-Global-Value; prg_units : ℕ; vertical : Bool; battery : Bool; chr_ram : Bool; mapper : ℕ; chr_units : ℕ; chr_bank : ℕ; prg_bank : ℕ; single : Bool; page : ℕ; shift : ℕ; count : ℕ; control : ℕ; chr_bank2 : ℕ; regs : List ℕ; select : ℕ; latch : ℕ; counter : ℕ; reload : Bool; irq_enabled : Bool; irq_flag : Bool; is : fields_of-nes.cart ≡ cartridge-Cartridge-make-Cartridge fields_of-nes-cart.rom fields_of-nes-cart.prg_units fields_of-nes-cart.vertical fields_of-nes-cart.battery fields_of-nes-cart.chr_ram fields_of-nes-cart.mapper fields_of-nes-cart.chr_units fields_of-nes-cart.chr_bank fields_of-nes-cart.prg_bank fields_of-nes-cart.single fields_of-nes-cart.page fields_of-nes-cart.shift fields_of-nes-cart.count fields_of-nes-cart.control fields_of-nes-cart.chr_bank2 fields_of-nes-cart.regs fields_of-nes-cart.select fields_of-nes-cart.latch fields_of-nes-cart.counter fields_of-nes-cart.reload fields_of-nes-cart.irq_enabled fields_of-nes-cart.irq_flag; }
+      ranges-fields_of-nes-cart : { nes-cart-prg_units : fields_of-nes-cart.prg_units < (2 ^ 8); nes-cart-mapper : fields_of-nes-cart.mapper < (2 ^ 8); nes-cart-chr_units : fields_of-nes-cart.chr_units < (2 ^ 8); nes-cart-chr_bank : fields_of-nes-cart.chr_bank < (2 ^ 8); nes-cart-prg_bank : fields_of-nes-cart.prg_bank < (2 ^ 8); nes-cart-page : fields_of-nes-cart.page < (2 ^ 8); nes-cart-shift : fields_of-nes-cart.shift < (2 ^ 8); nes-cart-count : fields_of-nes-cart.count < (2 ^ 8); nes-cart-control : fields_of-nes-cart.control < (2 ^ 8); nes-cart-chr_bank2 : fields_of-nes-cart.chr_bank2 < (2 ^ 8); nes-cart-regs-length : length fields_of-nes-cart.regs ≡ 8; nes-cart-regs-items : EachItem ℕ (λ item. item < (2 ^ 8)) fields_of-nes-cart.regs; nes-cart-select : fields_of-nes-cart.select < (2 ^ 8); nes-cart-latch : fields_of-nes-cart.latch < (2 ^ 8); nes-cart-counter : fields_of-nes-cart.counter < (2 ^ 8); }
+      invariant_of-nes-cart : cartridge-Cartridge-invariant-Cartridge-as-written fields_of-nes-cart.rom fields_of-nes-cart.prg_units fields_of-nes-cart.vertical fields_of-nes-cart.battery fields_of-nes-cart.chr_ram fields_of-nes-cart.mapper fields_of-nes-cart.chr_units fields_of-nes-cart.chr_bank fields_of-nes-cart.prg_bank fields_of-nes-cart.single fields_of-nes-cart.page fields_of-nes-cart.shift fields_of-nes-cart.count fields_of-nes-cart.control fields_of-nes-cart.chr_bank2 fields_of-nes-cart.regs fields_of-nes-cart.select fields_of-nes-cart.latch fields_of-nes-cart.counter fields_of-nes-cart.reload fields_of-nes-cart.irq_enabled fields_of-nes-cart.irq_flag
+      if-mapper-ne4 : { is : ¬ (fields_of-nes-cart.mapper ≡ 4); }
+      borrow-dots : { new : ppu-Ppu-Value; }
+      dots : { result : ⊤; ensures : { value : ⟦ppu.new ≡ timing.dots n ppu.old image.now⟧ where ppu = { old = fields_of-nes.ppu; new = borrow-dots.new; }, image = { now = fields_of-nes.cart; }, n = args.n; }; }
+      end-nes : args.nes.new ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart borrow-dots.new fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log fields_of-nes.frame_count fields_of-nes.frame_delay fields_of-nes.frame_irq fields_of-nes.apu_odd
+      -- no longer known: if-mapper-ne4, borrow-dots, dots, end-nes
+      if-mapper-ne4 : { is : fields_of-nes-cart.mapper ≡ 4; }
+      loop-done : { nes-ppu : ppu-Ppu-Value; counter : ℕ; reload : Bool; flag : Bool; done : ℕ; invariant : timing-dots_clocked.loop-done { this-call = this-call; args = args; nes = { old = bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram fields_of-nes.cart loop-done.nes-ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log fields_of-nes.frame_count fields_of-nes.frame_delay fields_of-nes.frame_irq fields_of-nes.apu_odd; new = args.nes.new; }; n = args.n; latch = fields_of-nes-cart.latch; enabled = fields_of-nes-cart.irq_enabled; counter = loop-done.counter; reload = loop-done.reload; flag = loop-done.flag; done = loop-done.done; nes-initial = args.nes; counter-initial = fields_of-nes-cart.counter; reload-initial = fields_of-nes-cart.reload; flag-initial = fields_of-nes-cart.irq_flag; done-initial = 0; fields_of-nes-initial = { ram = fields_of-nes.ram; prg_ram = fields_of-nes.prg_ram; cart = fields_of-nes.cart; ppu = fields_of-nes.ppu; apu = fields_of-nes.apu; pad1 = fields_of-nes.pad1; pad2 = fields_of-nes.pad2; shift1 = fields_of-nes.shift1; shift2 = fields_of-nes.shift2; strobe = fields_of-nes.strobe; dma_pending = fields_of-nes.dma_pending; dma_page = fields_of-nes.dma_page; logging = fields_of-nes.logging; log = fields_of-nes.log; frame_count = fields_of-nes.frame_count; frame_delay = fields_of-nes.frame_delay; frame_irq = fields_of-nes.frame_irq; apu_odd = fields_of-nes.apu_odd; }; fields_of-nes = { ram = fields_of-nes.ram; prg_ram = fields_of-nes.prg_ram; cart = fields_of-nes.cart; ppu = loop-done.nes-ppu; apu = fields_of-nes.apu; pad1 = fields_of-nes.pad1; pad2 = fields_of-nes.pad2; shift1 = fields_of-nes.shift1; shift2 = fields_of-nes.shift2; strobe = fields_of-nes.strobe; dma_pending = fields_of-nes.dma_pending; dma_page = fields_of-nes.dma_page; logging = fields_of-nes.logging; log = fields_of-nes.log; frame_count = fields_of-nes.frame_count; frame_delay = fields_of-nes.frame_delay; frame_irq = fields_of-nes.frame_irq; apu_odd = fields_of-nes.apu_odd; }; fields_of-nes-cart = { rom = fields_of-nes-cart.rom; prg_units = fields_of-nes-cart.prg_units; vertical = fields_of-nes-cart.vertical; battery = fields_of-nes-cart.battery; chr_ram = fields_of-nes-cart.chr_ram; mapper = fields_of-nes-cart.mapper; chr_units = fields_of-nes-cart.chr_units; chr_bank = fields_of-nes-cart.chr_bank; prg_bank = fields_of-nes-cart.prg_bank; single = fields_of-nes-cart.single; page = fields_of-nes-cart.page; shift = fields_of-nes-cart.shift; count = fields_of-nes-cart.count; control = fields_of-nes-cart.control; chr_bank2 = fields_of-nes-cart.chr_bank2; regs = fields_of-nes-cart.regs; select = fields_of-nes-cart.select; latch = fields_of-nes-cart.latch; counter = fields_of-nes-cart.counter; reload = fields_of-nes-cart.reload; irq_enabled = fields_of-nes-cart.irq_enabled; irq_flag = fields_of-nes-cart.irq_flag; }; }; }
+      ranges-loop-done : { counter : loop-done.counter < (2 ^ 8); done : loop-done.done < (2 ^ 64); }
+      loop-done-test : { is : loop-done.done < args.n; }
+      a12_dot : { result : Bool; ensures : { value : ⟦result ≡ timing.a12_dot ppu.now image.now⟧ where ppu = { now = loop-done.nes-ppu; }, image = { now = fields_of-nes.cart; }, result = a12_dot.result; }; }
+      if-a12_dot : { is : a12_dot.result ≡ true; }
+      if-counter-eq0 : { is : ¬ (loop-done.counter ≡ 0); }
+      if-reload : { is : loop-done.reload ≡ false; }
+      -- no longer known: if-a12_dot, if-counter-eq0, if-reload
+      if-a12_dot : { counter : ℕ; reload : Bool; flag : Bool; branch :
+      | inl way
+        if-a12_dot : { is : a12_dot.result ≡ true; }
+        after-if-counter-eq0 : { next : ℕ; branch :
+        | inl way
+          after-if-counter-eq0-then-a12_dot : { branch :
+          | inl way
+            if-counter-eq0 : { is : loop-done.counter ≡ 0; }
+          | inr way
+            if-counter-eq0 : { is : ¬ (loop-done.counter ≡ 0); }
+            if-reload : { is : loop-done.reload ≡ true; }
+          }
+          next-is : after-if-counter-eq0.next ≡ fields_of-nes-cart.latch
+        | inr way
+          if-counter-eq0 : { is : ¬ (loop-done.counter ≡ 0); }
+          if-reload : { is : loop-done.reload ≡ false; }
+          next : { result : ℕ; is : next.result ≡ loop-done.counter - 1; range : next.result < (2 ^ 8); }
+          next-is : after-if-counter-eq0.next ≡ next.result
+        }
+        ranges-after-if-counter-eq0 : { next : after-if-counter-eq0.next < (2 ^ 8); }
+        after-if-flag : { value : Bool; branch :
+        | inl way
+          after-if-flag-then-a12_dot : { branch :
+          | inl way
+            if-flag : { is : loop-done.flag ≡ true; }
+          | inr way
+            if-flag : { is : loop-done.flag ≡ false; }
+            if-enabled : { is : fields_of-nes-cart.irq_enabled ≡ true; }
+            if-next-eq0 : { is : after-if-counter-eq0.next ≡ 0; }
+          }
+          value-is : after-if-flag.value ≡ true
+        | inr way
+          if-flag : { is : loop-done.flag ≡ false; }
+          not-then-enabled : { branch :
+          | inl way
+            if-enabled : { is : fields_of-nes-cart.irq_enabled ≡ false; }
+          | inr way
+            if-enabled : { is : fields_of-nes-cart.irq_enabled ≡ true; }
+            if-next-eq0 : { is : ¬ (after-if-counter-eq0.next ≡ 0); }
+          }
+          value-is : after-if-flag.value ≡ false
+        }
+        counter-is : if-a12_dot.counter ≡ after-if-counter-eq0.next
+        reload-is : if-a12_dot.reload ≡ false
+        flag-is : if-a12_dot.flag ≡ after-if-flag.value
+      | inr way
+        if-a12_dot : { is : a12_dot.result ≡ false; }
+        counter-is : if-a12_dot.counter ≡ loop-done.counter
+        reload-is : if-a12_dot.reload ≡ loop-done.reload
+        flag-is : if-a12_dot.flag ≡ loop-done.flag
+      }
+      ranges-if-a12_dot : { counter : if-a12_dot.counter < (2 ^ 8); }
+      borrow-dot_step : { new : ppu-Ppu-Value; }
+      dot_step : { result : ⊤; ensures : { value : ⟦ppu.new ≡ timing.dot_step ppu.old image.now⟧ where ppu = { old = loop-done.nes-ppu; new = borrow-dot_step.new; }, image = { now = fields_of-nes.cart; }; }; }
+      done : { result : ℕ; is : done.result ≡ loop-done.done + 1; range : done.result < (2 ^ 64); }
+      -- no longer known: loop-done-test, a12_dot, if-a12_dot, ranges-if-a12_dot, borrow-dot_step, dot_step, done
+      loop-done-test : { is : args.n ≤ loop-done.done; }
+      end-nes : args.nes.new ≡ bus-Bus-make-Bus fields_of-nes.ram fields_of-nes.prg_ram (cartridge-Cartridge-make-Cartridge fields_of-nes-cart.rom fields_of-nes-cart.prg_units fields_of-nes-cart.vertical fields_of-nes-cart.battery fields_of-nes-cart.chr_ram fields_of-nes-cart.mapper fields_of-nes-cart.chr_units fields_of-nes-cart.chr_bank fields_of-nes-cart.prg_bank fields_of-nes-cart.single fields_of-nes-cart.page fields_of-nes-cart.shift fields_of-nes-cart.count fields_of-nes-cart.control fields_of-nes-cart.chr_bank2 fields_of-nes-cart.regs fields_of-nes-cart.select fields_of-nes-cart.latch loop-done.counter loop-done.reload fields_of-nes-cart.irq_enabled fields_of-nes-cart.irq_flag) loop-done.nes-ppu fields_of-nes.apu fields_of-nes.pad1 fields_of-nes.pad2 fields_of-nes.shift1 fields_of-nes.shift2 fields_of-nes.strobe fields_of-nes.dma_pending fields_of-nes.dma_page fields_of-nes.logging fields_of-nes.log fields_of-nes.frame_count fields_of-nes.frame_delay fields_of-nes.frame_irq fields_of-nes.apu_odd
+    goal returns, line 220 : ⟦nes.new ≡ record nes.old { ppu = timing.dots n nes.old.ppu nes.old.cart; cart = timing.clocked n nes.old.ppu nes.old.cart }⟧ where nes = args.nes, n = args.n
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-dots_clocked-returns-goal
+      pub timing-dots_clocked-returns {𝓁} : timing-dots_clocked-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-dots_clocked-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 19.965s, Critical Path: 19.69s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

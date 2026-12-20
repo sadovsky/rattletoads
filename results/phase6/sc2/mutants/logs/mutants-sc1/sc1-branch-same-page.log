@@ -1,0 +1,168 @@
+INFO: Invocation ID: a253d963-b90b-488c-9ed8-bb754fcffa1e
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `timing-access_cycles` has goals that its tactic doesn't prove
+   --> core/src/timing.rt:360:1
+    |
+360 | fn access_cycles(cpu: &Cpu, memory: &Memory, opcode: u8) -> u64
+    | ^
+      this-call : ThisCall
+      args : { cpu : RefValue Cpu-Value; memory : RefValue Memory-Value; opcode : ℕ; }
+      requires : ⟦opcode ≡ hw.byte_at memory.now cpu.now.pc⟧ where cpu = args.cpu, memory = args.memory, opcode = args.opcode
+      ranges : { opcode : args.opcode < (2 ^ 8); }
+      base_cycles : { result : ℕ; ensures : { value : ⟦result ≡ timing.base_of op⟧ where op = args.opcode, result = base_cycles.result; }; range : base_cycles.result < (2 ^ 8); }
+      base : { result : ℕ; is : base.result ≡ base_cycles.result; range : base.result < (2 ^ 64); }
+      if-base-gt0 : { is : 0 < base.result; }
+      -- no longer known: if-base-gt0
+      if-base-gt0 : { k : ℕ; branch :
+      | inl way
+        if-base-gt0 : { is : 0 < base.result; }
+        k : { result : ℕ; is : k.result ≡ base.result - 1; range : k.result < (2 ^ 64); }
+        k-is : if-base-gt0.k ≡ k.result
+      | inr way
+        if-base-gt0 : { is : base.result ≤ 0; }
+        k-is : if-base-gt0.k ≡ 0
+      }
+      ranges-if-base-gt0 : { k : if-base-gt0.k < (2 ^ 64); }
+      cross_kind-kind : { result : ℕ; ensures : { value : ⟦result ≡ timing.cross_of op⟧ where op = args.opcode, result = cross_kind-kind.result; }; range : cross_kind-kind.result < (2 ^ 8); }
+      fields_of-cpu : { a : ℕ; x : ℕ; y : ℕ; s : ℕ; pc : ℕ; c : Bool; z : Bool; i : Bool; d : Bool; v : Bool; n : Bool; cycles : ℕ; is : args.cpu.now ≡ Cpu-make-Cpu fields_of-cpu.a fields_of-cpu.x fields_of-cpu.y fields_of-cpu.s fields_of-cpu.pc fields_of-cpu.c fields_of-cpu.z fields_of-cpu.i fields_of-cpu.d fields_of-cpu.v fields_of-cpu.n fields_of-cpu.cycles; }
+      ranges-fields_of-cpu : { cpu-a : fields_of-cpu.a < (2 ^ 8); cpu-x : fields_of-cpu.x < (2 ^ 8); cpu-y : fields_of-cpu.y < (2 ^ 8); cpu-s : fields_of-cpu.s < (2 ^ 8); cpu-pc : fields_of-cpu.pc < (2 ^ 16); cpu-cycles : fields_of-cpu.cycles < (2 ^ 64); }
+      if-kind-eq1 : { crossed : Bool; branch :
+      | inl way
+        if-kind-eq1 : { is : cross_kind-kind.result ≡ 1; }
+        absolute_indexed-crossed : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = args.cpu, memory = args.memory, index = fields_of-cpu.x, result = absolute_indexed-crossed.result; range-field-0 : absolute_indexed-crossed.result.0 < (2 ^ 16); }
+        crossed-is : if-kind-eq1.crossed ≡ absolute_indexed-crossed.result.1
+      | inr way
+        if-kind-eq1 : { is : ¬ (cross_kind-kind.result ≡ 1); }
+        if-kind-eq2 : { crossed : Bool; branch :
+        | inl way
+          if-kind-eq2 : { is : cross_kind-kind.result ≡ 2; }
+          absolute_indexed-crossed-then-kind-eq2 : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ (modes.word (hw.operand cpu.now memory.now 1) (hw.operand cpu.now memory.now 2) + index) % 65536; crossed : result.1 ≡ leb 256 (hw.operand cpu.now memory.now 1 + index)⟧ where cpu = args.cpu, memory = args.memory, index = fields_of-cpu.y, result = absolute_indexed-crossed-then-kind-eq2.result; range-field-0 : absolute_indexed-crossed-then-kind-eq2.result.0 < (2 ^ 16); }
+          crossed-is : if-kind-eq2.crossed ≡ absolute_indexed-crossed-then-kind-eq2.result.1
+        | inr way
+          if-kind-eq2 : { is : ¬ (cross_kind-kind.result ≡ 2); }
+          if-kind-eq3 : { crossed : Bool; branch :
+          | inl way
+            if-kind-eq3 : { is : cross_kind-kind.result ≡ 3; }
+            indirect_y-crossed : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : ⟦address : result.0 ≡ modes.address modes.indirect_y cpu.now memory.now; crossed : result.1 ≡ modes.crosses modes.indirect_y cpu.now memory.now⟧ where cpu = args.cpu, memory = args.memory, result = indirect_y-crossed.result; range-field-0 : indirect_y-crossed.result.0 < (2 ^ 16); }
+            crossed-is : if-kind-eq3.crossed ≡ indirect_y-crossed.result.1
+          | inr way
+            if-kind-eq3 : { is : ¬ (cross_kind-kind.result ≡ 3); }
+            crossed-is : if-kind-eq3.crossed ≡ false
+          }
+          crossed-is : if-kind-eq2.crossed ≡ if-kind-eq3.crossed
+        }
+        crossed-is : if-kind-eq1.crossed ≡ if-kind-eq2.crossed
+      }
+      if-crossed : { is : if-kind-eq1.crossed ≡ true; }
+      -- no longer known: if-crossed
+      if-crossed : { k : ℕ; branch :
+      | inl way
+        if-crossed : { is : if-kind-eq1.crossed ≡ true; }
+        k : { result : ℕ; is : k.result ≡ if-base-gt0.k + 1; range : k.result < (2 ^ 64); }
+        k-is : if-crossed.k ≡ k.result
+      | inr way
+        if-crossed : { is : if-kind-eq1.crossed ≡ false; }
+        k-is : if-crossed.k ≡ if-base-gt0.k
+      }
+      ranges-if-crossed : { k : if-crossed.k < (2 ^ 64); }
+      if-opcode-eq16 : { is : args.opcode % 32 ≡ 16; }
+      if-opcode-eq0 : { flag : Bool; branch :
+      | inl way
+        if-opcode-eq0 : { is : args.opcode / 64 ≡ 0; }
+        flag-is : if-opcode-eq0.flag ≡ fields_of-cpu.n
+      | inr way
+        if-opcode-eq0 : { is : ¬ (args.opcode / 64 ≡ 0); }
+        if-opcode-eq1 : { flag : Bool; branch :
+        | inl way
+          if-opcode-eq1 : { is : args.opcode / 64 ≡ 1; }
+          flag-is : if-opcode-eq1.flag ≡ fields_of-cpu.v
+        | inr way
+          if-opcode-eq1 : { is : ¬ (args.opcode / 64 ≡ 1); }
+          if-opcode-eq2 : { flag : Bool; branch :
+          | inl way
+            if-opcode-eq2 : { is : args.opcode / 64 ≡ 2; }
+            flag-is : if-opcode-eq2.flag ≡ fields_of-cpu.c
+          | inr way
+            if-opcode-eq2 : { is : ¬ (args.opcode / 64 ≡ 2); }
+            flag-is : if-opcode-eq2.flag ≡ fields_of-cpu.z
+          }
+          flag-is : if-opcode-eq1.flag ≡ if-opcode-eq2.flag
+        }
+        flag-is : if-opcode-eq0.flag ≡ if-opcode-eq1.flag
+      }
+      if-flag-opcode : { is : beq if-opcode-eq0.flag (eqb ((args.opcode / 32) % 2) 1) ≡ true; }
+      wrapping_add-next : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = fields_of-cpu.pc, other = 2, result = wrapping_add-next.result; range : wrapping_add-next.result < (2 ^ 16); }
+      branch_target-target : { result : ℕ; ensures : { value : ⟦result ≡ flow.branch_target cpu.now memory.now⟧ where cpu = args.cpu, memory = args.memory, result = branch_target-target.result; }; range : branch_target-target.result < (2 ^ 16); }
+      if-next-target : { is : wrapping_add-next.result / 256 ≡ branch_target-target.result / 256; }
+      -- no longer known: if-opcode-eq16, if-opcode-eq0, if-flag-opcode, wrapping_add-next, branch_target-target, if-next-target
+      if-opcode-eq16 : { k : ℕ; branch :
+      | inl way
+        if-opcode-eq16 : { is : args.opcode % 32 ≡ 16; }
+        if-opcode-eq0 : { flag : Bool; branch :
+        | inl way
+          if-opcode-eq0 : { is : args.opcode / 64 ≡ 0; }
+          flag-is : if-opcode-eq0.flag ≡ fields_of-cpu.n
+        | inr way
+          if-opcode-eq0 : { is : ¬ (args.opcode / 64 ≡ 0); }
+          if-opcode-eq1 : { flag : Bool; branch :
+          | inl way
+            if-opcode-eq1 : { is : args.opcode / 64 ≡ 1; }
+            flag-is : if-opcode-eq1.flag ≡ fields_of-cpu.v
+          | inr way
+            if-opcode-eq1 : { is : ¬ (args.opcode / 64 ≡ 1); }
+            if-opcode-eq2 : { flag : Bool; branch :
+            | inl way
+              if-opcode-eq2 : { is : args.opcode / 64 ≡ 2; }
+              flag-is : if-opcode-eq2.flag ≡ fields_of-cpu.c
+            | inr way
+              if-opcode-eq2 : { is : ¬ (args.opcode / 64 ≡ 2); }
+              flag-is : if-opcode-eq2.flag ≡ fields_of-cpu.z
+            }
+            flag-is : if-opcode-eq1.flag ≡ if-opcode-eq2.flag
+          }
+          flag-is : if-opcode-eq0.flag ≡ if-opcode-eq1.flag
+        }
+        if-flag-opcode : { k : ℕ; branch :
+        | inl way
+          if-flag-opcode : { is : beq if-opcode-eq0.flag (eqb ((args.opcode / 32) % 2) 1) ≡ true; }
+          wrapping_add-next : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = fields_of-cpu.pc, other = 2, result = wrapping_add-next.result; range : wrapping_add-next.result < (2 ^ 16); }
+          branch_target-target : { result : ℕ; ensures : { value : ⟦result ≡ flow.branch_target cpu.now memory.now⟧ where cpu = args.cpu, memory = args.memory, result = branch_target-target.result; }; range : branch_target-target.result < (2 ^ 16); }
+          if-next-target : { k : ℕ; branch :
+          | inl way
+            if-next-target : { is : wrapping_add-next.result / 256 ≡ branch_target-target.result / 256; }
+            k : { result : ℕ; is : k.result ≡ if-crossed.k + 2; range : k.result < (2 ^ 64); }
+            k-is : if-next-target.k ≡ k.result
+          | inr way
+            if-next-target : { is : ¬ (wrapping_add-next.result / 256 ≡ branch_target-target.result / 256); }
+            k-is : if-next-target.k ≡ if-crossed.k
+          }
+          ranges-if-next-target : { k : if-next-target.k < (2 ^ 64); }
+          k-is : if-flag-opcode.k ≡ if-next-target.k
+        | inr way
+          if-flag-opcode : { is : beq if-opcode-eq0.flag (eqb ((args.opcode / 32) % 2) 1) ≡ false; }
+          k-is : if-flag-opcode.k ≡ if-crossed.k
+        }
+        ranges-if-flag-opcode : { k : if-flag-opcode.k < (2 ^ 64); }
+        k-is : if-opcode-eq16.k ≡ if-flag-opcode.k
+      | inr way
+        if-opcode-eq16 : { is : ¬ (args.opcode % 32 ≡ 16); }
+        k-is : if-opcode-eq16.k ≡ if-crossed.k
+      }
+      ranges-if-opcode-eq16 : { k : if-opcode-eq16.k < (2 ^ 64); }
+    goal returns, line 398 : ⟦result ≡ timing.access_cycles cpu.now memory.now⟧ where cpu = args.cpu, memory = args.memory, result = if-opcode-eq16.k
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use timing-access_cycles-returns-goal
+      pub timing-access_cycles-returns {𝓁} : timing-access_cycles-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-access_cycles-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 21.938s, Critical Path: 21.69s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,33 @@
+INFO: Invocation ID: a1fa32c3-56e4-4dde-b6c9-3bce3481434a
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: ./core/BUILD.bazel:4:15: Checking the theorem of //core:nes.tests failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //core:nes.tests) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name nes --tests --output bazel-out/k8-fastbuild/bin/core/nes.tests.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `replay-boot_with` has goals that its tactic doesn't prove
+   --> core/src/replay.rt:169:1
+    |
+169 | pub fn boot_with(cart: Cartridge, ram: [u8; 2048], alt: bool) -> (Cpu, Memory)
+    | ^
+      this-call : ThisCall
+      args : { cart : cartridge-Cartridge-Value; ram : List ℕ; alt : Bool; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { ram-length : length args.ram ≡ 2048; ram-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.ram; }
+      ppu_power_on : { result : ppu-Ppu-Value; ensures : { value : ⟦result ≡ replay.ppu_start⟧ where result = ppu_power_on.result; }; }
+      new : { result : vec-Vec-Value ℕ alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new.result; }; range-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 64)) (λ item. NoFact) new.result; }
+      power_on : { result : TupleOf (cons Cpu-Value (cons Memory-Value nil)); ensures : { value : ⟦hw.machine result.0 result.1 ≡ system.power_on memory⟧ where memory = Memory-make-Nes (bus-Bus-make-Bus args.ram (replicate 8192 0) args.cart ppu_power_on.result (replicate 24 0) 0 0 0 0 false false 0 false new.result 0 0 false false false), result = power_on.result; }; }
+    goal returns, line 176 : ⟦hw.machine result.0 result.1 ≡ replay.boot_with ram alt cart⟧ where cart = args.cart, ram = args.ram, alt = args.alt, result = power_on.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.nes.crate.needs use replay-boot_with-returns-goal
+      pub replay-boot_with-returns {𝓁} : replay-boot_with-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      replay-boot_with-returns known = grind_qf
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 18.432s, Critical Path: 18.16s
+INFO: 8 processes: 3 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully
