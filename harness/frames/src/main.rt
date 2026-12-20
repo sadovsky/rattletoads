@@ -8,7 +8,8 @@
 //! (default 240, as Replay.antt since RP8) instead.
 //! `nes_frames ROM FRAMES OUT PADS` instead runs from the proved `boot` with the proved replay step
 //! `frame` (Replay.antt): controller 1 holds PADS byte k (0 past the end) for frame k, exactly as a
-//! certificate replays it, and the picture and RAM are appended after each frame.
+//! certificate replays it, and the picture and RAM are appended after each frame. With a fifth word
+//! `ram`, only the RAM is appended (2,048 bytes a frame).
 
 #![targets("x86_64-linux")]
 
@@ -47,7 +48,8 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    if words.len() == 4 {
+    if words.len() == 4 || (words.len() == 5 && words[4] == "ram") {
+        let ram_only = words.len() == 5;
         let Ok(pads) = fs::read(&words[3]) else {
             fail("error: can't read PADS");
             return ExitCode::FAILURE;
@@ -63,8 +65,10 @@ fn main() -> ExitCode {
                 stopped = true;
                 break;
             }
-            if let Memory::Nes(bus) = &memory {
-                out.extend_from_slice(&bus.ppu.frame);
+            if !ram_only {
+                if let Memory::Nes(bus) = &memory {
+                    out.extend_from_slice(&bus.ppu.frame);
+                }
             }
             let mut a: u16 = 0;
             while a < 2048 {

@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Runs a libretro NES core with a controller-1 trace and records, per frame, CPU RAM and how many
+times the game read the pad. Unproved tooling.
+
+    python3 -I tools/coreram.py CORE.so ROM PADS FRAMES OUT.bin
+
+PADS: one byte per frame in our order (bit 0 A, 1 B, 2 Select, 3 Start, 4 Up, 5 Down, 6 Left,
+7 Right); frames past its end hold 0. OUT.bin: per frame, 2,048 bytes of RAM then a 2-byte count of
+input_state calls for controller 1 (0 = a lag frame: the game did not read the pad).
+"""
+import ctypes
+import os
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import refcompare as rc
+
+IDS = {8: 0, 0: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7}
+
+
+def main():
+    core_path, rom, pads_path, n, out = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
+    pads = open(pads_path, "rb").read()
+    pad, polls = [0], [0]
+
+    def state(port, device, index, ident):
+        if port != 0 or device != 1 or ident not in IDS:
+            return 0
+        polls[0] += 1
+        return (pad[0] >> IDS[ident]) & 1
+    core = rc.Core(core_path, rom)
+    cb = rc.STATE_CB(state)
+    core.lib.retro_set_input_state(cb)
+    with open(out, "wb") as f:
+        for k in range(n):
+            pad[0] = pads[k] if k < len(pads) else 0
+            polls[0] = 0
+            core.lib.retro_run()
+            f.write(bytes(core.ram[:2048]) + struct.pack("<H", min(polls[0], 65535)))
+
+
+main()
