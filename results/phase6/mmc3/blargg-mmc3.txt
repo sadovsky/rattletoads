@@ -1,0 +1,18 @@
+mmc3_irq_tests/1.Clocking.nes RESULT rejected by the iNES parser
+mmc3_irq_tests/2.Details.nes RESULT rejected by the iNES parser
+mmc3_irq_tests/3.A12_clocking.nes RESULT rejected by the iNES parser
+mmc3_irq_tests/4.Scanline_timing.nes RESULT rejected by the iNES parser
+mmc3_irq_tests/5.MMC3_rev_A.nes RESULT rejected by the iNES parser
+mmc3_irq_tests/6.MMC3_rev_B.nes RESULT rejected by the iNES parser
+mmc3_test/1-clocking.nes RESULT failed 3 after 293700 instructions, 0 resets; $6000=03, signature present
+mmc3_test/2-details.nes RESULT failed 2 after 276500 instructions, 0 resets; $6000=02, signature present
+mmc3_test/3-A12_clocking.nes RESULT failed 4 after 285300 instructions, 0 resets; $6000=04, signature present
+mmc3_test/4-scanline_timing.nes RESULT failed 2 after 540700 instructions, 0 resets; $6000=02, signature present
+mmc3_test/5-MMC3.nes RESULT failed 2 after 268200 instructions, 0 resets; $6000=02, signature present
+mmc3_test/6-MMC6.nes RESULT failed 2 after 276600 instructions, 0 resets; $6000=02, signature present
+mmc3_test_2/rom_singles/1-clocking.nes RESULT failed 3 after 306800 instructions, 0 resets; $6000=03, signature present
+mmc3_test_2/rom_singles/2-details.nes RESULT failed 2 after 298200 instructions, 0 resets; $6000=02, signature present
+mmc3_test_2/rom_singles/3-A12_clocking.nes RESULT failed 4 after 289900 instructions, 0 resets; $6000=04, signature present
+mmc3_test_2/rom_singles/4-scanline_timing.nes RESULT failed 2 after 587000 instructions, 0 resets; $6000=02, signature present
+mmc3_test_2/rom_singles/5-MMC3.nes RESULT failed 2 after 315400 instructions, 0 resets; $6000=02, signature present
+mmc3_test_2/rom_singles/6-MMC3_alt.nes RESULT failed 2 after 307300 instructions, 0 resets; $6000=02, signature present

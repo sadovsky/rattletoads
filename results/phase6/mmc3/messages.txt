@@ -1,0 +1,24 @@
+== mmc3_test_2/rom_singles/1-clocking
+Should decrement when A12 is toggled via PPUADDR
+1-clocking
+Failed #3
+== mmc3_test_2/rom_singles/2-details
+Counter isn't working when reloaded with 255
+2-details
+Failed #2
+== mmc3_test_2/rom_singles/3-A12_clocking
+Should be clocked when A12 changes to 1 via PPUADDR write
+3-A12_clocking
+Failed #4
+== mmc3_test_2/rom_singles/4-scanline_timing
+Scanline 0 IRQ should occur later when $2000=$08
+4-scanline_timing
+Failed #2
+== mmc3_test_2/rom_singles/5-MMC3
+Should reload and set IRQ every clock when reload is 0
+5-MMC3
+Failed #2
+== mmc3_test_2/rom_singles/6-MMC3_alt
+IRQ shouldn't be set when reloading to 0 due to counter naturally reaching 0 previously
+6-MMC3_alt
+Failed #2
