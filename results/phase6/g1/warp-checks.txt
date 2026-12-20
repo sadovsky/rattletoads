@@ -1,0 +1,19 @@
+$ tools/verify-cert.sh homebrew/warp/warp.cert
+VALID
+exit 0
+$ nes_replay warp.nes warp.pads 19 0010 FF   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 20
+$ nes_replay warp.nes warp.pads 20 0010 00   (wrong value)
+INVALID
+$ nes_replay warp.nes drop.pads 20 0010 FF   (first press cleared, frames 12-12)
+INVALID
+$ nes_replay warp.nes short.pads 20 0010 FF   (trace cut at 10 frames)
+INVALID
+$ nes_replay mapper5.nes warp.pads 20 0010 FF   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-re820p3l/warp.nes is 633033c40913aba2527db0f87fa97f741212cd0644fffbc52dd3049ea5b6395d, the certificate says 31d7ba8ccff417b05fe1e504af75fe5710b88b651b338b1746fdf94bc1b62f39
+exit 1
+$ nes_replay warp.nes warp.pads 20 0010 FF   (same ROM copy, verifier only)
+VALID

@@ -1,0 +1,14 @@
+# Glitch reachability certificate (docs/review-queue.md G1; spec/specs/Replay.antt, valid). warp.nes is
+# not committed: python3 homebrew/warp/build.py rebuilds it (deterministic; the sha256 below checks it).
+# The planted game glitch: walking left out of room 0 takes the back door, which decrements the room
+# index without checking for room 0, so level (RAM $0010, rooms 0-3) wraps to $FF, an out-of-range room
+# index. Reached after 20 frames from power-on: 12 frames of no input, then Left held for 8 frames
+# (19 frames: INVALID). The fixed build, warp-fixed.nes, refuses the same certificate (level stays 0).
+# Check with: tools/verify-cert.sh homebrew/warp/warp.cert
+rom warp.nes
+sha256 31d7ba8ccff417b05fe1e504af75fe5710b88b651b338b1746fdf94bc1b62f39
+pads warp.pads
+pads_sha256 d63cfe0d7baa7b8aeb3490eaef48f05a17bcaea8f10417230b0ea7a577c46092
+frames 20
+address 0010
+value FF

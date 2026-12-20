@@ -1,0 +1,6 @@
+mesen warp: level after frames 16-29: 00 00 00 00 FF FF FF FF FF FF FF FF FF FF FF
+mesen warp-fixed: level after frames 16-29: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+quicknes warp: level after frames 16-29: 00 00 00 00 FF FF FF FF FF FF FF FF FF FF FF
+quicknes warp-fixed: level after frames 16-29: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+nestopia warp: level after frames 16-29: 00 00 00 00 FF FF FF FF FF FF FF FF FF FF FF
+nestopia warp-fixed: level after frames 16-29: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00

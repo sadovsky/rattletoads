@@ -16,3 +16,7 @@ homebrew/unoffcheck/unoffcheck.nes
 
 # per-mutant build logs written by direct tools/mutants.sh runs (summaries are committed; parallel runs keep logs under their OUTDIR)
 results/phase3/mutants/*.log
+# Warp: the ROMs and build files are rebuilt by homebrew/warp/build.py (the certificates pin the SHA-256)
+homebrew/warp/build/
+homebrew/warp/warp.nes
+homebrew/warp/warp-fixed.nes
