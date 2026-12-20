@@ -305,10 +305,48 @@ Not run as a controlled experiment. Two indications:
   wrong specs.
 - **TG1, a model limit.** The whole-dot model with accesses at the start of the cycle cannot match
   Mesen's in-cycle timing on both blargg's NMI tests and Thwaite.
+- **Sub-cycle timing (TG1 and DG1, one cause; not built).**
+  - **The cause.** The model runs the PPU in whole dots, three per CPU cycle. Every bus access happens
+    at the start of the instruction's last base cycle; interrupts are polled at that point too. Within
+    a cycle, where the read happens and where the NMI and IRQ are polled is not represented.
+  - **TG1** (Thwaite's NMI one instruction early against Mesen) and **DG1** (Dash Galaxy's
+    `LDA $2002` at $93F6 reading at 241/1, the race dot) are both decided inside one CPU cycle.
+    - Nestopia agrees with us at DG1; Mesen and QuickNES go the other way.
+    - The power-on CPU/PPU alignment decides it on hardware.
+    - blargg's cpu_interrupts_v2 2-5 and ppu_vbl_nmi 10 fail for the same reason.
+  - **What a master-clock model needs in the spec.** It would work like Mesen, which runs the PPU to
+    the access point inside each CPU cycle.
+    1. A master clock (NTSC: CPU cycle = 12 master clocks, PPU dot = 4), with the CPU/PPU phase at
+       power-on as an explicit parameter. A certificate would name it or quantify over it, and RP8's
+       fitted start dot would become that choice.
+    2. Each instruction as its sequence of bus cycles: opcode and operand fetches, dummy reads, the
+       writes, and page-cross and branch cycles in their real places. Today the extra cycles come
+       after the access. These are the per-addressing-mode cycle tables of the 6502 documentation,
+       which could be generated from a CSV like today's `spec/opcodes.csv`.
+    3. Each read and write at a stated master-clock offset in its cycle. The $2002 race and the NMI
+       rise would follow from those offsets instead of today's fitted two-dot NMI lag (T-lines).
+    4. Interrupt polling at the end of each instruction's second-to-last cycle. OAM DMA would get its
+       halt and alignment cycles.
+  - **What it needs in the proofs.**
+    - `tick` becomes a loop over bus cycles with the PPU and APU caught up before each access.
+    - Each opcode's implementation must be shown to issue its spec's access sequence. The existing
+      per-opcode results (registers, flags, memory) could be kept if the spec defines `step` as the
+      fold of its cycles and a lemma relates the two.
+    - New mutants for access offsets and cycle order.
+  - **Estimated cost.**
+    - 1 to 2 days of agent time: spec about 4-6 h, code and proofs about 8-12 h (Phase 1's whole CPU
+      took 68 min and Phase 3's PPU and timing 3 h 51 min, but this touches all 236 defined opcodes and
+      every proof about `tick`).
+    - Then the full reruns: mutants, blargg, the Mesen and Nestopia comparisons, the three
+      certificates, and a new retime of Dash Galaxy, whose DG1 edits may change or disappear.
+    - Replay would be slower; my estimate is 1.5-3×, from the per-access PPU catch-up.
+    - The human review grows by a rewrite of the T-section.
+    - It would not remove the dependence on hardware alignment. It would make that dependence an
+      explicit, reviewable parameter instead of a fitted constant.
 - **cpu_timing_test6** differs from Mesen in 34 of 600 frames ($0010). Unexplained.
 - **Nestopia fits no single power-on position.**
 - **blargg failures:** listed in [Independent evidence](#independent-evidence). The causes are T-G,
-  T-H, the APU IRQs and length counter, open bus, and the sprite overflow timing and its hardware bug.
+  T-H, sub-cycle interrupt timing, the APU length counter and DMC, open bus, and the sprite overflow timing and its hardware bug.
 - **The bus log is not a per-cycle trace.** It has no opcode or operand fetches and no DMA reads, and
   it cannot be compared with Mesen (no trace interface in its libretro core).
 - **Parallel mutant workers** gave no speed-up on the shared machine.
