@@ -529,3 +529,5 @@ write-up of why it is out of reach). Also approved: the sub-cycle timing model.
 09:17 (rattletoads): MMC1 and MMC3 surveyed (docs/tas-survey.md section); certificates Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races; G.I. Joe 2 still running; next: goal bytes for Shingen, Motor City, Terminator, Last Ninja, then fidelity (the 14 D movies).
 09:31 (rattletoads): SC1 code proved (build3 exit 0), uncommitted; checks running in background (results/phase6/sc1/: blargg, screen, nestest, dormann, certs).
 10:06 (rattletoads): SC1 committed (proved, 12 mutants refused, checks unchanged); D-game splits unmoved. Next: what differs at the D games' first splits (interrupt entry timing).
+10:15 (rattletoads): nes_check AnTT recheck running at 2e8f032 -> results/phase6/sc1/recheck-nes_check.txt; Nestopia (zeroed RAM) differs from both ours and Mesen by frame 3-25 in the D games, so it is no tie-breaker without retiming.
+10:18 (rattletoads): nes_check recheck at 2e8f032 (MMC1, MMC3, RP10, SC1 included) passed: 'nes_check-rechecked meets claims/nes_check.antt', 2:53 wall.

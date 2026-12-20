@@ -1,0 +1,79 @@
+recheck start 2026-12-20T10:15:07Z at 2e8f032
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+Analyzing: target //harness/check:nes_check (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //harness/check:nes_check (0 packages loaded, 0 targets configured).
+[3 / 7] Checking the theorem of //harness/check:nes_check; 1s linux-sandbox
+[4 / 7] [Prepa] Checking the verdict of //harness/check:nes_check
+[4 / 7] Checking the verdict of //harness/check:nes_check; 1s linux-sandbox
+[5 / 7] [Prepa] RattlePublish harness/check/nes_check
+INFO: Found 1 target...
+Target //harness/check:nes_check up-to-date:
+  bazel-bin/harness/check/nes_check
+INFO: Elapsed time: 11.086s, Critical Path: 10.69s
+INFO: 7 processes: 2 internal, 5 linux-sandbox.
+INFO: Build completed successfully, 7 total actions
+    Finished `release` profile [optimized] target(s) in 0.60s
+the claim, from source
+the MIR, as modules
+the backend's proof, and the MIR
+the program's proof
+the executable
+survey: 15 items
+survey: 6 items
+survey: 13 items
+survey: 21 items
+survey: 16 items
+survey: 17 items
+survey: 244 items
+survey: 58 items
+survey: 21 items
+survey: 24 items
+survey: 25 items
+survey: 21 items
+survey: 25 items
+survey: 29 items
+survey: 24 items
+survey: 26 items
+survey: 26 items
+survey: 21 items
+survey: 20 items
+survey: 20 items
+survey: 19 items
+survey: 15 items
+survey: 7 items
+survey: 3 items
+survey: 6 items
+survey: 5 items
+survey: 1 items
+0 functions aren't compiled, and overflow if they are called; /home/sadovsky/code/rattletoads/third_party/rattle/rattle/build/recheck-nes_check-work/stubs lists them
+code: 14 pieces
+/home/sadovsky/code/rattletoads/third_party/rattle/rattle/build/nes_check-rechecked meets /home/sadovsky/code/rattletoads/third_party/rattle/rattle/bootstrap/recheck/claims/nes_check.antt
+	Command being timed: "tools/recheck-check.sh"
+	User time (seconds): 477.66
+	System time (seconds): 28.70
+	Percent of CPU this job got: 291%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:53.47
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3604616
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 49
+	Minor (reclaiming a frame) page faults: 9076051
+	Voluntary context switches: 153858
+	Involuntary context switches: 2340
+	Swaps: 0
+	File system inputs: 8821152
+	File system outputs: 976000
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+recheck end 2026-12-20T10:18:00Z
