@@ -1,0 +1,19 @@
+$ tools/verify-cert.sh games/palamedes/palamedes.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 20000 0057 04   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 20001
+$ nes_replay game.nes retimed.pads 20001 0057 05   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 20001 0057 04   (first press cleared, frames 462-463)
+INVALID
+$ nes_replay game.nes short.pads 20001 0057 04   (trace cut at 9769 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 20001 0057 04   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-5ol9kn9y/game.nes is 6d74e4be996ce2f41979b5e2f09ca2a5ccc41ab7a1dffd6783f1d782d93b0264, the certificate says 64b969429018f1064ae9e6fc4ee020e17c7d63069b02cca4903958e1d3a95fb6
+exit 1
+$ nes_replay game.nes retimed.pads 20001 0057 04   (same ROM copy, verifier only)
+INVALID

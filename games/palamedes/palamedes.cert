@@ -1,0 +1,14 @@
+# Replay certificate (spec/specs/Replay.antt, valid): Palamedes (NES, HOT-B / Taito 1990, MMC1, R8),
+# the user's Tournament-mode run (3 SET, 19,537 frames to the last input, BizHawk QuickNes), retimed by
+# the one-frame boot shift (retimed.map). Round ($0057, 0-3 for the four CPU opponents) becomes 4 when
+# the fourth opponent's final round is over and the ending begins; it is never 4 earlier in the run.
+# The trace ends at the last input; the frames after it are replayed with no buttons held.
+# The ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/palamedes/palamedes.cert
+rom ../../fixtures/tas/palamedes/game.nes
+sha256 64b969429018f1064ae9e6fc4ee020e17c7d63069b02cca4903958e1d3a95fb6
+pads retimed.pads
+pads_sha256 efb9d284960e864fbb00213c09fcd33a1ddf12fa83b125b690fe468db0805735
+frames 20001
+address 0057
+value 04
