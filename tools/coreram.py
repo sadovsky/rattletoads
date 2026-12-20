@@ -40,7 +40,9 @@ def main():
             return (pad2[0] >> IDS[ident]) & 1
         polls[0] += 1
         return (pad[0] >> IDS[ident]) & 1
-    core = rc.Core(core_path, rom)
+    # Opposite directions (Up+Down, Left+Right) passed through where the core has the option (TAS movies
+    # with debug inputs need them; Mesen's libretro core has no such option and always drops them).
+    core = rc.Core(core_path, rom, {"quicknes_up_down_allowed": "enabled", "fceumm_up_down_allowed": "enabled"})
     cb = rc.STATE_CB(state)
     core.lib.retro_set_input_state(cb)
     if zero:

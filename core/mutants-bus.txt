@@ -28,3 +28,7 @@ frame-write-no-restart|/pub fn bus_write/,/^}/ s/nes.frame_count = 0;//
 frame-delay-parity-swapped|/pub fn bus_write/,/^}/ s/if nes.apu_odd { 3 } else { 2 }/if nes.apu_odd { 2 } else { 3 }/
 frame-delay-no-jitter|/pub fn bus_write/,/^}/ s/if nes.apu_odd { 3 } else { 2 }/3/
 frame-write-not-stored|/pub fn bus_write/,/^}/ s/nes.apu\[23\] = v;//
+
+# R7 discrete mappers (2, 7, 11, 79, 71).
+nina-register-dropped|/pub fn bus_write/,/^}/ s/cart_low_write(\&mut nes.cart, a, v);//
+nina-register-in-prg-ram|/pub fn bus_write/,/^}/ s/} else if a < 0x6000 {/} else if a < 0x5000 {/

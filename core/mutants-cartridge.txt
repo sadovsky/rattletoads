@@ -24,3 +24,27 @@ cnrom-no-mask|/pub fn cart_write/,/^}/ s/(v \& rom_byte) % image.chr_units/(v \&
 cnrom-on-nrom|/pub fn cart_write/,/^}/ s/if image.mapper == 3 {/if image.mapper == 3 || image.mapper == 0 {/
 cnrom-bank-ignored|/pub fn chr_byte/,/^}/ s/ + 8192 \* (image.chr_bank as usize)//
 cnrom-bank-unit-4k|/pub fn chr_byte/,/^}/ s/8192 \* (image.chr_bank as usize)/4096 * (image.chr_bank as usize)/
+
+# R7 discrete mappers (2, 7, 11, 79, 71).
+uxrom-rejected|/fn mapper_ok/,/^}/ s/m == 0 || m == 3 || m == 2 ||/m == 0 || m == 3 ||/
+mapper79-rejected|/fn mapper_ok/,/^}/ s/|| m == 79 //
+prg-16-units-refused|/fn pow2_upto/,/^}/ s/|| units == 16 \&\& 16 <= top/|| units == 16 \&\& 32 <= top/
+dreams-prg-16-allowed|/fn prg_size_ok/,/^}/ s/if m == 11 { 8 }/if m == 11 { 16 }/
+uxrom-chr-rom-allowed|/fn chr_size_ok/,/^}/ s/} else if m == 2 || m == 7 || m == 71 {/} else if m == 7 || m == 71 {/
+axrom-not-single|/pub fn parse/,/^}/ s/single: mapper == 7,/single: false,/
+uxrom-fixed-first-bank|/fn prg_index/,/^}/ s/16384 \* (image.prg_units as usize - 1) + (o - 16384)/16384 * (image.prg_units as usize - 2) + (o - 16384)/
+uxrom-bank-ignored|/fn prg_index/,/^}/ s/16384 \* (image.prg_bank as usize) + o/o/
+axrom-16k-banks|/fn prg_index/,/^}/ s/32768 \* (image.prg_bank as usize) + o/16384 * (image.prg_bank as usize) + o/
+camerica-as-nrom|/fn prg_index/,/^}/ s/if m == 2 || m == 71 {/if m == 2 {/
+nina-as-nrom|/fn prg_index/,/^}/ s/} else if m == 7 || m == 11 || m == 79 {/} else if m == 7 || m == 11 {/
+uxrom-no-conflict|/pub fn cart_write/,/^}/ s/image.prg_bank = wrap(v \& rom_byte, image.prg_units);/image.prg_bank = wrap(v, image.prg_units);/
+axrom-bank-4-bits|/pub fn cart_write/,/^}/ s/image.prg_bank = wrap(v % 8, image.prg_units \/ 2);/image.prg_bank = wrap(v % 16, image.prg_units \/ 2);/
+axrom-page-bit3|/pub fn cart_write/,/^}/ s/image.page = v \/ 16 % 2;/image.page = v \/ 8 % 2;/
+dreams-no-conflict|/pub fn cart_write/,/^}/ s/let w = v \& prg_byte(image, offset);/let w = v;/
+dreams-chr-low-bits|/pub fn cart_write/,/^}/ s/image.chr_bank = wrap(w \/ 16, image.chr_units);/image.chr_bank = wrap(w \/ 4, image.chr_units);/
+dreams-prg-3-bits|/pub fn cart_write/,/^}/ s/image.prg_bank = wrap(w % 4, image.prg_units \/ 2);/image.prg_bank = wrap(w % 8, image.prg_units \/ 2);/
+camerica-at-8000|/pub fn cart_write/,/^}/ s/} else if m == 71 \&\& offset >= 16384 {/} else if m == 71 {/
+nina-any-address|/pub fn cart_low_write/,/^}/ s/if image.mapper == 79 \&\& a \/ 256 % 2 == 1 {/if image.mapper == 79 {/
+nina-prg-bit2|/pub fn cart_low_write/,/^}/ s/image.prg_bank = wrap(v \/ 8 % 2, image.prg_units \/ 2);/image.prg_bank = wrap(v \/ 4 % 2, image.prg_units \/ 2);/
+nina-chr-2-bits|/pub fn cart_low_write/,/^}/ s/image.chr_bank = wrap(v % 8, image.chr_units);/image.chr_bank = wrap(v % 4, image.chr_units);/
+wrap-off-by-one|/fn wrap/,/^}/ s/if n == 0 { 0 } else { x % n }/if n == 0 { 0 } else { x % (n + 1) }/

@@ -65,5 +65,7 @@ for ((k = 0; k < par; k++)); do
     echo "warning: worker tree w$k differs from ours after the run"; fail=1
   fi
 done
-echo "all lists: $(cat "$out"/*.txt | grep -c refused) refused, $(cat "$out"/*.txt | grep -c ACCEPTED) accepted, $(( $(date +%s) - start )) s with $par workers"
+# Count mutants.sh's lines only (not this script's own "worker ... refused" lines, if its output is in OUTDIR).
+lists=$(ls "$out"/*.txt | grep -v '/mutants-parallel.txt$')
+echo "all lists: $(cat $lists | grep -c ': refused') refused, $(cat $lists | grep -c ACCEPTED) accepted, $(( $(date +%s) - start )) s with $par workers"
 exit $fail

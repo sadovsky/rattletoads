@@ -15,3 +15,8 @@ fuel-30001|s/let mut fuel: u64 = 30000;/let mut fuel: u64 = 30001;/
 boot-pad2-pressed|/fn boot/,/^}/ s/pad2: 0/pad2: 1/
 flat-scanline-241|/fn scanline_of/,/^}/ s/Memory::Flat(_) => 0,/Memory::Flat(_) => 241,/
 visible-cut-241|s/        visible = s < 240;/        visible = s < 241;/
+
+# RP9 controller 2.
+pad2-dropped|/fn set_pad/,/^}/ s|nes.pad2 = (pad / 256 % 256) as u8;||
+pad2-gets-pad1|/fn set_pad/,/^}/ s|nes.pad2 = (pad / 256 % 256) as u8;|nes.pad2 = (pad % 256) as u8;|
+pad-at2-off-by-one|/fn pad_at2/,/^}/ s|trace\[k as usize\]|trace[(k as usize + 1) % trace.len()]|
