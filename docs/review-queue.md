@@ -239,6 +239,13 @@ Checks planned once approved:
 
 T-I is replaced by RS3/RS4 if this is approved.
 
+Approved by the lead (2026-12-20). Amendment before code (2026-12-20 22:30 UTC):
+
+| # | File | Item | Claim | Source | Evidence |
+|---|---|---|---|---|---|
+| RS4b | `Replay.antt` `reset_bus`, `replay.rt` `console_reset` | APU frame IRQ flag at reset (amends RS4) | The frame IRQ flag is cleared by Reset, whatever the stored $4017 bit 6. RS4 as first written left it set when bit 6 was clear, and blargg's `apu_reset/irq_flag_cleared` fails #3 with that. Its readme: "At power and reset, IRQ flag is clear". This is a test of hardware, not an emulator rule. The DMC IRQ flag was already cleared (RS-b). | blargg apu_reset readme and `irq_flag_cleared.s` (the first instruction after the reset reads $4015) | scratch run: see the RS evidence once built |
+| RS1b | `Replay.antt` `frame`, `frame_at` | where the frame boundary check reads the scanline | In a frame that starts with Reset, the "was the scanline below 240" test that decides the frame's end reads the state after the reset (21 dots later). The code does the same. This only matters for frames with Reset in them. | - | proved in scratch |
+
 ### MMC3 IRQ clock timing (MM1; proposed 2026-12-20 18:55 UTC; moves a default away from NESdev's stated dot and is fitted to a blargg test, so WAITING for the lead's reply)
 
 | # | File | Item | Claim | Source | Evidence |
