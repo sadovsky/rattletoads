@@ -382,8 +382,8 @@ Pages: "Open bus behavior", "APU" ($4015), "Controller reading" (fetched 2026-12
 | # | File | Item | Claim | Source | Choice or doubt |
 |---|---|---|---|---|---|
 | GE1 | `Render.antt` `colour`, `Ppu.frame` | Grayscale and emphasis on the picture (replaces R-B's first part) | A pixel is colour + 64 x emphasis: the colour is the palette byte mod 64, AND $30 when $2001 bit 0 is set; emphasis is $2001 bits 7-5. The frame buffer's entries go from 0-63 to 0-511. The backdrop with rendering off is treated the same | "bitwise ANDing the color with $30"; "Emphasize red [...] green [...] blue" ($2001 bits 5-7); "This works independently of greyscale" ("PPU registers") | **Built 2026-12-21.** Documented; approved by the lead as a small item. $2001 is read once per line, as the rest of the line's drawing (R-A). What the tint looks like belongs to the display, not the spec |
-| LC2 | `Bus.antt`, `Timing.antt` | A length load in the same cycle as a half-frame clock | **Approved by the lead 2026-12-21 as a test-pinned rule; not built yet.** If the counter is not 0 when the clock comes, the load is ignored and the counter is clocked. If it is 0, the load counts and is not clocked | blargg, `blargg_apu_2005.07.30/readme.txt`, "Length Reload": "Length reload is completely ignored if written during length clocking and length counter is non-zero before clocking"; its table for a counter at 0: "Length reloaded / Length not clocked". NESdev's length counter page does not say | Test: `11.len_reload_timing` of the same set (not of `apu_test`), which "have been tested on an actual NES". Main fails it now (code 4). The text does not say what happens when the counter is also halted; read here as ignored too, since it speaks of the clock, not the count |
-| LC3 | `Timing.antt` | A halt flag written in the same cycle as a half-frame clock | **Approved by the lead 2026-12-21, with LC2, as a test-pinned rule; not built yet.** A write of a halt flag takes effect one cycle later, so a clock in the write's own cycle still sees the old flag | the same readme, "Length Halt": "Write to halt flag is delayed by one clock" | Test-pinned, like LC2. Test: `10.len_halt_timing`, which main fails now (code 3). The other nine ROMs of the set pass |
+| LC2 | `Bus.antt`, `Timing.antt` | A length load in the same cycle as a half-frame clock | **Approved by the lead 2026-12-21 as a test-pinned rule; built 2026-12-21.** If the counter is not 0 when the clock comes, the load is ignored and the counter is clocked. If it is 0, the load counts and is not clocked | blargg, `blargg_apu_2005.07.30/readme.txt`, "Length Reload": "Length reload is completely ignored if written during length clocking and length counter is non-zero before clocking"; its table for a counter at 0: "Length reloaded / Length not clocked". NESdev's length counter page does not say | Test: `11.len_reload_timing` of the same set (not of `apu_test`), which "have been tested on an actual NES". It fails (code 4) without this rule. The text does not say what happens when the counter is also halted; read here as ignored too, since it speaks of the clock, not the count |
+| LC3 | `Timing.antt` | A halt flag written in the same cycle as a half-frame clock | **Approved by the lead 2026-12-21, with LC2, as a test-pinned rule; built 2026-12-21.** A write of a halt flag takes effect one cycle later, so a clock in the write's own cycle still sees the old flag | the same readme, "Length Halt": "Write to halt flag is delayed by one clock" | Test-pinned, like LC2. Test: `10.len_halt_timing`, which fails (code 3) without this rule. The other nine ROMs of the set pass |
 | MM4 | `Timing.antt` | MMC3's A12 low-time filter | **Not built; moved to stage 5.** A rise of A12 counts only after the line "has remained low for three falling edges of M2" | "MMC3" | The rule is documented, but A12 during rendering is a fixed schedule until stage 5 puts the real fetches on the bus |
 
 ### DMA by cycle (DA1-DA9; proposed 2026-12-21; documented hardware; stage 4; **approved by the lead 2026-12-21, with the conditions below; DA1 is on main, the rest is not**; replaces T-E, DM5's timing, SC2's count parity, `dma_alt` (AP1) and part of DM7)
@@ -406,7 +406,25 @@ block, reading without side effects.
 **Order (approved).** 4a: DA1 alone (no behaviour change expected). 4b: DA2-DA7 in one commit, since repeated port reads without DA7 would be
 wrong on the NES-001. 4c: DA8. 4d: DA9. Each has the gates of stage 2, with 4b's scratch run of all ROMs and the 27 certificates reported to the lead before it goes on main.
 
-**Targets, failing today:** dmc_dma_during_read4 dma_2007_read, double_2007_read and dma_4016_read, and both sprdma_and_dmc_dma ROMs.
+**Targets, failing today:** dmc_dma_during_read4 dma_2007_read and dma_4016_read, and both sprdma_and_dmc_dma ROMs.
+The accepted outputs are in the tests' source (`source/*.s`, same repository). dma_2007_read accepts checksum 159A7A8F
+or 5E3DF9C4: main prints 498C5C5F, 4b and 4c print 5E3DF9C4, a pass. double_2007_read accepts 85CFD627, F018C287,
+440EF923 or E52F41A5: main, 4b and 4c all print D84F6815, a **failure**. It reads $2007 on two adjacent cycles without
+any DMA; its comment says "Double read of $2007 sometimes ignores extra read, and puts odd things into buffer", and
+NESdev ("DMA") only that such reads "may have unexpected behavior"; its $2007 section ("PPU registers") does not mention
+them. The source ties the four outputs to "CPU-PPU synchronization", not to a PPU revision, and does not say which
+belongs to which alignment. **Open gap, no rule queued.** Second lines accepted: 22 44 55 66 77, 22 33 44 55 66,
+02 44 55 66 77, 32 44 55 66 77; ours is 33 44 55 66 77.
+
+**Unsettled choices, to be listed in the weak spots with 4b and 4c:** DA6; a DMA pending when the console Reset is pressed (kept, and
+carried out after it; NESdev is silent); the byte a DMA read gets when it also selects $4016 or $4017 (DA8: a bit is 1
+only if both sources drive 1; NESdev says only that the read is corrupted).
+
+**DM8, proposed 2026-12-21, not built, waits for the lead: the DMC timer and the power-on alignment.** NESdev's APU
+page, "Timer": "the pulse, noise, and DMC timers are clocked only on every second CPU cycle". So the DMC's output clocks
+fall on one half of the APU cycle, whichever way the CPU and APU powered up. Ours counts CPU cycles from a fixed start
+(`dmc_start`, 428, choice DM-a), so with `apu_phase 1` they fall on the other half. The periods are all even, so only
+the start is wrong. Which half it is, the page does not say. It would change when samples are fetched for one phase, so certificates can move.
 
 **Certificates at risk:** 4b changes when every DMC fetch and OAM DMA happens, so any certificate can move, above all those of games that play samples.
 

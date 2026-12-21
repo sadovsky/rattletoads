@@ -11,5 +11,5 @@ lc1-halt-ignored|/fn length_after/,/^}/ s/if halted { l }/if false { l }/
 lc1-halt-tri-bit|/fn length_after/,/^}/ s/nes.apu\[8\] \/ 128 % 2 == 1/nes.apu[8] \/ 32 % 2 == 1/
 lc1-halt-noise-reg|/fn length_after/,/^}/ s/nes.apu\[(4 \* i) as usize\]/nes.apu[(4 * i + 1) as usize]/
 lc1-decrement-one|/fn length_after/,/^}/ s/(l as u64 - k) as u8/(l as u64 - 1) as u8/
-lc1-no-clock|/fn lengths_step/,/^}/ s/let k = if h1 > h0 { h1 - h0 } else { 0 };/let k = 0;/
-lc1-not-stored|/fn lengths_step/,/^}/ s/    nes.lengths\[3\] = l3;//
+lc1-no-clock|/^fn lengths_step/,/^}/ s/{ h1 - h0 - given } else { 0 }/{ 0 } else { 0 }/
+lc1-not-stored|/^pub fn lengths_run/,/^}/ s/    nes.lengths\[3\] = l3;//

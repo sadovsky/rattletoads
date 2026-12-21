@@ -156,14 +156,14 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
     3; `mutants.sh --check` tries a list's edits without building, and the parallel runner does that
     first and stops if any fails. An edit of several commands applies only if each of them does something
     (`tools/mutant-commands.py`); no recorded refusal came from an edit that failed this.
-- **Main now: 573 mutants, and all 573 apply**, each refused when it was last run (not all on the
+- **Main now: 583 mutants, and all 583 apply**, each refused when it was last run (not all on the
   current code: only a full rerun shows that; the latest, below, was at ea625fb). The switch to bus
   cycles (CS1-CS4) retired the 138 aimed at the old step's code, which is gone, and added 78 for the
   code that replaced it (13 for `tick`, 59 for what each instruction computes, 6 more).
 - **Latest full rerun, on a single commit** (2026-12-21, all 40 lists at ea625fb, one worker): **560 of 561
   refused by a proof, none accepted, all applied.** The other, `dmc-bus-status-missing`, did not compile (its edit
   left a syntax error since LC1 reshaped the line), so nothing had tested it since. Rewritten, it is refused at
-  ea625fb and on the current code (`results/phase6/mutants-full2/`). The mutants added since are not in this figure.
+  ea625fb and on the current code (`results/phase6/mutants-full2/`). The mutants added since are not in this figure; each was refused when added.
 - **Earlier full rerun** (2026-12-20, all 24 lists at b6ca5b9, one worker): 444 of 454 refused; 10 edits
   did not apply. Those were rewritten and refused at a8ba615 (`results/phase6/mutants-full/`). Added since,
   each refused when added: AP1 4, Reset 25, MMC3 (MM1-MM3) 21, length counters (LC1) 27, IRQ sample point
@@ -235,6 +235,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Frame counter at power-on and Reset (PW1) | Proved, 9 new and 2 rewritten mutants refused; blargg apu_reset 4017_timing and 4017_written now pass, so all six apu_reset ROMs pass; everything else and the 27 certificates unchanged | `results/phase6/pw1/` |
 | PPU registers during rendering (RR1-RR5) | Proved, 16 mutants refused; every earlier check and the 27 certificates unchanged. No test ROM here checks these rules | `results/phase6/rr/` |
 | Instructions as bus cycles, stages 0 and 1 (CY1-CY6) | Proved, 39 mutants refused; on flat memory equal to the old step for all 256 opcodes, cycle counts included. `tick` does not use them yet: the replay binary is unchanged | `results/phase6/cy1/` |
+| Length counter writes in a half-frame clock's own cycle (LC2, LC3; test-pinned) | Proved, 10 new and 4 rewritten mutants refused. blargg_apu_2005.07.30, new to the regular set: all 11 pass, 10.len_halt_timing and 11.len_reload_timing failed before, and each fails again without its own rule. Every other verdict, the 27 earlier on-screen pictures, nestest, Dormann and the 27 certificates unchanged | `results/phase6/lc2/` |
 | One power-on alignment for the APU and DMA (DA1) | Proved, 10 mutants refused. **The certificate claim changes shape, for human review:** the start state has one alignment bit where it had two that could disagree. `apu_phase 0/1` means what it did. Every blargg verdict, the 27 on-screen pictures, nestest, Dormann and the 27 certificates unchanged | `results/phase6/da1/` |
 | Grayscale and emphasis on the picture (GE1) | Proved; 4 new and 2 rewritten mutants refused. The frame buffer's entries now carry the colour and the three emphasis bits. No test ROM here checks them; every blargg verdict, the 27 on-screen pictures, nestest, Dormann and the 27 certificates unchanged | `results/phase6/ge/` |
 | CPU open bus, stage 3 (OB1-OB5) | Proved, 12 new and 3 rewritten mutants refused; blargg cpu_exec_space apu now passes (48 of the 57 $6000 ROMs); every other verdict, the 27 on-screen pictures, nestest, Dormann and the 27 certificates unchanged | `results/phase6/ob/` |

@@ -1,0 +1,11 @@
+01.len_ctr pass
+02.len_table pass
+03.irq_flag pass
+04.clock_jitter pass
+05.len_timing_mode0 pass
+06.len_timing_mode1 pass
+07.irq_flag_timing pass
+08.irq_timing pass
+09.reset_timing pass
+10.len_halt_timing pass
+11.len_reload_timing pass

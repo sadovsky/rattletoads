@@ -1,0 +1,11 @@
+# LC2, LC3: a half-frame clock in the cycle of a write to $4000-$400F comes before the write.
+file: core/src/bus.rt
+target: //core:nes
+lc2-load-never-ignored|/^fn load_length/,/^}/ s/if !(early \&\& before != 0) {/if true {/
+lc2-load-ignored-at-zero|/^fn load_length/,/^}/ s/early \&\& before != 0/early/
+lc2-load-always-ignored|/^fn load_length/,/^}/ s/early \&\& before != 0/before != 0/
+lc2-before-read-late|/^pub fn apu_write/,/^}/ s/        let before = nes.lengths\[0\];/        let before = 0;/
+lc3-halt-at-once|/^pub fn apu_write/,/^}/ s/if a < 0x4010 {/if a < 0x4000 {/
+lc-clock-not-marked|/^fn ahead/,/^}/ s/nes.early = true/nes.early = false/
+lc-clock-not-given|/^fn ahead/,/^}/ s/        lengths_run(nes, 1);//
+lc-clock-a-cycle-late|/^fn ahead/,/^}/ s/c + 1/c + 2/

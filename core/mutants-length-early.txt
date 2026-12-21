@@ -1,0 +1,5 @@
+# LC2, LC3: a clock already given is not given again.
+file: core/src/timing.rt
+target: //core:nes
+lc-clocked-twice|/^fn lengths_step/,/^}/ s/if nes.early { 1 } else { 0 }/if nes.early { 0 } else { 0 }/
+lc-early-stays|/^fn lengths_step/,/^}/ s/    nes.early = false;//

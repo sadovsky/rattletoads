@@ -29,11 +29,12 @@ pub struct Bus {
     pub dmc: Dmc,
     pub lengths: [u8; 4],
     pub data_bus: u8,
+    pub early: bool,
 }
 
 impl Model for Bus {
     ghost Value = { bus.Bus };
-    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dmc lengths data_bus. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dmc = dmc; lengths = lengths; data_bus = data_bus } };
+    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dmc lengths data_bus early. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dmc = dmc; lengths = lengths; data_bus = data_bus; early = early } };
 }
 
 /// LC1: $4015 bits 0-3 (spec `length_status`).
@@ -165,6 +166,29 @@ pub fn bus_touch(nes: &mut Bus, a: u16)
     }
 }
 
+/// A half-frame clock in the cycle of a write to $4000-$400F comes before the write (spec `ahead`).
+#[total]
+fn ahead(nes: &mut Bus)
+    ensures { nes.new ≡ bus.ahead nes.old }
+{
+    let c = nes.frame_count as u64;
+    if half_events(nes, c + 1) > half_events(nes, c) {
+        lengths_run(nes, 1);
+        nes.early = true;
+    }
+}
+
+/// A load of length counter `i`, which held `before` at the start of the cycle (spec `loaded`).
+#[total]
+fn load_length(ls: &mut [u8; 4], early: bool, before: u8, en: u8, i: u64, v: u8)
+    requires { i < 4 }
+    ensures { ls.new ≡ cond (early && not (eqb before 0)) ls.old (bus.length_reload ls.old en i v) }
+{
+    if !(early && before != 0) {
+        length_reload(ls, en, i, v);
+    }
+}
+
 /// A write of another APU register (spec `apu_write`): stored; $4010, $4011 and $4015 also act on
 /// the DMC (DM2).
 #[total]
@@ -186,22 +210,33 @@ pub fn apu_write(nes: &mut Bus, a: u16, v: u8)
         control_write(&mut nes.dmc, v, start, length);
         lengths_enable(&mut nes.lengths, v);
     } else if a == 0x4003 {
+        let before = nes.lengths[0];
+        ahead(nes);
         let en = nes.apu[21];
         nes.apu[3] = v;
-        length_reload(&mut nes.lengths, en, 0, v);
+        load_length(&mut nes.lengths, nes.early, before, en, 0, v);
     } else if a == 0x4007 {
+        let before = nes.lengths[1];
+        ahead(nes);
         let en = nes.apu[21];
         nes.apu[7] = v;
-        length_reload(&mut nes.lengths, en, 1, v);
+        load_length(&mut nes.lengths, nes.early, before, en, 1, v);
     } else if a == 0x400B {
+        let before = nes.lengths[2];
+        ahead(nes);
         let en = nes.apu[21];
         nes.apu[11] = v;
-        length_reload(&mut nes.lengths, en, 2, v);
+        load_length(&mut nes.lengths, nes.early, before, en, 2, v);
     } else if a == 0x400F {
+        let before = nes.lengths[3];
+        ahead(nes);
         let en = nes.apu[21];
         nes.apu[15] = v;
-        length_reload(&mut nes.lengths, en, 3, v);
+        load_length(&mut nes.lengths, nes.early, before, en, 3, v);
     } else {
+        if a < 0x4010 {
+            ahead(nes);
+        }
         nes.apu[(a - 0x4000) as usize] = v;
     }
 }

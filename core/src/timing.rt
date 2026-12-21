@@ -3,6 +3,7 @@
 use super::*;
 
 ghost { use Rattle.hardware.specs.Timing as timing };
+ghost { use Rattle.hardware.specs.Bus as bus };
 ghost { use Rattle.hardware.specs.Cpu as hw };
 
 /// The line drawn at its dot 1.
@@ -210,9 +211,9 @@ pub fn dots_clocked(nes: &mut Bus, n: u64)
 
 /// LC1: half-frame clocks at counts up to `x` (spec `half_events`).
 #[total]
-fn half_events(nes: &Bus, x: u64) -> u64
+pub fn half_events(nes: &Bus, x: u64) -> u64
     requires { x < 2 ^ 63 + 65536 }
-    ensures { result ≡ timing.half_events nes.now x }
+    ensures { result ≡ bus.half_events nes.now x }
     ensures bounded { result ≤ x + 1 }
 {
     let mode5 = nes.apu[23] / 128 % 2 == 1;
@@ -231,22 +232,18 @@ fn half_events(nes: &Bus, x: u64) -> u64
 #[total]
 fn length_after(nes: &Bus, k: u64, i: u64) -> u8
     requires { i < 4 }
-    ensures { result ≡ timing.length_after nes.now k i }
+    ensures { result ≡ bus.length_after nes.now k i }
 {
     let halted = if i == 2 { nes.apu[8] / 128 % 2 == 1 } else { nes.apu[(4 * i) as usize] / 32 % 2 == 1 };
     let l = nes.lengths[i as usize];
     if halted { l } else if (l as u64) > k { (l as u64 - k) as u8 } else { 0 }
 }
 
-/// LC1: the length counters after the half-frame clocks of `m` cycles from the current count.
+/// LC1: `k` half-frame clocks of the length counters (spec `lengths_run`).
 #[total]
-fn lengths_step(nes: &mut Bus, m: u64)
-    requires { m < 2 ^ 63 }
-    ensures { nes.new ≡ record nes.old { lengths = timing.lengths_run (timing.half_events nes.old (nes.old.frame_count + m) - timing.half_events nes.old nes.old.frame_count) nes.old } }
+pub fn lengths_run(nes: &mut Bus, k: u64)
+    ensures { nes.new ≡ record nes.old { lengths = bus.lengths_run k nes.old } }
 {
-    let h1 = half_events(nes, nes.frame_count as u64 + m);
-    let h0 = half_events(nes, nes.frame_count as u64);
-    let k = if h1 > h0 { h1 - h0 } else { 0 };
     let l0 = length_after(nes, k, 0);
     let l1 = length_after(nes, k, 1);
     let l2 = length_after(nes, k, 2);
@@ -255,6 +252,20 @@ fn lengths_step(nes: &mut Bus, m: u64)
     nes.lengths[1] = l1;
     nes.lengths[2] = l2;
     nes.lengths[3] = l3;
+}
+
+/// The half-frame clocks of `m` cycles from the current count, less one given early (LC2).
+#[total]
+fn lengths_step(nes: &mut Bus, m: u64)
+    requires { m < 2 ^ 63 }
+    ensures { nes.new ≡ record nes.old { early = false; lengths = bus.lengths_run (bus.half_events nes.old (nes.old.frame_count + m) - bus.half_events nes.old nes.old.frame_count - cond nes.old.early 1 0) nes.old } }
+{
+    let h1 = half_events(nes, nes.frame_count as u64 + m);
+    let h0 = half_events(nes, nes.frame_count as u64);
+    let given: u64 = if nes.early { 1 } else { 0 };
+    let k = if h1 > h0 && h1 - h0 > given { h1 - h0 - given } else { 0 };
+    lengths_run(nes, k);
+    nes.early = false;
 }
 
 /// The APU frame counter over `m` CPU cycles (spec `apu_run`, AF2), and the length counters' half-frame

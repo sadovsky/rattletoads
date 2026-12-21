@@ -28,7 +28,7 @@ from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Ppu use Ppu, fetching
 from Rattle.hardware.specs.Cartridge use Cartridge, irq_clock
 from Rattle.hardware.specs.Render use render_line, scrolled
-from Rattle.hardware.specs.Bus use Bus, bus_read
+from Rattle.hardware.specs.Bus use Bus, frame_period, half_events, lengths_run, bus_read
 from Rattle.hardware.specs.Dmc use dmc_cost, dmc_cycles, dmc_due, dmc_fetched
 from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, flat, machine, nes
 
@@ -127,9 +127,6 @@ clocked (suc n) ppu cart = cond (a12_dot (dots n ppu cart) cart) (irq_clock (clo
 -- reaches t, t + 1 or t + 2, where t = delay + 29829, and again every 29830 cycles: the count goes back
 -- by the period (29830, or 37282 in 5-step mode, where the flag is never set) once it reaches
 -- delay + 2 + period. `frame_next` is the next count at which the flag is set.
-abbrev pub frame_period : Bus → ℕ
-frame_period bus = cond (eqb (get_or bus.apu 23 0 / 128 % 2) 1) 37282 29830
-
 abbrev pub frame_next : Bus → ℕ
 frame_next bus = cond (ltb bus.frame_count (bus.frame_delay + 29831))
   (cond (ltb bus.frame_count (bus.frame_delay + 29829)) (bus.frame_delay + 29829) (bus.frame_count + 1))
@@ -138,38 +135,12 @@ frame_next bus = cond (ltb bus.frame_count (bus.frame_delay + 29831))
 abbrev pub frame_raises : ℕ → Bus → Bool
 frame_raises m bus = eqb (get_or bus.apu 23 0 / 64 % 4) 0 && leb (frame_next bus) (bus.frame_count + m)
 
--- LC1: the frame counter's half-frame clocks. With count values numbered as above (NESdev cycle c
--- after the sequencer reset is count delay + 1 + c), they fall at counts delay + 14914 and
--- delay + period in each period (4-step: NESdev cycles 14913 and 29829; 5-step: 14913 and 37281), and
--- in 5-step mode also at count delay + 1, the reset after the $4017 write ("writing $4017 with bit 7
--- set clocks the units at once"). `half_events bus x` counts those at counts up to x since the last
--- $4017 write or power-on; a step from count c over m cycles clocks the ones in (c, c + m].
-abbrev pub half_phase : Bus → ℕ → ℕ
-half_phase bus x = (x - bus.frame_delay - 2) % frame_period bus + bus.frame_delay + 2
-
-abbrev pub half_events : Bus → ℕ → ℕ
-half_events bus x =
-  cond (eqb (get_or bus.apu 23 0 / 128 % 2) 1 && leb (bus.frame_delay + 1) x) 1 0
-  + cond (leb (bus.frame_delay + 2) x)
-      (2 * ((x - bus.frame_delay - 2) / frame_period bus)
-       + cond (leb (bus.frame_delay + 14914) (half_phase bus x)) 1 0
-       + cond (leb (bus.frame_delay + frame_period bus) (half_phase bus x)) 1 0) 0
-
--- The halt flag of length counter i (0 pulse 1, 1 pulse 2, 2 triangle, 3 noise): bit 5 of
--- $4000/$4004/$400C, bit 7 of $4008.
-abbrev pub length_halt : Bus → ℕ → Bool
-length_halt bus i = cond (eqb i 2) (eqb (get_or bus.apu 8 0 / 128 % 2) 1) (eqb (get_or bus.apu (4 * i) 0 / 32 % 2) 1)
-
--- Counter i after k half-frame clocks: unchanged when halted, else down by k, stopping at 0.
-abbrev pub length_after : Bus → ℕ → ℕ → ℕ
-length_after bus k i = cond (length_halt bus i) (get_or bus.lengths i 0) (get_or bus.lengths i 0 - k)
-
-abbrev pub lengths_run : ℕ → Bus → List ℕ
-lengths_run k bus = set (set (set (set bus.lengths 0 (length_after bus k 0)) 1 (length_after bus k 1)) 2 (length_after bus k 2)) 3 (length_after bus k 3)
-
+-- The length counters' half-frame clocks are Bus.antt's `half_events`; one already given in the write's
+-- cycle (`early`, LC2) is not given again.
 abbrev pub apu_run : ℕ → Bus → Bus
 apu_run m bus = record bus {
-  lengths = lengths_run (half_events bus (bus.frame_count + m) - half_events bus bus.frame_count) bus;
+  lengths = lengths_run (half_events bus (bus.frame_count + m) - half_events bus bus.frame_count - cond bus.early 1 0) bus;
+  early = false;
   frame_irq = bus.frame_irq || frame_raises m bus;
   frame_count = cond (leb (bus.frame_delay + 2 + frame_period bus) (bus.frame_count + m))
     ((bus.frame_count + m - bus.frame_delay - 2) % frame_period bus + bus.frame_delay + 2)

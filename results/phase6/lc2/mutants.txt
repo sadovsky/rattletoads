@@ -1,0 +1,18 @@
+lc2-load-never-ignored: refused with open goals
+lc2-load-ignored-at-zero: refused with open goals
+lc2-load-always-ignored: refused with open goals
+lc2-before-read-late: refused with open goals
+lc3-halt-at-once: refused with open goals
+lc-clock-not-marked: refused with open goals
+lc-clock-not-given: refused with open goals
+lc-clock-a-cycle-late: refused with open goals
+core/mutants-length-write.txt: 8 mutants, 8 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+lc-clocked-twice: refused with open goals
+lc-early-stays: refused with open goals
+core/mutants-length-early.txt: 2 mutants, 2 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+lc1-no-clock: refused with open goals
+lc1-not-stored: refused with open goals
+/tmp/claude-1000/s/766537731381/scratchpad/lcm1.txt: 2 mutants, 2 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+lc1-4007-channel: refused with open goals
+lc1-400F-no-load: refused with open goals
+/tmp/claude-1000/s/766537731381/scratchpad/lcm2.txt: 2 mutants, 2 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

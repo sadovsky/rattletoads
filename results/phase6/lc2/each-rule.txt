@@ -1,0 +1,8 @@
+without LC3:
+01.len_ctr pass
+10.len_halt_timing FAIL
+11.len_reload_timing pass
+without LC2:
+01.len_ctr pass
+10.len_halt_timing pass
+11.len_reload_timing FAIL

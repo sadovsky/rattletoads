@@ -23,7 +23,7 @@
 --        sets the enables (bits 0-3, kept in the stored $4015) and clears the counter of each channel it
 --        disables; a write of $4003/$4007/$400B/$400F loads that channel's counter from the length
 --        table (index = value / 8) while the channel is enabled. The half-frame clocks are in
---        Timing.antt. Not modelled: a load and a clock in the same cycle, envelopes, sweeps, the linear
+--        this file too (`half_events`). Not modelled: envelopes, sweeps, the linear
 --        counter, sound.
 -- OAM DMA: a write to $4014 is stored and also requests DMA from that page (dma_pending, dma_page);
 -- the system step (Timing.antt) performs it after the instruction.
@@ -44,7 +44,7 @@
 -- read gives button A; otherwise it gives bit 0 of the shift register, and the read shifts it right,
 -- filling with 1s (standard controllers read 1 after eight reads).
 
-from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, ltb, not, true, ◌&&◌, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌++◌
+from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, leb, ltb, not, true, ◌&&◌, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌++◌
 from native.List use get_or, set
 from Rattle.hardware.specs.Cartridge use Cartridge, cart_low_write, cart_write, irq_clock, prg_byte
 from Rattle.hardware.specs.Ppu use Ppu, register_read, register_touch, register_write
@@ -72,6 +72,7 @@ pub record Bus : Type 0 where
   pub dmc : Dmc
   pub lengths : List ℕ
   pub data_bus : ℕ
+  pub early : Bool
 
 -- LC1: $4015 bits 0-3, set when that length counter is not 0.
 abbrev pub length_bit : List ℕ → ℕ → ℕ
@@ -176,6 +177,55 @@ frame_write bus v = record bus {
   frame_count = 0;
   frame_delay = cond bus.apu_odd 3 2 }
 
+-- The frame counter's period in CPU cycles (AF2, Timing.antt): $4017 bit 7 picks the 5-step mode.
+abbrev pub frame_period : Bus → ℕ
+frame_period bus = cond (eqb (get_or bus.apu 23 0 / 128 % 2) 1) 37282 29830
+
+-- LC1: the frame counter's half-frame clocks. With count values numbered as above (NESdev cycle c
+-- after the sequencer reset is count delay + 1 + c), they fall at counts delay + 14914 and
+-- delay + period in each period (4-step: NESdev cycles 14913 and 29829; 5-step: 14913 and 37281), and
+-- in 5-step mode also at count delay + 1, the reset after the $4017 write ("writing $4017 with bit 7
+-- set clocks the units at once"). `half_events bus x` counts those at counts up to x since the last
+-- $4017 write or power-on; a step from count c over m cycles clocks the ones in (c, c + m].
+abbrev pub half_phase : Bus → ℕ → ℕ
+half_phase bus x = (x - bus.frame_delay - 2) % frame_period bus + bus.frame_delay + 2
+
+abbrev pub half_events : Bus → ℕ → ℕ
+half_events bus x =
+  cond (eqb (get_or bus.apu 23 0 / 128 % 2) 1 && leb (bus.frame_delay + 1) x) 1 0
+  + cond (leb (bus.frame_delay + 2) x)
+      (2 * ((x - bus.frame_delay - 2) / frame_period bus)
+       + cond (leb (bus.frame_delay + 14914) (half_phase bus x)) 1 0
+       + cond (leb (bus.frame_delay + frame_period bus) (half_phase bus x)) 1 0) 0
+
+-- The halt flag of length counter i (0 pulse 1, 1 pulse 2, 2 triangle, 3 noise): bit 5 of
+-- $4000/$4004/$400C, bit 7 of $4008.
+abbrev pub length_halt : Bus → ℕ → Bool
+length_halt bus i = cond (eqb i 2) (eqb (get_or bus.apu 8 0 / 128 % 2) 1) (eqb (get_or bus.apu (4 * i) 0 / 32 % 2) 1)
+
+-- Counter i after k half-frame clocks: unchanged when halted, else down by k, stopping at 0.
+abbrev pub length_after : Bus → ℕ → ℕ → ℕ
+length_after bus k i = cond (length_halt bus i) (get_or bus.lengths i 0) (get_or bus.lengths i 0 - k)
+
+abbrev pub lengths_run : ℕ → Bus → List ℕ
+lengths_run k bus = set (set (set (set bus.lengths 0 (length_after bus k 0)) 1 (length_after bus k 1)) 2 (length_after bus k 2)) 3 (length_after bus k 3)
+
+-- LC2, LC3 (test-pinned: blargg_apu_2005.07.30, whose readme says "Write to halt flag is delayed by one
+-- clock" and "Length reload is completely ignored if written during length clocking and length counter is
+-- non-zero before clocking"): when a half-frame clock falls in the cycle of a write to $4000-$400F, it
+-- comes before the write. `early` says that the clock has been given; `apu_run` clears it.
+abbrev pub due_events : Bus → ℕ
+due_events bus = half_events bus (bus.frame_count + 1) - half_events bus bus.frame_count
+
+abbrev pub ahead : Bus → Bus
+ahead bus = cond (ltb 0 (due_events bus)) (record bus { lengths = lengths_run 1 bus; early = true }) bus
+
+-- The counters after a load of counter i, `now` being the console after `ahead`: ignored if the clock was
+-- in this cycle and the counter was not 0 before it.
+abbrev pub loaded : Bus → Bus → ℕ → ℕ → List ℕ
+loaded old now i v = cond (now.early && not (eqb (get_or old.lengths i 0) 0)) now.lengths
+  (length_reload now.lengths (get_or now.apu 21 0) i v)
+
 -- A write of another APU register ($4000-$4015 but $4014): stored; $4010, $4011 and $4015 also act on
 -- the DMC (DM2); $4015 and $4003/$4007/$400B/$400F also act on the length counters (LC1).
 abbrev pub apu_write : Bus → ℕ → ℕ → Bus
@@ -184,11 +234,11 @@ apu_write bus a v =
   (cond (eqb a 16401) (record bus { apu = set bus.apu 17 v; dmc = level_write v bus.dmc })
   (cond (eqb a 16405) (record bus { apu = set bus.apu 21 v;
     dmc = control_write v (get_or bus.apu 18 0) (get_or bus.apu 19 0) bus.dmc; lengths = lengths_enable bus.lengths v })
-  (cond (eqb a 16387) (record bus { apu = set bus.apu 3 v; lengths = length_reload bus.lengths (get_or bus.apu 21 0) 0 v })
-  (cond (eqb a 16391) (record bus { apu = set bus.apu 7 v; lengths = length_reload bus.lengths (get_or bus.apu 21 0) 1 v })
-  (cond (eqb a 16395) (record bus { apu = set bus.apu 11 v; lengths = length_reload bus.lengths (get_or bus.apu 21 0) 2 v })
-  (cond (eqb a 16399) (record bus { apu = set bus.apu 15 v; lengths = length_reload bus.lengths (get_or bus.apu 21 0) 3 v })
-  (record bus { apu = set bus.apu (a - 16384) v })))))))
+  (cond (eqb a 16387) (record (ahead bus) { apu = set bus.apu 3 v; lengths = loaded bus (ahead bus) 0 v })
+  (cond (eqb a 16391) (record (ahead bus) { apu = set bus.apu 7 v; lengths = loaded bus (ahead bus) 1 v })
+  (cond (eqb a 16395) (record (ahead bus) { apu = set bus.apu 11 v; lengths = loaded bus (ahead bus) 2 v })
+  (cond (eqb a 16399) (record (ahead bus) { apu = set bus.apu 15 v; lengths = loaded bus (ahead bus) 3 v })
+  (record (cond (ltb a 16400) (ahead bus) bus) { apu = set bus.apu (a - 16384) v })))))))
 
 -- A write, at an address below 65536.
 abbrev pub write_effect : Bus → ℕ → ℕ → Bus

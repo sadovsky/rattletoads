@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs blargg's 2005 PPU test ROMs that report only on screen (and by beeps): vbl_nmi_timing,
+# Runs blargg's 2005 PPU and APU test ROMs that report only on screen (and by beeps): blargg_apu_2005.07.30, vbl_nmi_timing,
 # sprite_hit_tests_2005.10.05, sprite_overflow_tests, branch_timing_tests, cpu_timing_test6. All are NROM
 # with 8 KiB CHR RAM (CHR units 0).
 # No licence stated; fetched into the gitignored fixtures/, never committed; sums in

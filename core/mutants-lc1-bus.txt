@@ -15,6 +15,6 @@ lc1-enable-clears-all|/fn lengths_enable/,/^}/ s/let k3 = if v \/ 8 % 2 == 1 { l
 lc1-reload-ignores-enable|/fn length_reload/,/^}/ s/if en \/ bit % 2 == 1 {/if true {/
 lc1-reload-wrong-index|/fn length_reload/,/^}/ s/length_load(v \/ 8)/length_load(v % 32)/
 lc1-reload-wrong-bit|/fn length_reload/,/^}/ s/else if i == 2 { 4 } else { 8 }/else if i == 2 { 8 } else { 4 }/
-lc1-4007-channel|s/length_reload(\&mut nes.lengths, en, 1, v);/length_reload(\&mut nes.lengths, en, 0, v);/
-lc1-400F-no-load|s/        length_reload(\&mut nes.lengths, en, 3, v);//
+lc1-4007-channel|s/load_length(\&mut nes.lengths, nes.early, before, en, 1, v);/load_length(\&mut nes.lengths, nes.early, before, en, 0, v);/
+lc1-400F-no-load|s/        load_length(\&mut nes.lengths, nes.early, before, en, 3, v);//
 lc1-reload-after-store|/} else if a == 0x400B {/,/length_reload/ s/let en = nes.apu\[21\];/let en = v;/
