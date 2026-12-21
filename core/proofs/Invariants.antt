@@ -81,8 +81,8 @@ render-draw = record {
 abbrev pub render-ninth {𝓁} : render-ninth-given {𝓁, _}
 render-ninth = record {
   loop-i = λ now.
-    (ninth 64 0 0 now.args.ppu.now now.args.s ≡ ninth (64 - now.i) now.i now.seen now.args.ppu.now now.args.s)
-    × (now.i ≤ 64) × (now.seen ≤ 8) × (now.seen ≤ now.i);
+    (ninth 64 0 0 0 now.args.ppu.now now.args.s ≡ ninth (64 - now.i) now.i now.seen now.m now.args.ppu.now now.args.s)
+    × (now.i ≤ 64) × (now.seen ≤ 8) × (now.seen ≤ now.i) × (now.m < 4) × (now.seen < 8 → now.m ≡ 0);
   loop-i-measure = λ now. 64 - now.i;
 }
 

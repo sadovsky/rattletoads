@@ -220,27 +220,32 @@ fn draw(ppu: &mut Ppu, image: &Cartridge, s: u16, n: u16, first: u16)
 }
 
 #[total]
-fn evaluated(ppu: &Ppu, i: u16, s: u16) -> bool
+fn evaluated(ppu: &Ppu, i: u16, m: u16, s: u16) -> bool
     requires { i < 64 }
-    ensures { result ≡ render.evaluated ppu.now i s }
+    requires { m < 4 }
+    ensures { result ≡ render.evaluated ppu.now i m s }
 {
-    let y = oam_byte(ppu, i, 0);
+    let y = oam_byte(ppu, i, m);
     !(s < y) && s < y + height(ppu)
 }
 
-/// The OAM index of the ninth sprite the evaluation on line s finds; 64 if none.
+/// The OAM index at which the evaluation on line s sets overflow; 64 if none. After eight sprites the
+/// search reads OAM diagonally, as the hardware does (SO1).
 #[total]
 fn ninth(ppu: &Ppu, s: u16) -> u16
-    ensures { result ≡ render.ninth 64 0 0 ppu.now s × result ≤ 64 × (result < 64 → 8 ≤ result) }
+    ensures { result ≡ render.ninth 64 0 0 0 ppu.now s × result ≤ 64 × (result < 64 → 8 ≤ result) }
 {
     let mut i: u16 = 0;
     let mut seen: u16 = 0;
+    let mut m: u16 = 0;
     while i < 64 {
-        if evaluated(ppu, i, s) {
+        if evaluated(ppu, i, m, s) {
             if seen == 8 {
                 return i;
             }
             seen += 1;
+        } else if seen == 8 {
+            m = (m + 1) % 4;
         }
         i += 1;
     }

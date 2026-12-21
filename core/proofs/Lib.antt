@@ -27,7 +27,7 @@ from Rattle.hardware.specs.Ppu use Ppu
 from Rattle.hardware.specs.Bus use Bus
 from Rattle.hardware.specs.Dmc use Dmc, dmc_cycle, dmc_cycles
 from Rattle.hardware.specs.Cartridge use Cartridge, chr_index
-from Rattle.hardware.specs.Render use draw, evaluated, in_range, ninth, put, sprite_found, sprite_pixel, sprite_scan
+from Rattle.hardware.specs.Render use draw, evaluated, in_range, next_byte, ninth, put, sprite_found, sprite_pixel, sprite_scan
 from Rattle.hardware.specs.Cartridge use irq_clock
 from Rattle.hardware.specs.Timing use a12_dot, clocked, dot_core, dot_step, dots, dma_byte, dma_copy, nmi_output, rendered, rendering, status_after, tick, v_after
 from Rattle.hardware.specs.Render use scrolled
@@ -310,14 +310,15 @@ pub draw-suc : (n : ℕ) → (p : Ppu) → (c : Cartridge) → (s : ℕ) → dra
 unfolding draw
 draw-suc n p c s = refl
 
-pub ninth-zero : (i seen : ℕ) → (p : Ppu) → (s : ℕ) → ninth 0 i seen p s ≡ 64
+pub ninth-zero : (i seen m : ℕ) → (p : Ppu) → (s : ℕ) → ninth 0 i seen m p s ≡ 64
 unfolding ninth
-ninth-zero i seen p s = refl
+ninth-zero i seen m p s = refl
 
-pub ninth-suc : (f i seen : ℕ) → (p : Ppu) → (s : ℕ) →
-  ninth (suc f) i seen p s ≡ cond (evaluated p i s) (cond (eqb seen 8) i (ninth f (i + 1) (seen + 1) p s)) (ninth f (i + 1) seen p s)
+pub ninth-suc : (f i seen m : ℕ) → (p : Ppu) → (s : ℕ) →
+  ninth (suc f) i seen m p s ≡ cond (evaluated p i m s) (cond (eqb seen 8) i (ninth f (i + 1) (seen + 1) 0 p s))
+    (ninth f (i + 1) seen (next_byte seen m) p s)
 unfolding ninth
-ninth-suc f i seen p s = refl
+ninth-suc f i seen m p s = refl
 
 pub sprite_scan-zero : (i seen : ℕ) → (p : Ppu) → (c : Cartridge) → (s x : ℕ) → sprite_scan 0 i seen p c s x ≡ 0
 unfolding sprite_scan
@@ -361,14 +362,14 @@ render-sprite_scan-returns known =
 
 pub render-ninth-returns-then-seen-eq8 {𝓁} : render-ninth-returns-then-seen-eq8-goal {𝓁}
 render-ninth-returns-then-seen-eq8 known =
-  grind_qf (ninth-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.s)
+  grind_qf (ninth-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.loop-i.m known.args.ppu.now known.args.s)
 
 pub render-ninth-loop-i-preserved {𝓁} : render-ninth-loop-i-preserved-goal {𝓁}
 render-ninth-loop-i-preserved known =
-  grind_qf (ninth-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.s)
+  grind_qf (ninth-suc (63 - known.loop-i.i) known.loop-i.i known.loop-i.seen known.loop-i.m known.args.ppu.now known.args.s)
 
 pub render-ninth-returns {𝓁} : render-ninth-returns-goal {𝓁}
-render-ninth-returns known = grind_qf (ninth-zero known.loop-i.i known.loop-i.seen known.args.ppu.now known.args.s)
+render-ninth-returns known = grind_qf (ninth-zero known.loop-i.i known.loop-i.seen known.loop-i.m known.args.ppu.now known.args.s)
 
 -- The replay recursions (Replay.antt), unfoldable.
 pub frame_from-suc-some : (f : ℕ) → (v : Bool) → (m : Machine) →

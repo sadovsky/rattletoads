@@ -24,8 +24,11 @@
 --     sprites drawn on line s + 1: those with Y <= s < Y + height. Each sprite in range takes 8 dots
 --     (its 4 bytes copied), each other sprite 2; when a ninth sprite in range is found, at OAM index
 --     n, the flag is set at dot 129 + 2 (n - 8) (8 sprites copied in dots 65-128, then 2 dots for each
---     sprite looked at after them). The hardware's buggy search after the eighth sprite (which reads
---     the wrong bytes as Y and so misses some cases and finds false ones) is not modeled.
+--     sprite looked at after them). The search after the eighth sprite has the hardware's bug (SO1,
+--     NESdev "PPU sprite evaluation" steps 3a and 3b): it compares byte m of sprite n as if it were Y,
+--     from m = 0, and each miss increments both n and m (m modulo 4, no carry into n). So it misses
+--     some ninth sprites and is set falsely by tile, attribute or X bytes. Which sprites are drawn
+--     does not depend on it.
 
 from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, set
@@ -159,21 +162,27 @@ unfoldable pub draw : ℕ → Ppu → Cartridge → ℕ → Ppu
 draw zero ppu cart s = ppu
 draw (suc n) ppu cart s = put (draw n ppu cart s) cart s n
 
--- Whether the evaluation on line s finds sprite i (it will be drawn on line s + 1).
-abbrev pub evaluated : Ppu → ℕ → ℕ → Bool
-evaluated ppu i s = not (ltb s (oam_byte ppu i 0)) && ltb s (oam_byte ppu i 0 + height ppu)
+-- Whether the evaluation on line s, comparing byte m of sprite i as a Y coordinate, finds it in range
+-- (with m = 0, the sprite will be drawn on line s + 1).
+abbrev pub evaluated : Ppu → ℕ → ℕ → ℕ → Bool
+evaluated ppu i m s = not (ltb s (oam_byte ppu i m)) && ltb s (oam_byte ppu i m + height ppu)
 
--- The OAM index of the ninth sprite the evaluation on line s finds, from sprite i with `seen` found so
--- far and `fuel` sprites left; 64 if there is none.
-unfoldable pub ninth : ℕ → ℕ → ℕ → Ppu → ℕ → ℕ
-ninth zero i seen ppu s = 64
-ninth (suc fuel) i seen ppu s =
-  cond (evaluated ppu i s) (cond (eqb seen 8) i (ninth fuel (i + 1) (seen + 1) ppu s)) (ninth fuel (i + 1) seen ppu s)
+-- The byte compared for the next sprite after a miss (SO1): Y until eight are found, then diagonally.
+abbrev pub next_byte : ℕ → ℕ → ℕ
+next_byte seen m = cond (eqb seen 8) ((m + 1) % 4) 0
+
+-- The OAM index at which the evaluation on line s sets the overflow flag, from sprite i with `seen`
+-- found so far, comparing byte m, and `fuel` sprites left; 64 if it does not.
+unfoldable pub ninth : ℕ → ℕ → ℕ → ℕ → Ppu → ℕ → ℕ
+ninth zero i seen m ppu s = 64
+ninth (suc fuel) i seen m ppu s =
+  cond (evaluated ppu i m s) (cond (eqb seen 8) i (ninth fuel (i + 1) (seen + 1) 0 ppu s))
+    (ninth fuel (i + 1) seen (next_byte seen m) ppu s)
 
 -- The dot at which the evaluation on line s sets sprite overflow (with rendering on); 0 if it does not.
 abbrev pub overflow_dot : Ppu → ℕ → ℕ
-overflow_dot ppu s = cond ((show_bg ppu || show_sprites ppu) && ltb (ninth 64 0 0 ppu s) 64)
-  (129 + 2 * (ninth 64 0 0 ppu s - 8)) 0
+overflow_dot ppu s = cond ((show_bg ppu || show_sprites ppu) && ltb (ninth 64 0 0 0 ppu s) 64)
+  (129 + 2 * (ninth 64 0 0 0 ppu s - 8)) 0
 
 -- Line s drawn at its dot 1, and the dot of its sprite overflow.
 abbrev pub render_line : Ppu → Cartridge → Ppu
