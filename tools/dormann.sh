@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Klaus Dormann's 6502 functional test (GPL-3.0; not committed) on the proved nes::step.
+# Klaus Dormann's 6502 functional test (GPL-3.0; not committed) on the proved nes::tick.
 # The prebuilt image is assembled with decimal mode enabled. The 2A03 has no decimal mode, so the run
 # stops at $336D, the `sed` that starts the decimal ADC/SBC tests, after test $29's sequence check:
 # reaching it with test_case ($0200) = $2A means every binary test passed. A failure traps (`bne *`).

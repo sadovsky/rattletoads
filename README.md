@@ -324,10 +324,10 @@ flowchart LR
 | `spec/specs/` | The independent CPU spec in AnTT (crate `hardware`): state, addressing modes, every documented instruction, decode and step | Type-checked by the build; **awaiting human review** (`docs/review-queue.md`) |
 | `core/` | The CPU implementation (crate `nes`), whose contracts are the spec's steps | `bazel build //core:nes` (proved), `bazel test //core:nes_test`, `tools/mutants.sh core/mutants.txt` |
 | `core/proofs/` | The handwritten proofs (bit tricks: ADC's overflow, BIT's masks, shift carries) | `bazel build //core:nes` |
-| `harness/binary/` | Unproved I/O harness that runs a raw 64 KiB image (Dormann's functional test) on the proved `step` | `tools/dormann.sh` (fixture not committed) |
-| `harness/nes/` | Unproved trace exporter: an iNES ROM on the proved parser, `power_on` and `step` over the NES bus | Run by hand; `results/phase2/trace-determinism.txt` |
+| `harness/binary/` | Unproved I/O harness that runs a raw 64 KiB image (Dormann's functional test) on the proved `tick` | `tools/dormann.sh` (fixture not committed) |
+| `harness/nes/` | Unproved trace exporter: an iNES ROM on the proved parser, `power_on` and `tick` over the NES bus | Run by hand; `results/phase2/trace-determinism.txt` |
 | `harness/blargg/` | Unproved runner for test ROMs that report through $6000 (blargg's), on the proved parser, `power_on`, `run` and `reset` | `tools/blargg.sh` (fixtures not committed; sums in `tools/blargg.sha256`) |
-| `harness/nestest/` | Unproved I/O harness that runs nestest.nes on the proved `step` and prints a trace | `tools/nestest.sh` (compares with nestest.log; fixtures not committed) |
+| `harness/nestest/` | Unproved I/O harness that runs nestest.nes on the proved `tick` and prints a trace | `tools/nestest.sh` (compares with nestest.log; fixtures not committed) |
 | `results/phase1/` | Failed attempts, cost per increment, mutant refusals, the nestest comparison | — |
 | `results/phase2/` | Failed attempts, cost per increment, mutant refusals, nestest on the bus, trace determinism, blargg results | — |
 | `docs/phase-summary.md` | Cost per phase: wall time, refused attempts, handwritten lines, mutants, tests | — |

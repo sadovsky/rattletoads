@@ -1,13 +1,13 @@
-//! `nestest_trace ROM [LIMIT] [flat|nes]` runs nestest.nes from $C000 with the proved `nes::step` and
+//! `nestest_trace ROM [LIMIT] [flat|nes]` runs nestest.nes from $C000 with the proved `nes::tick` and
 //! prints, before
 //! each instruction, `PC A X Y P SP CYC` (hex, cycles in decimal), as nestest.log lists them. It stops at
-//! the first opcode that `step` does not know, or after LIMIT instructions (default 10000), and says
+//! the first opcode that `tick` does not know, or after LIMIT instructions (default 10000), and says
 //! which on a last line starting with `STOP`. `flat` (the default) maps PRG into a plain 64 KiB;
 //! `nes` parses the image with the proved iNES parser and runs it on the NES bus.
 
 #![targets("x86_64-linux")]
 
-use nes::{parse, ppu_power_on, dmc_power_on, step, Bus, Cpu, Memory};
+use nes::{parse, ppu_power_on, dmc_power_on, tick, Bus, Cpu, Memory};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -76,7 +76,7 @@ fn main() -> ExitCode {
     let mut reason = String::from("limit");
     while count < limit {
         line(&mut out, &cpu);
-        if !step(&mut cpu, &mut memory) {
+        if !tick(&mut cpu, &mut memory) {
             reason = String::from("unknown opcode ");
             hex(&mut reason, nes::read(&memory, cpu.pc) as u64, 2);
             break;

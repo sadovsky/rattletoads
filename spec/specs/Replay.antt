@@ -38,7 +38,8 @@ from Rattle.hardware.specs.Bus use Bus, apu_write, frame_write
 from Rattle.hardware.specs.Dmc use dmc_start
 from Rattle.hardware.specs.Cartridge use Cartridge, Parsed, accepted, parse, rejected
 from Rattle.hardware.specs.System use power_on
-from Rattle.hardware.specs.Timing use advance, tick
+from Rattle.hardware.specs.Timing use advance
+from Rattle.hardware.specs.Tick use tick
 from Rattle.hardware.specs.Stack use reset
 
 -- Palette RAM at power-on (TG2b, user decision 2026-12-19: match the reference cores; fitted to an

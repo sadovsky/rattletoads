@@ -10,4 +10,3 @@ dmc-cost-reload-3|/fn with_dmc/,/^}/ s/if nes.dmc.load { 3 } else { 4 }/if nes.d
 dmc-due-ignores-buffer|/fn with_dmc/,/^}/ s/if !nes.dmc.full \&\& nes.dmc.left > 0 {/if nes.dmc.left > 0 {/
 dmc-stall-no-ppu|/fn with_dmc/,/^}/ s/                dots_clocked(nes, 3 \* cost);/                dots_clocked(nes, 0);/
 dmc-fetch-wrong-flags|/fn with_dmc/,/^}/ s/let flags = nes.apu\[16\];/let flags = nes.apu[18];/
-dmc-tick-no-fetch|/pub fn tick/,/^}/ s/    with_dmc(cpu, memory);/    let _ = 0;/

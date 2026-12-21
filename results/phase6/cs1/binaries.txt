@@ -1,0 +1,4 @@
+binaries, from main's proved build:
+f9ac45bfd87508b0f9e75361875b49389c512e298bb7a629677b1176a1b59a53  blargg-m
+b5b0e444c0b2de3f66dcecf342a5e7cbf7c866dba5ec058a330259380cd2ce0e  nes_replay-m
+core, spec and harness sources: 467fbf6b97d288ccca44607781e2ea6b1e015aba0c92f88dca3561461d716b61  -

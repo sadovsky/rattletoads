@@ -8,6 +8,7 @@ from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, cond, eqb, false, inl
 from native.Bits use
     bit_and-one, bit_and-two-pow, bit_and-zero, bit_or-add-bit_and, bit_or-zero, test_bit, test_bit-bit_and,
     test_bit-bit_xor, test_bit_def
+from Rattle.nes.crate.needs use tick-interrupted-returns-goal, tick-instruction-returns-clause-known-goal, tick-instruction-returns-clause-unknown-goal, tick-tick-returns-then-not-instruction-clause-unknown-goal, tick-tick-returns-clause-known-goal
 from Rattle.nes.crate.needs use bodies-unpoll-returns-goal, bodies-settle-returns-clause-vector-goal, bodies-settle-returns-clause-unnamed-2-goal
 from Rattle.nes.crate.needs use cycle-ready-returns-goal, cycle-cycle_read-returns-goal, cycle-cycle_read-returns-clause-unnamed-2-goal, cycle-last_read-returns-goal, cycle-last_read-returns-clause-unnamed-2-goal, cycle-cycle_write-returns-goal, cycle-last_write-returns-goal
 from Rattle.hardware.specs.Cycle use beat, at, cycle, last, rd, rd_last, ready, wr, wr_last
@@ -33,7 +34,8 @@ from Rattle.hardware.specs.Dmc use Dmc, dmc_cycle, dmc_cycles
 from Rattle.hardware.specs.Cartridge use Cartridge, chr_index
 from Rattle.hardware.specs.Render use draw, evaluated, in_range, next_byte, ninth, put, sprite_found, sprite_pixel, sprite_scan
 from Rattle.hardware.specs.Cartridge use irq_clock
-from Rattle.hardware.specs.Timing use a12_dot, clocked, dot_core, dot_step, dots, dma_byte, dma_copy, nmi_output, rendered, rendering, status_after, tick, v_after
+from Rattle.hardware.specs.Timing use a12_dot, clocked, dot_core, dot_step, dots, dma_byte, dma_copy, nmi_output, rendered, rendering, status_after, v_after
+from Rattle.hardware.specs.Tick use instruction, tick
 from Rattle.hardware.specs.Render use scrolled
 from Rattle.hardware.specs.Cpu use Machine, machine
 from Rattle.hardware.specs.Replay use frame, frame_from, replay, scanline_of
@@ -485,3 +487,23 @@ bodies-settle-returns-clause-vector known = grind_qf
 pub bodies-settle-returns-clause-unnamed-2 {𝓁} : bodies-settle-returns-clause-unnamed-2-goal {𝓁}
 unfolding beat
 bodies-settle-returns-clause-unnamed-2 known = grind_qf
+
+pub tick-interrupted-returns {𝓁} : tick-interrupted-returns-goal {𝓁}
+unfolding beat
+tick-interrupted-returns known = grind_qf
+
+pub tick-instruction-returns-clause-known {𝓁} : tick-instruction-returns-clause-known-goal {𝓁}
+unfolding instruction
+tick-instruction-returns-clause-known known = grind_qf
+
+pub tick-instruction-returns-clause-unknown {𝓁} : tick-instruction-returns-clause-unknown-goal {𝓁}
+unfolding instruction
+tick-instruction-returns-clause-unknown known = grind_qf
+
+pub tick-tick-returns-then-not-instruction-clause-unknown {𝓁} : tick-tick-returns-then-not-instruction-clause-unknown-goal {𝓁}
+unfolding beat tick
+tick-tick-returns-then-not-instruction-clause-unknown known = grind_qf
+
+pub tick-tick-returns-clause-known {𝓁} : tick-tick-returns-clause-known-goal {𝓁}
+unfolding beat tick
+tick-tick-returns-clause-known known = grind_qf

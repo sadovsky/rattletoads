@@ -5,32 +5,12 @@
 -- "PPU registers" (PPUCTRL bit 7, PPUSTATUS), "PPU OAM" (OAM DMA), "Cycle reference chart"
 -- (3 PPU dots per CPU cycle on NTSC).
 --
--- The model of one system step (`tick`), which replaces Phase 2's `run` of bare instructions on the
--- NES:
---   1. k = the instruction's base cycle count (from spec/opcodes.csv) minus 1, plus 1 for an indexed
---      read that crosses a page and 2 for a taken branch to another page (SC1, `access_cycles`). The
---      PPU runs 3k dots (and the APU frame counter k cycles, AF2; every `advance` below runs both):
---      the instruction's data access then happens at the start of its last cycle, where loads,
---      stores and the write of read-modify-write instructions do it on the 6502.
---   2. The NMI edge is sampled here, and the IRQ line (the APU frame flag, AF5; MMC3; the DMC) one
---      CPU cycle earlier (IP1): an interrupt raised before its sample is taken after this
---      instruction; one raised later waits for the next instruction. NESdev: what matters is the
---      status of the interrupt lines at the end of the second-to-last cycle, while a read samples its
---      data in the last cycle; here reads happen at this point, and the APU flag's timing is pinned
---      by $4015 reads, so the IRQ poll sees the line one cycle before. The NMI's two-dot lag below is
---      pinned against this point by ppu_vbl_nmi, which comes to the same thing.
---   3. The instruction runs (`step`, unchanged from Phases 1-2), including its data access.
---   4. The PPU runs 3 dots for each remaining cycle (the last cycle; for a taken branch on the same
---      page, its third cycle too, since such a branch polls interrupts before its operand fetch only).
---   5. If the instruction wrote $4014, OAM DMA copies the 256 bytes of that page to OAM, starting at
---      oam_addr, and takes 513 cycles, or 514 when the cycle count after the write is even (SC2); the PPU runs
---      3 dots per cycle.
---   5b. If the DMC's sample buffer is empty and bytes remain (DM5), the DMC fetches its next byte:
---      the CPU is stalled 3 cycles (load DMA) or 4 (reload DMA), the PPU running 3 dots per cycle.
---   6. If an NMI edge was sampled in 2, the CPU takes the NMI (7 cycles, 21 dots) and the edge is
---      cleared.
---   7. Otherwise, if the IRQ line was asserted in 2 and the polled I flag is clear (I before the
---      instruction for CLI, SEI and PLP, after it otherwise), the CPU takes the IRQ (7 cycles, 21 dots).
+-- One system step is `tick` (Tick.antt): an instruction as bus cycles, each running 3 dots here
+-- (`advance`, which also runs the APU's frame counter and the DMC), then:
+--   - OAM DMA, if the instruction wrote $4014: the 256 bytes of that page go to OAM, starting at oam_addr,
+--     in 513 cycles, or 514 when the cycle count after the write is even (SC2);
+--   - the DMC's fetch, if its sample buffer is empty and bytes remain (DM5): 3 cycles (load) or 4 (reload);
+--   - the interrupt entry that the instruction's last poll asked for.
 --
 -- A PPU frame is 262 scanlines of 341 dots. Vblank is set at dot 1 of scanline 241 and cleared,
 -- with sprite 0 hit and overflow, at dot 1 of scanline 261 (the pre-render line). With rendering on
@@ -51,10 +31,6 @@ from Rattle.hardware.specs.Render use render_line, scrolled
 from Rattle.hardware.specs.Bus use Bus, bus_read
 from Rattle.hardware.specs.Dmc use dmc_cost, dmc_cycles, dmc_due, dmc_fetched
 from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, flat, machine, nes
-from Rattle.hardware.specs.Stack use brk_nmi, entered, irq_entry, nmi
-from Rattle.hardware.specs.Modes use absolute_x, absolute_y, crosses, indirect_y
-from Rattle.hardware.specs.Flow use after_branch, branch_target, other_page
-from Rattle.hardware.specs.Decode use step
 
 abbrev pub vblank_of : ℕ → Bool
 vblank_of status = eqb (status / 128) 1
@@ -278,144 +254,7 @@ with_dma m = cond (dma_requested m.memory)
     (advance (3 * dma_cycles m.cpu m.memory) (dma_done m.memory)))
   m
 
-abbrev pub with_nmi : Bool → Machine → Machine
-with_nmi pending m = cond pending
-  (machine (nmi m.cpu (taken m.memory)).cpu (advance 21 (nmi m.cpu (taken m.memory)).memory))
-  m
-
--- BEGIN GENERATED CYCLES by tools/gen_decode.py from spec/opcodes.csv: base cycles, 0 = undefined.
-abbrev pub base_cycles : List ℕ
-base_cycles = [
-  7, 6, 0, 8, 3, 3, 5, 5, 3, 2, 2, 2, 4, 4, 6, 6, -- 00
-  2, 5, 0, 8, 4, 4, 6, 6, 2, 4, 2, 7, 4, 4, 7, 7, -- 10
-  6, 6, 0, 8, 3, 3, 5, 5, 4, 2, 2, 2, 4, 4, 6, 6, -- 20
-  2, 5, 0, 8, 4, 4, 6, 6, 2, 4, 2, 7, 4, 4, 7, 7, -- 30
-  6, 6, 0, 8, 3, 3, 5, 5, 3, 2, 2, 2, 3, 4, 6, 6, -- 40
-  2, 5, 0, 8, 4, 4, 6, 6, 2, 4, 2, 7, 4, 4, 7, 7, -- 50
-  6, 6, 0, 8, 3, 3, 5, 5, 4, 2, 2, 2, 5, 4, 6, 6, -- 60
-  2, 5, 0, 8, 4, 4, 6, 6, 2, 4, 2, 7, 4, 4, 7, 7, -- 70
-  2, 6, 2, 6, 3, 3, 3, 3, 2, 2, 2, 0, 4, 4, 4, 4, -- 80
-  2, 6, 0, 0, 4, 4, 4, 4, 2, 5, 2, 0, 0, 5, 0, 0, -- 90
-  2, 6, 2, 6, 3, 3, 3, 3, 2, 2, 2, 0, 4, 4, 4, 4, -- A0
-  2, 5, 0, 5, 4, 4, 4, 4, 2, 4, 2, 0, 4, 4, 4, 4, -- B0
-  2, 6, 2, 8, 3, 3, 5, 5, 2, 2, 2, 2, 4, 4, 6, 6, -- C0
-  2, 5, 0, 8, 4, 4, 6, 6, 2, 4, 2, 7, 4, 4, 7, 7, -- D0
-  2, 6, 2, 8, 3, 3, 5, 5, 2, 2, 2, 2, 4, 4, 6, 6, -- E0
-  2, 5, 0, 8, 4, 4, 6, 6, 2, 4, 2, 7, 4, 4, 7, 7 -- F0
-  ]
--- END GENERATED CYCLES
-
-abbrev pub base_of : ℕ → ℕ
-base_of opcode = get_or base_cycles opcode 0
-
--- BEGIN GENERATED CROSS by tools/gen_decode.py: SC1 page-cross reads, 1 abs,X, 2 abs,Y, 3 (zp),Y, 0 none.
-abbrev pub cross_kinds : List ℕ
-cross_kinds = [
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 00
-  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, -- 10
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 20
-  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, -- 30
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 40
-  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, -- 50
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 60
-  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, -- 70
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 80
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- 90
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- A0
-  0, 3, 0, 3, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 2, 2, -- B0
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- C0
-  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, -- D0
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -- E0
-  0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0 -- F0
-  ]
--- END GENERATED CROSS
-
-abbrev pub cross_of : ℕ → ℕ
-cross_of opcode = get_or cross_kinds opcode 0
-
--- SC1 (a): an indexed read that crosses a page takes the extra cycle before its data access.
-abbrev pub read_crosses : ℕ → Cpu → Memory → Bool
-read_crosses kind cpu memory =
-  cond (eqb kind 1) (crosses absolute_x cpu memory)
-  (cond (eqb kind 2) (crosses absolute_y cpu memory)
-  (cond (eqb kind 3) (crosses indirect_y cpu memory) false))
-
--- SC1 (b): a branch (opcode mod 32 = 16) is taken when the flag picked by opcode bits 7-6 (N, V, C,
--- Z) equals bit 5; taken to another page than the address after it, it polls interrupts again
--- before its fourth cycle (the PCH fixup), so the sample is after 3 cycles.
-abbrev pub branch_flag : ℕ → Cpu → Bool
-branch_flag opcode cpu = cond (eqb (opcode / 64) 0) cpu.n
-  (cond (eqb (opcode / 64) 1) cpu.v (cond (eqb (opcode / 64) 2) cpu.c cpu.z))
-
-abbrev pub far_branch : ℕ → Cpu → Memory → Bool
-far_branch opcode cpu memory = eqb (opcode % 32) 16
-  && cond (eqb (opcode / 32 % 2) 1) (branch_flag opcode cpu) (not (branch_flag opcode cpu))
-  && other_page (after_branch cpu) (branch_target cpu memory)
-
--- The cycles before the instruction's data access (and its interrupt sample): its base cycles less
--- 1, plus 1 for an indexed read that crosses a page, plus 2 for a taken branch to another page.
-abbrev pub access_cycles : Cpu → Memory → ℕ
-access_cycles cpu memory = base_of (byte_at memory cpu.pc) - 1
-  + cond (read_crosses (cross_of (byte_at memory cpu.pc)) cpu memory) 1 0
-  + cond (far_branch (byte_at memory cpu.pc) cpu memory) 2 0
-
--- IH1: the IRQ sequence, hijacked by an NMI pending after its first four cycles (NESdev "CPU
--- interrupts": the signal status after tick 4 decides the vector). The NMI is then handled: its pending
--- edge is cleared, and the pushed status has B = 0 either way.
-abbrev pub irq_vectored : Machine → Machine
-irq_vectored m = cond (pending_of (advance 12 m.memory))
-  (entered m.cpu (taken (advance 12 m.memory)) m.cpu.pc false 65530)
-  (entered m.cpu (advance 12 m.memory) m.cpu.pc false 65534)
-
-abbrev pub with_irq : Bool → Machine → Machine
-with_irq go m = cond go
-  (machine (irq_vectored m).cpu (advance 9 (irq_vectored m).memory))
-  m
-
 -- The I flag the IRQ poll sees (AF5): CLI ($58), SEI ($78) and PLP ($28) change I after the poll, so
 -- for them it is I before the instruction; otherwise I after it.
 abbrev pub polled_i : ℕ → Bool → Cpu → Bool
 polled_i opcode before after = cond (eqb opcode 88 || eqb opcode 120 || eqb opcode 40) before after.i
-
--- Steps 4-6, once the instruction has run from a CPU at `start` cycles; then the IRQ (AF5) when no NMI
--- is taken, the line was asserted at the sample and the polled I flag is clear.
-abbrev pub finished : ℕ → Bool → Bool → Machine → Machine
-finished start pending irq m =
-  with_irq (not pending && irq) (with_nmi pending (with_dmc (with_dma (machine m.cpu (advance (3 * (m.cpu.cycles - start)) m.memory)))))
-
-abbrev pub ticked : ℕ → Bool → Bool → ℕ → Bool → Option Machine → Option Machine
-ticked start pending line opcode before None = None
-ticked start pending line opcode before (Some m) =
-  Some (finished start pending (line && not (polled_i opcode before m.cpu)) m)
-
--- IH1: BRK ($00) is hijacked by an NMI pending after its first four cycles (NESdev "CPU
--- interrupts": the signal status after tick 4 decides the vector); the NMI is then handled. Like the
--- interrupt sequences, BRK does not poll for interrupts at its end (blargg cpu_interrupts_v2
--- 2-nmi_and_brk: an NMI in BRK's last two cycles is taken after the handler's first instruction).
-abbrev pub hijack_cycles : ℕ → ℕ → ℕ
-hijack_cycles opcode k = cond (eqb opcode 0) 4 (k - 1)
-
-abbrev pub hijacks : ℕ → ℕ → Memory → Bool
-hijacks opcode k memory = eqb opcode 0 && pending_of (advance (3 * hijack_cycles opcode k) memory)
-
-abbrev pub after_hijack : ℕ → ℕ → Memory → Memory
-after_hijack opcode k memory = cond (hijacks opcode k memory)
-  (taken (advance (3 * hijack_cycles opcode k) memory)) (advance (3 * hijack_cycles opcode k) memory)
-
--- IP1: the memory one CPU cycle before the access point (the IRQ sample), and at the access point.
-abbrev pub before_access : Machine → Memory
-before_access m = advance (3 * (access_cycles m.cpu m.memory - 1 - hijack_cycles (byte_at m.memory m.cpu.pc) (access_cycles m.cpu m.memory)))
-  (after_hijack (byte_at m.memory m.cpu.pc) (access_cycles m.cpu m.memory) m.memory)
-
-abbrev pub at_access : Machine → Memory
-at_access m = advance 3 (before_access m)
-
--- One system step. `None` when the opcode is one `step` does not define (nothing changes then).
-abbrev pub tick : Machine → Option Machine
-tick m = ticked (m.cpu.cycles + access_cycles m.cpu m.memory)
-  (pending_of (at_access m) && not (eqb (byte_at m.memory m.cpu.pc) 0))
-  (irq_line (before_access m))
-  (byte_at m.memory m.cpu.pc) m.cpu.i
-  (cond (hijacks (byte_at m.memory m.cpu.pc) (access_cycles m.cpu m.memory) m.memory)
-    (Some (brk_nmi m.cpu (at_access m)))
-    (step m.cpu (at_access m)))

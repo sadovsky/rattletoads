@@ -1,0 +1,63 @@
+# What each instruction computes, in the bus-cycle bodies (CY, CS): the faults of the lists that went with the old step's code.
+# Each must be refused by `bazel build //core:nes`.
+file: core/src/bodies.rt
+target: //core:nes
+lda-no-flags|/ReadOp::Lda => {/ s/ set_zn(cpu, v);//
+ldx-into-y|/ReadOp::Ldx => {/ s/cpu.x = v/cpu.y = v/
+ldy-into-x|/ReadOp::Ldy => {/ s/cpu.y = v/cpu.x = v/
+sbc-without-complement|/ReadOp::Sbc =>/ s/255 - v/v/
+cpx-compares-a|/ReadOp::Cpx =>/ s/cpu.x/cpu.a/
+cpy-compares-x|/ReadOp::Cpy =>/ s/cpu.y/cpu.x/
+and-is-or|/ReadOp::And =>/ s/cpu.a & v/cpu.a | v/
+eor-is-and|/ReadOp::Eor =>/ s/cpu.a ^ v/cpu.a \& v/
+lax-no-x|/ReadOp::Lax =>/ s/ cpu.x = v;//
+ign-sets-z|/ReadOp::Ign =>/ s/{}/{ set_zn(cpu, v); }/
+asl-as-lsr|/^fn new_byte/,/^}/ s/asl_value/lsr_value/
+rol-as-ror|/^fn new_byte/,/^}/ s/rol_value/ror_value/
+inc-by-two|/^fn new_byte/,/^}/ s/v.wrapping_add(1)/v.wrapping_add(2)/
+dec-is-inc|/^fn new_byte/,/^}/ s/v.wrapping_sub(1)/v.wrapping_add(1)/
+asl-carry-kept|/ModifyOp::Asl => {/ s/cpu.c = asl_value(cpu.c, v).1; //
+inc-old-flags|/ModifyOp::Inc => set_zn/ s/new/v/
+slo-xor|/ModifyOp::Slo => {/ s/cpu.a | new/cpu.a ^ new/
+rla-old-byte|/ModifyOp::Rla => {/ s/cpu.a & new/cpu.a \& v/
+sre-or|/ModifyOp::Sre => {/ s/cpu.a ^ new/cpu.a | new/
+rra-old-carry|/ModifyOp::Rra => {/ s/cpu.c = ror_value(cpu.c, v).1; //
+dcp-compares-x|/ModifyOp::Dcp => {/ s/cpu.a/cpu.x/
+dcp-no-decrement|/ModifyOp::Dcp => {/ s/new/v/
+isb-adds|/ModifyOp::Isb =>/ s/255 - new/new/
+tax-wrong-source|/ImpliedOp::Tax => {/ s/cpu.a/cpu.y/
+txa-no-flags|/ImpliedOp::Txa => {/ s/ set_zn(cpu, v);//
+txs-sets-flags|/ImpliedOp::Txs => {/ s/cpu.s = cpu.x;/cpu.s = cpu.x; let v = cpu.x; set_zn(cpu, v);/
+dey-decrements-x|/ImpliedOp::Dey => {/ s/cpu.y.wrapping_sub/cpu.x.wrapping_sub/
+iny-by-two|/ImpliedOp::Iny => {/ s/wrapping_add(1)/wrapping_add(2)/
+asl-a-no-carry|/ImpliedOp::AslA => {/ s/ cpu.c = out;//
+cli-sets-i|/ImpliedOp::Cli => {/ s/false/true/
+sed-ignored|/ImpliedOp::Sed => {/ s/ cpu.d = true;//
+clv-clears-c|/ImpliedOp::Clv => {/ s/cpu.v/cpu.c/
+size-absolute-2|/^fn size/,/^}/ s/=> 3,/=> 2,/
+size-implied-2|/^pub fn implied_body/,/^}/ s/moved(cpu, 1)/moved(cpu, 2)/
+absy-uses-x|/Mode::AbsoluteY => {/,/^        }/ s/cpu.y/cpu.x/
+izy-no-index|/Mode::IndirectY => {/,/^        }/ s/cpu.y/0/
+izx-index-ignored|/Mode::IndirectX => {/,/^        }/ s/base.wrapping_add(cpu.x)/base/
+operand-high-first|/^fn operand_word/,/^}/ s/word(low, high)/word(high, low)/
+store-size|/^pub fn store_body/,/^}/ s/moved(cpu, size(mode));/moved(cpu, 2);/
+branch-not-taken-size|/^pub fn branch_body/,/^}/ s/moved(cpu, 2)/moved(cpu, 1)/
+branch-forward-only|/^pub fn branch_body/,/^}/ s/offset >= 128/false/
+branch-from-pc|/^pub fn branch_body/,/^}/ s/let after = next(cpu, 2);/let after = next(cpu, 1);/
+branch-page-ignored|/^pub fn branch_body/,/^}/ s/if after \/ 256 != target \/ 256 {/if false {/
+jmp-swapped|/^pub fn jmp_body/,/^}/ s/word(low, high)/word(high, low)/
+push-s-kept|/^pub fn push_body/,/^}/ s/    cpu.s = cpu.s.wrapping_sub(1);//
+pla-no-flags|/^pub fn pla_body/,/^}/ s/    set_zn(cpu, v);//
+plp-into-a|/^pub fn plp_body/,/^}/ s/    set_status(cpu, v);/    cpu.a = v;/
+jsr-pushes-pc-plus-3|/^pub fn jsr_body/,/^}/ s/let back = next(cpu, 2);/let back = next(cpu, 3);/
+rts-no-plus-one|/^pub fn rts_body/,/^}/ s/back.wrapping_add(1)/back/
+rti-plus-one|/^pub fn rti_body/,/^}/ s/cpu.pc = word(low, high);/cpu.pc = word(low, high).wrapping_add(1);/
+entry-no-i|/^fn entry_from/,/^}/ s/    cpu.i = true;//
+entry-b-inverted|/^fn entry_from/,/^}/ s/status(cpu, brk)/status(cpu, !brk)/
+entry-high-byte-same|/^fn entry_from/,/^}/ s/vector + 1/vector/
+brk-wrong-vector|/^fn settle/,/^}/ s/0xFFFE/0xFFFC/
+hijack-wrong-vector|/^fn settle/,/^}/ s/0xFFFA/0xFFFE/
+brk-pushes-pc-plus-1|/^pub fn brk_body/,/^}/ s/next(cpu, 2)/next(cpu, 1)/
+brk-b-clear|/^pub fn brk_body/,/^}/ s/b, true)/b, false)/
+irq-b-set|/^pub fn irq_body/,/^}/ s/b, false)/b, true)/
+irq-hijack-late|/^fn hijackable/,/^}/ { s/^    let vector = settle(memory, b);/    let p = status(cpu, brk);\n    cycle_write(memory, b, below(cpu, 2), p);\n    let vector = settle(memory, b);/ }

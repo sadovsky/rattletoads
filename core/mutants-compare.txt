@@ -4,5 +4,3 @@ target: //core:nes
 
 compare-carry-strict|/fn compare/,/^}/ s/cpu.c = register >= value;/cpu.c = register > value;/
 compare-adds|/fn compare/,/^}/ s/register.wrapping_sub(value)/register.wrapping_add(value)/
-cpx-compares-a|/pub fn cpx_abs/,/^}/ s/let x = cpu.x;/let x = cpu.a;/
-cmp-izy-wrong-fetch|/pub fn cmp_izy/,/^}/ s/fetch_izy(cpu, memory)/fetch_izx(cpu, memory)/

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs blargg's CPU (and, since the frame IRQ, apu_test) ROMs that report through $6000 (no licence stated; fetched into the gitignored
 # fixtures/, never committed) on the NES bus with the proved parser, power_on, run and reset.
-# instr_test-v5 singles test official opcodes first, then unofficial ones; `step` refuses unofficial
+# instr_test-v5 singles test official opcodes first, then unofficial ones; `tick` refuses undefined
 # opcodes, so those ROMs stop there. Each ROM's result is classified in results/phase2/blargg.md.
 # docs/toolchain.md has the source; tools/blargg.sha256 the sums.
 set -euo pipefail

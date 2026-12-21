@@ -1,0 +1,63 @@
+// One system step from bus cycles (spec/specs/Tick.antt).
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Cycle as cyc };
+ghost { use Rattle.hardware.specs.Timing as timing };
+ghost { use Rattle.hardware.specs.Tick as ticks };
+
+/// The interrupt entry that the last poll asked for.
+#[total]
+fn interrupted(cpu: &mut Cpu, memory: &mut Memory, pending: bool, irq: bool)
+    requires { cpu.old.cycles < 2 ^ 63 - 16384 }
+    ensures { hw.machine cpu.new memory.new ≡ ticks.interrupted pending irq (hw.machine cpu.old memory.old) }
+    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 8192 }
+{
+    let from = cpu.cycles;
+    let mut b = Polls { irq: false, nmi: false, count: 0 };
+    if pending {
+        take_nmi(memory);
+        nmi_body(cpu, memory, &mut b);
+        cpu.cycles = from + b.count;
+    } else if irq {
+        irq_body(cpu, memory, &mut b);
+        cpu.cycles = from + b.count;
+    }
+}
+
+/// The instruction after its fetch (spec `instruction`).
+#[total]
+fn instruction(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, opcode: u8) -> bool
+    requires { b.old.count < 2 ^ 62 }
+    ensures known { result ≡ true → ticks.instruction opcode cpu.old (cyc.beat memory.old b.old) ≡ Some (cyc.core cpu.new (cyc.beat memory.new b.new)) }
+    ensures unknown { result ≡ false → ticks.instruction opcode cpu.old (cyc.beat memory.old b.old) ≡ None }
+    ensures unchanged { result ≡ false → cpu.new ≡ cpu.old }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    perform(cpu, memory, b, opcode)
+}
+
+/// One system step (spec `tick`). Returns false at an opcode the table does not define, whose fetch has
+/// then run and nothing else.
+#[total]
+pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
+    requires { cpu.old.cycles < 2 ^ 62 }
+    ensures known { result ≡ true → ticks.tick (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new) }
+    ensures unknown { result ≡ false → ticks.tick (hw.machine cpu.old memory.old) ≡ None }
+    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 32768 }
+{
+    let from = cpu.cycles;
+    let before = cpu.i;
+    let mut b = Polls { irq: false, nmi: false, count: 0 };
+    let opcode = cycle_read(memory, &mut b, cpu.pc);
+    if !instruction(cpu, memory, &mut b, opcode) {
+        return false;
+    }
+    cpu.cycles = from + b.count;
+    let polled = if opcode == 0x58 || opcode == 0x78 || opcode == 0x28 { before } else { cpu.i };
+    with_dma(cpu, memory);
+    with_dmc(cpu, memory);
+    interrupted(cpu, memory, b.nmi, b.irq && !polled);
+    true
+}

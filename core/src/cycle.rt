@@ -1,5 +1,4 @@
-// One CPU cycle (spec/specs/Cycle.antt): what the instruction bodies in bodies.rt are made of. Not used
-// by `tick` yet (docs/cycle-step-design.md, stage 1).
+// One CPU cycle (spec/specs/Cycle.antt): what the instruction bodies in bodies.rt are made of.
 
 use super::*;
 use core::marker::Model;

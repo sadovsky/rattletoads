@@ -1,0 +1,40 @@
+-- One system step from bus cycles. AWAITING HUMAN REVIEW (docs/review-queue.md, CS-lines).
+--
+-- The opcode fetch is a polled read cycle; the instruction's body (Bodies.antt) does the rest, one access
+-- per cycle. Then OAM DMA and the DMC's fetch run (Timing.antt; between instructions until stage 4), then
+-- the interrupt entry that the instruction's last poll asked for: NMI first, else IRQ if the I flag that
+-- the poll saw (AF5, `polled_i`) was clear.
+
+from RattleGenerated.Prelude use Bool, None, Option, Some, cond, false, not, ℕ, ◌+◌, ◌&&◌
+from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, machine
+from Rattle.hardware.specs.Cycle use Beat, Core, Polls, at, beat, rd
+from Rattle.hardware.specs.Bodies use irq_body, nmi_body
+from Rattle.hardware.specs.Perform use body_of
+from Rattle.hardware.specs.Timing use polled_i, taken, with_dma, with_dmc
+
+abbrev pub unpolled_yet : Polls
+unpolled_yet = record { irq = false; nmi = false; count = 0 }
+
+abbrev pub start : Memory → Beat
+start memory = beat memory unpolled_yet
+
+-- The cycles of a body added to the CPU's count, which was `from`.
+abbrev pub charged : ℕ → Core → Machine
+charged from c = machine (record c.cpu { cycles = from + c.beat.count }) c.beat.memory
+
+abbrev pub interrupted : Bool → Bool → Machine → Machine
+interrupted pending irq m = cond pending (charged m.cpu.cycles (nmi_body m.cpu (start (taken m.memory))))
+  (cond irq (charged m.cpu.cycles (irq_body m.cpu (start m.memory))) m)
+
+abbrev pub settled_step : ℕ → ℕ → Bool → Option Core → Option Machine
+settled_step from opcode before None = None
+settled_step from opcode before (Some c) = Some (interrupted c.beat.nmi (c.beat.irq && not (polled_i opcode before c.cpu))
+  (with_dmc (with_dma (charged from c))))
+
+-- The instruction after its fetch, by opcode; `None` when the decode table has no such opcode.
+unfoldable pub instruction : ℕ → Cpu → Beat → Option Core
+instruction opcode cpu b = body_of opcode cpu b
+
+unfoldable pub tick : Machine → Option Machine
+tick m = settled_step m.cpu.cycles (at (start m.memory) m.cpu.pc) m.cpu.i
+  (instruction (at (start m.memory) m.cpu.pc) m.cpu (rd (start m.memory) m.cpu.pc))

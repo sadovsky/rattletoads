@@ -5,40 +5,6 @@ use super::*;
 ghost { use Rattle.hardware.specs.Timing as timing };
 ghost { use Rattle.hardware.specs.Cpu as hw };
 
-/// The base cycle count of an opcode (0 for one `step` does not define).
-#[total]
-pub fn base_cycles(op: u8) -> u8
-    ensures { result ≡ timing.base_of op }
-{
-    match op {
-        // BEGIN GENERATED CYCLES by tools/gen_decode.py from spec/opcodes.csv.
-        0x09 | 0x0A | 0x0B | 0x10 | 0x18 | 0x1A | 0x29 | 0x2A | 0x2B | 0x30 | 0x38 | 0x3A | 0x49 | 0x4A | 0x4B | 0x50 | 0x58 | 0x5A | 0x69 | 0x6A | 0x6B | 0x70 | 0x78 | 0x7A | 0x80 | 0x82 | 0x88 | 0x89 | 0x8A | 0x90 | 0x98 | 0x9A | 0xA0 | 0xA2 | 0xA8 | 0xA9 | 0xAA | 0xB0 | 0xB8 | 0xBA | 0xC0 | 0xC2 | 0xC8 | 0xC9 | 0xCA | 0xCB | 0xD0 | 0xD8 | 0xDA | 0xE0 | 0xE2 | 0xE8 | 0xE9 | 0xEA | 0xEB | 0xF0 | 0xF8 | 0xFA => 2,
-        0x04 | 0x05 | 0x08 | 0x24 | 0x25 | 0x44 | 0x45 | 0x48 | 0x4C | 0x64 | 0x65 | 0x84 | 0x85 | 0x86 | 0x87 | 0xA4 | 0xA5 | 0xA6 | 0xA7 | 0xC4 | 0xC5 | 0xE4 | 0xE5 => 3,
-        0x0C | 0x0D | 0x14 | 0x15 | 0x19 | 0x1C | 0x1D | 0x28 | 0x2C | 0x2D | 0x34 | 0x35 | 0x39 | 0x3C | 0x3D | 0x4D | 0x54 | 0x55 | 0x59 | 0x5C | 0x5D | 0x68 | 0x6D | 0x74 | 0x75 | 0x79 | 0x7C | 0x7D | 0x8C | 0x8D | 0x8E | 0x8F | 0x94 | 0x95 | 0x96 | 0x97 | 0xAC | 0xAD | 0xAE | 0xAF | 0xB4 | 0xB5 | 0xB6 | 0xB7 | 0xB9 | 0xBC | 0xBD | 0xBE | 0xBF | 0xCC | 0xCD | 0xD4 | 0xD5 | 0xD9 | 0xDC | 0xDD | 0xEC | 0xED | 0xF4 | 0xF5 | 0xF9 | 0xFC | 0xFD => 4,
-        0x06 | 0x07 | 0x11 | 0x26 | 0x27 | 0x31 | 0x46 | 0x47 | 0x51 | 0x66 | 0x67 | 0x6C | 0x71 | 0x99 | 0x9D | 0xB1 | 0xB3 | 0xC6 | 0xC7 | 0xD1 | 0xE6 | 0xE7 | 0xF1 => 5,
-        0x01 | 0x0E | 0x0F | 0x16 | 0x17 | 0x20 | 0x21 | 0x2E | 0x2F | 0x36 | 0x37 | 0x40 | 0x41 | 0x4E | 0x4F | 0x56 | 0x57 | 0x60 | 0x61 | 0x6E | 0x6F | 0x76 | 0x77 | 0x81 | 0x83 | 0x91 | 0xA1 | 0xA3 | 0xC1 | 0xCE | 0xCF | 0xD6 | 0xD7 | 0xE1 | 0xEE | 0xEF | 0xF6 | 0xF7 => 6,
-        0x00 | 0x1B | 0x1E | 0x1F | 0x3B | 0x3E | 0x3F | 0x5B | 0x5E | 0x5F | 0x7B | 0x7E | 0x7F | 0xDB | 0xDE | 0xDF | 0xFB | 0xFE | 0xFF => 7,
-        0x03 | 0x13 | 0x23 | 0x33 | 0x43 | 0x53 | 0x63 | 0x73 | 0xC3 | 0xD3 | 0xE3 | 0xF3 => 8,
-        _ => 0,
-        // END GENERATED CYCLES
-    }
-}
-
-/// SC1: the indexed mode of a read with a page-cross penalty (1 abs,X, 2 abs,Y, 3 (zp),Y; 0 none).
-#[total]
-pub fn cross_kind(op: u8) -> u8
-    ensures { result ≡ timing.cross_of op }
-{
-    match op {
-        // BEGIN GENERATED CROSS by tools/gen_decode.py.
-        0x1C | 0x1D | 0x3C | 0x3D | 0x5C | 0x5D | 0x7C | 0x7D | 0xBC | 0xBD | 0xDC | 0xDD | 0xFC | 0xFD => 1,
-        0x19 | 0x39 | 0x59 | 0x79 | 0xB9 | 0xBE | 0xBF | 0xD9 | 0xF9 => 2,
-        0x11 | 0x31 | 0x51 | 0x71 | 0xB1 | 0xB3 | 0xD1 | 0xF1 => 3,
-        _ => 0,
-        // END GENERATED CROSS
-    }
-}
-
 /// The line drawn at its dot 1.
 #[total]
 fn rendered(ppu: &mut Ppu, image: &Cartridge)
@@ -390,7 +356,7 @@ fn dma_copy(nes: &mut Bus, n: u16)
 
 /// Step 5 of `tick`: OAM DMA if the instruction wrote $4014.
 #[total]
-fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
+pub fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
     requires { cpu.old.cycles < 2 ^ 63 - 1024 }
     ensures { hw.machine cpu.new memory.new ≡ timing.with_dma (hw.machine cpu.old memory.old) }
     ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 514 }
@@ -414,7 +380,7 @@ fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
 /// Step 5b of `tick` (DM5): the DMC's sample fetch when its buffer is empty and bytes remain: the CPU
 /// is stalled 3 or 4 cycles, then the byte at the reader's address goes into the buffer.
 #[total]
-fn with_dmc(cpu: &mut Cpu, memory: &mut Memory)
+pub fn with_dmc(cpu: &mut Cpu, memory: &mut Memory)
     requires { cpu.old.cycles < 2 ^ 63 - 1024 }
     ensures { hw.machine cpu.new memory.new ≡ timing.with_dmc (hw.machine cpu.old memory.old) }
     ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 4 }
@@ -438,87 +404,6 @@ fn with_dmc(cpu: &mut Cpu, memory: &mut Memory)
     }
 }
 
-/// Step 6 of `tick`: the NMI entry, if an edge was sampled.
-#[total]
-fn with_nmi(pending: bool, cpu: &mut Cpu, memory: &mut Memory)
-    requires { cpu.old.cycles < 2 ^ 63 - 1024 }
-    ensures { hw.machine cpu.new memory.new ≡ timing.with_nmi pending (hw.machine cpu.old memory.old) }
-    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 7 }
-{
-    if pending {
-        match memory {
-            Memory::Flat(_) => {}
-            Memory::Nes(nes) => nes.ppu.nmi_pending = false,
-        }
-        nmi(cpu, memory);
-        advance(memory, 21);
-    }
-}
-
-/// Step 7 of `tick`: the IRQ entry, when the poll allowed it.
-#[total]
-fn with_irq(go: bool, cpu: &mut Cpu, memory: &mut Memory)
-    requires { cpu.old.cycles < 2 ^ 63 - 1024 }
-    ensures { hw.machine cpu.new memory.new ≡ timing.with_irq go (hw.machine cpu.old memory.old) }
-    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 7 }
-{
-    if go {
-        advance(memory, 12);
-        if pending_of(memory) {
-            take_nmi(memory);
-            irq_through(cpu, memory, 0xFFFA);
-        } else {
-            irq_through(cpu, memory, 0xFFFE);
-        }
-        advance(memory, 9);
-    }
-}
-
-/// SC1: the cycles before the instruction's data access and its interrupt sample (spec
-/// `access_cycles`): base cycles less 1, plus 1 for an indexed read that crosses a page, plus 2 for a
-/// taken branch to another page.
-#[total]
-fn access_cycles(cpu: &Cpu, memory: &Memory, opcode: u8) -> u64
-    requires { opcode ≡ hw.byte_at memory.now cpu.now.pc }
-    ensures { result ≡ timing.access_cycles cpu.now memory.now }
-    ensures bounded { result ≤ 258 }
-{
-    let base = base_cycles(opcode) as u64;
-    let mut k = if base > 0 { base - 1 } else { 0 };
-    let kind = cross_kind(opcode);
-    let crossed = if kind == 1 {
-        absolute_indexed(cpu, memory, cpu.x).1
-    } else if kind == 2 {
-        absolute_indexed(cpu, memory, cpu.y).1
-    } else if kind == 3 {
-        indirect_y(cpu, memory).1
-    } else {
-        false
-    };
-    if crossed {
-        k = k + 1;
-    }
-    if opcode % 32 == 16 {
-        let flag = if opcode / 64 == 0 {
-            cpu.n
-        } else if opcode / 64 == 1 {
-            cpu.v
-        } else if opcode / 64 == 2 {
-            cpu.c
-        } else {
-            cpu.z
-        };
-        if flag == (opcode / 32 % 2 == 1) {
-            let next = cpu.pc.wrapping_add(2);
-            let target = branch_target(cpu, memory);
-            if next / 256 != target / 256 {
-                k = k + 2;
-            }
-        }
-    }
-    k
-}
-
 /// IH1: clears the pending NMI edge (spec `taken`).
 #[total]
 pub fn take_nmi(memory: &mut Memory)
@@ -530,83 +415,3 @@ pub fn take_nmi(memory: &mut Memory)
     }
 }
 
-/// IH1: the cycles before BRK's hijack point, or before the IRQ sample (spec `hijack_cycles`).
-#[total]
-fn hijack_cycles(opcode: u8, k: u64) -> u64
-    requires { k ≤ 258 }
-    ensures { result ≡ timing.hijack_cycles opcode k }
-    ensures bounded { result ≤ 258 }
-{
-    if opcode == 0 {
-        4
-    } else if k > 0 {
-        k - 1
-    } else {
-        0
-    }
-}
-
-/// IH1: to BRK's hijack point; reports whether an NMI hijacks it, and clears it if so.
-#[total]
-fn advance_hijack(memory: &mut Memory, opcode: u8, k: u64) -> bool
-    requires { k ≤ 258 }
-    ensures value { result ≡ timing.hijacks opcode k memory.old }
-    ensures state { memory.new ≡ timing.after_hijack opcode k memory.old }
-{
-    let h = hijack_cycles(opcode, k);
-    advance(memory, 3 * h);
-    let hijack = opcode == 0 && pending_of(memory);
-    if hijack {
-        take_nmi(memory);
-    }
-    hijack
-}
-
-/// IP1: from the hijack point to one CPU cycle before the access point (spec `before_access`).
-#[total]
-fn advance_before(memory: &mut Memory, opcode: u8, k: u64)
-    requires { k ≤ 258 }
-    ensures { memory.new ≡ timing.advance (3 * (k - 1 - timing.hijack_cycles opcode k)) memory.old }
-{
-    let h = hijack_cycles(opcode, k);
-    if k > 0 && k - 1 > h {
-        advance(memory, 3 * (k - 1 - h));
-    } else {
-        advance(memory, 0);
-    }
-}
-
-/// One system step (spec `tick`): the PPU to the instruction's data access, the instruction, the rest
-/// of its cycles, OAM DMA, then an NMI sampled at the access. Returns false at an opcode `step` does
-/// not define; the PPU has then run to the access point and nothing else has changed.
-#[total]
-pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
-    requires { cpu.old.cycles < 2 ^ 62 }
-    ensures known { result ≡ true → timing.tick (hw.machine cpu.old memory.old) ≡ Some (hw.machine cpu.new memory.new) }
-    ensures unknown { result ≡ false → timing.tick (hw.machine cpu.old memory.old) ≡ None }
-    ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 540 }
-{
-    let start = cpu.cycles;
-    let opcode = read(memory, cpu.pc);
-    let before = cpu.i;
-    let k = access_cycles(cpu, memory, opcode);
-    let hijack = advance_hijack(memory, opcode, k);
-    advance_before(memory, opcode, k);
-    let line = irq_line(memory);
-    advance(memory, 3);
-    let pending = pending_of(memory) && opcode != 0;
-    if hijack {
-        brk_nmi(cpu, memory);
-    } else if !step(cpu, memory) {
-        return false;
-    }
-    let polled = if opcode == 0x58 || opcode == 0x78 || opcode == 0x28 { before } else { cpu.i };
-    let mark = start + k;
-    let rest = if cpu.cycles > mark { cpu.cycles - mark } else { 0 };
-    advance(memory, 3 * rest);
-    with_dma(cpu, memory);
-    with_dmc(cpu, memory);
-    with_nmi(pending, cpu, memory);
-    with_irq(!pending && line && !polled, cpu, memory);
-    true
-}

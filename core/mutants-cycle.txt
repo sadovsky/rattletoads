@@ -9,3 +9,4 @@ last-read-polls|/^pub fn last_read/,/^}/ s/^    b.count = /    b.nmi = pending_o
 write-four-dots|/^pub fn cycle_write/,/^}/ s/, 3)/, 4)/
 write-after-dots|/^pub fn last_write/,/^}/ { /^    write(/d; s/^    b.count = /    write(memory, a, v);\n    b.count = / }
 write-uncounted|/^pub fn last_write/,/^}/ { /b.count = /d }
+read-two-dots|/^pub fn cycle_read/,/^}/ s/advance(memory, 3);/advance(memory, 2);/

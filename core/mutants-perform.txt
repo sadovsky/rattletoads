@@ -6,3 +6,7 @@ bne-as-beq|/^        0xD0 /s/!cpu.z/cpu.z/
 wrong-mode|/^        0xBD /s/AbsoluteX/AbsoluteY/
 kil-runs|/^        0x02 /s/return false/{ implied_body(cpu, memory, b, ImpliedOp::Nop); true }/
 php-without-b|/^        0x08 /s/true)/false)/
+sax-stores-a|/^        0x87 /s/cpu.a & cpu.x/cpu.a/
+stx-stores-y|/^        0x86 /s/cpu.x/cpu.y/
+pha-pushes-x|/^        0x48 /s/cpu.a/cpu.x/
+undefined-claims-known|/^        0x12 /s/return false/true/

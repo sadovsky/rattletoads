@@ -157,9 +157,10 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
     3; `mutants.sh --check` tries a list's edits without building, and the parallel runner does that
     first and stops if any fails. An edit of several commands applies only if each of them does something
     (`tools/mutant-commands.py`); no recorded refusal came from an edit that failed this.
-- **Main now: 621 mutants, and all 621 apply**, each refused when it was last run (not all on the
-  current code: only a full rerun shows that). One full
-  rerun on a single commit follows the switch to per-cycle instructions.
+- **Main now: 561 mutants, and all 561 apply**, each refused when it was last run (not all on the
+  current code: only a full rerun shows that; one on a single commit comes next). The switch to bus
+  cycles (CS1-CS4) retired the 138 aimed at the old step's code, which is gone, and added 78 for the
+  code that replaced it (13 for `tick`, 59 for what each instruction computes, 6 more).
 - **Latest full rerun** (2026-12-20, all 24 lists at b6ca5b9, one worker): 444 of 454 refused; 10 edits
   did not apply. Those were rewritten and refused at a8ba615 (`results/phase6/mutants-full/`). Added since,
   each refused when added: AP1 4, Reset 25, MMC3 (MM1-MM3) 21, length counters (LC1) 27, IRQ sample point
@@ -231,6 +232,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Frame counter at power-on and Reset (PW1) | Proved, 9 new and 2 rewritten mutants refused; blargg apu_reset 4017_timing and 4017_written now pass, so all six apu_reset ROMs pass; everything else and the 27 certificates unchanged | `results/phase6/pw1/` |
 | PPU registers during rendering (RR1-RR5) | Proved, 16 mutants refused; every earlier check and the 27 certificates unchanged. No test ROM here checks these rules | `results/phase6/rr/` |
 | Instructions as bus cycles, stages 0 and 1 (CY1-CY6) | Proved, 39 mutants refused; on flat memory equal to the old step for all 256 opcodes, cycle counts included. `tick` does not use them yet: the replay binary is unchanged | `results/phase6/cy1/` |
+| The switch to bus cycles, stage 2 (CS1-CS4) | Proved; the old step's code removed (about 3,200 lines). blargg cpu_exec_space ppuio now passes (47 of the 57 $6000 ROMs); every other verdict, the 27 on-screen pictures, nestest, Dormann and the 27 certificates unchanged. 78 new mutants refused. `nes_check` rechecked with AnTT alone: 6 min 11 s at 2 jobs, largest process 3.0 GB | `results/phase6/cs1/` |
 | Interrupt hijacking (IH1) | Proved, 13 mutants refused; blargg cpu_interrupts_v2 2-nmi_and_brk and 3-nmi_and_irq now pass (1-5 all pass; 46 of the $6000 ROMs pass); everything else and all 17 certificates unchanged | `results/phase6/ih1/` |
 | IRQ sample point (IP1) | Proved, 15 mutants refused (6 IP1, 9 MMC3 dots rewritten for NESdev's 260/324 and the pre-render (261, 4)); blargg cpu_interrupts_v2 4-irq_and_dma and 5-branch_delays_irq now pass (44 of the $6000 ROMs pass); mmc3_test and mmc3_test_2 1-5 and mmc3_irq_tests unchanged (same screens); nestest, Dormann, screen ROMs and all 17 certificates unchanged | `results/phase6/ip1/` |
 | MMC3 clocks (MM1 test-pinned dots, MM2 $2006/$2007 A12 rises, MM3 16 KiB PRG) | Proved, 21 mutants refused (one equivalent mutant replaced); blargg mmc3_test and mmc3_test_2 1-5 pass (all failed); mmc3_irq_tests now parse and pass on screen except revision A (by design); other checks and certificates unchanged; Flintstones 2 certified. Little Ninja Brothers is **not** certifiable: ours and Mesen2 never take the title Start ($81 stays 5), only QuickNES reaches the ENDING password; the earlier "end screen matches" note was two black screens | `results/phase6/mmc3b/` |

@@ -1,0 +1,31 @@
+exec ${PAGER:-/usr/bin/less} "$0" || exit 1
+Executing tests from //core:nes_test
+-----------------------------------------------------------------------------
+ok      nes::tests::loads_and_transfers
+ok      nes::tests::stops_at_an_unknown_opcode
+ok      nes::tests::stores
+ok      nes::tests::adds_and_subtracts
+ok      nes::tests::compares
+ok      nes::tests::logic
+ok      nes::tests::modifies
+ok      nes::tests::branches_and_jumps
+ok      nes::tests::stack_and_calls
+ok      nes::tests::interrupts_and_reset
+ok      nes::tests::flag_instructions
+ok      nes::tests::mmc3
+ok      nes::tests::mmc1
+ok      nes::tests::discrete_mappers
+ok      nes::tests::cnrom
+ok      nes::tests::ines_headers
+ok      nes::tests::chr_ram
+ok      nes::tests::nes_bus_map
+ok      nes::tests::controller_reads
+ok      nes::tests::power_on_and_run
+ok      nes::tests::ppu_registers
+ok      nes::tests::vblank_wait
+ok      nes::tests::two_controllers
+ok      nes::tests::nmi_each_frame
+ok      nes::tests::oam_dma
+ok      nes::tests::renders_a_line
+ok      nes::tests::dummy_reads
+27 passed, 0 failed

@@ -1,5 +1,4 @@
-// The instructions as bus cycles (spec/specs/Bodies.antt), after the opcode fetch. Not used by `tick` yet
-// (docs/cycle-step-design.md, stage 1).
+// The instructions as bus cycles (spec/specs/Bodies.antt), after the opcode fetch.
 
 use super::*;
 use core::marker::Model;

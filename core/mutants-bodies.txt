@@ -27,3 +27,4 @@ entry-polls|/^fn unpoll/,/^}/ { /b.nmi = false/d }
 hijack-keeps-nmi|/^fn settle/,/^}/ { /take_nmi/d }
 irq-pushes-pc-plus-two|/^pub fn irq_body/,/^}/ s/pushed_pc(cpu, memory, b, cpu.pc)/pushed_pc(cpu, memory, b, next(cpu, 2))/
 nmi-irq-vector|/^pub fn nmi_body/,/^}/ s/0xFFFA/0xFFFE/
+hijack-ignored|/^fn settle/,/^}/ s/if pending_of(memory) {/if false {/

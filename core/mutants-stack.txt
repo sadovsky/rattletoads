@@ -2,15 +2,5 @@
 file: core/src/stack.rt
 target: //core:nes
 
-push-then-write|/fn push(/,/^}/ s/write(memory, 0x100 + cpu.s as u16, value);/write(memory, 0x100 + cpu.s.wrapping_sub(1) as u16, value);/
-pull-before-move|/fn pull(/,/^}/ s/cpu.s = cpu.s.wrapping_add(1);//
-php-without-b|/pub fn php/,/^}/ s/status(cpu, true)/status(cpu, false)/
 status-no-bit5|/fn status/,/^}/ s/let mut p: u8 = 32;/let mut p: u8 = 0;/
 plp-takes-b|/fn set_status/,/^}/ s/cpu.d = p \/ 8 % 2 == 1;/cpu.d = p \/ 16 % 2 == 1;/
-jsr-pushes-pc-plus-3|/pub fn jsr/,/^}/ s/let back = pc.wrapping_add(2);/let back = pc.wrapping_add(3);/
-jsr-low-first|/fn push_address/,/^}/ s/push(cpu, memory, (address \/ 256) as u8);/push(cpu, memory, (address % 256) as u8); push(cpu, memory, (address \/ 256) as u8);/
-rts-no-plus-one|/pub fn rts/,/^}/ s/word(low, high).wrapping_add(1)/word(low, high)/
-brk-no-i|/fn enter/,/^}/ s/cpu.i = true;//
-brk-wrong-vector|/pub fn brk/,/^}/ s/0xFFFE/0xFFFA/
-rti-plus-one|/pub fn rti/,/^}/ s/cpu.pc = word(low, high);/cpu.pc = word(low, high).wrapping_add(1);/
-pla-no-flags|/pub fn pla/,/^}/ s/set_zn(cpu, value);//

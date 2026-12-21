@@ -2,26 +2,6 @@
 file: core/src/lib.rt
 target: //core:nes
 
-tax-wrong-source|/pub fn tax/,/^}/ s/cpu.x = cpu.a;/cpu.x = cpu.y;/
-tay-wrong-target|/pub fn tay/,/^}/ s/cpu.y = cpu.a;/cpu.x = cpu.a;/
-txa-no-flags|/pub fn txa/,/^}/ s/set_zn(cpu, cpu.x);//
-tya-pc|/pub fn tya/,/^}/ s/finish(cpu, 1, 2);/finish(cpu, 2, 2);/
-tsx-cycles|/pub fn tsx/,/^}/ s/finish(cpu, 1, 2);/finish(cpu, 1, 3);/
-txs-sets-flags|/pub fn txs/,/^}/ s/cpu.s = cpu.x;/cpu.s = cpu.x; set_zn(cpu, cpu.x);/
 zn-negative-bound|/fn set_zn/,/^}/ s/value >= 128/value > 128/
-finish-pc-unwrapped|/fn finish/,/^}/ s/cpu.pc = cpu.pc.wrapping_add(size);/cpu.pc = cpu.pc.wrapping_add(size).wrapping_add(0); cpu.pc = cpu.pc | 1;/
 
 # Addressing modes and loads.
-pointer-high-no-wrap|/fn pointer_at/,/^}/ s/p.wrapping_add(1) as u16/(p as u16) + 1/
-zpx-no-wrap|/fn zero_page_x/,/^}/ s/operand(cpu, memory, 1).wrapping_add(cpu.x) as u16/(operand(cpu, memory, 1) as u16) + (cpu.x as u16)/
-word-swapped|/fn absolute(/,/^}/ s/word(operand(cpu, memory, 1), operand(cpu, memory, 2))/word(operand(cpu, memory, 2), operand(cpu, memory, 1))/
-cross-threshold|/fn absolute_indexed/,/^}/ s/>= 256/> 256/
-izy-cross-from-high|/fn indirect_y/,/^}/ s/let low = read(memory, p as u16);/let low = read(memory, p.wrapping_add(1) as u16);/
-lda-izy-cycles|/pub fn lda_izy/,/^}/ s/plus_cross(5, crossed)/plus_cross(6, crossed)/
-ldx-aby-wrong-index|/pub fn ldx_aby/,/^}/ s/cpu.y)/cpu.x)/
-ldy-zpx-size|/pub fn ldy_zpx/,/^}/ s/load_y(cpu, value, 2, 4)/load_y(cpu, value, 3, 4)/
-lda-abs-wrong-register|/pub fn lda_abs/,/^}/ s/load_a(/load_x(/
-ldx-imm-cycles|/pub fn ldx_imm/,/^}/ s/load_x(cpu, value, 2, 2)/load_x(cpu, value, 2, 3)/
-lda-abx-ignores-cross|/pub fn lda_abx/,/^}/ s/plus_cross(4, crossed)/4/
-dummy-wrong-page|/pub fn dummy_touch/,/^}/ s/(address as u32 + 65280) % 65536/(address as u32 + 256) % 65536/
-dummy-always-right-address|/pub fn dummy_touch/,/^}/ s/if crossed { ((address as u32 + 65280) % 65536) as u16 } else { address }/address/

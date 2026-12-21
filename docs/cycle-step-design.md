@@ -1,7 +1,7 @@
 # One step per CPU cycle: design (item 7)
 
-Written 2026-12-21. **Approved by the lead 2026-12-21**; the decisions are at the end. Nothing here is on main yet. What was tried is a scratch prototype,
-kept in `results/phase6/cycle-proto/`; the rest is a plan and says so.
+Written 2026-12-21. **Approved by the lead 2026-12-21**; the decisions are at the end. Stages 0 to 2 are on main (`results/phase6/cy1/`, `cs1/`); the rest is a plan.
+The first scratch prototype is in `results/phase6/cycle-proto/`. "Today" below means before stage 2.
 
 ## Summary
 

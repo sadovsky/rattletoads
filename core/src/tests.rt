@@ -34,15 +34,15 @@ fn loads_and_transfers() {
     write(&mut memory, 0x1340, 0x7F);
     let mut cpu = fresh();
 
-    check(step(&mut cpu, &mut memory));
+    check(tick(&mut cpu, &mut memory));
     check(cpu.a == 0x80 && cpu.n && !cpu.z && cpu.pc == 2 && cpu.cycles == 2);
-    check(step(&mut cpu, &mut memory));
+    check(tick(&mut cpu, &mut memory));
     check(cpu.x == 0x80 && cpu.n && cpu.pc == 3 && cpu.cycles == 4);
-    check(step(&mut cpu, &mut memory));
+    check(tick(&mut cpu, &mut memory));
     check(cpu.a == 0 && cpu.z && !cpu.n && cpu.pc == 5 && cpu.cycles == 8);
-    check(step(&mut cpu, &mut memory));
+    check(tick(&mut cpu, &mut memory));
     check(cpu.y == 0x7F && !cpu.z && !cpu.n && cpu.pc == 8 && cpu.cycles == 13);
-    check(step(&mut cpu, &mut memory));
+    check(tick(&mut cpu, &mut memory));
     check(cpu.s == 0x80 && cpu.pc == 9 && cpu.cycles == 15);
 }
 
@@ -51,7 +51,7 @@ fn stops_at_an_unknown_opcode() {
     let mut memory = Memory::Flat([0u8; 65536]);
     write(&mut memory, 0, 0x02); // undocumented (KIL/JAM); $00 is BRK
     let mut cpu = fresh();
-    check(!step(&mut cpu, &mut memory));
+    check(!tick(&mut cpu, &mut memory));
     check(cpu.pc == 0 && cpu.cycles == 0);
 }
 
@@ -70,7 +70,7 @@ fn stores() {
     let mut n = 0;
     while n < 7 {
         check(cpu.cycles < 100);
-        check(step(&mut cpu, &mut memory));
+        check(tick(&mut cpu, &mut memory));
         n += 1;
     }
     check(read(&memory, 0x0205) == 0x42 && read(&memory, 0x10) == 0x05 && read(&memory, 0x12) == 0x07);
@@ -86,7 +86,7 @@ fn arith(op: u8, a: u8, m: u8, c: bool) -> Cpu {
     let mut cpu = fresh();
     cpu.a = a;
     cpu.c = c;
-    check(step(&mut cpu, &mut memory));
+    check(tick(&mut cpu, &mut memory));
     cpu
 }
 
@@ -122,7 +122,7 @@ fn run2(op: u8, m: u8, a: u8, x: u8, y: u8, z: u8) -> Cpu {
     cpu.a = a;
     cpu.x = x;
     cpu.y = y;
-    check(step(&mut cpu, &mut memory));
+    check(tick(&mut cpu, &mut memory));
     cpu
 }
 
@@ -175,7 +175,7 @@ fn modifies() {
     let mut n = 0;
     while n < 4 {
         check(cpu.cycles < 100);
-        check(step(&mut cpu, &mut memory));
+        check(tick(&mut cpu, &mut memory));
         n += 1;
     }
     check(read(&memory, 0x10) == 0x01 && read(&memory, 0x11) == 0x80 && read(&memory, 0x12) == 0);
@@ -187,7 +187,7 @@ fn at(memory: &mut Memory, pc: u16, flags: Cpu) -> Cpu {
     let mut cpu = flags;
     cpu.pc = pc;
     check(cpu.cycles < 100);
-    check(step(&mut cpu, memory));
+    check(tick(&mut cpu, memory));
     cpu
 }
 
@@ -243,25 +243,25 @@ fn stack_and_calls() {
     cpu.s = 0xFD;
     cpu.c = true;
     cpu.i = false;
-    check(step(&mut cpu, &mut memory)); // JSR
+    check(tick(&mut cpu, &mut memory)); // JSR
     check(cpu.pc == 0x9000 && cpu.s == 0xFB && read(&memory, 0x1FD) == 0x80 && read(&memory, 0x1FC) == 0x02);
     check(cpu.cycles < 100);
-    check(step(&mut cpu, &mut memory)); // PHP: pushes C | B | bit 5 = $31
+    check(tick(&mut cpu, &mut memory)); // PHP: pushes C | B | bit 5 = $31
     check(read(&memory, 0x1FB) == 0x31 && cpu.s == 0xFA);
     check(cpu.cycles < 100);
-    check(step(&mut cpu, &mut memory)); // PLA
+    check(tick(&mut cpu, &mut memory)); // PLA
     check(cpu.a == 0x31 && cpu.s == 0xFB);
     check(cpu.cycles < 100);
-    check(step(&mut cpu, &mut memory)); // RTS
+    check(tick(&mut cpu, &mut memory)); // RTS
     check(cpu.pc == 0x8003 && cpu.s == 0xFD);
     check(cpu.cycles < 100);
-    check(step(&mut cpu, &mut memory)); // BRK
+    check(tick(&mut cpu, &mut memory)); // BRK
     check(cpu.pc == 0xA000 && cpu.i && cpu.s == 0xFA && read(&memory, 0x1FD) == 0x80 && read(&memory, 0x1FC) == 0x05);
     check(read(&memory, 0x1FB) == 0x31);
     check(cpu.cycles < 100);
     cpu.c = false;
     cpu.i = false;
-    check(step(&mut cpu, &mut memory)); // RTI: back to $8005 with C restored
+    check(tick(&mut cpu, &mut memory)); // RTI: back to $8005 with C restored
     check(cpu.pc == 0x8005 && cpu.c && !cpu.i && cpu.s == 0xFD);
     check(cpu.cycles == 6 + 3 + 4 + 6 + 7 + 6);
 }
@@ -278,17 +278,18 @@ fn interrupts_and_reset() {
     let mut cpu = fresh();
     cpu.pc = 0x1234;
     cpu.n = true;
-    irq(&mut cpu, &mut memory); // I is set: ignored
-    check(cpu.pc == 0x1234 && cpu.cycles == 0);
     cpu.i = false;
-    irq(&mut cpu, &mut memory);
-    check(cpu.pc == 0xA000 && cpu.i && cpu.s == 0xFA && cpu.cycles == 7);
+    let mut b = Polls { irq: false, nmi: false, count: 0 };
+    irq_body(&mut cpu, &mut memory, &mut b);
+    check(cpu.pc == 0xA000 && cpu.i && cpu.s == 0xFA && b.count == 7);
     check(read(&memory, 0x1FD) == 0x12 && read(&memory, 0x1FC) == 0x34 && read(&memory, 0x1FB) == 0xA0); // N, bit 5, B clear
-    nmi(&mut cpu, &mut memory);
+    let mut b = Polls { irq: false, nmi: false, count: 0 };
+    nmi_body(&mut cpu, &mut memory, &mut b);
+    check(b.count == 7);
     check(cpu.pc == 0x9000 && cpu.s == 0xF7 && read(&memory, 0x1F8) == 0xA4);
     check(cpu.cycles < 100);
     reset(&mut cpu, &memory);
-    check(cpu.pc == 0x8000 && cpu.s == 0xF4 && cpu.i && cpu.cycles == 21);
+    check(cpu.pc == 0x8000 && cpu.s == 0xF4 && cpu.i && cpu.cycles == 7);
 }
 
 #[test]
@@ -303,18 +304,18 @@ fn flag_instructions() {
     }
     let mut cpu = fresh();
     cpu.v = true;
-    check(step(&mut cpu, &mut memory)); // CLI
+    check(tick(&mut cpu, &mut memory)); // CLI
     check(!cpu.i && cpu.pc == 1 && cpu.cycles == 2);
-    check(step(&mut cpu, &mut memory)); // SEI
+    check(tick(&mut cpu, &mut memory)); // SEI
     check(cpu.i);
     check(cpu.cycles < 100);
-    check(step(&mut cpu, &mut memory)); // CLV
+    check(tick(&mut cpu, &mut memory)); // CLV
     check(!cpu.v);
     check(cpu.cycles < 100);
-    check(step(&mut cpu, &mut memory)); // SED
+    check(tick(&mut cpu, &mut memory)); // SED
     check(cpu.d);
     check(cpu.cycles < 100);
-    check(step(&mut cpu, &mut memory)); // CLD
+    check(tick(&mut cpu, &mut memory)); // CLD
     check(!cpu.d && cpu.pc == 5 && cpu.cycles == 10);
 }
 
@@ -746,7 +747,7 @@ fn controller_reads() {
     let mut n = 0;
     while n < 4 {
         check(cpu.cycles < 1000);
-        check(step(&mut cpu, &mut memory));
+        check(tick(&mut cpu, &mut memory));
         n += 1;
     }
     // Buttons A, B, Select, Start, Up, Down, Left, Right, then 1s.
@@ -754,7 +755,7 @@ fn controller_reads() {
     let mut b = 0;
     while b < 8 {
         check(cpu.cycles < 1000);
-        check(step(&mut cpu, &mut memory));
+        check(tick(&mut cpu, &mut memory));
         check(cpu.a == 0x40 + expected[b]);
         b += 1;
     }
@@ -762,20 +763,22 @@ fn controller_reads() {
 
 #[test]
 fn power_on_and_run() {
-    // Power-on on flat memory whose reset vector is $8000, then a bounded run that stops at $02.
+    // Power-on on flat memory whose reset vector is $8000, then steps up to the undefined $02.
     let mut bytes = [0u8; 65536];
     bytes[0xFFFC] = 0x00;
     bytes[0xFFFD] = 0x80;
     bytes[0x8000] = 0xA9; // LDA #$5A
     bytes[0x8001] = 0x5A;
     bytes[0x8002] = 0xE8; // INX
-    bytes[0x8003] = 0x02; // undefined: stops the run
+    bytes[0x8003] = 0x02; // undefined
     let (mut cpu, mut memory) = power_on(Memory::Flat(bytes));
     check(cpu.pc == 0x8000 && cpu.s == 0xFD && cpu.i && cpu.cycles == 7);
-    let (done, stopped) = run(&mut cpu, &mut memory, 10);
-    check(done == 2 && stopped && cpu.a == 0x5A && cpu.x == 1 && cpu.pc == 0x8003 && cpu.cycles == 11);
-    let (done, stopped) = run(&mut cpu, &mut memory, 0);
-    check(done == 0 && !stopped);
+    check(tick(&mut cpu, &mut memory));
+    check(cpu.cycles == 9);
+    check(tick(&mut cpu, &mut memory));
+    check(cpu.cycles == 11);
+    check(!tick(&mut cpu, &mut memory));
+    check(cpu.a == 0x5A && cpu.x == 1 && cpu.pc == 0x8003 && cpu.cycles == 11);
 }
 
 /// A CPU read of `a`: the value, then the read's side effect.
@@ -1063,7 +1066,7 @@ fn dummy_reads() {
     write(&mut memory, 2, 0x20);
     let mut cpu = fresh();
     cpu.x = 0x10;
-    check(step(&mut cpu, &mut memory));
+    check(tick(&mut cpu, &mut memory));
     check(cpu.a / 128 == 0 && cpu.cycles == 5);
     // Without a cross (X = 0, LDA $2002,X) there is one read, which sees vblank.
     let mut memory = nes_bus();
@@ -1071,7 +1074,7 @@ fn dummy_reads() {
     write(&mut memory, 1, 0x02);
     write(&mut memory, 2, 0x20);
     let mut cpu = fresh();
-    check(step(&mut cpu, &mut memory));
+    check(tick(&mut cpu, &mut memory));
     check(cpu.a / 128 == 1 && cpu.cycles == 4);
     // INC $2006: the double write writes the old value, then the new one: two $2006 writes set v.
     let mut memory = nes_bus();
@@ -1079,7 +1082,7 @@ fn dummy_reads() {
     write(&mut memory, 1, 0x06);
     write(&mut memory, 2, 0x20);
     let mut cpu = fresh();
-    check(step(&mut cpu, &mut memory));
+    check(tick(&mut cpu, &mut memory));
     match &memory {
         Memory::Nes(bus) => check(!bus.ppu.w),
         Memory::Flat(_) => check(false),

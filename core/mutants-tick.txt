@@ -1,0 +1,16 @@
+# One system step from bus cycles (CS). Each must be refused by `bazel build //core:nes`.
+file: core/src/tick.rt
+target: //core:nes
+dmc-tick-no-fetch|/^pub fn tick/,/^}/ s/    with_dmc(cpu, memory);//
+tick-no-oam-dma|/^pub fn tick/,/^}/ s/    with_dma(cpu, memory);//
+tick-fetch-unpolled|/^pub fn tick/,/^}/ s/cycle_read(memory/last_read(memory/
+tick-cycles-lost|/^pub fn tick/,/^}/ s/    cpu.cycles = from + b.count;//
+nmi-sampled-late|/^pub fn tick/,/^}/ s/interrupted(cpu, memory, b.nmi,/let late = pending_of(memory); interrupted(cpu, memory, late,/
+irq-never-taken|/^pub fn tick/,/^}/ s/b.irq \&\& !polled/false/
+irq-ignores-i|/^pub fn tick/,/^}/ s/b.irq \&\& !polled/b.irq/
+irq-cli-immediate|/^pub fn tick/,/^}/ s/opcode == 0x58 || //
+irq-sei-immediate|/^pub fn tick/,/^}/ s/opcode == 0x78 || //
+irq-plp-immediate|/^pub fn tick/,/^}/ s/ || opcode == 0x28//
+irq-before-nmi|/^fn interrupted/,/^}/ { s/    if pending {/    if pending \&\& !irq {/ }
+nmi-not-cleared|/^fn interrupted/,/^}/ s/        take_nmi(memory);//
+entry-cycles-lost|/^fn interrupted/,/^}/ s/        cpu.cycles = from + b.count;//

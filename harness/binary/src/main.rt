@@ -1,10 +1,10 @@
 //! `run_binary IMAGE START STOP LIMIT WATCH` loads a 64 KiB memory image, sets PC = START (hex), and
-//! steps the proved `nes::step` until PC = STOP (hex), a trap, an unknown opcode, or LIMIT instructions.
+//! steps the proved `nes::tick` until PC = STOP (hex), a trap, an unknown opcode, or LIMIT instructions.
 //! It prints one line: why it stopped, the state, the instruction count, and the byte at WATCH (hex).
 
 #![targets("x86_64-linux")]
 
-use nes::{step, Cpu, Memory};
+use nes::{tick, Cpu, Memory};
 use std::fs;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -57,7 +57,7 @@ fn main() -> ExitCode {
             break;
         }
         let before = cpu.pc;
-        if !step(&mut cpu, &mut memory) {
+        if !tick(&mut cpu, &mut memory) {
             reason = String::from("unknown-opcode");
             break;
         }

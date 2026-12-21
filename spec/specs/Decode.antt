@@ -102,6 +102,10 @@ pub data Instruction : Type 0 where
   ARR : Mode → Instruction
   AXS : Mode → Instruction
 
+-- REFERENCE ONLY since the switch to bus cycles (CS4): no code is proved against `execute`, `run` or `step`
+-- below, and the console does not use them. They state each instruction's whole effect at once, and the
+-- flat-memory theorem (core/proofs/Flat.antt, `opcode-flat`) shows that the bodies of Bodies.antt agree
+-- with them where dots and read side effects do nothing.
 abbrev pub execute : Instruction → Cpu → Memory → Machine
 execute (LDA mode) cpu memory = machine (lda mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
 execute (LDX mode) cpu memory = machine (ldx mode cpu (before_read mode cpu memory)) (read_touch mode cpu memory)
