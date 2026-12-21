@@ -1,0 +1,84 @@
+// Drawing, dot by dot (spec/specs/Drawing.antt).
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Drawing as drawing };
+ghost { use Rattle.hardware.specs.Ppu as video };
+
+#[total]
+fn line_hit(ppu: &Ppu) -> u16
+    ensures { result ≡ drawing.line_hit ppu.now }
+{
+    if ppu.dot == 1 { 0 } else { ppu.hit_dot }
+}
+
+/// Pixel x = dot - 1 of a visible line, and the line's first sprite 0 hit.
+#[total]
+fn plot(ppu: &mut Ppu)
+    requires { drawing.plots ppu.old ≡ true }
+    ensures { ppu.new ≡ drawing.plotted ppu.old }
+{
+    let x = ppu.dot - 1;
+    let first = line_hit(ppu);
+    let mut hit = first;
+    let index = if fetching(ppu) {
+        let back = background(ppu, &ppu.shifters, x);
+        let sprite = sprites(ppu, &ppu.units, x as u8);
+        if first == 0 && struck(back, sprite, x as u8) {
+            hit = x + 2;
+        }
+        mixed(back, sprite)
+    } else {
+        idle_index(ppu)
+    };
+    let c = colour_of(ppu, index as u16);
+    ppu.frame[(ppu.scanline * 256 + x) as usize] = c;
+    ppu.hit_dot = hit;
+}
+
+/// The pipeline after the dot.
+#[total]
+fn run(ppu: &mut Ppu, image: &Cartridge)
+    requires { video.fetching ppu.old ≡ true }
+    ensures { ppu.new ≡ drawing.ran ppu.old image.now }
+{
+    let mut l = ppu.tiles;
+    latch(&mut l, ppu, image);
+    let mut s = ppu.shifters;
+    move_tiles(&mut s, &l, ppu);
+    let mut e = ppu.search;
+    search(&mut e, ppu);
+    let mut u = ppu.units;
+    run_units(&mut u, ppu, image, &e);
+    ppu.tiles = l;
+    ppu.shifters = s;
+    ppu.search = e;
+    ppu.units = u;
+}
+
+#[total]
+fn plotted(ppu: &mut Ppu)
+    ensures { ppu.new ≡ drawing.plotted ppu.old }
+{
+    if ppu.scanline < 240 && ppu.dot > 0 && ppu.dot < 257 {
+        plot(ppu);
+    }
+}
+
+#[total]
+fn ran(ppu: &mut Ppu, image: &Cartridge)
+    ensures { ppu.new ≡ drawing.ran ppu.old image.now }
+{
+    if fetching(ppu) {
+        run(ppu, image);
+    }
+}
+
+/// One dot of drawing.
+#[total]
+pub fn drawn(ppu: &mut Ppu, image: &Cartridge)
+    ensures { ppu.new ≡ drawing.drawn ppu.old image.now }
+{
+    plotted(ppu);
+    ran(ppu, image);
+}

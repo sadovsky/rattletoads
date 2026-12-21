@@ -1,5 +1,4 @@
--- The eight sprite units, dot by dot. AWAITING HUMAN REVIEW (docs/review-queue.md, RD6). STAGE 5.4: nothing
--- uses them yet.
+-- The eight sprite units, dot by dot. AWAITING HUMAN REVIEW (docs/review-queue.md, RD6). Used by Drawing.antt.
 --
 -- Source: NESdev "PPU rendering", cycles 257-320: for each of the 8 sprites of the next line, 8 dots, of which
 -- the first four are garbage nametable fetches and the others read the two pattern bytes. "The X positions and
@@ -15,26 +14,7 @@ from native.List use get_or
 from Rattle.hardware.specs.Cartridge use Cartridge
 from Rattle.hardware.specs.Ppu use Ppu, fetching, vram_read
 from Rattle.hardware.specs.Render use height, show_sprites, sprites_left
-from Rattle.hardware.specs.Evaluate use Search
-
--- `look`: the attribute byte. `x`: dots until the sprite starts.
-pub record Unit : Type 0 where
-  pub low : ℕ
-  pub high : ℕ
-  pub look : ℕ
-  pub x : ℕ
-
--- `first`: unit 0 holds sprite 0.
-pub record SpriteUnits : Type 0 where
-  pub u0 : Unit
-  pub u1 : Unit
-  pub u2 : Unit
-  pub u3 : Unit
-  pub u4 : Unit
-  pub u5 : Unit
-  pub u6 : Unit
-  pub u7 : Unit
-  pub first : Bool
+pub from Rattle.hardware.specs.Line use Search, SpriteUnits, Unit
 
 abbrev pub slot_byte : List ℕ → ℕ → ℕ → ℕ
 slot_byte l j k = get_or l (4 * j + k) 0

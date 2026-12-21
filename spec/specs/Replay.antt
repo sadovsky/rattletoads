@@ -33,6 +33,7 @@ from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, None, Option, Some, 
 from native.List use get_or, replicate
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Cpu use Machine, Memory, flat, machine, nes
+from Rattle.hardware.specs.Line use Unit
 from Rattle.hardware.specs.Ppu use Ppu, ppu_reset
 from Rattle.hardware.specs.Bus use Bus, apu_write, frame_write
 from Rattle.hardware.specs.Dmc use dmc_start, dmc_start_with
@@ -47,12 +48,19 @@ from Rattle.hardware.specs.Stack use reset
 abbrev pub power_on_palette : List ℕ
 power_on_palette = [ 9, 1, 0, 1, 0, 2, 2, 13, 8, 16, 8, 36, 0, 0, 4, 44, 9, 1, 52, 3, 0, 4, 0, 20, 8, 58, 0, 2, 0, 32, 44, 8 ]
 
+abbrev pub no_unit : Unit
+no_unit = record { low = 0; high = 0; look = 0; x = 0 }
+
 abbrev pub ppu_start : Ppu
 ppu_start = record {
   ctrl = 0; mask = 0; status = 0; oam_addr = 0; oam = replicate 256 0; v = 0; t = 0; x = 0; w = false;
   buffer = 0; latch = 0; vram = replicate 2048 0; palette = power_on_palette; chr_ram = replicate 8192 0;
   scanline = 0; dot = 28; odd = false; nmi_line = false; nmi_pending = false; suppress = false;
-  frame = replicate 61440 0; hit_dot = 0; overflow_dot = 0; late = false; was_on = false; resetting = false }
+  frame = replicate 61440 0; hit_dot = 0; late = false; was_on = false; resetting = false;
+  tiles = record { tile = 0; palette = 0; low = 0; high = 0 };
+  shifters = record { low = 0; high = 0; palette_low = 0; palette_high = 0; next_low = 0; next_high = 0 };
+  search = record { secondary = replicate 32 255; sprite = 0; byte = 0; found = 0; copying = false; value = 0; over = true; zero = false; overflow = false };
+  units = record { u0 = no_unit; u1 = no_unit; u2 = no_unit; u3 = no_unit; u4 = no_unit; u5 = no_unit; u6 = no_unit; u7 = no_unit; first = false } }
 
 -- PW1: where the APU frame counter stands at the first instruction. NESdev "PPU power up state": "after
 -- power and reset, it is as if the APU's $4017 were written 10 clocks before the first code starts

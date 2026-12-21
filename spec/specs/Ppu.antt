@@ -16,8 +16,8 @@
 -- at (261, 339), the dot that decides the odd-frame skip; OF1) and was_on (rendering was on before
 -- that write), resetting (RS3: after the console Reset, writes to $2000, $2001, $2005 and $2006 are
 -- ignored until the end of vblank, (261, 1)).
--- Rendering (Render.antt): frame (256 x 240 colours with their emphasis bits, row by row), hit_dot (the dot of this line's
--- sprite 0 hit, 0 if none), overflow_dot (the dot of this line's sprite overflow, 0 if none).
+-- Rendering (Drawing.antt): frame (256 x 240 colours with their emphasis bits, row by row), hit_dot (the dot of this line's
+-- sprite 0 hit, 0 if none), and the pipeline inside a line (Line.antt): tiles, shifters, search, units.
 --
 -- Modeled choices (also in the review queue):
 --   The latch does not decay. A write to any register sets it; a read sets it to the value read,
@@ -27,6 +27,7 @@
 
 from RattleGenerated.Prelude use Bool, List, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, set
+from Rattle.hardware.specs.Line use Latches, Search, Shifters, SpriteUnits
 from Rattle.hardware.specs.Cartridge use Cartridge, chr_byte, chr_ram_index
 
 pub record Ppu : Type 0 where
@@ -52,10 +53,13 @@ pub record Ppu : Type 0 where
   pub suppress : Bool
   pub frame : List ℕ
   pub hit_dot : ℕ
-  pub overflow_dot : ℕ
   pub late : Bool
   pub was_on : Bool
   pub resetting : Bool
+  pub tiles : Latches
+  pub shifters : Shifters
+  pub search : Search
+  pub units : SpriteUnits
 
 -- The fields of a VRAM address (v or t), and the address made from them.
 abbrev pub coarse_x : ℕ → ℕ

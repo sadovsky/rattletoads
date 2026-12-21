@@ -1012,46 +1012,46 @@ fn renders_a_line() {
         i += 1;
     }
     ppu.oam[32] = 0; ppu.oam[33] = 1; ppu.oam[35] = 100;
-    // Line 0: sprites with Y = 0 start on line 1, so only the background shows.
-    ppu.scanline = 0;
-    ppu.dot = 1;
-    render_line(&mut ppu, &cart);
+    // Line 0's first two tiles are fetched on dots 321-336 of the pre-render line.
+    ppu.v = 0;
+    ppu.scanline = 261;
+    ppu.dot = 320;
+    dots(&mut ppu, &cart, 21);
+    check(ppu.scanline == 0 && ppu.dot == 0 && ppu.v == 2);
+    // Line 0: sprites with Y = 0 start on line 1, so only the background shows. But its evaluation finds them:
+    // the ninth, sprite 8, sets overflow at dot 129 + 2 (8 - 8), not before.
+    dots(&mut ppu, &cart, 129);
+    check(ppu.dot == 129 && ppu.status / 32 % 2 == 0);
+    dots(&mut ppu, &cart, 1);
+    check(ppu.status / 32 % 2 == 1);
+    dots(&mut ppu, &cart, 191);
     check(ppu.frame[0] == 0x0F && ppu.frame[8] == 0x16 && ppu.frame[12] == 0x16 && ppu.hit_dot == 0);
-    // The same line with grayscale and emphasized blue and red ($2001 bits 0, 7 and 5): 5 * 64 is added.
-    ppu.mask = 0xBF; // 0x1E, with bits 0, 5 and 7
-    ppu.scanline = 0;
-    render_line(&mut ppu, &cart);
-    check(ppu.frame[0] == 320 && ppu.frame[8] == 320 + 0x10);
-    ppu.mask = 0x1E;
-    // But line 0's evaluation finds them (drawn on line 1): the ninth, sprite 8, sets overflow at dot
-    // 129 + 2 (8 - 8).
-    check(ppu.overflow_dot == 129 && ppu.status / 32 % 2 == 0);
-    // Line 1.
-    ppu.scanline = 1;
-    render_line(&mut ppu, &cart);
+    // Line 1, drawn from the same row of tiles.
+    check(ppu.dot == 321);
+    ppu.v = 0;
+    ppu.status = 0;
+    dots(&mut ppu, &cart, 20);
+    check(ppu.scanline == 1 && ppu.dot == 0);
+    // Sprite 0 meets the background first at x = 12: the flag goes up on dot 14, not before.
+    dots(&mut ppu, &cart, 14);
+    check(ppu.dot == 14 && ppu.status / 64 % 2 == 0);
+    dots(&mut ppu, &cart, 1);
+    check(ppu.status / 64 % 2 == 1);
+    // Coarse X moved on at dots 8, 16, ..., 128 (v = 2 + 16).
+    dots(&mut ppu, &cart, 114);
+    check(ppu.dot == 129 && ppu.v == 18);
+    dots(&mut ppu, &cart, 100);
     let row: usize = 256;
     check(ppu.frame[row] == 0x30 && ppu.frame[row + 7] == 0x30); // sprite behind a transparent background
     check(ppu.frame[row + 8] == 0x16 && ppu.frame[row + 11] == 0x16); // background
     check(ppu.frame[row + 12] == 0x2A && ppu.frame[row + 19] == 0x2A); // sprite 0 in front
     check(ppu.frame[row + 20] == 0x0F); // backdrop
     check(ppu.frame[row + 100] == 0x0F); // the ninth sprite is not drawn
-    check(ppu.hit_dot == 13); // sprite 0 meets the background first at x = 12
-    check(ppu.overflow_dot == 129);
-    // Run the line's dots: sprite 0 hit is set at dot 13, not before.
-    ppu.status = 0;
-    ppu.dot = 1;
-    ppu.v = 2;
-    dots(&mut ppu, &cart, 12);
-    check(ppu.dot == 13 && ppu.status / 64 % 2 == 0);
+    // $2001 written inside a line acts from the next pixel: grayscale with emphasized blue and red (bits 0, 7
+    // and 5) adds 5 * 64.
+    ppu.mask = 0xBF;
     dots(&mut ppu, &cart, 1);
-    check(ppu.status / 64 % 2 == 1);
-    // Overflow is set at dot 129, not 128.
-    dots(&mut ppu, &cart, 115);
-    check(ppu.dot == 129 && ppu.status / 32 % 2 == 0);
-    dots(&mut ppu, &cart, 1);
-    check(ppu.status / 32 % 2 == 1);
-    // Coarse X moved on at dots 8, 16, ..., 128 (v = 2 + 16).
-    check(ppu.v == 18);
+    check(ppu.frame[row + 227] == 0x0F && ppu.frame[row + 228] == 320);
     // No hit on a line (hit_dot = 0): dot 0 must not set the flag (a defect found by blargg's
     // sprite_hit_tests 01.basics #4).
     ppu.scanline = 2;

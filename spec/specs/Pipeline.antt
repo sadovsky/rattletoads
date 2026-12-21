@@ -1,6 +1,6 @@
 -- The PPU's background pipeline, dot by dot: the fetch schedule, its latches and the shift
 -- registers. AWAITING HUMAN REVIEW
--- (docs/review-queue.md, RD-lines). STAGES 5.1 to 5.3: nothing uses it yet; lines are still drawn by Render.antt.
+-- (docs/review-queue.md, RD-lines). Used by Drawing.antt.
 --
 -- Source: NESdev "PPU rendering" (NTSC). "The PPU performs memory fetches on dots 321-336 and 1-256 of
 -- scanlines 0-239 and 261. Each memory fetch takes 2 dots: on the 1st, the full address is placed onto the
@@ -10,14 +10,8 @@
 from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, not, leb, ltb, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or
 from Rattle.hardware.specs.Cartridge use Cartridge
+pub from Rattle.hardware.specs.Line use Latches, Shifters
 from Rattle.hardware.specs.Ppu use Ppu, coarse_x, coarse_y, fetching, fine_y, nametable, palette_index, vram_read
-
--- The bytes fetched for the tile under way; `palette` is the attribute byte's 2 bits for this tile.
-pub record Latches : Type 0 where
-  pub tile : ℕ
-  pub palette : ℕ
-  pub low : ℕ
-  pub high : ℕ
 
 -- The four addresses.
 abbrev pub tile_address : ℕ → ℕ
@@ -46,16 +40,6 @@ latched ppu cart l = cond (fetches_tiles ppu)
   (cond (eqb (ppu.dot % 8) 6) (record l { low = vram_read ppu cart (pattern_address ppu.ctrl ppu.v l.tile) })
   (cond (eqb (ppu.dot % 8) 0) (record l { high = vram_read ppu cart (pattern_address ppu.ctrl ppu.v l.tile + 8) })
   l)))) l
-
--- RD2. The shift registers: 16 bits for each pattern plane, 8 for each attribute bit, fed by a 1-bit latch. The
--- leftmost pixel is the top bit, so they shift up here.
-pub record Shifters : Type 0 where
-  pub low : ℕ
-  pub high : ℕ
-  pub palette_low : ℕ
-  pub palette_high : ℕ
-  pub next_low : ℕ
-  pub next_high : ℕ
 
 -- One shift. "The two 16-bit pattern shift registers each shift in a constant value [...] 1 for the high
 -- bitplane and 0 for the low bitplane."

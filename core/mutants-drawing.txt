@@ -1,0 +1,25 @@
+# Stage 5.5: a dot of drawing. Broken variants of core/src/drawing.rt; each must be refused by
+# `bazel build //core:nes`.
+file: core/src/drawing.rt
+target: //core:nes
+dr-hit-one-early|/^fn plot(/,/^}/ s/hit = x + 2;/hit = x + 1;/
+dr-hit-kept|/^fn line_hit/,/^}/ s/ppu.dot == 1/ppu.dot == 0/
+dr-last-hit|/^fn plot(/,/^}/ s/first == 0 \&\& //
+dr-pixel-shifted|/^fn plot(/,/^}/ s/background(ppu, &ppu.shifters, x)/background(ppu, \&ppu.shifters, x + 1)/
+dr-no-sprites|/^fn plot(/,/^}/ s/mixed(back, sprite)/back/
+dr-idle-backdrop|/^fn plot(/,/^}/ s/idle_index(ppu)/0/
+dr-idle-drawn|/^fn plot(/,/^}/ s/if fetching(ppu) {/if true {/
+dr-row|/^fn plot(/,/^}/ s/ppu.scanline \* 256 + x/ppu.scanline * 256/
+dr-hit-lost|/^fn plot(/,/^}/ s/ppu.hit_dot = hit;//
+dr-old-latches|/^fn run(/,/^}/ s/move_tiles(&mut s, &l, ppu)/move_tiles(\&mut s, \&ppu.tiles, ppu)/
+dr-units-idle|/^fn run(/,/^}/ s/run_units(&mut u, ppu, image, &e);//
+# (dr-old-search, the units given the search from before the dot, was accepted: it is equivalent, since the units
+#  read the search on dots 257-320 only, where the search does not change. Replaced by dr-units-idle.)
+dr-units-lost|/^fn run(/,/^}/ s/ppu.units = u;//
+dr-search-lost|/^fn run(/,/^}/ s/ppu.search = e;//
+dr-tiles-lost|/^fn run(/,/^}/ s/ppu.tiles = l;//
+dr-from-dot-0|/^fn plotted/,/^}/ s/ppu.dot > 0/ppu.dot > 1/
+dr-to-dot-255|/^fn plotted/,/^}/ s/ppu.dot < 257/ppu.dot < 256/
+dr-line-239|/^fn plotted/,/^}/ s/ppu.scanline < 240/ppu.scanline < 239/
+dr-not-run|/^pub fn drawn/,/^}/ s/ran(ppu, image);//
+dr-run-first|/^pub fn drawn/,/^}/ s/plotted(ppu);/ran(ppu, image);/

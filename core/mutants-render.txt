@@ -2,47 +2,16 @@
 file: core/src/render.rt
 target: //core:nes
 
-bit-order-reversed|/fn pattern_bit/,/^}/ s/\[128, 64, 32, 16, 8, 4, 2, 1\]/[1, 2, 4, 8, 16, 32, 64, 128]/
-planes-swapped|/fn pattern_pixel/,/^}/ s/pattern_bit(pattern_byte(ppu, image, a), k) + 2 \* pattern_bit(pattern_byte(ppu, image, a + 8), k)/2 * pattern_bit(pattern_byte(ppu, image, a), k) + pattern_bit(pattern_byte(ppu, image, a + 8), k)/
-no-prefetch-offset|/fn bg_column/,/^}/ s/ppu.v % 32 + 62 + /ppu.v % 32 + 64 + /
-fine-x-ignored|/fn bg_column/,/^}/ s/(x + ppu.x as u16) \/ 8/x \/ 8/
-no-nametable-wrap|/fn bg_table/,/^}/ s/(ppu.v \/ 1024 % 4 % 2 + bg_column(ppu, x) \/ 32) % 2/ppu.v \/ 1024 % 4 % 2/
-bg-table-bit-ignored|/fn bg_index/,/^}/ s/ppu.ctrl as u16 \/ 16 % 2 \* 4096 + //
-attribute-shift-swapped|/fn bg_index/,/^}/ s/{ 16 } else { 1 }/{ 4 } else { 1 }/
-left-clip-ignored|/fn bg_index/,/^}/ s/ || (x < 8 \&\& ppu.mask \/ 2 % 2 != 1)//
-bg-enable-ignored|/fn bg_index/,/^}/ s/ppu.mask \/ 8 % 2 != 1 || //
-sprite-y-no-plus-one|/fn in_range/,/^}/ s/!(s < y + 1) \&\& s < y + 1 + height(ppu)/!(s < y) \&\& s < y + height(ppu)/
-tall-sprites-ignored|/fn height/,/^}/ s/{ 16 } else { 8 }/{ 8 } else { 8 }/
-vertical-flip-ignored|/fn sprite_pixel/,/^}/ s/if attribute \/ 128 == 1 {/if false {/
-horizontal-flip-ignored|/fn sprite_pixel/,/^}/ s/if attribute \/ 64 % 2 == 1 {/if false {/
-sprite-table-bit-ignored|/fn sprite_pixel/,/^}/ s/ppu.ctrl as u16 \/ 8 % 2 \* 4096 + tile \* 16/tile * 16/
-sprite-palette-wrong|/fn sprite_found/,/^}/ s/16 + attribute % 4 \* 4/attribute % 4 * 4/
-priority-bit-ignored|/fn sprite_found/,/^}/ s/ + attribute \/ 32 % 2 \* 64//
-nine-sprites-per-line|/fn sprite_scan/,/^}/ s/if !(seen < 8) {/if !(seen < 9) {/
-transparent-sprite-wins|/fn sprite_scan/,/^}/ s/if sprite_pixel(ppu, image, i, s, x) != 0 {/if true {/
-sprites-in-front-always|/fn pixel_of/,/^}/ s/} else if sprite \/ 64 % 2 == 1 {/} else if false {/
-hit-at-255|/fn hit_of/,/^}/ s/ \&\& x != 255//
-hit-without-background|/fn hit_of/,/^}/ s/ \&\& background != 0 \&\& x != 255/ \&\& x != 255/
-hit-dot-one-early|/fn put/,/^}/ s/ppu.hit_dot = x + 1;/ppu.hit_dot = x;/
-overflow-at-eight|/fn ninth/,/^}/ s/if seen == 8 {/if seen == 7 {/
-hit-dot-not-reset|/pub fn render_line/,/^}/ s/ppu.hit_dot = 0;//
 coarse-x-no-switch|/fn increment_x/,/^}/ s/(1 - v \/ 1024 % 4 % 2)/(v \/ 1024 % 4 % 2)/
 coarse-y-30-no-switch|/fn increment_y/,/^}/ s/(v \/ 1024 % 4 + 2) % 4 \* 1024 + v % 32/v \/ 1024 % 4 * 1024 + v % 32/
 y-at-255|/pub fn scrolled/,/^}/ s/if d == 256 {/if d == 255 {/
 no-copy-x|/pub fn scrolled/,/^}/ s/} else if d == 257 {/} else if d == 1000 {/
 copy-y-on-visible-lines|/pub fn scrolled/,/^}/ s/} else if ppu.scanline == 261 \&\& !(d < 280)/} else if !(d < 280)/
-overflow-dot-off-by-one|/pub fn render_line/,/^}/ s/{ 129 + 2 \* (n - 8) }/{ 128 + 2 * (n - 8) }/
-overflow-drawn-range|/fn evaluated/,/^}/ s/!(s < y) \&\& s < y + height(ppu)/!(s < y + 1) \&\& s < y + 1 + height(ppu)/
-overflow-ignores-enable|/pub fn render_line/,/^}/ s/(ppu.mask \/ 8 % 2 == 1 || ppu.mask \/ 16 % 2 == 1) \&\& n < 64/n < 64/
 
 # Phase 5: the scan starts at the line's first sprite in range.
 # (first-stops-at-63, `while i < 63`, was accepted: it is equivalent, since stopping at 63 when 0-62 are out
 #  of range is still a correct start. Replaced by first-starts-at-1; results/phase5/mutants-render.txt.)
-first-starts-at-1|/fn first_in_range/,/^}/ s/let mut i: u16 = 0;/let mut i: u16 = 1;/
-first-skips-in-range|/fn first_in_range/,/^}/ s/\&\& !in_range(ppu, i, s)/\&\& in_range(ppu, i, s)/
-first-always-64|/fn first_in_range/,/^}/ s/^    i$/    64/
-scan-starts-after-first|s/let mut i: u16 = first;/let mut i: u16 = first + 1;/
-colour-not-grayscale|/^fn colour_of/,/^}/ s/shown(ppu, ppu.palette\[palette_index(16128 + index)\])/ppu.palette[palette_index(16128 + index)] % 64/
-colour-no-emphasis|/^fn colour_of/,/^}/ s/ + emphasis as u16 \* 64//
-colour-emphasis-with-bit4|/^fn colour_of/,/^}/ s/ppu.mask \/ 32/ppu.mask \/ 16/
-colour-emphasis-overlaps|/^fn colour_of/,/^}/ s/emphasis as u16 \* 64/emphasis as u16 * 32/
+colour-not-grayscale|/^pub fn colour_of/,/^}/ s/shown(ppu, ppu.palette\[palette_index(16128 + index)\])/ppu.palette[palette_index(16128 + index)] % 64/
+colour-no-emphasis|/^pub fn colour_of/,/^}/ s/ + emphasis as u16 \* 64//
+colour-emphasis-with-bit4|/^pub fn colour_of/,/^}/ s/ppu.mask \/ 32/ppu.mask \/ 16/
+colour-emphasis-overlaps|/^pub fn colour_of/,/^}/ s/emphasis as u16 \* 64/emphasis as u16 * 32/

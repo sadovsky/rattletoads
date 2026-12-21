@@ -1,0 +1,55 @@
+-- The state of the PPU's pipeline inside a line (docs/review-queue.md, RD1, RD2, RD5, RD6): the types only, since
+-- Ppu.antt holds them. What they do is in Pipeline.antt, Evaluate.antt and Units.antt. AWAITING HUMAN REVIEW.
+
+from RattleGenerated.Prelude use Bool, List, ℕ
+
+-- The bytes fetched for the tile under way; `palette` is the attribute byte's 2 bits for this tile.
+pub record Latches : Type 0 where
+  pub tile : ℕ
+  pub palette : ℕ
+  pub low : ℕ
+  pub high : ℕ
+
+-- RD2. The shift registers: 16 bits for each pattern plane, 8 for each attribute bit, fed by a 1-bit latch. The
+-- leftmost pixel is the top bit, so they shift up here.
+pub record Shifters : Type 0 where
+  pub low : ℕ
+  pub high : ℕ
+  pub palette_low : ℕ
+  pub palette_high : ℕ
+  pub next_low : ℕ
+  pub next_high : ℕ
+
+-- `sprite` (0-63) and `byte` (0-3): the OAM byte being looked at. `found`: sprites copied, up to 8. `copying`:
+-- the sprite under way is in range. `value`: the byte read on the odd dot. `over`: all 64 sprites are done, or
+-- the overflow flag is set, and nothing more happens. `zero`: the first sprite looked at was in range (the
+-- "sprite 0" of the next line).
+pub record Search : Type 0 where
+  pub secondary : List ℕ
+  pub sprite : ℕ
+  pub byte : ℕ
+  pub found : ℕ
+  pub copying : Bool
+  pub value : ℕ
+  pub over : Bool
+  pub zero : Bool
+  pub overflow : Bool
+
+-- `look`: the attribute byte. `x`: dots until the sprite starts.
+pub record Unit : Type 0 where
+  pub low : ℕ
+  pub high : ℕ
+  pub look : ℕ
+  pub x : ℕ
+
+-- `first`: unit 0 holds sprite 0.
+pub record SpriteUnits : Type 0 where
+  pub u0 : Unit
+  pub u1 : Unit
+  pub u2 : Unit
+  pub u3 : Unit
+  pub u4 : Unit
+  pub u5 : Unit
+  pub u6 : Unit
+  pub u7 : Unit
+  pub first : Bool

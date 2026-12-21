@@ -1,5 +1,4 @@
--- Sprite evaluation, dot by dot. AWAITING HUMAN REVIEW (docs/review-queue.md, RD5). STAGE 5.4: nothing uses it
--- yet; Render.antt still finds a line's sprites itself.
+-- Sprite evaluation, dot by dot. AWAITING HUMAN REVIEW (docs/review-queue.md, RD5). Used by Drawing.antt.
 --
 -- Source: NESdev "PPU sprite evaluation". On each visible line, for the sprites of the next one:
 --   dots 1-64    secondary OAM (32 bytes) is set to $FF;
@@ -10,23 +9,9 @@
 
 from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, set
+pub from Rattle.hardware.specs.Line use Search
 from Rattle.hardware.specs.Ppu use Ppu, fetching
 from Rattle.hardware.specs.Render use height
-
--- `sprite` (0-63) and `byte` (0-3): the OAM byte being looked at. `found`: sprites copied, up to 8. `copying`:
--- the sprite under way is in range. `value`: the byte read on the odd dot. `over`: all 64 sprites are done, or
--- the overflow flag is set, and nothing more happens. `zero`: the first sprite looked at was in range (the
--- "sprite 0" of the next line).
-pub record Search : Type 0 where
-  pub secondary : List ℕ
-  pub sprite : ℕ
-  pub byte : ℕ
-  pub found : ℕ
-  pub copying : Bool
-  pub value : ℕ
-  pub over : Bool
-  pub zero : Bool
-  pub overflow : Bool
 
 abbrev pub start_search : ℕ → Search → Search
 start_search oam_addr e = record e { sprite = oam_addr / 4; byte = oam_addr % 4; found = 0; copying = false;

@@ -38,6 +38,11 @@ during Phases 0-5. Every number links to the file it comes from.
 - **What found the spec's defects.** Every spec defect was found by test ROMs, emulator comparison or a
   real game. **No defect in reachable behaviour was found by a proof.**
 - **Speed.** An optimised build runs about 610 frames a second, about 10× real time.
+- **Rendering inside a line (stage 5.5, 2026-12-21).** The PPU now draws dot by dot from its fetch pipeline,
+  sprite evaluation and sprite units. The old whole-line `render_line` stays as a reference spec, and a proved
+  gate (`core/proofs/QuietLine.antt`) shows the two agree on lines where nothing is written. All verdicts,
+  pictures and certificates are as before; the mid-line test ROMs (scanline, full_palette, midscanline) now
+  draw correctly. Replay is about 1.45 times slower than before the switch.
 
 ## Proof coverage
 
@@ -326,6 +331,8 @@ review" in the queue):
   - the dot fast-forward (step 3): about 15% more, 86 proof lines, no spec change
     (`results/phase5/optimizations.md`).
 - **Logging off costs nothing measurable.**
+- **Dot-by-dot drawing (stage 5.5)** costs about 1.45× on replay: Rocketeer 11.2 s against 7.8 s, Maze 10.0 s against
+  6.9 s (debug builds, machine shared), below the 3× at which a proved whole-line shortcut was to be proposed.
 
 ## Proof maintenance
 

@@ -31,6 +31,8 @@ mod evaluate;
 pub use evaluate::*;
 mod units;
 pub use units::*;
+mod drawing;
+pub use drawing::*;
 mod timing;
 pub use timing::*;
 mod dma;

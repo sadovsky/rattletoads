@@ -30,7 +30,7 @@ even-copy ppu e h ho hf = grind_qf only (h, ho, hf)
 even-search : (ppu : Ppu) → (e : Search) → ppu.dot % 2 ≡ 0 → e.over ≡ false → e.found ≡ 8 → evaluate ppu e ≡ search_on e
 even-search ppu e h ho hf = grind_qf only (h, ho, hf)
 
-evals-step : (n : ℕ) → (ppu : Ppu) → (e : Search) → evals (suc n) ppu e ≡ evaluate (at_dot ppu (ppu.dot + n)) (evals n ppu e)
+pub evals-step : (n : ℕ) → (ppu : Ppu) → (e : Search) → evals (suc n) ppu e ≡ evaluate (at_dot ppu (ppu.dot + n)) (evals n ppu e)
 unfolding evals
 evals-step n ppu e = refl
 
@@ -126,7 +126,7 @@ at-rest (suc n) ppu e h = grind_qf only (h, at-rest n ppu e h)
 dots-add : (ppu : Ppu) → (n m : ℕ) → at_dot (at_dot ppu (ppu.dot + n)) (ppu.dot + n + m) ≡ at_dot ppu (ppu.dot + (m + n))
 dots-add ppu n m = grind_qf
 
-evals-none : (ppu : Ppu) → (e : Search) → evals zero ppu e ≡ e
+pub evals-none : (ppu : Ppu) → (e : Search) → evals zero ppu e ≡ e
 unfolding evals
 evals-none ppu e = refl
 

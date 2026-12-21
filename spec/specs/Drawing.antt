@@ -1,0 +1,47 @@
+-- Drawing, dot by dot: what a dot does with the pipeline. AWAITING HUMAN REVIEW (docs/review-queue.md, RD1-RD6).
+-- It replaces Render.antt's `render_line`, which stays as a reference: core/proofs/Quiet*.antt prove that they
+-- agree on lines during which nothing is written.
+--
+-- Pixel x of a visible line is made on dot x + 1 from the registers, $2001 and the palette as they are then
+-- (CHOICE C3: the page only says that "the first pixel is output during cycle 4"). A sprite 0 hit there raises
+-- the flag on dot x + 2 (C2: "sprite 0 hit acts as if the image starts at cycle 2").
+
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
+from native.List use set
+from Rattle.hardware.specs.Cartridge use Cartridge
+from Rattle.hardware.specs.Line use Latches, Search, SpriteUnits
+from Rattle.hardware.specs.Ppu use Ppu, fetching
+from Rattle.hardware.specs.Render use colour
+from Rattle.hardware.specs.Pipeline use background, idle_index, latched, moved
+from Rattle.hardware.specs.Evaluate use searched
+from Rattle.hardware.specs.Units use mixed, sprites, struck, units_after
+
+abbrev pub plots : Ppu → Bool
+plots ppu = ltb ppu.scanline 240 && ltb 0 ppu.dot && ltb ppu.dot 257
+
+-- The palette index of pixel x.
+abbrev pub dot_index : Ppu → ℕ → ℕ
+dot_index ppu x = cond (fetching ppu) (mixed (background ppu ppu.shifters x) (sprites ppu ppu.units x)) (idle_index ppu)
+
+abbrev pub hits : Ppu → ℕ → Bool
+hits ppu x = fetching ppu && struck (background ppu ppu.shifters x) (sprites ppu ppu.units x) x
+
+-- The line's first hit is the one that counts; a line starts with none.
+abbrev pub line_hit : Ppu → ℕ
+line_hit ppu = cond (eqb ppu.dot 1) 0 ppu.hit_dot
+
+abbrev pub plotted : Ppu → Ppu
+plotted ppu = cond (plots ppu) (record ppu {
+  frame = set ppu.frame (ppu.scanline * 256 + (ppu.dot - 1)) (colour ppu (dot_index ppu (ppu.dot - 1)));
+  hit_dot = cond (eqb (line_hit ppu) 0 && hits ppu (ppu.dot - 1)) (ppu.dot + 1) (line_hit ppu) }) ppu
+
+-- The pipeline after the dot.
+abbrev pub ran : Ppu → Cartridge → Ppu
+ran ppu cart = record ppu {
+  tiles = latched ppu cart ppu.tiles;
+  shifters = moved ppu (latched ppu cart ppu.tiles) ppu.shifters;
+  search = searched ppu ppu.search;
+  units = units_after ppu cart (searched ppu ppu.search) ppu.units }
+
+unfoldable pub drawn : Ppu → Cartridge → Ppu
+drawn ppu cart = ran (plotted ppu) cart

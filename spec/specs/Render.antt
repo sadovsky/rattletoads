@@ -6,6 +6,9 @@
 -- bytes, 8x16 sprites), "PPU sprite priority", "PPU sprite evaluation", "PPUSTATUS" (sprite 0 hit,
 -- overflow), "PPUMASK" (enables, left-column clipping).
 --
+-- SINCE STAGE 5.5 the PPU draws dot by dot (Drawing.antt). What is still used from here is `colour`, `height`, the
+-- $2001 enables and `scrolled`; the whole-line model below is the reference that core/proofs/QuietLine.antt compares with.
+--
 -- The model (choices R-A..R-E in the review queue):
 --   * Each visible line (0-239) is drawn whole at its dot 1, from v and fine X as they are then. The
 --     PPU has fetched two tiles ahead of v at that point (the coarse X increments at dots 328 and 336
@@ -185,10 +188,11 @@ abbrev pub overflow_dot : Ppu → ℕ → ℕ
 overflow_dot ppu s = cond ((show_bg ppu || show_sprites ppu) && ltb (ninth 64 0 0 0 ppu s) 64)
   (129 + 2 * (ninth 64 0 0 0 ppu s - 8)) 0
 
--- Line s drawn at its dot 1, and the dot of its sprite overflow.
+-- The PPU's line drawn whole. A REFERENCE since stage 5.5: no code runs it (Drawing.antt draws dot by dot), and
+-- core/proofs/QuietLine.antt proves that the two agree when nothing is written meanwhile, with the line's
+-- sprite overflow on `overflow_dot`.
 abbrev pub render_line : Ppu → Cartridge → Ppu
-render_line ppu cart = record (draw 256 (record ppu { hit_dot = 0 }) cart ppu.scanline) {
-  overflow_dot = overflow_dot ppu ppu.scanline }
+render_line ppu cart = draw 256 (record ppu { hit_dot = 0 }) cart ppu.scanline
 
 -- The scroll updates of v while rendering (NESdev "PPU scrolling").
 -- `increment_x` and `increment_y` are in Ppu.antt, since a $2007 access uses them too (RR1).

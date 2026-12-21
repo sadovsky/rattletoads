@@ -1,4 +1,4 @@
-// Sprite evaluation, dot by dot (spec/specs/Evaluate.antt). STAGE 5.4: used by nothing yet.
+// Sprite evaluation, dot by dot (spec/specs/Evaluate.antt).
 
 use super::*;
 
@@ -15,6 +15,7 @@ pub struct Search {
     pub over: bool,
     pub zero: bool,
     pub overflow: bool,
+    ghost inside: { sprite < 64 × byte < 4 × found ≤ 8 },
 }
 
 impl Model for Search {
@@ -42,7 +43,7 @@ fn look(e: &mut Search, ppu: &Ppu)
 
 #[total]
 fn next_sprite(e: &mut Search, byte: u8)
-    requires { e.old.sprite < 64 }
+    requires { e.old.sprite < 64 × byte < 4 }
     ensures { e.new ≡ eval.next_sprite byte e.old }
 {
     e.over = e.sprite == 63;

@@ -3,15 +3,13 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌^◌, ◌<◌, ◌≤◌
 from std.Path use ◌≡◌
-from Rattle.nes.crate.given use timing-dots-given, timing-dots_clocked-given, render-sprite_scan-given,
-  render-draw-given, render-ninth-given, render-first_in_range-given, replay-frame-given, replay-replay-given,
+from Rattle.nes.crate.given use timing-dots-given, timing-dots_clocked-given, replay-frame-given, replay-replay-given,
   replay-replay_pads2-given, dmc-dmc_cycles-given, cycle-ready-given
 from Rattle.hardware.specs.Cpu use machine
 from Rattle.hardware.specs.Timing use clocked, dots
 from Rattle.hardware.specs.Dmc use dmc_cycles
 from Rattle.hardware.specs.Dma use idle
 from Rattle.hardware.specs.Cycle use beat, halt, waited
-from Rattle.hardware.specs.Render use draw, ninth, sprite_scan
 from Rattle.hardware.specs.Replay use frame, frame_from, replay
 from RattleGenerated.Prelude use Some
 
@@ -52,32 +50,6 @@ cycle-ready = record {
   loop-done-measure = λ now. 600 - now.done;
 }
 
--- The OAM scan: the whole scan is the scan of what is left from sprite i, `seen` in range so far.
-abbrev pub render-sprite_scan {𝓁} : render-sprite_scan-given {𝓁, _}
-render-sprite_scan = record {
-  loop-i = λ now.
-    (sprite_scan 64 0 0 now.args.ppu.now now.args.image.now now.args.s now.args.x
-       ≡ sprite_scan (64 - now.i) now.i now.seen now.args.ppu.now now.args.image.now now.args.s now.args.x)
-    × (now.i ≤ 64) × (now.seen ≤ now.i);
-  loop-i-measure = λ now. 64 - now.i;
-}
-
--- Drawing a line: the PPU so far is the spec's `draw` of the pixels done.
-abbrev pub render-draw {𝓁} : render-draw-given {𝓁, _}
-render-draw = record {
-  loop-x = λ now. (now.ppu.old ≡ draw now.x now.args.ppu.old now.args.image.now now.args.s) × (now.x ≤ now.n);
-  loop-x-measure = λ now. now.n - now.x;
-}
-
--- The evaluation: the whole search is the search of what is left from sprite i, `seen` found so far.
-abbrev pub render-ninth {𝓁} : render-ninth-given {𝓁, _}
-render-ninth = record {
-  loop-i = λ now.
-    (ninth 64 0 0 0 now.args.ppu.now now.args.s ≡ ninth (64 - now.i) now.i now.seen now.m now.args.ppu.now now.args.s)
-    × (now.i ≤ 64) × (now.seen ≤ 8) × (now.seen ≤ now.i) × (now.m < 4) × (now.seen < 8 → now.m ≡ 0);
-  loop-i-measure = λ now. 64 - now.i;
-}
-
 -- `frame`'s loop: the frame is the rest of it from the current state, with `fuel` instructions left.
 abbrev pub replay-frame {𝓁} : replay-frame-given {𝓁, _}
 replay-frame = record {
@@ -106,13 +78,4 @@ replay-replay_pads2 = record {
        ≡ replay (now.args.n - now.k) now.args.trace.now now.k (Some (machine now.cpu.old now.memory.old)))
     × (now.k ≤ now.args.n);
   loop-k-measure = λ now. now.args.n - now.k;
-}
-
--- `first_in_range`'s loop: no sprite before i is in range, so every pixel's scan may start at i.
-abbrev pub render-first_in_range {𝓁} : render-first_in_range-given {𝓁, _}
-render-first_in_range = record {
-  loop-i = λ now. (now.i ≤ 64) ×
-    ((x : ℕ) → sprite_scan 64 0 0 now.args.ppu.now now.args.image.now now.args.s x
-       ≡ sprite_scan (64 - now.i) now.i 0 now.args.ppu.now now.args.image.now now.args.s x);
-  loop-i-measure = λ now. 64 - now.i;
 }

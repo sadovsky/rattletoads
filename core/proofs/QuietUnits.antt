@@ -237,11 +237,11 @@ row-scan (suc n) j zero ppu cart e x f k hs h q = row-empty (suc n) j ppu cart e
 row-scan (suc n) j (suc more) ppu cart e x f k hs h q = grind_qf only (place-pixel ppu cart e j x f (k j omega) omega hs, look-stays x (made ppu cart e j),
   row-scan n (j + 1) more ppu cart e x f k hs omega omega)
 
-fills-step : (n : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills (suc n) ppu cart e s ≡ fill (at_dot ppu (ppu.dot + n)) cart e (fills n ppu cart e s)
+pub fills-step : (n : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills (suc n) ppu cart e s ≡ fill (at_dot ppu (ppu.dot + n)) cart e (fills n ppu cart e s)
 unfolding fills
 fills-step n ppu cart e s = refl
 
-fills-none : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills zero ppu cart e s ≡ s
+pub fills-none : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills zero ppu cart e s ≡ s
 unfolding fills
 fills-none ppu cart e s = refl
 

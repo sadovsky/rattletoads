@@ -1,0 +1,921 @@
+-- The gate for stage 5: the PPU's own dots (Timing.antt, `dots`) drive the pipeline as Quiet.antt,
+-- QuietSprites.antt and QuietUnits.antt assume, so that a line during which nothing is written comes out as
+-- `render_line` (Render.antt) draws it.
+
+from Prim.Native.Nat use suc, zero
+from std.Path use subst, sym
+from native.List use get_or, set
+from RattleGenerated.Prelude use ◌⊎◌, inl, inr, Bool, List, false, true, cond, eqb, ltb, not, refl, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌, ◌≡◌, ◌&&◌, ◌||◌
+from Rattle.hardware.specs.Cartridge use Cartridge
+from Rattle.hardware.specs.Ppu use Ppu, fetching
+from Rattle.hardware.specs.Line use Latches, Shifters, SpriteUnits
+from Rattle.hardware.specs.Timing use dot_core, dot_step, dots, skip_now, status_after, v_after
+from Rattle.hardware.specs.Drawing use dot_index, drawn, hits, line_hit, plots, plotted, ran
+from Rattle.hardware.specs.Pipeline use latched, moved
+from Rattle.hardware.specs.Evaluate use searched
+from Rattle.hardware.specs.Units use units_after
+from Rattle.hardware.specs.Ppu use increment_x, vram_read
+from Rattle.hardware.specs.Render use bg_index, colour, draw, hit_at, pixel_index, put, scrolled, sprite_at, sprite_scan
+from Rattle.hardware.specs.Units use all_ticked, mixed, sprites, struck
+from Rattle.hardware.specs.Pipeline use pattern_address, tile_address, background, loaded, shifted
+from Rattle.nes.crate.proofs.QuietUnits use Fetched, draws, fills, fills-none, fills-step, mixed-line, sprite-line, sprite-line-0
+from Rattle.hardware.specs.Units use fill
+from Rattle.nes.crate.proofs.QuietSprites use at_dot, evals, evals-step, evals-none, overflow-line, Chosen, chosen-line
+from Rattle.hardware.specs.Evaluate use evaluate, start_search
+from Rattle.hardware.specs.Line use Search
+from Rattle.hardware.specs.Render use overflow_dot
+from Rattle.hardware.specs.Timing use status_base
+from native.List use length, length-set
+from Rattle.nes.crate.proofs.Quiet use Fits, bytes_at, early-tile, primed-held, tile-loaded, Bytes, Held, Pipe, TileStart, background-line, column, line, line-tile, shift-dot, shifts, next-tile, pipe_dot, pipe_dots, tile_at, two-ahead, v_for
+
+-- What one dot of a visible line leaves alone, and what it does to the pipeline.
+pub record Stays (p q : Ppu) : Type 0 where
+  pub ctrl-same : q.ctrl ≡ p.ctrl
+  pub mask-same : q.mask ≡ p.mask
+  pub oam-same : q.oam ≡ p.oam
+  pub fine-same : q.x ≡ p.x
+  pub t-same : q.t ≡ p.t
+  pub vram-same : q.vram ≡ p.vram
+  pub palette-same : q.palette ≡ p.palette
+  pub chr-same : q.chr_ram ≡ p.chr_ram
+
+drawn-def : (p : Ppu) → (c : Cartridge) → drawn p c ≡ ran (plotted p) c
+unfolding drawn
+drawn-def p c = refl
+
+pub dot-stays : (p : Ppu) → (c : Cartridge) → Stays p (dot_step p c)
+dot-stays p c = record {
+  ctrl-same = grind_qf only (drawn-def p c);
+  mask-same = grind_qf only (drawn-def p c);
+  oam-same = grind_qf only (drawn-def p c);
+  fine-same = grind_qf only (drawn-def p c);
+  t-same = grind_qf only (drawn-def p c);
+  vram-same = grind_qf only (drawn-def p c);
+  palette-same = grind_qf only (drawn-def p c);
+  chr-same = grind_qf only (drawn-def p c) }
+
+dots-none : (p : Ppu) → (c : Cartridge) → dots zero p c ≡ p
+unfolding dots
+dots-none p c = refl
+
+dots-next : (n : ℕ) → (p : Ppu) → (c : Cartridge) → dots (suc n) p c ≡ dot_step (dots n p c) c
+unfolding dots
+dots-next n p c = refl
+
+stays-on : (p q r : Ppu) → Stays p q → Stays q r → Stays p r
+stays-on p q r a b = record {
+  ctrl-same = grind_qf only (a.ctrl-same, b.ctrl-same);
+  mask-same = grind_qf only (a.mask-same, b.mask-same);
+  oam-same = grind_qf only (a.oam-same, b.oam-same);
+  fine-same = grind_qf only (a.fine-same, b.fine-same);
+  t-same = grind_qf only (a.t-same, b.t-same);
+  vram-same = grind_qf only (a.vram-same, b.vram-same);
+  palette-same = grind_qf only (a.palette-same, b.palette-same);
+  chr-same = grind_qf only (a.chr-same, b.chr-same) }
+
+pub line-stays : (n : ℕ) → (p : Ppu) → (c : Cartridge) → Stays p (dots n p c)
+line-stays zero p c = subst (λ q. Stays p q) (sym (dots-none p c)) (record { ctrl-same = refl; mask-same = refl; oam-same = refl; fine-same = refl;
+  t-same = refl; vram-same = refl; palette-same = refl; chr-same = refl })
+line-stays (suc n) p c = subst (λ q. Stays p q) (sym (dots-next n p c)) (stays-on p (dots n p c) (dot_step (dots n p c) c) (line-stays n p c) (dot-stays (dots n p c) c))
+
+-- The position: n dots from dot d of a line, while they stay on it.
+pub dot-moves : (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot < 340 → (dot_step p c).dot ≡ p.dot + 1 × (dot_step p c).scanline ≡ p.scanline
+dot-moves p c hs hd = grind_qf only (hs, hd, drawn-def p c)
+
+pub line-moves : (n : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot + n ≤ 340 → (dots n p c).dot ≡ p.dot + n × (dots n p c).scanline ≡ p.scanline
+line-moves zero p c hs hd = grind_qf only (dots-none p c)
+line-moves (suc n) p c hs hd = let k = line-moves n p c hs omega in grind_qf only (hs, hd, k, dots-next n p c, dot-moves (dots n p c) c (grind_qf only (k, hs)) (grind_qf only (k, hd)))
+
+-- v on the line: it steps on every 8th dot, so tile k is fetched with v two columns on.
+start-v : (p : Ppu) → p.v < 32768 → p.x < 8 → v_for p 16 ≡ p.v
+start-v p hv hx = grind_qf only (two-ahead p hv hx, next-tile p 0, next-tile p 8)
+
+step-v : (q : Ppu) → (c : Cartridge) → fetching q ≡ true → 0 < q.dot → q.dot < 256
+  → (dot_step q c).v ≡ cond (eqb (q.dot % 8) 0) (increment_x q.v) q.v
+step-v q c hf h1 h2 = grind_qf only (hf, h1, h2, drawn-def q c)
+
+still-fetching : (p q : Ppu) → Stays p q → q.scanline ≡ p.scanline → fetching q ≡ fetching p
+still-fetching p q h hs = grind_qf only (h.mask-same, hs)
+
+pub line-v : (n : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.v < 32768 → p.x < 8 → n < 256
+  → (dots n p c).v ≡ v_for p (8 * (n / 8 + 2))
+line-v zero p c hf hs hd hv hx hn = grind_qf only (dots-none p c, start-v p hv hx)
+line-v (suc n) p c hf hs hd hv hx hn = let k = line-v n p c hf hs hd hv hx omega in let m = line-moves n p c hs omega in
+  grind_qf only (k, m, hd, hn, dots-next n p c, next-tile p (8 * (n / 8 + 2)),
+    step-v (dots n p c) c (grind_qf only (hf, still-fetching p (dots n p c) (line-stays n p c) m.1)) (grind_qf only (m, hd)) (grind_qf only (m, hd, hn)))
+
+-- The background pipeline inside the PPU.
+abbrev pub pipe_of : Ppu → Pipe
+pipe_of q = record { latches = q.tiles; shifters = q.shifters }
+
+step-pipe : (q : Ppu) → (c : Cartridge) → pipe_of (dot_step q c) ≡ pipe_dot q c (pipe_of q)
+step-pipe q c = grind_qf only (drawn-def q c)
+
+pipe-same : (p q : Ppu) → (c : Cartridge) → (v d : ℕ) → (r : Pipe) → Stays p q → q.scanline ≡ p.scanline → q.v ≡ v → q.dot ≡ d
+  → pipe_dot q c r ≡ pipe_dot (record p { v = v; dot = d }) c r
+pipe-same p q c v d r h hs hv hd = grind_qf only (h.ctrl-same, h.mask-same, h.vram-same, h.palette-same, h.chr-same, hs, hv, hd)
+
+pipe-more : (n : ℕ) → (p : Ppu) → (c : Cartridge) → (r : Pipe) → pipe_dots (suc n) p c r ≡ pipe_dot (record p { dot = p.dot + n }) c (pipe_dots n p c r)
+unfolding pipe_dots
+pipe-more n p c r = refl
+
+pipe-none : (p : Ppu) → (c : Cartridge) → (r : Pipe) → pipe_dots zero p c r ≡ r
+unfolding pipe_dots
+pipe-none p c r = refl
+
+tile-place : (m k : ℕ) → m < 8 → (m + 8 * k) / 8 ≡ k
+tile-place m k h = grind_qf only (h)
+
+-- m dots into tile k, given the registers at its start.
+tile-run : (m k : ℕ) → (p : Ppu) → (c : Cartridge) → (r : Pipe) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.v < 32768 → p.x < 8 → m ≤ 8 → k < 32
+  → pipe_of (dots (8 * k) p c) ≡ r → pipe_of (dots (m + 8 * k) p c) ≡ pipe_dots m (tile_at p k) c r
+tile-run zero k p c r hf hs hd hv hx hm hk h = grind_qf only (h, pipe-none (tile_at p k) c r)
+tile-run (suc m) k p c r hf hs hd hv hx hm hk h =
+  let q = line-moves (m + 8 * k) p c hs omega in
+  grind_qf only (tile-run m k p c r hf hs hd hv hx omega hk h, dots-next (m + 8 * k) p c, step-pipe (dots (m + 8 * k) p c) c, pipe-more m (tile_at p k) c r,
+    pipe-same p (dots (m + 8 * k) p c) c (v_for p (8 * (k + 2))) (8 * k + 1 + m) (pipe_dots m (tile_at p k) c r) (line-stays (m + 8 * k) p c) q.1
+      (grind_qf only (line-v (m + 8 * k) p c hf hs hd hv hx omega, tile-place m k hm)) (grind_qf only (q, hd)))
+
+eight-on : (k : ℕ) → 8 * suc k ≡ 8 + 8 * k
+eight-on k = omega
+
+line-none : (p : Ppu) → (c : Cartridge) → (r : Pipe) → line zero p c r ≡ r
+unfolding line
+line-none p c r = refl
+
+line-more : (k : ℕ) → (p : Ppu) → (c : Cartridge) → (r : Pipe) → line (suc k) p c r ≡ pipe_dots 8 (tile_at p k) c (line k p c r)
+unfolding line
+line-more k p c r = refl
+
+pub line-run : (k : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.v < 32768 → p.x < 8 → k ≤ 32
+  → pipe_of (dots (8 * k) p c) ≡ line k p c (pipe_of p)
+line-run zero p c hf hs hd hv hx hk = grind_qf only (dots-none p c, line-none p c (pipe_of p))
+line-run (suc k) p c hf hs hd hv hx hk = grind_qf only (line-more k p c (pipe_of p), eight-on k,
+  tile-run 8 k p c (line k p c (pipe_of p)) hf hs hd hv hx omega omega (line-run k p c hf hs hd hv hx omega))
+
+-- The units, one tick a dot.
+draws-none : (s : SpriteUnits) → draws zero s ≡ s
+unfolding draws
+draws-none s = refl
+
+draws-more : (n : ℕ) → (s : SpriteUnits) → draws (suc n) s ≡ all_ticked (draws n s)
+unfolding draws
+draws-more n s = refl
+
+step-units : (q : Ppu) → (c : Cartridge) → fetching q ≡ true → q.scanline < 240 → 0 < q.dot → q.dot < 257 → (dot_step q c).units ≡ all_ticked q.units
+step-units q c hf hs h1 h2 = grind_qf only (hf, hs, h1, h2, drawn-def q c)
+
+pub line-units : (n : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → n ≤ 256 → (dots n p c).units ≡ draws n p.units
+line-units zero p c hf hs hd hn = grind_qf only (dots-none p c, draws-none p.units)
+line-units (suc n) p c hf hs hd hn = let m = line-moves n p c hs omega in
+  grind_qf only (dots-next n p c, draws-more n p.units, line-units n p c hf hs hd omega,
+    step-units (dots n p c) c (grind_qf only (hf, still-fetching p (dots n p c) (line-stays n p c) m.1)) (grind_qf only (m, hs)) (grind_qf only (m, hd)) (grind_qf only (m, hd, hn)))
+
+-- The registers inside a tile: one shift a dot.
+shifts-none : (s : Shifters) → shifts zero s ≡ s
+unfolding shifts
+shifts-none s = refl
+
+shifts-more : (n : ℕ) → (s : Shifters) → shifts (suc n) s ≡ shifted (shifts n s)
+unfolding shifts
+shifts-more n s = refl
+
+in-tile : (m k : ℕ) → (p : Ppu) → (c : Cartridge) → (r : Pipe) → m < 8 → k < 32 → fetching p ≡ true → (pipe_dots m (tile_at p k) c r).shifters ≡ shifts m r.shifters
+in-tile zero k p c r hm hk hf = grind_qf only (pipe-none (tile_at p k) c r, shifts-none r.shifters)
+in-tile (suc m) k p c r hm hk hf = grind_qf only (pipe-more m (tile_at p k) c r, shifts-more m r.shifters, in-tile m k p c r omega hk hf,
+  shift-dot (record (tile_at p k) { dot = 8 * k + 1 + m }) (latched (record (tile_at p k) { dot = 8 * k + 1 + m }) c (pipe_dots m (tile_at p k) c r).latches)
+    (pipe_dots m (tile_at p k) c r).shifters (line-tile (tile_at p k) k hk hf refl m (grind_qf only (hm))) (grind_qf only (hm)))
+
+back-same : (p q : Ppu) → (s : Shifters) → (x : ℕ) → Stays p q → background q s x ≡ background p s x
+back-same p q s x h = grind_qf only (h.mask-same, h.fine-same)
+
+parts : (n : ℕ) → n ≡ n % 8 + 8 * (n / 8) × n % 8 < 8
+parts n = omega
+
+-- The background at every pixel of the line, as the PPU's dots make it.
+pub line-back : (n : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.v < 32768 → p.x < 8 → n < 256
+  → Bytes p c → Held p.shifters (column p c 0) (column p c 1)
+  → background (dots n p c) (dots n p c).shifters n ≡ bg_index p c n
+line-back n p c hf hs hd hv hx hn hb hh =
+  let a = parts n in let k = n / 8 in let m = n % 8 in
+  let r = tile-run m k p c (line k p c (pipe_of p)) hf hs hd hv hx omega omega (line-run k p c hf hs hd hv hx omega) in
+  grind_qf only (a.0, r, back-same p (dots n p c) (dots n p c).shifters n (line-stays n p c), in-tile m k p c (line k p c (pipe_of p)) a.1 omega hf,
+    background-line p c (pipe_of p) k m omega a.1 hx hf hb hh)
+
+-- `draw` changes only the frame buffer and the hit dot, and `sprite_scan` reads neither.
+abbrev shown_as : Ppu → List ℕ → ℕ → Ppu
+shown_as p f h = record p { frame = f; hit_dot = h }
+
+scan-any-picture : (fuel i seen : ℕ) → (p : Ppu) → (c : Cartridge) → (s x h : ℕ) → (f : List ℕ) → sprite_scan fuel i seen (shown_as p f h) c s x ≡ sprite_scan fuel i seen p c s x
+unfolding sprite_scan
+scan-any-picture zero i seen p c s x h f = refl
+scan-any-picture (suc fuel) i seen p c s x h f = grind_qf only (scan-any-picture fuel (i + 1) seen p c s x h f, scan-any-picture fuel (i + 1) (seen + 1) p c s x h f)
+
+put-shown : (p : Ppu) → (c : Cartridge) → (s x h : ℕ) → (f : List ℕ) → put (shown_as p f h) c s x
+  ≡ shown_as p (set f (s * 256 + x) (colour p (pixel_index p c s x))) (cond (eqb h 0 && hit_at p c s x) (x + 1) h)
+put-shown p c s x h f = grind_qf only (scan-any-picture 64 0 0 p c s x h f)
+
+draw-none : (p : Ppu) → (c : Cartridge) → (s : ℕ) → draw zero p c s ≡ p
+unfolding draw
+draw-none p c s = refl
+
+draw-more : (n : ℕ) → (p : Ppu) → (c : Cartridge) → (s : ℕ) → draw (suc n) p c s ≡ put (draw n p c s) c s n
+unfolding draw
+draw-more n p c s = refl
+
+-- What a dot does to the picture, given the pixel it makes.
+step-frame : (q : Ppu) → (c : Cartridge) → q.scanline < 240 → 0 < q.dot → q.dot < 257
+  → (dot_step q c).frame ≡ set q.frame (q.scanline * 256 + (q.dot - 1)) (colour q (dot_index q (q.dot - 1)))
+step-frame q c hs h1 h2 = grind_qf only (hs, h1, h2, drawn-def q c)
+
+step-hit : (q : Ppu) → (c : Cartridge) → q.scanline < 240 → 0 < q.dot → q.dot < 257
+  → (dot_step q c).hit_dot ≡ cond (eqb (line_hit q) 0 && hits q (q.dot - 1)) (q.dot + 1) (line_hit q) × line_hit (dot_step q c) ≡ (dot_step q c).hit_dot
+step-hit q c hs h1 h2 = grind_qf only (hs, h1, h2, drawn-def q c)
+
+-- A line about to be drawn: the registers hold its first two tiles, the units its sprites.
+pub record Primed (p : Ppu) (c : Cartridge) : Type 0 where
+  pub on : fetching p ≡ true
+  pub visible : p.scanline < 240
+  pub at-start : p.dot ≡ 1
+  pub v-fits : p.v < 32768
+  pub fine-fits : p.x < 8
+  pub bytes : Bytes p c
+  pub tiles-held : Held p.shifters (column p c 0) (column p c 1)
+  pub units-held : (x : ℕ) → sprites p (draws x p.units) x ≡ sprite_at p c p.scanline x
+
+sprites-same : (p q : Ppu) → (s : SpriteUnits) → (x : ℕ) → Stays p q → sprites q s x ≡ sprites p s x
+sprites-same p q s x h = grind_qf only (h.mask-same)
+
+colour-same : (p q : Ppu) → (i : ℕ) → Stays p q → colour q i ≡ colour p i
+colour-same p q i h = grind_qf only (h.mask-same, h.palette-same)
+
+-- The pixel and the hit of the line's dot n + 1.
+pub line-pixel : (n : ℕ) → (p : Ppu) → (c : Cartridge) → Primed p c → n < 256
+  → dot_index (dots n p c) n ≡ pixel_index p c p.scanline n × hits (dots n p c) n ≡ hit_at p c p.scanline n
+line-pixel n p c h hn =
+  let m = line-moves n p c h.visible omega in let z = line-stays n p c in
+  let b = line-back n p c h.on h.visible h.at-start h.v-fits h.fine-fits hn h.bytes h.tiles-held in
+  let u = line-units n p c h.on h.visible h.at-start omega in
+  let w = mixed-line p c p.scanline n (background (dots n p c) (dots n p c).shifters n) (sprites (dots n p c) (dots n p c).units n) b
+    (grind_qf only (u, sprites-same p (dots n p c) (draws n p.units) n z, h.units-held n)) in
+  let f = still-fetching p (dots n p c) z m.1 in
+  grind_qf only (w, f, h.on)
+
+-- One dot later than `render_line`'s (C2).
+abbrev pub later : ℕ → ℕ
+later h = cond (eqb h 0) 0 (h + 1)
+
+dot-is : (n d e : ℕ) → d ≡ e + n → e ≡ 1 → d ≡ n + 1
+dot-is n d e h k = omega
+
+abbrev pub Drew : ℕ → Ppu → Cartridge → Type 0
+Drew n p c = draw n (record p { hit_dot = 0 }) c p.scanline ≡ shown_as p (dots n p c).frame (draw n (record p { hit_dot = 0 }) c p.scanline).hit_dot
+  × line_hit (dots n p c) ≡ later (draw n (record p { hit_dot = 0 }) c p.scanline).hit_dot
+
+one-less : (n : ℕ) → n + 1 - 1 ≡ n
+one-less n = omega
+
+line-next : (n : ℕ) → (p : Ppu) → (c : Cartridge) → (h : ℕ) → n < 256 → Stays p (dots n p c) → p.scanline < 240 → (dots n p c).dot ≡ n + 1 → (dots n p c).scanline ≡ p.scanline
+  → draw n (record p { hit_dot = 0 }) c p.scanline ≡ shown_as p (dots n p c).frame h × line_hit (dots n p c) ≡ later h
+  → dot_index (dots n p c) n ≡ pixel_index p c p.scanline n × hits (dots n p c) n ≡ hit_at p c p.scanline n → Drew (suc n) p c
+line-next n p c h hn z hs hd hl k w =
+  let f = step-frame (dots n p c) c (grind_qf only (hl, hs)) (grind_qf only (hd)) (grind_qf only (hd, hn)) in
+  let g = step-hit (dots n p c) c (grind_qf only (hl, hs)) (grind_qf only (hd)) (grind_qf only (hd, hn)) in
+  let a = draw-more n (record p { hit_dot = 0 }) c p.scanline in
+  let b = put-shown p c p.scanline n h (dots n p c).frame in
+  grind_qf only (k, w, f, g, a, b, hd, hl, dots-next n p c, colour-same p (dots n p c) (pixel_index p c p.scanline n) z, one-less n)
+
+pub line-drawn : (n : ℕ) → (p : Ppu) → (c : Cartridge) → Primed p c → n ≤ 256 → Drew n p c
+line-drawn zero p c h hn = grind_qf only (dots-none p c, draw-none (record p { hit_dot = 0 }) c p.scanline, h.at-start)
+line-drawn (suc n) p c h hn =
+  let k = line-drawn n p c h omega in let m = line-moves n p c h.visible omega in let w = line-pixel n p c h omega in
+  let d = h.at-start in let e = dot-is n (dots n p c).dot p.dot m.0 d in
+  line-next n p c (draw n (record p { hit_dot = 0 }) c p.scanline).hit_dot (grind_qf only (hn)) (line-stays n p c) h.visible e m.1 k w
+
+-- The search on the line, with OAMADDR 0: cleared on dots 1-64, then one step of `evaluate` a dot.
+step-search : (q : Ppu) → (c : Cartridge) → (dot_step q c).search ≡ searched q q.search
+step-search q c = grind_qf only (drawn-def q c)
+
+step-oam : (q : Ppu) → (c : Cartridge) → q.oam_addr ≡ 0 → (dot_step q c).oam_addr ≡ 0
+step-oam q c h = grind_qf only (h, drawn-def q c)
+
+pub line-oam : (n : ℕ) → (p : Ppu) → (c : Cartridge) → p.oam_addr ≡ 0 → (dots n p c).oam_addr ≡ 0
+line-oam zero p c h = grind_qf only (h, dots-none p c)
+line-oam (suc n) p c h = grind_qf only (dots-next n p c, step-oam (dots n p c) c (line-oam n p c h))
+
+evaluate-room : (q : Ppu) → (e : Search) → length (evaluate q e).secondary ≡ length e.secondary
+evaluate-room q e = grind_qf only (length-set e.secondary (4 * e.found + e.byte) e.value)
+
+searched-room : (q : Ppu) → (e : Search) → length (searched q e).secondary ≡ length e.secondary
+searched-room q e = grind_qf only (evaluate-room q e, evaluate-room q (start_search q.oam_addr e), length-set e.secondary (q.dot / 2 - 1) 255)
+
+pub line-room : (n : ℕ) → (p : Ppu) → (c : Cartridge) → length (dots n p c).search.secondary ≡ length p.search.secondary
+line-room zero p c = grind_qf only (dots-none p c)
+line-room (suc n) p c = grind_qf only (dots-next n p c, step-search (dots n p c) c, searched-room (dots n p c) (dots n p c).search, line-room n p c)
+
+first-look : (q : Ppu) → (e : Search) → fetching q ≡ true → q.scanline < 240 → q.dot ≡ 65 → q.oam_addr ≡ 0 → searched q e ≡ evaluate q (start_search 0 e)
+first-look q e hf hs hd ho = grind_qf only (hf, hs, hd, ho)
+
+next-look : (q : Ppu) → (e : Search) → fetching q ≡ true → q.scanline < 240 → 65 < q.dot → q.dot < 257 → searched q e ≡ evaluate q e
+next-look q e hf hs h1 h2 = grind_qf only (hf, hs, h1, h2)
+
+evaluate-same : (p q : Ppu) → (d : ℕ) → (e : Search) → Stays p q → q.scanline ≡ p.scanline → q.dot ≡ d → evaluate q e ≡ evaluate (at_dot p d) e
+evaluate-same p q d e h hs hd = grind_qf only (h.ctrl-same, h.oam-same, hs, hd)
+
+dot-late : (n d e : ℕ) → d ≡ e + (suc n + 64) → e ≡ 1 → d ≡ 65 + suc n
+dot-late n d e h k = omega
+
+-- n + 1 dots of evaluation.
+pub line-search : (n : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.oam_addr ≡ 0 → n < 192
+  → (dots (suc n + 64) p c).search ≡ evals (suc n) (at_dot p 65) (start_search 0 (dots 64 p c).search)
+line-search zero p c hf hs hd ho hn = let m = line-moves 64 p c hs omega in let z = line-stays 64 p c in
+  grind_qf only (dots-next 64 p c, step-search (dots 64 p c) c, evals-step 0 (at_dot p 65) (start_search 0 (dots 64 p c).search), evals-none (at_dot p 65) (start_search 0 (dots 64 p c).search),
+    first-look (dots 64 p c) (dots 64 p c).search (grind_qf only (hf, still-fetching p (dots 64 p c) z m.1)) (grind_qf only (m, hs)) (grind_qf only (m, hd)) (line-oam 64 p c ho),
+    evaluate-same p (dots 64 p c) 65 (start_search 0 (dots 64 p c).search) z m.1 (grind_qf only (m, hd)))
+line-search (suc n) p c hf hs hd ho hn = let j = suc n + 64 in let m = line-moves (suc n + 64) p c hs omega in let z = line-stays (suc n + 64) p c in
+  let e = evals (suc n) (at_dot p 65) (start_search 0 (dots 64 p c).search) in
+  let w = dot-late n (dots (suc n + 64) p c).dot p.dot m.0 hd in
+  grind_qf only (dots-next (suc n + 64) p c, step-search (dots (suc n + 64) p c) c, line-search n p c hf hs hd ho omega, evals-step (suc n) (at_dot p 65) (start_search 0 (dots 64 p c).search),
+    next-look (dots (suc n + 64) p c) e (grind_qf only (hf, still-fetching p (dots (suc n + 64) p c) z m.1)) (grind_qf only (m, hs)) (grind_qf only (w)) (grind_qf only (w, hn)),
+    evaluate-same p (dots (suc n + 64) p c) (65 + suc n) e z m.1 w)
+
+-- After the evaluation dots up to 65 + n, the ninth sprite's mark stands exactly when `render_line`'s overflow
+-- dot has come.
+pub line-overflow : (n : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.oam_addr ≡ 0 → n < 192
+  → (dots (suc n + 64) p c).search.overflow ≡ (ltb 0 (overflow_dot p p.scanline) && ltb (overflow_dot p p.scanline) (65 + suc n))
+line-overflow n p c hf hs hd ho hn = grind_qf only (line-search n p c hf hs hd ho hn, overflow-line p (dots 64 p c).search (suc n) hf)
+
+-- After dot 256 the search rests.
+late-search : (q : Ppu) → (c : Cartridge) → 256 < q.dot → (dot_step q c).search ≡ q.search
+late-search q c h = grind_qf only (h, drawn-def q c)
+
+pub search-rests : (m : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot ≡ 1 → m ≤ 84 → (dots (m + 256) p c).search ≡ (dots 256 p c).search
+search-rests zero p c hs hd hm = refl
+search-rests (suc m) p c hs hd hm = let k = line-moves (m + 256) p c hs omega in
+  grind_qf only (dots-next (m + 256) p c, search-rests m p c hs hd omega, late-search (dots (m + 256) p c) c (grind_qf only (k, hd)))
+
+-- Dots 257-320 fetch the sprites.
+step-fill : (q : Ppu) → (c : Cartridge) → fetching q ≡ true → 256 < q.dot → q.dot < 321 → (dot_step q c).units ≡ fill q c (dot_step q c).search q.units
+step-fill q c hf h1 h2 = grind_qf only (hf, h1, h2, drawn-def q c)
+
+fill-same : (p q : Ppu) → (c : Cartridge) → (d : ℕ) → (e : Search) → (u : SpriteUnits) → Stays p q → q.scanline ≡ p.scanline → q.dot ≡ d → fill q c e u ≡ fill (at_dot p d) c e u
+fill-same p q c d e u h hs hd = grind_qf only (h.ctrl-same, h.vram-same, h.palette-same, h.chr-same, hs, hd)
+
+dot-fill : (m d e : ℕ) → d ≡ e + (m + 256) → e ≡ 1 → d ≡ 257 + m
+dot-fill m d e h k = omega
+
+pub line-fills : (m : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → m ≤ 64
+  → (dots (m + 256) p c).units ≡ fills m (at_dot p 257) c (dots 256 p c).search (dots 256 p c).units
+line-fills zero p c hf hs hd hm = grind_qf only (fills-none (at_dot p 257) c (dots 256 p c).search (dots 256 p c).units)
+line-fills (suc m) p c hf hs hd hm = let k = line-moves (m + 256) p c hs omega in let z = line-stays (m + 256) p c in let w = dot-fill m (dots (m + 256) p c).dot p.dot k.0 hd in
+  grind_qf only (dots-next (m + 256) p c, line-fills m p c hf hs hd omega, search-rests (suc m) p c hs hd omega,
+    fills-step m (at_dot p 257) c (dots 256 p c).search (dots 256 p c).units,
+    step-fill (dots (m + 256) p c) c (grind_qf only (hf, still-fetching p (dots (m + 256) p c) z k.1)) (grind_qf only (w)) (grind_qf only (w, hm)),
+    fill-same p (dots (m + 256) p c) c (257 + m) (dots 256 p c).search (fills m (at_dot p 257) c (dots 256 p c).search (dots 256 p c).units) z k.1 w)
+
+-- After dot 320 the units rest.
+late-units : (q : Ppu) → (c : Cartridge) → 320 < q.dot → (dot_step q c).units ≡ q.units
+late-units q c h = grind_qf only (h, drawn-def q c)
+
+pub units-rest : (m : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot ≡ 1 → m ≤ 20 → (dots (m + 320) p c).units ≡ (dots 320 p c).units
+units-rest zero p c hs hd hm = refl
+units-rest (suc m) p c hs hd hm = let k = line-moves (m + 320) p c hs omega in
+  grind_qf only (dots-next (m + 320) p c, units-rest m p c hs hd omega, late-units (dots (m + 320) p c) c (grind_qf only (k, hd)))
+
+-- The sprites of the next line, from what the evaluation chose.
+pub next-units : (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.oam_addr ≡ 0 → length p.search.secondary ≡ 32 → Fetched p c
+  → (x : ℕ) → sprites p (draws x (dots 320 p c).units) x ≡ sprite_at p c (p.scanline + 1) x
+next-units p c hf hs hd ho hl hb x =
+  let e = start_search 0 (dots 64 p c).search in
+  grind_qf only (line-fills 64 p c hf hs hd omega, line-search 191 p c hf hs hd ho omega,
+    sprite-line p c (evals 192 (at_dot p 65) e) (dots 256 p c).units x hb (chosen-line p c (dots 64 p c).search (grind_qf only (hl, line-room 64 p c))) hs)
+
+-- v on dots 321-340: two steps to the right, on dots 328 and 336.
+abbrev pub late_v : ℕ → ℕ → ℕ
+late_v m v = cond (ltb m 8) v (cond (ltb m 16) (increment_x v) (increment_x (increment_x v)))
+
+step-late-v : (q : Ppu) → (c : Cartridge) → fetching q ≡ true → q.scanline < 240 → 320 < q.dot
+  → (dot_step q c).v ≡ cond (eqb q.dot 328 || eqb q.dot 336) (increment_x q.v) q.v
+step-late-v q c hf hs h = grind_qf only (hf, hs, h, drawn-def q c)
+
+dot-late-v : (m d e : ℕ) → d ≡ e + (m + 320) → e ≡ 1 → d ≡ 321 + m
+dot-late-v m d e h k = omega
+
+pub line-late-v : (m : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → m ≤ 19 → (dots (m + 320) p c).v ≡ late_v m (dots 320 p c).v
+line-late-v zero p c hf hs hd hm = refl
+line-late-v (suc m) p c hf hs hd hm = let k = line-moves (m + 320) p c hs omega in let z = line-stays (m + 320) p c in let w = dot-late-v m (dots (m + 320) p c).dot p.dot k.0 hd in
+  grind_qf only (hm, w, dots-next (m + 320) p c, line-late-v m p c hf hs hd omega,
+    step-late-v (dots (m + 320) p c) c (grind_qf only (hf, still-fetching p (dots (m + 320) p c) z k.1)) (grind_qf only (k, hs)) (grind_qf only (w)))
+
+-- The two tiles fetched on them.
+abbrev early_at : Ppu → ℕ → ℕ → Ppu
+early_at p v k = record p { v = v; dot = 8 * k + 321 }
+
+early-run : (m k v : ℕ) → (p : Ppu) → (c : Cartridge) → (r : Pipe) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → m ≤ 8 → k < 2
+  → ((j : ℕ) → j < 8 → late_v (j + 8 * k) (dots 320 p c).v ≡ v)
+  → pipe_of (dots (8 * k + 320) p c) ≡ r → pipe_of (dots (m + 8 * k + 320) p c) ≡ pipe_dots m (early_at p v k) c r
+early-run zero k v p c r hf hs hd hm hk hv h = grind_qf only (h, pipe-none (early_at p v k) c r)
+early-run (suc m) k v p c r hf hs hd hm hk hv h =
+  let q = line-moves (m + 8 * k + 320) p c hs omega in let w = dot-late-v (m + 8 * k) (dots (m + 8 * k + 320) p c).dot p.dot q.0 hd in
+  grind_qf only (early-run m k v p c r hf hs hd omega hk hv h, dots-next (m + 8 * k + 320) p c, step-pipe (dots (m + 8 * k + 320) p c) c, pipe-more m (early_at p v k) c r,
+    pipe-same p (dots (m + 8 * k + 320) p c) c v (8 * k + 321 + m) (pipe_dots m (early_at p v k) c r) (line-stays (m + 8 * k + 320) p c) q.1
+      (grind_qf only (line-late-v (m + 8 * k) p c hf hs hd omega, hv m omega)) (grind_qf only (w)))
+
+early-loaded : (k v : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → k < 2
+  → ((j : ℕ) → j < 8 → late_v (j + 8 * k) (dots 320 p c).v ≡ v)
+  → (dots (8 + 8 * k + 320) p c).shifters ≡ loaded (bytes_at (record p { v = v }) c) (shifts 8 (dots (8 * k + 320) p c).shifters)
+early-loaded k v p c hf hs hd hk hv = grind_qf only (early-run 8 k v p c (pipe_of (dots (8 * k + 320) p c)) hf hs hd omega hk hv refl,
+  tile-loaded (early_at p v k) c (pipe_of (dots (8 * k + 320) p c)) (grind_qf) (early-tile (early_at p v k) k hk hf refl))
+
+fits-bytes : (p : Ppu) → (c : Cartridge) → (v : ℕ) → Bytes p c → Fits (bytes_at (record p { v = v }) c)
+fits-bytes p c v hb = record {
+  low-fits = hb (pattern_address p.ctrl v (vram_read p c (tile_address v)));
+  high-fits = hb (pattern_address p.ctrl v (vram_read p c (tile_address v)) + 8);
+  palette-fits = grind_qf }
+
+-- The registers after dot 336: the two tiles, whatever came before.
+pub two-tiles : (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → Bytes p c
+  → Held (dots 336 p c).shifters (bytes_at (record p { v = (dots 320 p c).v }) c) (bytes_at (record p { v = increment_x (dots 320 p c).v }) c)
+two-tiles p c hf hs hd hb =
+  let a = bytes_at (record p { v = (dots 320 p c).v }) c in let b = bytes_at (record p { v = increment_x (dots 320 p c).v }) c in
+  let one = early-loaded 0 (dots 320 p c).v p c hf hs hd omega (λ j q. grind_qf only (q)) in
+  let two = early-loaded 1 (increment_x (dots 320 p c).v) p c hf hs hd omega (λ j q. grind_qf only (q)) in
+  subst (λ r. Held r a b) (sym two) (subst (λ r. Held (loaded b (shifts 8 r)) a b) (sym one)
+    (primed-held a b (shifts 8 (dots 320 p c).shifters) (fits-bytes p c (dots 320 p c).v hb) (fits-bytes p c (increment_x (dots 320 p c).v) hb)))
+
+-- Dots 337-340 leave them.
+late-tiles : (q : Ppu) → (c : Cartridge) → 336 < q.dot → (dot_step q c).shifters ≡ q.shifters
+late-tiles q c h = grind_qf only (h, drawn-def q c)
+
+pub tiles-rest : (m : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot ≡ 1 → m ≤ 4 → (dots (m + 336) p c).shifters ≡ (dots 336 p c).shifters
+tiles-rest zero p c hs hd hm = refl
+tiles-rest (suc m) p c hs hd hm = let k = line-moves (m + 336) p c hs omega in
+  grind_qf only (dots-next (m + 336) p c, tiles-rest m p c hs hd omega, late-tiles (dots (m + 336) p c) c (grind_qf only (k, hd)))
+
+-- v stays a 15-bit address.
+after-fits : (q : Ppu) → q.v < 32768 → q.t < 32768 → v_after q < 32768
+after-fits q hv ht = grind_qf only (hv, ht)
+
+ran-after : (q : Ppu) → (c : Cartridge) → v_after (ran q c) ≡ v_after q
+ran-after q c = refl
+
+plot-yes : (q : Ppu) → plots q ≡ true → plotted q ≡ shown_as q (plotted q).frame (plotted q).hit_dot
+plot-yes q h = grind_qf only (h)
+
+plot-no : (q : Ppu) → plots q ≡ false → plotted q ≡ q
+plot-no q h = grind_qf only (h)
+
+plot-by : (t : Bool) → (q : Ppu) → plots q ≡ t → v_after (plotted q) ≡ v_after q
+plot-by true q h = subst (λ r. v_after r ≡ v_after q) (sym (plot-yes q h)) refl
+plot-by false q h = subst (λ r. v_after r ≡ v_after q) (sym (plot-no q h)) refl
+
+plotted-after : (q : Ppu) → v_after (plotted q) ≡ v_after q
+plotted-after q = plot-by (plots q) q refl
+
+step-after : (q : Ppu) → (c : Cartridge) → (dot_step q c).v ≡ v_after q
+step-after q c = subst (λ r. v_after r ≡ v_after q) (sym (drawn-def q c)) (subst (λ m. m ≡ v_after q) (sym (ran-after (plotted q) c)) (plotted-after q))
+
+step-fits : (q : Ppu) → (c : Cartridge) → q.v < 32768 → q.t < 32768 → (dot_step q c).v < 32768
+step-fits q c hv ht = subst (λ m. m < 32768) (sym (step-after q c)) (after-fits q hv ht)
+
+pub line-v-fits : (n : ℕ) → (p : Ppu) → (c : Cartridge) → p.v < 32768 → p.t < 32768 → (dots n p c).v < 32768
+line-v-fits zero p c hv ht = grind_qf only (dots-none p c, hv)
+line-v-fits (suc n) p c hv ht = grind_qf only (dots-next n p c, step-fits (dots n p c) c (line-v-fits n p c hv ht) (grind_qf only (ht, (line-stays n p c).t-same)))
+
+-- Dot 340 ends the line; dot 0 of the next does nothing.
+end-dot : (q : Ppu) → (c : Cartridge) → q.dot ≡ 340 → q.scanline < 239
+  → (dot_step q c).dot ≡ 0 × (dot_step q c).scanline ≡ q.scanline + 1 × (dot_step q c).units ≡ q.units × (dot_step q c).shifters ≡ q.shifters × (dot_step q c).v ≡ q.v
+end-dot q c hd hs = grind_qf only (hd, hs, drawn-def q c)
+
+zero-dot : (q : Ppu) → (c : Cartridge) → q.dot ≡ 0 → q.scanline < 240
+  → (dot_step q c).dot ≡ 1 × (dot_step q c).scanline ≡ q.scanline × (dot_step q c).units ≡ q.units × (dot_step q c).shifters ≡ q.shifters × (dot_step q c).v ≡ q.v
+zero-dot q c hd hs = grind_qf only (hd, hs, drawn-def q c)
+
+pub crossed : (p : Ppu) → (c : Cartridge) → p.scanline < 239 → p.dot ≡ 1
+  → (dots 341 p c).dot ≡ 1 × (dots 341 p c).scanline ≡ p.scanline + 1 × (dots 341 p c).units ≡ (dots 339 p c).units × (dots 341 p c).shifters ≡ (dots 339 p c).shifters
+    × (dots 341 p c).v ≡ (dots 339 p c).v
+crossed p c hs hd = let k = line-moves 339 p c omega omega in
+  let a = end-dot (dots 339 p c) c (grind_qf only (k, hd)) (grind_qf only (k, hs)) in
+  let b = zero-dot (dots 340 p c) c (grind_qf only (dots-next 339 p c, a)) (grind_qf only (dots-next 339 p c, a, k, hs)) in
+  grind_qf only (dots-next 339 p c, dots-next 340 p c, a, b, k)
+
+-- The tile two columns before v.
+back-two : (q : Ppu) → (v : ℕ) → v < 32768 → q.x < 8 → q.v ≡ increment_x (increment_x v) → v_for q 0 ≡ v
+back-two q v hv hx h = grind_qf only (hv, hx, h)
+
+bytes-same : (p q : Ppu) → (c : Cartridge) → (v : ℕ) → Stays p q → bytes_at (record q { v = v }) c ≡ bytes_at (record p { v = v }) c
+bytes-same p q c v h = grind_qf only (h.ctrl-same, h.vram-same, h.palette-same, h.chr-same)
+
+read-same : (p q : Ppu) → (c : Cartridge) → (a : ℕ) → Stays p q → vram_read q c a ≡ vram_read p c a
+read-same p q c a h = grind_qf only (h.vram-same, h.palette-same, h.chr-same)
+
+scan-same : (fuel i seen : ℕ) → (p q : Ppu) → (c : Cartridge) → (s x : ℕ) → Stays p q → sprite_scan fuel i seen q c s x ≡ sprite_scan fuel i seen p c s x
+unfolding sprite_scan
+scan-same zero i seen p q c s x h = refl
+scan-same (suc fuel) i seen p q c s x h = grind_qf only (h.ctrl-same, h.oam-same, h.chr-same, scan-same fuel (i + 1) seen p q c s x h, scan-same fuel (i + 1) (seen + 1) p q c s x h)
+
+at-same : (p q : Ppu) → (c : Cartridge) → (s x : ℕ) → Stays p q → sprite_at q c s x ≡ sprite_at p c s x
+at-same p q c s x h = grind_qf only (h.mask-same, scan-same 64 0 0 p q c s x h)
+
+-- What the start of a line needs, whatever is in the registers.
+pub record Quiet (p : Ppu) (c : Cartridge) : Type 0 where
+  pub on : fetching p ≡ true
+  pub at-start : p.dot ≡ 1
+  pub v-fits : p.v < 32768
+  pub t-fits : p.t < 32768
+  pub fine-fits : p.x < 8
+  pub from-0 : p.oam_addr ≡ 0
+  pub room : length p.search.secondary ≡ 32
+  pub memory : Fetched p c
+
+less : (s : ℕ) → s < 239 → s < 240
+less s h = omega
+
+held-as : (r s : Shifters) → (a b a2 b2 : Latches) → r ≡ s → a2 ≡ a → b2 ≡ b → Held s a b → Held r a2 b2
+held-as r s a b a2 b2 hr ha hb h = subst (λ m. Held m a2 b2) (sym hr) (subst (λ m. Held s m b2) (sym ha) (subst (λ m. Held s a m) (sym hb) h))
+
+-- THE GATE, *Priming*: from dot 1 of a visible line with rendering on, OAMADDR 0 and nothing written, 341 dots on
+-- the next line is primed.
+pub priming : (p : Ppu) → (c : Cartridge) → Quiet p c → p.scanline < 239 → Primed (dots 341 p c) c
+priming p c h hs =
+  let k = crossed p c hs h.at-start in let z = line-stays 341 p c in let hs2 = less p.scanline hs in
+  let v0 = (dots 320 p c).v in
+  let f = line-v-fits 320 p c h.v-fits h.t-fits in
+  let e = line-late-v 19 p c h.on hs2 h.at-start omega in
+  let x8 = subst (λ m. m < 8) (sym z.fine-same) h.fine-fits in
+  let b = back-two (dots 341 p c) v0 f x8 (grind_qf only (k, e)) in
+  let t = two-tiles p c h.on hs2 h.at-start h.memory.video-bytes in
+  let r = tiles-rest 3 p c hs2 h.at-start omega in
+  let c0 : column (dots 341 p c) c 0 ≡ bytes_at (record p { v = v0 }) c = grind_qf only (b, bytes-same p (dots 341 p c) c v0 z) in
+  let c1 : column (dots 341 p c) c 1 ≡ bytes_at (record p { v = increment_x v0 }) c = grind_qf only (b, next-tile (dots 341 p c) 0, bytes-same p (dots 341 p c) c (increment_x v0) z) in
+  record {
+    on = grind_qf only (z.mask-same, h.on, k, hs);
+    visible = grind_qf only (k, hs);
+    at-start = k.0;
+    v-fits = line-v-fits 341 p c h.v-fits h.t-fits;
+    fine-fits = x8;
+    bytes = λ a. subst (λ m. m < 256) (sym (read-same p (dots 341 p c) c a z)) (h.memory.video-bytes a);
+    tiles-held = held-as (dots 341 p c).shifters (dots 336 p c).shifters (bytes_at (record p { v = v0 }) c) (bytes_at (record p { v = increment_x v0 }) c)
+      (column (dots 341 p c) c 0) (column (dots 341 p c) c 1) (grind_qf only (k, r)) c0 c1 t;
+    units-held = λ x. grind_qf only (k, units-rest 19 p c hs2 h.at-start omega, next-units p c h.on hs2 h.at-start h.from-0 h.room h.memory x,
+      sprites-same p (dots 341 p c) (draws x (dots 320 p c).units) x z, at-same p (dots 341 p c) c (p.scanline + 1) x z) }
+
+fetched-same : (p q : Ppu) → (c : Cartridge) → Stays p q → Fetched p c → Fetched q c
+fetched-same p q c z h = record {
+  oam-bytes = λ a. subst (λ l. get_or l a 0 < 256) (sym z.oam-same) (h.oam-bytes a);
+  video-bytes = λ a. subst (λ m. m < 256) (sym (read-same p q c a z)) (h.video-bytes a) }
+
+-- And the next line can be followed in the same way.
+pub quiet-next : (p : Ppu) → (c : Cartridge) → Quiet p c → p.scanline < 239 → Quiet (dots 341 p c) c
+quiet-next p c h hs = let z = line-stays 341 p c in let q = priming p c h hs in record {
+  on = q.on;
+  at-start = q.at-start;
+  v-fits = q.v-fits;
+  t-fits = subst (λ m. m < 32768) (sym z.t-same) h.t-fits;
+  fine-fits = q.fine-fits;
+  from-0 = line-oam 341 p c h.from-0;
+  room = grind_qf only (line-room 341 p c, h.room);
+  memory = fetched-same p (dots 341 p c) c z h.memory }
+
+-- THE GATE, *Line*: once a line with nothing written has gone by, the first n dots of the next one leave the
+-- picture that `render_line`'s `draw` gives for its first n pixels, and the hit dot one later than its.
+pub quiet-line : (n : ℕ) → (p : Ppu) → (c : Cartridge) → Quiet p c → p.scanline < 239 → n ≤ 256 → Drew n (dots 341 p c) c
+quiet-line n p c h hs hn = line-drawn n (dots 341 p c) c (priming p c h hs) hn
+
+-- The flags of $2002 on a visible line: bit 6 goes up on the hit dot, bit 5 on the overflow dot.
+abbrev pub hit_flag : Ppu → Bool
+hit_flag q = eqb (q.status / 64 % 2) 1
+
+abbrev pub over_flag : Ppu → Bool
+over_flag q = eqb (q.status / 32 % 2) 1
+
+hit-up : (st : ℕ) → (t u : Bool) → eqb (cond u (cond t (st / 128 * 128 + 64 + st % 64) st / 64 * 64 + 32 + cond t (st / 128 * 128 + 64 + st % 64) st % 32) (cond t (st / 128 * 128 + 64 + st % 64) st) / 64 % 2) 1
+  ≡ (eqb (st / 64 % 2) 1 || t)
+hit-up st true true = grind_qf
+hit-up st true false = grind_qf
+hit-up st false true = grind_qf
+hit-up st false false = grind_qf
+
+over-up : (st : ℕ) → (t u : Bool) → eqb (cond u (cond t (st / 128 * 128 + 64 + st % 64) st / 64 * 64 + 32 + cond t (st / 128 * 128 + 64 + st % 64) st % 32) (cond t (st / 128 * 128 + 64 + st % 64) st) / 32 % 2) 1
+  ≡ (eqb (st / 32 % 2) 1 || u)
+over-up st true true = grind_qf
+over-up st true false = grind_qf
+over-up st false true = grind_qf
+over-up st false false = grind_qf
+
+abbrev over_now : Ppu → Ppu → Bool
+over_now q r = fetching q && ltb 64 q.dot && ltb q.dot 257 && r.search.overflow
+
+step-status : (q : Ppu) → (c : Cartridge) → q.scanline < 240 → let t = ltb 0 (dot_step q c).hit_dot && eqb q.dot (dot_step q c).hit_dot in let u = over_now q (dot_step q c) in
+  (dot_step q c).status ≡ cond u (cond t (q.status / 128 * 128 + 64 + q.status % 64) q.status / 64 * 64 + 32 + cond t (q.status / 128 * 128 + 64 + q.status % 64) q.status % 32) (cond t (q.status / 128 * 128 + 64 + q.status % 64) q.status)
+step-status q c hs = grind_qf only (hs, drawn-def q c)
+
+step-flags : (q : Ppu) → (c : Cartridge) → q.scanline < 240
+  → hit_flag (dot_step q c) ≡ (hit_flag q || (ltb 0 (dot_step q c).hit_dot && eqb q.dot (dot_step q c).hit_dot)) × over_flag (dot_step q c) ≡ (over_flag q || over_now q (dot_step q c))
+step-flags q c hs = let t = ltb 0 (dot_step q c).hit_dot && eqb q.dot (dot_step q c).hit_dot in let u = over_now q (dot_step q c) in
+  grind_qf only (step-status q c hs, hit-up q.status t u, over-up q.status t u)
+
+abbrev new_hit : Ppu → Bool
+new_hit q = plots q && (eqb (line_hit q) 0 && hits q (q.dot - 1))
+
+plot-hit : (q : Ppu) → plots q ≡ true → (plotted q).hit_dot ≡ cond (eqb (line_hit q) 0 && hits q (q.dot - 1)) (q.dot + 1) (line_hit q)
+plot-hit q h = grind_qf only (h)
+
+keep-hit : (q : Ppu) → 0 < q.dot → plots q ≡ false → q.scanline < 240 → q.hit_dot ≡ line_hit q
+keep-hit q h1 h hs = grind_qf only (h1, h, hs)
+
+hit-of : (q : Ppu) → (c : Cartridge) → (dot_step q c).hit_dot ≡ (plotted q).hit_dot
+hit-of q c = subst (λ r. r.hit_dot ≡ (plotted q).hit_dot) (sym (drawn-def q c)) refl
+
+hit-by : (t : Bool) → (q : Ppu) → 0 < q.dot → q.scanline < 240 → plots q ≡ t → (plotted q).hit_dot ≡ cond (new_hit q) (q.dot + 1) (line_hit q)
+hit-by true q h1 hs h = grind_qf only (h, plot-hit q h)
+hit-by false q h1 hs h = grind_qf only (h, plot-no q h, keep-hit q h1 h hs)
+
+hit-after : (q : Ppu) → (c : Cartridge) → 0 < q.dot → q.scanline < 240 → (dot_step q c).hit_dot ≡ cond (new_hit q) (q.dot + 1) (line_hit q)
+hit-after q c h1 hs = grind_qf only (hit-of q c, hit-by (plots q) q h1 hs refl)
+
+-- A dot number that has come, 0 standing for none.
+abbrev pub come : ℕ → ℕ → Bool
+come at now = ltb 0 at && ltb at now
+
+flag-more : (f old b : Bool) → (l h d : ℕ) → f ≡ (old || come l d) → h ≡ cond (b && eqb l 0) (d + 1) l → (f || (ltb 0 h && eqb d h)) ≡ (old || come h (d + 1))
+flag-more f old true l h d hf hh = grind_qf only (hf, hh)
+flag-more f old false l h d hf hh = grind_qf only (hf, hh)
+
+swapped : (a b c : Bool) → (a && (b && c)) ≡ ((a && c) && b)
+swapped true b c = grind_qf
+swapped false b c = grind_qf
+
+-- Bit 6 after n dots: as it was, or up since the hit dot.
+pub line-hit-flag : (n : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot ≡ 1 → n ≤ 339
+  → hit_flag (dots n p c) ≡ (hit_flag p || come (line_hit (dots n p c)) (n + 1))
+line-hit-flag zero p c hs hd hn = grind_qf only (dots-none p c, hd)
+line-hit-flag (suc n) p c hs hd hn =
+  let m = line-moves n p c hs omega in let e = dot-is n (dots n p c).dot p.dot m.0 hd in
+  let s2 = (subst (λ y. y < 240) (sym m.1) hs) in
+  let mv = dot-moves (dots n p c) c s2 (grind_qf only (e, hn)) in
+  let a = hit-after (dots n p c) c (grind_qf only (e)) s2 in
+  let l : line_hit (dot_step (dots n p c) c) ≡ (dot_step (dots n p c) c).hit_dot = grind_qf only (mv, e) in
+  let f = flag-more (hit_flag (dots n p c)) (hit_flag p) (plots (dots n p c) && hits (dots n p c) ((dots n p c).dot - 1)) (line_hit (dots n p c)) (dot_step (dots n p c) c).hit_dot (n + 1)
+    (line-hit-flag n p c hs hd omega) (grind_qf only (a, e, swapped (plots (dots n p c)) (eqb (line_hit (dots n p c)) 0) (hits (dots n p c) ((dots n p c).dot - 1)))) in
+  grind_qf only (dots-next n p c, l, (step-flags (dots n p c) c s2).0, f, e)
+
+come-more : (b : Bool) → (l h d n : ℕ) → n < d → h ≡ cond b (d + 1) l → (b ≡ true → l ≡ 0) → come h (n + 1) ≡ come l (n + 1)
+come-more true l h d n q hh z = grind_qf only (q, hh, z refl)
+come-more false l h d n q hh z = grind_qf only (hh)
+
+fresh-hit : (a l b : Bool) → (a && (l && b)) ≡ true → l ≡ true
+fresh-hit true true b h = refl
+fresh-hit true false b h = h
+fresh-hit false true b h = refl
+fresh-hit false false b h = h
+
+is-zero : (l : ℕ) → eqb l 0 ≡ true → l ≡ 0
+is-zero l h = grind_qf only (h)
+
+-- A hit found later is not due yet.
+hit-steady : (m n : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot ≡ 1 → m + n ≤ 339 → come (line_hit (dots (m + n) p c)) (n + 1) ≡ come (line_hit (dots n p c)) (n + 1)
+hit-steady zero n p c hs hd hm = grind_qf
+hit-steady (suc m) n p c hs hd hm =
+  let k = line-moves (m + n) p c hs omega in let e = dot-is (m + n) (dots (m + n) p c).dot p.dot k.0 hd in
+  let s2 = (subst (λ y. y < 240) (sym k.1) hs) in
+  let mv = dot-moves (dots (m + n) p c) c s2 (grind_qf only (e, hm)) in
+  let a = hit-after (dots (m + n) p c) c (grind_qf only (e)) s2 in
+  let l : line_hit (dot_step (dots (m + n) p c) c) ≡ (dot_step (dots (m + n) p c) c).hit_dot = grind_qf only (mv, e) in
+  grind_qf only (dots-next (m + n) p c, l, hit-steady m n p c hs hd omega,
+    come-more (new_hit (dots (m + n) p c)) (line_hit (dots (m + n) p c)) (dot_step (dots (m + n) p c) c).hit_dot (dots (m + n) p c).dot n (grind_qf only (e)) a
+      (λ w. is-zero (line_hit (dots (m + n) p c)) (fresh-hit (plots (dots (m + n) p c)) (eqb (line_hit (dots (m + n) p c)) 0) (hits (dots (m + n) p c) ((dots (m + n) p c).dot - 1)) w)))
+
+-- After dot 256 no hit is added.
+no-plot : (q : Ppu) → 256 < q.dot → new_hit q ≡ false
+no-plot q h = grind_qf only (h)
+
+hit-rests : (m : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot ≡ 1 → m ≤ 83 → line_hit (dots (m + 256) p c) ≡ line_hit (dots 256 p c)
+hit-rests zero p c hs hd hm = refl
+hit-rests (suc m) p c hs hd hm =
+  let k = line-moves (m + 256) p c hs omega in let e = dot-is (m + 256) (dots (m + 256) p c).dot p.dot k.0 hd in
+  let s2 = (subst (λ y. y < 240) (sym k.1) hs) in
+  let mv = dot-moves (dots (m + 256) p c) c s2 (grind_qf only (e, hm)) in
+  let a = hit-after (dots (m + 256) p c) c (grind_qf only (e)) s2 in
+  let l : line_hit (dot_step (dots (m + 256) p c) c) ≡ (dot_step (dots (m + 256) p c) c).hit_dot = grind_qf only (mv, e) in
+  grind_qf only (dots-next (m + 256) p c, l, a, hit-rests m p c hs hd omega, no-plot (dots (m + 256) p c) (grind_qf only (e)))
+
+rejoin : (a b : ℕ) → b ≤ a → a - b + b ≡ a
+rejoin a b h = omega
+
+plus-by : (n : ℕ) → (t : Bool) → ltb n 64 ≡ t → 65 + suc (n - 64) ≡ n + 1 + 1 ⊎ ltb n 64 ≡ true
+plus-by n true h = inr h
+plus-by n false h = inl (let q : 64 ≤ n = grind_qf only (h) in omega)
+
+plus-one : (n k : ℕ) → k ≤ n → 65 + suc (n - 64) ≡ n + 1 + 1 ⊎ ltb n 64 ≡ true
+plus-one n k h = plus-by n (ltb n 64) refl
+
+up-one : (n k : ℕ) → k ≤ n → suc (n - k) + k ≡ suc n
+up-one n k h = omega
+
+hit-final : (n : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot ≡ 1 → n ≤ 339 → (t : Bool) → ltb n 256 ≡ t
+  → come (line_hit (dots n p c)) (n + 1) ≡ come (line_hit (dots 256 p c)) (n + 1)
+hit-final n p c hs hd hn true h = let q : n < 256 = grind_qf only (h) in grind_qf only (hit-steady (256 - n) n p c hs hd omega, rejoin 256 n omega)
+hit-final n p c hs hd hn false h = let q : 256 ≤ n = grind_qf only (h) in grind_qf only (hit-rests (n - 256) p c hs hd omega, rejoin n 256 q)
+
+-- THE GATE, sprite 0 hit: on a primed line the flag goes up on the dot after `render_line`'s hit dot.
+pub hit-line : (n : ℕ) → (p : Ppu) → (c : Cartridge) → Primed p c → n ≤ 339
+  → hit_flag (dots n p c) ≡ (hit_flag p || come (later (draw 256 (record p { hit_dot = 0 }) c p.scanline).hit_dot) (n + 1))
+hit-line n p c h hn = grind_qf only (line-hit-flag n p c h.visible h.at-start hn, hit-final n p c h.visible h.at-start hn (ltb n 256) refl, (line-drawn 256 p c h omega).1)
+
+-- The overflow dot is one of the evaluation's.
+over-dot : (p : Ppu) → (s : ℕ) → overflow_dot p s ≡ 0 ⊎ (128 < overflow_dot p s × overflow_dot p s < 256)
+over-dot p s = grind_qf
+
+over-more : (f old u : Bool) → (at d : ℕ) → f ≡ (old || come at d) → u ≡ ((ltb 64 d && ltb d 257) && come at (d + 1)) → at ≡ 0 ⊎ (128 < at × at < 256) → (f || u) ≡ (old || come at (d + 1))
+over-more f true u at d hf hu w = grind_qf only (hf)
+over-more f false u at d hf hu (inl z) = grind_qf only (hf, hu, z)
+over-more f false u at d hf hu (inr z) = grind_qf only (hf, hu, z)
+
+over-by : (t : Bool) → (n : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.oam_addr ≡ 0 → n ≤ 338 → (ltb 64 (n + 1) && ltb (n + 1) 257) ≡ t
+  → over_now (dots n p c) (dot_step (dots n p c) c) ≡ (t && come (overflow_dot p p.scanline) (n + 1 + 1))
+over-by true n p c hf hs hd ho hn h = let m = line-moves n p c hs omega in let q : 64 ≤ n × n < 256 = grind_qf only (h) in
+  grind_qf only (h, m, hd, hf, still-fetching p (dots n p c) (line-stays n p c) m.1, dots-next n p c, line-overflow (n - 64) p c hf hs hd ho omega, rejoin n 64 q.0, up-one n 64 q.0, plus-one n 64 q.0)
+over-by false n p c hf hs hd ho hn h = let m = line-moves n p c hs omega in grind_qf only (h, m, hd)
+
+-- THE GATE, overflow: on a line with OAMADDR 0 the flag goes up on `render_line`'s overflow dot.
+pub over-line : (n : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.oam_addr ≡ 0 → n ≤ 339
+  → over_flag (dots n p c) ≡ (over_flag p || come (overflow_dot p p.scanline) (n + 1))
+over-line zero p c hf hs hd ho hn = grind_qf only (dots-none p c, over-dot p p.scanline)
+over-line (suc n) p c hf hs hd ho hn = let m = line-moves n p c hs omega in
+  grind_qf only (dots-next n p c, (step-flags (dots n p c) c (subst (λ y. y < 240) (sym m.1) hs)).1,
+    over-more (over_flag (dots n p c)) (over_flag p) (over_now (dots n p c) (dot_step (dots n p c) c)) (overflow_dot p p.scanline) (n + 1)
+      (over-line n p c hf hs hd ho omega) (over-by (ltb 64 (n + 1) && ltb (n + 1) 257) n p c hf hs hd ho omega refl) (over-dot p p.scanline))
+
+-- The pre-render line fetches as a visible line does; it chooses no sprites and draws nothing.
+pre-dot-moves : (p : Ppu) → (c : Cartridge) → p.scanline ≡ 261 → p.dot < 339 → (dot_step p c).dot ≡ p.dot + 1 × (dot_step p c).scanline ≡ p.scanline
+pre-dot-moves p c hs hd = grind_qf only (hs, hd, drawn-def p c)
+
+pub pre-line-moves : (n : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline ≡ 261 → p.dot + n ≤ 339 → (dots n p c).dot ≡ p.dot + n × (dots n p c).scanline ≡ p.scanline
+pre-line-moves zero p c hs hd = grind_qf only (dots-none p c)
+pre-line-moves (suc n) p c hs hd = let k = pre-line-moves n p c hs omega in grind_qf only (hs, hd, k, dots-next n p c, pre-dot-moves (dots n p c) c (grind_qf only (k, hs)) (grind_qf only (k, hd)))
+
+pub pre-search-rests : (m : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline ≡ 261 → p.dot ≡ 1 → m ≤ 82 → (dots (m + 256) p c).search ≡ (dots 256 p c).search
+pre-search-rests zero p c hs hd hm = refl
+pre-search-rests (suc m) p c hs hd hm = let k = pre-line-moves (m + 256) p c hs omega in
+  grind_qf only (dots-next (m + 256) p c, pre-search-rests m p c hs hd omega, late-search (dots (m + 256) p c) c (grind_qf only (k, hd)))
+
+pub pre-line-fills : (m : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline ≡ 261 → p.dot ≡ 1 → m ≤ 64
+  → (dots (m + 256) p c).units ≡ fills m (at_dot p 257) c (dots 256 p c).search (dots 256 p c).units
+pre-line-fills zero p c hf hs hd hm = grind_qf only (fills-none (at_dot p 257) c (dots 256 p c).search (dots 256 p c).units)
+pre-line-fills (suc m) p c hf hs hd hm = let k = pre-line-moves (m + 256) p c hs omega in let z = line-stays (m + 256) p c in let w = dot-fill m (dots (m + 256) p c).dot p.dot k.0 hd in
+  grind_qf only (dots-next (m + 256) p c, pre-line-fills m p c hf hs hd omega, pre-search-rests (suc m) p c hs hd omega,
+    fills-step m (at_dot p 257) c (dots 256 p c).search (dots 256 p c).units,
+    step-fill (dots (m + 256) p c) c (grind_qf only (hf, still-fetching p (dots (m + 256) p c) z k.1)) (grind_qf only (w)) (grind_qf only (w, hm)),
+    fill-same p (dots (m + 256) p c) c (257 + m) (dots 256 p c).search (fills m (at_dot p 257) c (dots 256 p c).search (dots 256 p c).units) z k.1 w)
+
+pub pre-units-rest : (m : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline ≡ 261 → p.dot ≡ 1 → m ≤ 18 → (dots (m + 320) p c).units ≡ (dots 320 p c).units
+pre-units-rest zero p c hs hd hm = refl
+pre-units-rest (suc m) p c hs hd hm = let k = pre-line-moves (m + 320) p c hs omega in
+  grind_qf only (dots-next (m + 320) p c, pre-units-rest m p c hs hd omega, late-units (dots (m + 320) p c) c (grind_qf only (k, hd)))
+
+pre-step-late-v : (q : Ppu) → (c : Cartridge) → fetching q ≡ true → q.scanline ≡ 261 → 320 < q.dot
+  → (dot_step q c).v ≡ cond (eqb q.dot 328 || eqb q.dot 336) (increment_x q.v) q.v
+pre-step-late-v q c hf hs h = grind_qf only (hf, hs, h, drawn-def q c)
+
+pub pre-line-late-v : (m : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline ≡ 261 → p.dot ≡ 1 → m ≤ 18 → (dots (m + 320) p c).v ≡ late_v m (dots 320 p c).v
+pre-line-late-v zero p c hf hs hd hm = refl
+pre-line-late-v (suc m) p c hf hs hd hm = let k = pre-line-moves (m + 320) p c hs omega in let z = line-stays (m + 320) p c in let w = dot-late-v m (dots (m + 320) p c).dot p.dot k.0 hd in
+  grind_qf only (hm, w, dots-next (m + 320) p c, pre-line-late-v m p c hf hs hd omega,
+    pre-step-late-v (dots (m + 320) p c) c (grind_qf only (hf, still-fetching p (dots (m + 320) p c) z k.1)) (grind_qf only (k, hs)) (grind_qf only (w)))
+
+pre-early-run : (m k v : ℕ) → (p : Ppu) → (c : Cartridge) → (r : Pipe) → fetching p ≡ true → p.scanline ≡ 261 → p.dot ≡ 1 → m ≤ 8 → k < 2
+  → ((j : ℕ) → j < 8 → late_v (j + 8 * k) (dots 320 p c).v ≡ v)
+  → pipe_of (dots (8 * k + 320) p c) ≡ r → pipe_of (dots (m + 8 * k + 320) p c) ≡ pipe_dots m (early_at p v k) c r
+pre-early-run zero k v p c r hf hs hd hm hk hv h = grind_qf only (h, pipe-none (early_at p v k) c r)
+pre-early-run (suc m) k v p c r hf hs hd hm hk hv h =
+  let q = pre-line-moves (m + 8 * k + 320) p c hs omega in let w = dot-late-v (m + 8 * k) (dots (m + 8 * k + 320) p c).dot p.dot q.0 hd in
+  grind_qf only (pre-early-run m k v p c r hf hs hd omega hk hv h, dots-next (m + 8 * k + 320) p c, step-pipe (dots (m + 8 * k + 320) p c) c, pipe-more m (early_at p v k) c r,
+    pipe-same p (dots (m + 8 * k + 320) p c) c v (8 * k + 321 + m) (pipe_dots m (early_at p v k) c r) (line-stays (m + 8 * k + 320) p c) q.1
+      (grind_qf only (pre-line-late-v (m + 8 * k) p c hf hs hd omega, hv m omega)) (grind_qf only (w)))
+
+pre-early-loaded : (k v : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline ≡ 261 → p.dot ≡ 1 → k < 2
+  → ((j : ℕ) → j < 8 → late_v (j + 8 * k) (dots 320 p c).v ≡ v)
+  → (dots (8 + 8 * k + 320) p c).shifters ≡ loaded (bytes_at (record p { v = v }) c) (shifts 8 (dots (8 * k + 320) p c).shifters)
+pre-early-loaded k v p c hf hs hd hk hv = grind_qf only (pre-early-run 8 k v p c (pipe_of (dots (8 * k + 320) p c)) hf hs hd omega hk hv refl,
+  tile-loaded (early_at p v k) c (pipe_of (dots (8 * k + 320) p c)) (grind_qf) (early-tile (early_at p v k) k hk hf refl))
+
+pub pre-two-tiles : (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline ≡ 261 → p.dot ≡ 1 → Bytes p c
+  → Held (dots 336 p c).shifters (bytes_at (record p { v = (dots 320 p c).v }) c) (bytes_at (record p { v = increment_x (dots 320 p c).v }) c)
+pre-two-tiles p c hf hs hd hb =
+  let a = bytes_at (record p { v = (dots 320 p c).v }) c in let b = bytes_at (record p { v = increment_x (dots 320 p c).v }) c in
+  let one = pre-early-loaded 0 (dots 320 p c).v p c hf hs hd omega (λ j q. grind_qf only (q)) in
+  let two = pre-early-loaded 1 (increment_x (dots 320 p c).v) p c hf hs hd omega (λ j q. grind_qf only (q)) in
+  subst (λ r. Held r a b) (sym two) (subst (λ r. Held (loaded b (shifts 8 r)) a b) (sym one)
+    (primed-held a b (shifts 8 (dots 320 p c).shifters) (fits-bytes p c (dots 320 p c).v hb) (fits-bytes p c (increment_x (dots 320 p c).v) hb)))
+
+pub pre-tiles-rest : (m : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline ≡ 261 → p.dot ≡ 1 → m ≤ 2 → (dots (m + 336) p c).shifters ≡ (dots 336 p c).shifters
+pre-tiles-rest zero p c hs hd hm = refl
+pre-tiles-rest (suc m) p c hs hd hm = let k = pre-line-moves (m + 336) p c hs omega in
+  grind_qf only (dots-next (m + 336) p c, pre-tiles-rest m p c hs hd omega, late-tiles (dots (m + 336) p c) c (grind_qf only (k, hd)))
+
+-- From dot 339 of the pre-render line to dot 1 of line 0: two dots with the odd-frame skip, three without.
+abbrev Crosses : Ppu → Ppu → Type 0
+Crosses q r = r.dot ≡ 1 × r.scanline ≡ 0 × r.units ≡ q.units × r.shifters ≡ q.shifters × r.v ≡ q.v
+
+skip-dot : (q : Ppu) → (c : Cartridge) → q.dot ≡ 339 → q.scanline ≡ 261 → skip_now q ≡ true
+  → (dot_step q c).dot ≡ 0 × (dot_step q c).scanline ≡ 0 × (dot_step q c).units ≡ q.units × (dot_step q c).shifters ≡ q.shifters × (dot_step q c).v ≡ q.v
+skip-dot q c hd hs hk = grind_qf only (hd, hs, hk, drawn-def q c)
+
+stay-dot : (q : Ppu) → (c : Cartridge) → q.dot ≡ 339 → q.scanline ≡ 261 → skip_now q ≡ false
+  → (dot_step q c).dot ≡ 340 × (dot_step q c).scanline ≡ 261 × (dot_step q c).units ≡ q.units × (dot_step q c).shifters ≡ q.shifters × (dot_step q c).v ≡ q.v
+stay-dot q c hd hs hk = grind_qf only (hd, hs, hk, drawn-def q c)
+
+wrap-dot : (q : Ppu) → (c : Cartridge) → q.dot ≡ 340 → q.scanline ≡ 261
+  → (dot_step q c).dot ≡ 0 × (dot_step q c).scanline ≡ 0 × (dot_step q c).units ≡ q.units × (dot_step q c).shifters ≡ q.shifters × (dot_step q c).v ≡ q.v
+wrap-dot q c hd hs = grind_qf only (hd, hs, drawn-def q c)
+
+-- The dots from (261, 1) to (0, 1).
+abbrev pub pre_length : Ppu → Cartridge → ℕ
+pre_length p c = cond (skip_now (dots 338 p c)) 340 341
+
+pre-crossed-by : (t : Bool) → (p : Ppu) → (c : Cartridge) → p.scanline ≡ 261 → p.dot ≡ 1 → skip_now (dots 338 p c) ≡ t → Crosses (dots 338 p c) (dots (cond t 340 341) p c)
+pre-crossed-by true p c hs hd hk = let k = pre-line-moves 338 p c hs omega in
+  let a = skip-dot (dots 338 p c) c (grind_qf only (k, hd)) (grind_qf only (k, hs)) hk in
+  let b = zero-dot (dots 339 p c) c (grind_qf only (dots-next 338 p c, a)) (grind_qf only (dots-next 338 p c, a)) in
+  grind_qf only (dots-next 338 p c, dots-next 339 p c, a, b)
+pre-crossed-by false p c hs hd hk = let k = pre-line-moves 338 p c hs omega in
+  let a = stay-dot (dots 338 p c) c (grind_qf only (k, hd)) (grind_qf only (k, hs)) hk in
+  let w = wrap-dot (dots 339 p c) c (grind_qf only (dots-next 338 p c, a)) (grind_qf only (dots-next 338 p c, a)) in
+  let b = zero-dot (dots 340 p c) c (grind_qf only (dots-next 339 p c, w)) (grind_qf only (dots-next 339 p c, w)) in
+  grind_qf only (dots-next 338 p c, dots-next 339 p c, dots-next 340 p c, a, w, b)
+
+-- THE GATE, *Priming* of line 0.
+pub pre-priming : (p : Ppu) → (c : Cartridge) → Quiet p c → p.scanline ≡ 261 → Primed (dots (pre_length p c) p c) c
+pre-priming p c h hs =
+  let k = pre-crossed-by (skip_now (dots 338 p c)) p c hs h.at-start refl in let z = line-stays (pre_length p c) p c in
+  let v0 = (dots 320 p c).v in
+  let f = line-v-fits 320 p c h.v-fits h.t-fits in
+  let e = pre-line-late-v 18 p c h.on hs h.at-start omega in
+  let x8 = subst (λ m. m < 8) (sym z.fine-same) h.fine-fits in
+  let b = back-two (dots (pre_length p c) p c) v0 f x8 (grind_qf only (k, e)) in
+  let t = pre-two-tiles p c h.on hs h.at-start h.memory.video-bytes in
+  let r = pre-tiles-rest 2 p c hs h.at-start omega in
+  let c0 : column (dots (pre_length p c) p c) c 0 ≡ bytes_at (record p { v = v0 }) c = grind_qf only (b, bytes-same p (dots (pre_length p c) p c) c v0 z) in
+  let c1 : column (dots (pre_length p c) p c) c 1 ≡ bytes_at (record p { v = increment_x v0 }) c = grind_qf only (b, next-tile (dots (pre_length p c) p c) 0, bytes-same p (dots (pre_length p c) p c) c (increment_x v0) z) in
+  record {
+    on = grind_qf only (z.mask-same, h.on, k);
+    visible = grind_qf only (k);
+    at-start = k.0;
+    v-fits = line-v-fits (pre_length p c) p c h.v-fits h.t-fits;
+    fine-fits = x8;
+    bytes = λ a. subst (λ m. m < 256) (sym (read-same p (dots (pre_length p c) p c) c a z)) (h.memory.video-bytes a);
+    tiles-held = held-as (dots (pre_length p c) p c).shifters (dots 336 p c).shifters (bytes_at (record p { v = v0 }) c) (bytes_at (record p { v = increment_x v0 }) c)
+      (column (dots (pre_length p c) p c) c 0) (column (dots (pre_length p c) p c) c 1) (grind_qf only (k, r)) c0 c1 t;
+    units-held = λ x. grind_qf only (k, pre-units-rest 18 p c hs h.at-start omega, pre-line-fills 64 p c h.on hs h.at-start omega,
+      sprite-line-0 p c (dots 256 p c).search (dots 256 p c).units x h.memory hs,
+      sprites-same p (dots (pre_length p c) p c) (draws x (dots 320 p c).units) x z, at-same p (dots (pre_length p c) p c) c 0 x z) }
+
+pub pre-quiet-next : (p : Ppu) → (c : Cartridge) → Quiet p c → p.scanline ≡ 261 → Quiet (dots (pre_length p c) p c) c
+pre-quiet-next p c h hs = let z = line-stays (pre_length p c) p c in let q = pre-priming p c h hs in record {
+  on = q.on;
+  at-start = q.at-start;
+  v-fits = q.v-fits;
+  t-fits = subst (λ m. m < 32768) (sym z.t-same) h.t-fits;
+  fine-fits = q.fine-fits;
+  from-0 = line-oam (pre_length p c) p c h.from-0;
+  room = grind_qf only (line-room (pre_length p c) p c, h.room);
+  memory = fetched-same p (dots (pre_length p c) p c) c z h.memory }
+
+-- THE GATE, *Line* for line 0.
+pub quiet-line-0 : (n : ℕ) → (p : Ppu) → (c : Cartridge) → Quiet p c → p.scanline ≡ 261 → n ≤ 256 → Drew n (dots (pre_length p c) p c) c
+quiet-line-0 n p c h hs hn = line-drawn n (dots (pre_length p c) p c) c (pre-priming p c h hs) hn
+
+-- With rendering off, v stays, and every pixel is the backdrop as `render_line` draws it.
+pub record Idle (p : Ppu) : Type 0 where
+  pub off : p.mask / 8 % 4 ≡ 0
+  pub idle-visible : p.scanline < 240
+  pub idle-start : p.dot ≡ 1
+  pub outside : p.v % 16384 < 16128
+
+idle-after : (q : Ppu) → q.mask / 8 % 4 ≡ 0 → v_after q ≡ q.v
+idle-after q h = grind_qf only (h)
+
+idle-v : (n : ℕ) → (p : Ppu) → (c : Cartridge) → p.mask / 8 % 4 ≡ 0 → (dots n p c).v ≡ p.v
+idle-v zero p c h = grind_qf only (dots-none p c)
+idle-v (suc n) p c h = grind_qf only (dots-next n p c, step-after (dots n p c) c, idle-after (dots n p c) (grind_qf only (h, (line-stays n p c).mask-same)), idle-v n p c h)
+
+idle-dot : (q : Ppu) → (n : ℕ) → q.mask / 8 % 4 ≡ 0 → q.v % 16384 < 16128 → dot_index q n ≡ 0 × hits q n ≡ false
+idle-dot q n h hv = grind_qf only (h, hv)
+
+mask-off : (m : ℕ) → m / 8 % 4 ≡ 0 → m / 8 % 2 ≡ 0 × m / 16 % 2 ≡ 0
+mask-off m h = grind_qf only (h)
+
+idle-pixel : (p : Ppu) → (c : Cartridge) → (s x : ℕ) → p.mask / 8 % 2 ≡ 0 → p.mask / 16 % 2 ≡ 0 → pixel_index p c s x ≡ 0 × hit_at p c s x ≡ false
+idle-pixel p c s x h1 h2 = grind_qf only (h1, h2)
+
+-- THE GATE, *Rendering off*.
+pub idle-line : (n : ℕ) → (p : Ppu) → (c : Cartridge) → Idle p → n ≤ 256 → Drew n p c
+idle-line zero p c h hn = grind_qf only (dots-none p c, draw-none (record p { hit_dot = 0 }) c p.scanline, h.idle-start)
+idle-line (suc n) p c h hn =
+  let k = idle-line n p c h omega in let m = line-moves n p c h.idle-visible omega in let z = line-stays n p c in
+  let o = mask-off p.mask h.off in
+  let a = idle-dot (dots n p c) n (grind_qf only (h.off, z.mask-same)) (grind_qf only (h.outside, idle-v n p c h.off)) in
+  let b = idle-pixel p c p.scanline n o.0 o.1 in
+  line-next n p c (draw n (record p { hit_dot = 0 }) c p.scanline).hit_dot (grind_qf only (hn)) z h.idle-visible (dot-is n (dots n p c).dot p.dot m.0 h.idle-start) m.1 k
+    (grind_qf only (a, b))

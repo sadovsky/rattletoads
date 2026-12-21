@@ -95,7 +95,7 @@ TileStart ppu = (n : ℕ) → ltb n 8 ≡ true → fetches_tiles (at_dot ppu (pp
 place : (d n r : ℕ) → d % 8 ≡ 1 → r ≡ (n + 1) % 8 → (d + n) % 8 ≡ r
 place d n r h hr = grind_qf (h, hr)
 
-shift-dot : (ppu : Ppu) → (l : Latches) → (s : Shifters) → fetches_tiles ppu ≡ true → 0 < ppu.dot % 8 → moved ppu l s ≡ shifted s
+pub shift-dot : (ppu : Ppu) → (l : Latches) → (s : Shifters) → fetches_tiles ppu ≡ true → 0 < ppu.dot % 8 → moved ppu l s ≡ shifted s
 shift-dot ppu l s hf hp = grind_qf only (hf, hp)
 
 load-dot : (ppu : Ppu) → (l : Latches) → (s : Shifters) → fetches_tiles ppu ≡ true → ppu.dot % 8 ≡ 0 → moved ppu l s ≡ loaded l (shifted s)

@@ -1,4 +1,4 @@
-// The eight sprite units, dot by dot (spec/specs/Units.antt). STAGE 5.4: used by nothing yet.
+// The eight sprite units, dot by dot (spec/specs/Units.antt).
 
 use super::*;
 

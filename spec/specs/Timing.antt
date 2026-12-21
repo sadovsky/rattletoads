@@ -24,7 +24,8 @@ from native.List use get_or, set
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Ppu use Ppu, fetching
 from Rattle.hardware.specs.Cartridge use Cartridge, irq_clock
-from Rattle.hardware.specs.Render use render_line, scrolled
+from Rattle.hardware.specs.Render use scrolled
+from Rattle.hardware.specs.Drawing use drawn
 from Rattle.hardware.specs.Bus use Bus, frame_period, half_events, lengths_run, bus_read
 from Rattle.hardware.specs.Dmc use dmc_cycles
 from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, flat, machine, nes
@@ -37,7 +38,7 @@ rendering ppu = not (eqb (ppu.mask / 8 % 4) 0)
 
 -- The flags after running the dot (scanline, dot): vblank set at (241, 1) unless suppressed; vblank,
 -- sprite 0 hit and overflow cleared at (261, 1); on visible lines, sprite 0 hit set at the line's
--- hit dot and overflow at its overflow dot (0: none).
+-- hit dot (0: none) and overflow when the search finds a ninth sprite.
 abbrev pub status_base : Ppu → ℕ
 status_base ppu =
   cond (eqb ppu.scanline 241 && eqb ppu.dot 1 && not ppu.suppress) (ppu.status % 128 + 128)
@@ -48,8 +49,9 @@ abbrev pub with_hit : Ppu → ℕ → ℕ
 with_hit ppu st = cond (ltb ppu.scanline 240 && ltb 0 ppu.hit_dot && eqb ppu.dot ppu.hit_dot)
   (st / 128 * 128 + 64 + st % 64) st
 
+-- Overflow goes up on the dot whose search finds the ninth sprite (RD5).
 abbrev pub with_overflow : Ppu → ℕ → ℕ
-with_overflow ppu st = cond (ltb ppu.scanline 240 && ltb 0 ppu.overflow_dot && eqb ppu.dot ppu.overflow_dot)
+with_overflow ppu st = cond (fetching ppu && ltb ppu.scanline 240 && ltb 64 ppu.dot && ltb ppu.dot 257 && ppu.search.overflow)
   (st / 64 * 64 + 32 + st % 32) st
 
 abbrev pub status_after : Ppu → ℕ
@@ -65,10 +67,6 @@ nmi_output ppu = vblank_of (status_after ppu) && eqb (ppu.ctrl / 128) 1
 -- write that landed on this dot is not seen yet: the skip goes by the rendering bits before it (OF1).
 abbrev pub skip_now : Ppu → Bool
 skip_now ppu = eqb ppu.scanline 261 && eqb ppu.dot 339 && ppu.odd && cond ppu.late ppu.was_on (rendering ppu)
-
--- The line is drawn at dot 1 of each visible line (Render.antt).
-abbrev pub rendered : Ppu → Cartridge → Ppu
-rendered ppu cart = cond (ltb ppu.scanline 240 && eqb ppu.dot 1) (render_line ppu cart) ppu
 
 -- With rendering on, on the visible and pre-render lines, v takes the scroll updates.
 abbrev pub v_after : Ppu → ℕ
@@ -94,7 +92,7 @@ dot_core ppu = record ppu {
   resetting = ppu.resetting && not (eqb ppu.scanline 261 && eqb ppu.dot 1) }
 
 abbrev pub dot_step : Ppu → Cartridge → Ppu
-dot_step ppu cart = dot_core (rendered ppu cart)
+dot_step ppu cart = dot_core (drawn ppu cart)
 
 unfoldable pub dots : ℕ → Ppu → Cartridge → Ppu
 dots zero ppu cart = ppu

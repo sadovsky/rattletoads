@@ -3,12 +3,14 @@
 -- .. use *` here does not carry records across crates.
 
 pub mod Cartridge
+pub mod Line
 pub mod Ppu
 pub mod Dmc
 pub mod Render
 pub mod Pipeline
 pub mod Evaluate
 pub mod Units
+pub mod Drawing
 pub mod Replay
 pub mod Bus
 pub mod Cpu
