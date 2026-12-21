@@ -1,0 +1,1 @@
+cpu_exec_space apu and ppuio, with writes setting the byte (main) and in a scratch variant without that rule (spec and code, proved): passed in all four runs.

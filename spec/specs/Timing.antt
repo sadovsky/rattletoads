@@ -196,9 +196,13 @@ taken (nes bus) = nes (record bus { ppu = record bus.ppu { nmi_pending = false }
 
 -- OAM DMA: the byte at page·256 + i goes to OAM[(oam_addr + i) mod 256], for i below n. While rendering
 -- OAM does not change (RR2); the 256 writes then move oam_addr by 4 each, 1024 in all, which is 0 mod 256.
+-- Each byte is on the data bus (OB5).
+abbrev pub dma_read : Bus → ℕ → ℕ
+dma_read bus i = bus_read bus (bus.dma_page * 256 + i)
+
 abbrev pub dma_byte : Bus → ℕ → Bus
-dma_byte bus i = cond (fetching bus.ppu) bus (record bus { ppu = record bus.ppu {
-  oam = set bus.ppu.oam ((bus.ppu.oam_addr + i) % 256) (bus_read bus (bus.dma_page * 256 + i)) } })
+dma_byte bus i = record bus { data_bus = dma_read bus i; ppu = cond (fetching bus.ppu) bus.ppu
+  (record bus.ppu { oam = set bus.ppu.oam ((bus.ppu.oam_addr + i) % 256) (dma_read bus i) }) }
 
 unfoldable pub dma_copy : ℕ → Bus → Bus
 dma_copy zero bus = bus
@@ -240,7 +244,8 @@ dmc_cost_of (nes bus) = dmc_cost bus.dmc
 abbrev pub dmc_done : Memory → Memory
 dmc_done (flat bytes) = flat bytes
 dmc_done (nes bus) = nes (record bus { dmc = dmc_fetched (get_or bus.apu 16 0) (get_or bus.apu 18 0)
-  (get_or bus.apu 19 0) (bus_read bus bus.dmc.addr) bus.dmc })
+  (get_or bus.apu 19 0) (bus_read bus bus.dmc.addr) bus.dmc;
+  data_bus = bus_read bus bus.dmc.addr })
 
 abbrev pub with_dmc : Machine → Machine
 with_dmc m = cond (dmc_requested m.memory)

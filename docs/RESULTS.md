@@ -68,8 +68,7 @@ contract against `spec/specs/`: 272 `#[total]` functions. The proved contracts:
 - mappers other than 0, 1 (MMC1), 2, 3, 4 (MMC3), 7, 11, 71 and 79;
 - where inside a frame a console Reset press lands (a certificate's Reset is at the frame boundary, RS1);
 - the 20 unstable or jamming unofficial opcodes (12 JAMs, $8B, $AB, $93, $9B, $9C, $9E, $9F, $BB): undefined, the step stops on them;
-- open-bus behaviour;
-- sub-cycle timing (see the trusted computing base and TG1).
+- DMA inside an instruction, and rendering inside a line (stages 4 and 5 of `docs/cycle-step-design.md`).
 
 **Proved, but awaiting review.** Every spec line is a claim waiting for review
 (`docs/verification-matrix.md` lists each area's status and evidence). A proof shows only that the
@@ -157,7 +156,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
     3; `mutants.sh --check` tries a list's edits without building, and the parallel runner does that
     first and stops if any fails. An edit of several commands applies only if each of them does something
     (`tools/mutant-commands.py`); no recorded refusal came from an edit that failed this.
-- **Main now: 561 mutants, and all 561 apply**, each refused when it was last run (not all on the
+- **Main now: 573 mutants, and all 573 apply**, each refused when it was last run (not all on the
   current code: only a full rerun shows that; one on a single commit comes next). The switch to bus
   cycles (CS1-CS4) retired the 138 aimed at the old step's code, which is gone, and added 78 for the
   code that replaced it (13 for `tick`, 59 for what each instruction computes, 6 more).
@@ -207,9 +206,9 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 |---|---|---|
 | nestest (CPU state before each instruction) | the whole log: 8,991 of 8,991 states agree, flat and NES memory (5,004 official, then the unofficial part); size and cycles agree for 149 official and 76 unofficial opcodes | `results/phase6/unofficial/nestest.txt` (official part before: `results/phase4/rp8/nestest-dormann.txt`) |
 | Klaus Dormann 6502 functional test | all binary-mode tests pass; decimal mode traps as expected (no BCD on the 2A03) | same |
-| blargg ROMs that report at $6000 | 46 of 57 pass (30 after the unofficial opcodes; since then the DMC, length counters, IP1 and IH1 added apu_test 1, 2, 5, 7, 8, instr_timing 2, cpu_interrupts_v2 2-5 and others). Four stop at an unstable opcode left undefined (instr_test 03 at $AB, 07 and instr_misc 04 at $9C, instr_timing 1 at $8B); five report on screen instead (listed below); cpu_exec_space apu and ppuio fail (open bus) | `results/phase6/ih1/blargg.txt` |
+| blargg ROMs that report at $6000 | 48 of 57 pass (30 after the unofficial opcodes; since then the DMC, length counters, IP1 and IH1 added apu_test 1, 2, 5, 7, 8, instr_timing 2, cpu_interrupts_v2 2-5 and others). Four stop at an unstable opcode left undefined (instr_test 03 at $AB, 07 and instr_misc 04 at $9C, instr_timing 1 at $8B); five report on screen instead (listed below); every other one passes | `results/phase6/ob/blargg.txt` |
 | blargg ROMs that report on screen | all 27 pass (25 before SO1); plus cpu_dummy_reads (CNROM), passes since CNROM, pictures identical to Mesen and Nestopia | `results/phase3/blargg-screen.md`, `results/phase6/cnrom/cpu_dummy_reads.txt` |
-| blargg: known failures | cpu_exec_space apu (#2) and ppuio (#5) (open bus, not modelled); instr_misc 04 stops at $9C; apu_reset 4017_timing and 4017_written (fail before any reset, power-on) | `results/phase6/ih1/`, `results/phase3/blargg-screen.md` |
+| blargg: known failures | instr_misc 04 stops at $9C (cpu_exec_space ppuio passes since the switch to bus cycles and apu since open bus; apu_reset 4017_timing and 4017_written since PW1) | `results/phase6/ih1/`, `results/phase3/blargg-screen.md` |
 | Mesen, frame by frame from frame 0, at equal frame numbers (after RP8) | RAM exact in every frame on 01-basics, ppu_vbl_nmi 01/02, sprite_hit 01, instr_misc 01, Maze; cpu_timing_test 566/600 | `results/phase4/power-on-fit.md` |
 | Mesen and Nestopia, every blargg ROM (refcompare) | pictures identical on every passing ROM | `results/phase4/rp8/refcompare.txt` |
 | Mesen, Thwaite with input, 5,300 frames | RAM (outside the stack page) equal in 5,299, pictures in 5,294 | `results/phase4/thwaite-compare.txt` |
@@ -232,6 +231,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Frame counter at power-on and Reset (PW1) | Proved, 9 new and 2 rewritten mutants refused; blargg apu_reset 4017_timing and 4017_written now pass, so all six apu_reset ROMs pass; everything else and the 27 certificates unchanged | `results/phase6/pw1/` |
 | PPU registers during rendering (RR1-RR5) | Proved, 16 mutants refused; every earlier check and the 27 certificates unchanged. No test ROM here checks these rules | `results/phase6/rr/` |
 | Instructions as bus cycles, stages 0 and 1 (CY1-CY6) | Proved, 39 mutants refused; on flat memory equal to the old step for all 256 opcodes, cycle counts included. `tick` does not use them yet: the replay binary is unchanged | `results/phase6/cy1/` |
+| CPU open bus, stage 3 (OB1-OB5) | Proved, 12 new and 3 rewritten mutants refused; blargg cpu_exec_space apu now passes (48 of the 57 $6000 ROMs); every other verdict, the 27 on-screen pictures, nestest, Dormann and the 27 certificates unchanged | `results/phase6/ob/` |
 | The switch to bus cycles, stage 2 (CS1-CS4) | Proved; the old step's code removed (about 3,200 lines). blargg cpu_exec_space ppuio now passes (47 of the 57 $6000 ROMs); every other verdict, the 27 on-screen pictures, nestest, Dormann and the 27 certificates unchanged. 78 new mutants refused. `nes_check` rechecked with AnTT alone: 6 min 11 s at 2 jobs, largest process 3.0 GB | `results/phase6/cs1/` |
 | Interrupt hijacking (IH1) | Proved, 13 mutants refused; blargg cpu_interrupts_v2 2-nmi_and_brk and 3-nmi_and_irq now pass (1-5 all pass; 46 of the $6000 ROMs pass); everything else and all 17 certificates unchanged | `results/phase6/ih1/` |
 | IRQ sample point (IP1) | Proved, 15 mutants refused (6 IP1, 9 MMC3 dots rewritten for NESdev's 260/324 and the pre-render (261, 4)); blargg cpu_interrupts_v2 4-irq_and_dma and 5-branch_delays_irq now pass (44 of the $6000 ROMs pass); mmc3_test and mmc3_test_2 1-5 and mmc3_irq_tests unchanged (same screens); nestest, Dormann, screen ROMs and all 17 certificates unchanged | `results/phase6/ip1/` |
@@ -341,8 +341,7 @@ What must be right for a proof or a certificate to mean what it says:
 - **The specification** (`spec/specs/`): about 140 claims, none reviewed yet. Two kinds are known to be
   approximations:
   - fitted choices: RP8, the NMI lag;
-  - simplifications listed in the queue: accesses at the start of the last cycle, extra cycles after
-    the access, no open bus.
+  - simplifications listed in the queue and in the matrix's weak spots.
 - **Rattle and its AnTT checker** at commit `3237c149` (research preview, not audited), bootstrapped
   locally (stages 4 and 5 byte-equal), plus Bazel. For the rechecked verifier `nes_check-rechecked`
   (`harness/check`, `tools/recheck-check.sh`), the bootstrapped compiler, its front end and Bazel drop

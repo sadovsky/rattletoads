@@ -15,7 +15,7 @@ pub fn boot(cart: Cartridge) -> (Cpu, Memory)
 {
     let bus = Bus {
         ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
-        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 10, frame_delay: 2, frame_irq: false, apu_odd: false, dma_alt: false, dmc: dmc_power_on(), lengths: [0; 4],
+        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 10, frame_delay: 2, frame_irq: false, apu_odd: false, dma_alt: false, dmc: dmc_power_on(), lengths: [0; 4], data_bus: 0,
     };
     power_on(Memory::Nes(bus))
 }
@@ -27,7 +27,7 @@ pub fn boot_ram(cart: Cartridge, ram: [u8; 2048]) -> (Cpu, Memory)
 {
     let bus = Bus {
         ram, prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
-        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 10, frame_delay: 2, frame_irq: false, apu_odd: false, dma_alt: false, dmc: dmc_power_on(), lengths: [0; 4],
+        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 10, frame_delay: 2, frame_irq: false, apu_odd: false, dma_alt: false, dmc: dmc_power_on(), lengths: [0; 4], data_bus: 0,
     };
     power_on(Memory::Nes(bus))
 }
@@ -207,7 +207,7 @@ pub fn boot_with(cart: Cartridge, ram: [u8; 2048], phase: bool) -> (Cpu, Memory)
 {
     let bus = Bus {
         ram, prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
-        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 10, frame_delay: if phase { 3 } else { 2 }, frame_irq: false, apu_odd: phase, dma_alt: phase, dmc: dmc_power_on(), lengths: [0; 4],
+        pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 10, frame_delay: if phase { 3 } else { 2 }, frame_irq: false, apu_odd: phase, dma_alt: phase, dmc: dmc_power_on(), lengths: [0; 4], data_bus: 0,
     };
     power_on(Memory::Nes(bus))
 }

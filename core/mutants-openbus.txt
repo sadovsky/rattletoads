@@ -1,0 +1,12 @@
+# OB1-OB5: the CPU's open bus (NESdev "Open bus behavior", "APU", "Controller reading").
+file: core/src/bus.rt
+target: //core:nes
+ob-undriven-zero|/^pub fn bus_read/,/^}/ s/^        nes.data_bus$/        0/
+ob-pad1-fixed-64|/^pub fn bus_read/,/^}/ s/nes.data_bus \/ 32 \* 32 + pad_bit(nes.strobe, nes.pad1/64 + pad_bit(nes.strobe, nes.pad1/
+ob-pad2-fixed-64|/^pub fn bus_read/,/^}/ s/nes.data_bus \/ 32 \* 32 + pad_bit(nes.strobe, nes.pad2/64 + pad_bit(nes.strobe, nes.pad2/
+ob-pad1-bit4-open|/^pub fn bus_read/,/^}/ s/nes.data_bus \/ 32 \* 32 + pad_bit(nes.strobe, nes.pad1/nes.data_bus \/ 16 * 16 + pad_bit(nes.strobe, nes.pad1/
+ob-4015-bit5-zero|/^pub fn bus_read/,/^}/ s/ + nes.data_bus \/ 32 % 2 \* 32//
+ob-4015-bit4-for-5|/^pub fn bus_read/,/^}/ s/nes.data_bus \/ 32 % 2 \* 32/nes.data_bus \/ 16 % 2 * 32/
+ob-read-keeps|/^pub fn bus_touch/,/^}/ s/        nes.data_bus = v;//
+ob-4015-sets|/^pub fn bus_touch/,/^}/ s/    if a != 0x4015 {/    if a != 0x4014 {/
+ob-write-keeps|/^pub fn bus_write/,/^}/ s/    nes.data_bus = v;//

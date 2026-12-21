@@ -334,11 +334,11 @@ fn dma_byte(nes: &mut Bus, i: u16)
     requires { i < 256 }
     ensures { nes.new ≡ timing.dma_byte nes.old i }
 {
-    if fetching(&nes.ppu) {
-        return;
-    }
     let value = bus_read(nes, nes.dma_page as u16 * 256 + i);
-    nes.ppu.oam[((nes.ppu.oam_addr as u16 + i) % 256) as usize] = value;
+    nes.data_bus = value;
+    if !fetching(&nes.ppu) {
+        nes.ppu.oam[((nes.ppu.oam_addr as u16 + i) % 256) as usize] = value;
+    }
 }
 
 /// The first `n` bytes of OAM DMA (256 in all).
@@ -398,6 +398,7 @@ pub fn with_dmc(cpu: &mut Cpu, memory: &mut Memory)
                 let start = nes.apu[18];
                 let length = nes.apu[19];
                 dmc_fetched(&mut nes.dmc, flags, start, length, v);
+                nes.data_bus = v;
                 cpu.cycles = cpu.cycles + cost;
             }
         }

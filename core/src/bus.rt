@@ -29,11 +29,12 @@ pub struct Bus {
     pub dma_alt: bool,
     pub dmc: Dmc,
     pub lengths: [u8; 4],
+    pub data_bus: u8,
 }
 
 impl Model for Bus {
     ghost Value = { bus.Bus };
-    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dma_alt dmc lengths. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dma_alt = dma_alt; dmc = dmc; lengths = lengths } };
+    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dma_alt dmc lengths data_bus. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dma_alt = dma_alt; dmc = dmc; lengths = lengths; data_bus = data_bus } };
 }
 
 /// LC1: $4015 bits 0-3 (spec `length_status`).
@@ -103,13 +104,13 @@ pub fn bus_read(nes: &Bus, a: u16) -> u8
     } else if a < 0x4000 {
         register_read(&nes.ppu, &nes.cart, a % 8)
     } else if a == 0x4016 {
-        64 + pad_bit(nes.strobe, nes.pad1, nes.shift1)
+        nes.data_bus / 32 * 32 + pad_bit(nes.strobe, nes.pad1, nes.shift1)
     } else if a == 0x4017 {
-        64 + pad_bit(nes.strobe, nes.pad2, nes.shift2)
+        nes.data_bus / 32 * 32 + pad_bit(nes.strobe, nes.pad2, nes.shift2)
     } else if a == 0x4015 {
-        dmc_status(&nes.dmc) + if nes.frame_irq { 64 } else { 0 } + length_status(&nes.lengths)
+        dmc_status(&nes.dmc) + if nes.frame_irq { 64 } else { 0 } + nes.data_bus / 32 % 2 * 32 + length_status(&nes.lengths)
     } else if a < 0x6000 {
-        0
+        nes.data_bus
     } else if a < 0x8000 {
         nes.prg_ram[(a - 0x6000) as usize]
     } else {
@@ -146,6 +147,9 @@ pub fn bus_touch(nes: &mut Bus, a: u16)
 {
     let v = bus_read(nes, a);
     logged(nes, 0, a, v);
+    if a != 0x4015 {
+        nes.data_bus = v;
+    }
     if a >= 0x2000 && a < 0x4000 {
         let before = nes.ppu.v / 4096 % 2;
         let idle = !(nes.ppu.mask / 8 % 4 != 0 && (nes.ppu.scanline < 240 || nes.ppu.scanline == 261));
@@ -209,6 +213,7 @@ pub fn bus_write(nes: &mut Bus, a: u16, v: u8)
     ensures { nes.new ≡ bus.bus_write nes.old a v }
 {
     logged(nes, 1, a, v);
+    nes.data_bus = v;
     if a < 0x2000 {
         nes.ram[(a % 2048) as usize] = v;
     } else if a < 0x4000 {

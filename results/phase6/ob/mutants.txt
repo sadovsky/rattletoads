@@ -1,0 +1,23 @@
+ob-undriven-zero: refused with open goals
+ob-pad1-fixed-64: refused with open goals
+ob-pad2-fixed-64: refused with open goals
+ob-pad1-bit4-open: refused with open goals
+ob-4015-bit5-zero: refused with open goals
+ob-4015-bit4-for-5: refused with open goals
+ob-read-keeps: refused with open goals
+ob-4015-sets: refused with open goals
+ob-write-keeps: refused with open goals
+core/mutants-openbus.txt: 9 mutants, 9 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+exit 0
+ob-oam-dma-keeps: refused with open goals
+ob-oam-dma-only-when-stored: refused with open goals
+ob-dmc-keeps: refused with open goals
+core/mutants-openbus-dma.txt: 3 mutants, 3 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+exit 0
+pad-no-open-bus: refused with open goals
+port2-reads-pad1: refused with open goals
+/tmp/claude-1000/s/766537731381/scratchpad/r1.txt: 2 mutants, 2 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+exit 0
+rr2-dma-writes-oam: refused with open goals
+/tmp/claude-1000/s/766537731381/scratchpad/r2.txt: 1 mutants, 1 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+exit 0

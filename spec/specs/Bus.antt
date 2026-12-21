@@ -5,7 +5,7 @@
 --   $2000-$3FFF  PPU registers, eight mirrored every 8 bytes
 --   $4000-$4017  APU and I/O registers; $4016 is the controller strobe (write) and port 1 (read),
 --                $4017 is port 2 (read)
---   $4018-$5FFF  nothing on an NROM board: reads give 0, writes do nothing
+--   $4018-$5FFF  nothing on an NROM board: reads are open bus, writes do nothing
 --   $6000-$7FFF  8 KiB PRG RAM (present on some NROM boards, e.g. Family BASIC, and assumed by test
 --                ROMs that report there); always mapped here, whatever the header says
 --   $8000-$FFFF  PRG ROM (16 KiB images mirrored); writes go to the cartridge (`cart_write`: the CNROM
@@ -15,7 +15,7 @@
 -- abstraction that stored writes and read $2002 from a host-set value).
 --
 -- Marked abstractions:
---   APU: a write to $4000-$4017 (other than $4016) is stored; reads give 0, except $4015 bits 7 and 4
+--   APU: a write to $4000-$4017 (other than $4016) is stored; reads are open bus, except $4015 bits 7 and 4
 --        (DMC flag and bytes remaining, DM3), bit 6, the frame-counter interrupt flag (AF1-AF5; the
 --        counter itself runs in Timing.antt `apu_run`), and bits 0-3, the length counters (LC1).
 --        Writes of $4010, $4011 and $4015 also act on the DMC (Dmc.antt, DM2).
@@ -27,8 +27,16 @@
 --        counter, sound.
 -- OAM DMA: a write to $4014 is stored and also requests DMA from that page (dma_pending, dma_page);
 -- the system step (Timing.antt) performs it after the instruction.
---   Open bus: unmapped reads give 0, and the controller ports give 64 (bit 6, the usual open-bus value
---        there) plus the data bit.
+--
+-- Open bus (OB1-OB5; NESdev "Open bus behavior", "APU" and "Controller reading"): `data_bus` is the last
+-- byte on the CPU's data bus.
+--   Set by every read (fetches, dummy reads and DMA included) to the byte read, and by every write to the
+--        byte written: the CPU drives the bus on a write. NESdev's rule names only reads; writes are this
+--        spec's choice (OB1). A $4015 read leaves it alone, since that register is inside the CPU.
+--   Read back at $4000-$4014 and $4018-$5FFF, which nothing drives; as bit 5 of $4015; and as bits 7-5 of
+--        $4016 and $4017. The controller ports are those of the front-loading NES-001: bits 4-1 read 0
+--        with standard controllers. The NES-101 and the Famicom differ (OB3).
+--   Not modelled: decay (NESdev gives no time for it), and boards that pull lines high or low.
 --
 -- Controllers: `pad` holds the buttons pressed (bit 0 A, 1 B, 2 Select, 3 Start, 4 Up, 5 Down, 6 Left,
 -- 7 Right). Writing $4016 with bit 0 set holds the strobe high, which keeps loading both shift
@@ -64,6 +72,7 @@ pub record Bus : Type 0 where
   pub dma_alt : Bool
   pub dmc : Dmc
   pub lengths : List ℕ
+  pub data_bus : ℕ
 
 -- LC1: $4015 bits 0-3, set when that length counter is not 0.
 abbrev pub length_bit : List ℕ → ℕ → ℕ
@@ -102,10 +111,10 @@ abbrev pub bus_read : Bus → ℕ → ℕ
 bus_read bus a =
   cond (ltb a 8192) (get_or bus.ram (a % 2048) 0)
   (cond (ltb a 16384) (register_read bus.ppu bus.cart (a % 8))
-  (cond (eqb a 16406) (64 + pad_bit bus.strobe bus.pad1 bus.shift1)
-  (cond (eqb a 16407) (64 + pad_bit bus.strobe bus.pad2 bus.shift2)
-  (cond (eqb a 16405) (dmc_status bus.dmc + cond bus.frame_irq 64 0 + length_status bus.lengths)
-  (cond (ltb a 24576) 0
+  (cond (eqb a 16406) (bus.data_bus / 32 * 32 + pad_bit bus.strobe bus.pad1 bus.shift1)
+  (cond (eqb a 16407) (bus.data_bus / 32 * 32 + pad_bit bus.strobe bus.pad2 bus.shift2)
+  (cond (eqb a 16405) (dmc_status bus.dmc + cond bus.frame_irq 64 0 + bus.data_bus / 32 % 2 * 32 + length_status bus.lengths)
+  (cond (ltb a 24576) bus.data_bus
   (cond (ltb a 32768) (get_or bus.prg_ram (a - 24576) 0)
   (prg_byte bus.cart (a - 32768))))))))
 
@@ -145,8 +154,12 @@ touch_effect bus a =
   (cond (eqb a 16405) (record bus { frame_irq = false })
   bus))))
 
+-- OB1: what a read at `a` leaves on the data bus.
+abbrev pub bus_after_read : Bus → ℕ → ℕ
+bus_after_read bus a = cond (eqb a 16405) bus.data_bus (bus_read bus a)
+
 abbrev pub bus_touch : Bus → ℕ → Bus
-bus_touch bus a = touch_effect (logged bus 0 a (bus_read bus a)) a
+bus_touch bus a = touch_effect (record (logged bus 0 a (bus_read bus a)) { data_bus = bus_after_read bus a }) a
 
 -- A write of $4016: the strobe takes bit 0; while it is or was high, the shift registers load.
 abbrev pub strobe_write : Bus → ℕ → Bus
@@ -192,4 +205,4 @@ write_effect bus a v =
   (record bus { cart = cart_write bus.cart (a - 32768) v }))))))))
 
 abbrev pub bus_write : Bus → ℕ → ℕ → Bus
-bus_write bus a v = write_effect (logged bus 1 a v) a v
+bus_write bus a v = write_effect (record (logged bus 1 a v) { data_bus = v }) a v
