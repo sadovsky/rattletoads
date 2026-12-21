@@ -32,9 +32,12 @@ carried rotate_left value = leb 128 value
 carried rotate_right value = eqb (value % 2) 1
 
 -- A shift of A (the accumulator mode).
+abbrev pub shift_a_state : Shift → Cpu → Cpu
+shift_a_state kind cpu = with_zn (record cpu { a = shifted kind cpu.c cpu.a; c = carried kind cpu.a })
+  (shifted kind cpu.c cpu.a)
+
 abbrev pub shift_a : Shift → Cpu → Cpu
-shift_a kind cpu = finish (with_zn (record cpu { a = shifted kind cpu.c cpu.a; c = carried kind cpu.a })
-  (shifted kind cpu.c cpu.a)) 1 2
+shift_a kind cpu = finish (shift_a_state kind cpu) 1 2
 
 -- A change of the byte at the operand's address, whose new value and flags `change` gives. The
 -- byte is read (after the extra read of abs,X), written back unchanged, then written with the new
@@ -49,25 +52,54 @@ modify_at flags change mode cpu memory = machine
 abbrev pub modify : (Cpu → ℕ → Cpu) → (Cpu → ℕ → ℕ) → Mode → Cpu → Memory → Machine
 modify flags change mode cpu memory = modify_at flags change mode cpu (dummied mode cpu memory)
 
+-- Each operation's flags, and its new byte, from the old byte.
+abbrev pub shift_flags : Shift → Cpu → ℕ → Cpu
+shift_flags kind cpu value = with_zn (record cpu { c = carried kind value }) (shifted kind cpu.c value)
+
+abbrev pub shift_byte : Shift → Cpu → ℕ → ℕ
+shift_byte kind cpu value = shifted kind cpu.c value
+
+abbrev pub inc_byte : Cpu → ℕ → ℕ
+inc_byte cpu value = (value + 1) % 256
+
+abbrev pub dec_byte : Cpu → ℕ → ℕ
+dec_byte cpu value = (value + 255) % 256
+
+abbrev pub inc_flags : Cpu → ℕ → Cpu
+inc_flags cpu value = with_zn cpu ((value + 1) % 256)
+
+abbrev pub dec_flags : Cpu → ℕ → Cpu
+dec_flags cpu value = with_zn cpu ((value + 255) % 256)
+
 abbrev pub shift_m : Shift → Mode → Cpu → Memory → Machine
-shift_m kind = modify
-  (λ cpu value. with_zn (record cpu { c = carried kind value }) (shifted kind cpu.c value))
-  (λ cpu value. shifted kind cpu.c value)
+shift_m kind = modify (shift_flags kind) (shift_byte kind)
 
 abbrev pub inc : Mode → Cpu → Memory → Machine
-inc = modify (λ cpu value. with_zn cpu ((value + 1) % 256)) (λ cpu value. (value + 1) % 256)
+inc = modify inc_flags inc_byte
 
 abbrev pub dec : Mode → Cpu → Memory → Machine
-dec = modify (λ cpu value. with_zn cpu ((value + 255) % 256)) (λ cpu value. (value + 255) % 256)
+dec = modify dec_flags dec_byte
+
+abbrev pub inx_state : Cpu → Cpu
+inx_state cpu = with_zn (record cpu { x = (cpu.x + 1) % 256 }) ((cpu.x + 1) % 256)
 
 abbrev pub inx : Cpu → Cpu
-inx cpu = finish (with_zn (record cpu { x = (cpu.x + 1) % 256 }) ((cpu.x + 1) % 256)) 1 2
+inx cpu = finish (inx_state cpu) 1 2
+
+abbrev pub iny_state : Cpu → Cpu
+iny_state cpu = with_zn (record cpu { y = (cpu.y + 1) % 256 }) ((cpu.y + 1) % 256)
 
 abbrev pub iny : Cpu → Cpu
-iny cpu = finish (with_zn (record cpu { y = (cpu.y + 1) % 256 }) ((cpu.y + 1) % 256)) 1 2
+iny cpu = finish (iny_state cpu) 1 2
+
+abbrev pub dex_state : Cpu → Cpu
+dex_state cpu = with_zn (record cpu { x = (cpu.x + 255) % 256 }) ((cpu.x + 255) % 256)
 
 abbrev pub dex : Cpu → Cpu
-dex cpu = finish (with_zn (record cpu { x = (cpu.x + 255) % 256 }) ((cpu.x + 255) % 256)) 1 2
+dex cpu = finish (dex_state cpu) 1 2
+
+abbrev pub dey_state : Cpu → Cpu
+dey_state cpu = with_zn (record cpu { y = (cpu.y + 255) % 256 }) ((cpu.y + 255) % 256)
 
 abbrev pub dey : Cpu → Cpu
-dey cpu = finish (with_zn (record cpu { y = (cpu.y + 255) % 256 }) ((cpu.y + 255) % 256)) 1 2
+dey cpu = finish (dey_state cpu) 1 2

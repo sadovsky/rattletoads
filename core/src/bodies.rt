@@ -1,0 +1,698 @@
+// The instructions as bus cycles (spec/specs/Bodies.antt), after the opcode fetch. Not used by `tick` yet
+// (docs/cycle-step-design.md, stage 1).
+
+use super::*;
+use core::marker::Model;
+
+ghost { use Rattle.hardware.specs.Cycle as cyc };
+ghost { use Rattle.hardware.specs.Bodies as body };
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Modes as modes };
+ghost { use Rattle.hardware.specs.Modify as modify };
+ghost { use Rattle.hardware.specs.Unofficial as unofficial };
+ghost { use Rattle.hardware.specs.Flow as flow };
+
+#[derive(Clone, Copy)]
+pub enum Mode {
+    Immediate,
+    ZeroPage,
+    ZeroPageX,
+    ZeroPageY,
+    Absolute,
+    AbsoluteX,
+    AbsoluteY,
+    IndirectX,
+    IndirectY,
+}
+
+impl Model for Mode {
+    ghost Value = { modes.Mode };
+    ghost Immediate = { modes.immediate };
+    ghost ZeroPage = { modes.zero_page };
+    ghost ZeroPageX = { modes.zero_page_x };
+    ghost ZeroPageY = { modes.zero_page_y };
+    ghost Absolute = { modes.absolute };
+    ghost AbsoluteX = { modes.absolute_x };
+    ghost AbsoluteY = { modes.absolute_y };
+    ghost IndirectX = { modes.indirect_x };
+    ghost IndirectY = { modes.indirect_y };
+}
+
+#[derive(Clone, Copy)]
+pub enum ReadOp {
+    Lda,
+    Ldx,
+    Ldy,
+    Adc,
+    Sbc,
+    Cmp,
+    Cpx,
+    Cpy,
+    And,
+    Ora,
+    Eor,
+    Bit,
+    Lax,
+    Ign,
+    Anc,
+    Alr,
+    Arr,
+    Axs,
+}
+
+impl Model for ReadOp {
+    ghost Value = { body.ReadOp };
+    ghost Lda = { body.r_lda };
+    ghost Ldx = { body.r_ldx };
+    ghost Ldy = { body.r_ldy };
+    ghost Adc = { body.r_adc };
+    ghost Sbc = { body.r_sbc };
+    ghost Cmp = { body.r_cmp };
+    ghost Cpx = { body.r_cpx };
+    ghost Cpy = { body.r_cpy };
+    ghost And = { body.r_and };
+    ghost Ora = { body.r_ora };
+    ghost Eor = { body.r_eor };
+    ghost Bit = { body.r_bit };
+    ghost Lax = { body.r_lax };
+    ghost Ign = { body.r_ign };
+    ghost Anc = { body.r_anc };
+    ghost Alr = { body.r_alr };
+    ghost Arr = { body.r_arr };
+    ghost Axs = { body.r_axs };
+}
+
+#[derive(Clone, Copy)]
+pub enum ModifyOp {
+    Asl,
+    Lsr,
+    Rol,
+    Ror,
+    Inc,
+    Dec,
+    Slo,
+    Rla,
+    Sre,
+    Rra,
+    Dcp,
+    Isb,
+}
+
+impl Model for ModifyOp {
+    ghost Value = { body.ModifyOp };
+    ghost Asl = { body.m_asl };
+    ghost Lsr = { body.m_lsr };
+    ghost Rol = { body.m_rol };
+    ghost Ror = { body.m_ror };
+    ghost Inc = { body.m_inc };
+    ghost Dec = { body.m_dec };
+    ghost Slo = { body.m_slo };
+    ghost Rla = { body.m_rla };
+    ghost Sre = { body.m_sre };
+    ghost Rra = { body.m_rra };
+    ghost Dcp = { body.m_dcp };
+    ghost Isb = { body.m_isb };
+}
+
+#[derive(Clone, Copy)]
+pub enum ImpliedOp {
+    Tax,
+    Tay,
+    Txa,
+    Tya,
+    Tsx,
+    Txs,
+    Inx,
+    Iny,
+    Dex,
+    Dey,
+    Clc,
+    Sec,
+    Cli,
+    Sei,
+    Clv,
+    Cld,
+    Sed,
+    AslA,
+    LsrA,
+    RolA,
+    RorA,
+    Nop,
+}
+
+impl Model for ImpliedOp {
+    ghost Value = { body.ImpliedOp };
+    ghost Tax = { body.i_tax };
+    ghost Tay = { body.i_tay };
+    ghost Txa = { body.i_txa };
+    ghost Tya = { body.i_tya };
+    ghost Tsx = { body.i_tsx };
+    ghost Txs = { body.i_txs };
+    ghost Inx = { body.i_inx };
+    ghost Iny = { body.i_iny };
+    ghost Dex = { body.i_dex };
+    ghost Dey = { body.i_dey };
+    ghost Clc = { body.i_clc };
+    ghost Sec = { body.i_sec };
+    ghost Cli = { body.i_cli };
+    ghost Sei = { body.i_sei };
+    ghost Clv = { body.i_clv };
+    ghost Cld = { body.i_cld };
+    ghost Sed = { body.i_sed };
+    ghost AslA = { body.i_asl_a };
+    ghost LsrA = { body.i_lsr_a };
+    ghost RolA = { body.i_rol_a };
+    ghost RorA = { body.i_ror_a };
+    ghost Nop = { body.i_nop };
+}
+
+/// PC moved past an instruction's bytes.
+#[total]
+fn moved(cpu: &mut Cpu, n: u16)
+    ensures { cpu.new ≡ body.moved cpu.old n }
+{
+    cpu.pc = cpu.pc.wrapping_add(n);
+}
+
+#[total]
+fn next(cpu: &Cpu, k: u16) -> u16
+    ensures { result ≡ body.next cpu.now k }
+{
+    cpu.pc.wrapping_add(k)
+}
+
+#[total]
+fn size(mode: Mode) -> u16
+    ensures { result ≡ modes.size mode × result < 4 }
+{
+    match mode {
+        Mode::Absolute | Mode::AbsoluteX | Mode::AbsoluteY => 3,
+        _ => 2,
+    }
+}
+
+/// An indexed access's address, after the extra read when there is one.
+#[total]
+fn indexed_to(memory: &mut Memory, b: &mut Polls, always: bool, base: u16, index: u8) -> u16
+    requires { b.old.count < 2 ^ 62 + 4096 }
+    ensures { body.aim_at result (cyc.beat memory.new b.new) ≡ body.indexed_to always base index (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 601 }
+{
+    let address = base.wrapping_add(index as u16);
+    if base % 256 + index as u16 >= 256 {
+        cycle_read(memory, b, address.wrapping_add(0xFF00));
+    } else if always {
+        cycle_read(memory, b, address);
+    }
+    address
+}
+
+/// The operand word at PC + 1.
+#[total]
+fn operand_word(cpu: &Cpu, memory: &mut Memory, b: &mut Polls) -> u16
+    requires { b.old.count < 2 ^ 62 }
+    ensures value { result ≡ modes.word (cyc.at (cyc.beat memory.old b.old) (body.next cpu.now 1)) (cyc.at (cyc.rd (cyc.beat memory.old b.old) (body.next cpu.now 1)) (body.next cpu.now 2)) }
+    ensures { (cyc.beat memory.new b.new) ≡ cyc.rd (cyc.rd (cyc.beat memory.old b.old) (body.next cpu.now 1)) (body.next cpu.now 2) }
+    ensures bounded { b.new.count ≤ b.old.count + 1202 }
+{
+    let low = cycle_read(memory, b, next(cpu, 1));
+    let high = cycle_read(memory, b, next(cpu, 2));
+    word(low, high)
+}
+
+/// The pointer at p in page 0.
+#[total]
+fn pointer(memory: &mut Memory, b: &mut Polls, p: u8) -> u16
+    requires { b.old.count < 2 ^ 62 + 4096 }
+    ensures value { result ≡ body.pointer_word (cyc.beat memory.old b.old) p }
+    ensures { (cyc.beat memory.new b.new) ≡ body.pointer_read (cyc.beat memory.old b.old) p }
+    ensures bounded { b.new.count ≤ b.old.count + 1202 }
+{
+    let low = cycle_read(memory, b, p as u16);
+    let high = cycle_read(memory, b, p.wrapping_add(1) as u16);
+    word(low, high)
+}
+
+/// The operand's address, after the cycles that find it.
+#[total]
+fn aim(cpu: &Cpu, memory: &mut Memory, b: &mut Polls, always: bool, mode: Mode) -> u16
+    requires { b.old.count < 2 ^ 62 }
+    ensures { body.aim_at result (cyc.beat memory.new b.new) ≡ body.aim always mode cpu.now (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 4096 }
+{
+    match mode {
+        Mode::Immediate => next(cpu, 1),
+        Mode::ZeroPage => cycle_read(memory, b, next(cpu, 1)) as u16,
+        Mode::ZeroPageX => {
+            let base = cycle_read(memory, b, next(cpu, 1));
+            cycle_read(memory, b, base as u16);
+            base.wrapping_add(cpu.x) as u16
+        }
+        Mode::ZeroPageY => {
+            let base = cycle_read(memory, b, next(cpu, 1));
+            cycle_read(memory, b, base as u16);
+            base.wrapping_add(cpu.y) as u16
+        }
+        Mode::Absolute => operand_word(cpu, memory, b),
+        Mode::AbsoluteX => {
+            let base = operand_word(cpu, memory, b);
+            indexed_to(memory, b, always, base, cpu.x)
+        }
+        Mode::AbsoluteY => {
+            let base = operand_word(cpu, memory, b);
+            indexed_to(memory, b, always, base, cpu.y)
+        }
+        Mode::IndirectX => {
+            let base = cycle_read(memory, b, next(cpu, 1));
+            cycle_read(memory, b, base as u16);
+            pointer(memory, b, base.wrapping_add(cpu.x))
+        }
+        Mode::IndirectY => {
+            let p = cycle_read(memory, b, next(cpu, 1));
+            let base = pointer(memory, b, p);
+            indexed_to(memory, b, always, base, cpu.y)
+        }
+    }
+}
+
+/// The operation of a read instruction on the byte read.
+#[total]
+fn operate(op: ReadOp, cpu: &mut Cpu, v: u8)
+    ensures { cpu.new ≡ body.operate op cpu.old v }
+{
+    match op {
+        ReadOp::Lda => { cpu.a = v; set_zn(cpu, v); }
+        ReadOp::Ldx => { cpu.x = v; set_zn(cpu, v); }
+        ReadOp::Ldy => { cpu.y = v; set_zn(cpu, v); }
+        ReadOp::Adc => add_with_carry(cpu, v),
+        ReadOp::Sbc => add_with_carry(cpu, 255 - v),
+        ReadOp::Cmp => { let r = cpu.a; compare_with(cpu, r, v); }
+        ReadOp::Cpx => { let r = cpu.x; compare_with(cpu, r, v); }
+        ReadOp::Cpy => { let r = cpu.y; compare_with(cpu, r, v); }
+        ReadOp::And => { let r = cpu.a & v; with_a(cpu, r); }
+        ReadOp::Ora => { let r = cpu.a | v; with_a(cpu, r); }
+        ReadOp::Eor => { let r = cpu.a ^ v; with_a(cpu, r); }
+        ReadOp::Bit => test_bits(cpu, v),
+        ReadOp::Lax => { cpu.a = v; cpu.x = v; set_zn(cpu, v); }
+        ReadOp::Ign => {}
+        ReadOp::Anc => anc_value(cpu, v),
+        ReadOp::Alr => alr_value(cpu, v),
+        ReadOp::Arr => arr_value(cpu, v),
+        ReadOp::Axs => axs_value(cpu, v),
+    }
+}
+
+/// The new byte of a read-modify-write instruction.
+#[total]
+fn new_byte(op: ModifyOp, cpu: &Cpu, v: u8) -> u8
+    ensures { result ≡ body.new_byte op cpu.now v }
+{
+    match op {
+        ModifyOp::Asl | ModifyOp::Slo => asl_value(cpu.c, v).0,
+        ModifyOp::Lsr | ModifyOp::Sre => lsr_value(cpu.c, v).0,
+        ModifyOp::Rol | ModifyOp::Rla => rol_value(cpu.c, v).0,
+        ModifyOp::Ror | ModifyOp::Rra => ror_value(cpu.c, v).0,
+        ModifyOp::Inc | ModifyOp::Isb => v.wrapping_add(1),
+        ModifyOp::Dec | ModifyOp::Dcp => v.wrapping_sub(1),
+    }
+}
+
+/// The flags, and A, after a read-modify-write instruction.
+#[total]
+fn new_flags(op: ModifyOp, cpu: &mut Cpu, v: u8)
+    ensures { cpu.new ≡ body.new_flags op cpu.old v }
+{
+    let new = new_byte(op, cpu, v);
+    match op {
+        ModifyOp::Asl => { cpu.c = asl_value(cpu.c, v).1; set_zn(cpu, new); }
+        ModifyOp::Lsr => { cpu.c = lsr_value(cpu.c, v).1; set_zn(cpu, new); }
+        ModifyOp::Rol => { cpu.c = rol_value(cpu.c, v).1; set_zn(cpu, new); }
+        ModifyOp::Ror => { cpu.c = ror_value(cpu.c, v).1; set_zn(cpu, new); }
+        ModifyOp::Inc => set_zn(cpu, new),
+        ModifyOp::Dec => set_zn(cpu, new),
+        ModifyOp::Slo => { cpu.c = asl_value(cpu.c, v).1; let r = cpu.a | new; with_a(cpu, r); }
+        ModifyOp::Rla => { cpu.c = rol_value(cpu.c, v).1; let r = cpu.a & new; with_a(cpu, r); }
+        ModifyOp::Sre => { cpu.c = lsr_value(cpu.c, v).1; let r = cpu.a ^ new; with_a(cpu, r); }
+        ModifyOp::Rra => { cpu.c = ror_value(cpu.c, v).1; add_with_carry(cpu, new); }
+        ModifyOp::Dcp => { let r = cpu.a; compare_with(cpu, r, new); }
+        ModifyOp::Isb => add_with_carry(cpu, 255 - new),
+    }
+}
+
+/// An instruction that reads its operand.
+#[total]
+pub fn read_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, op: ReadOp, mode: Mode)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.read_body op mode cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    let address = aim(cpu, memory, b, false, mode);
+    let v = last_read(memory, b, address);
+    operate(op, cpu, v);
+    moved(cpu, size(mode));
+}
+
+/// STA, STX, STY and SAX.
+#[total]
+pub fn store_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, value: u8, mode: Mode)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.store_body value mode cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    let address = aim(cpu, memory, b, true, mode);
+    last_write(memory, b, address, value);
+    moved(cpu, size(mode));
+}
+
+/// A read-modify-write: the read, the old byte back, the new byte.
+#[total]
+pub fn modify_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, op: ModifyOp, mode: Mode)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.modify_body op mode cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    let address = aim(cpu, memory, b, true, mode);
+    let v = cycle_read(memory, b, address);
+    cycle_write(memory, b, address, v);
+    let new = new_byte(op, cpu, v);
+    last_write(memory, b, address, new);
+    new_flags(op, cpu, v);
+    moved(cpu, size(mode));
+}
+
+/// A branch.
+#[total]
+pub fn branch_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, taken: bool)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.branch_body taken cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    let offset = last_read(memory, b, next(cpu, 1));
+    if !taken {
+        moved(cpu, 2);
+        return;
+    }
+    let after = next(cpu, 2);
+    let target = if offset >= 128 {
+        after.wrapping_add(offset as u16).wrapping_add(0xFF00)
+    } else {
+        after.wrapping_add(offset as u16)
+    };
+    if after / 256 != target / 256 {
+        cycle_read(memory, b, after);
+        last_read(memory, b, after / 256 * 256 + target % 256);
+    } else {
+        last_read(memory, b, after);
+    }
+    cpu.pc = target;
+}
+
+/// JMP abs.
+#[total]
+pub fn jmp_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.jmp_body cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    let low = cycle_read(memory, b, next(cpu, 1));
+    let high = last_read(memory, b, next(cpu, 2));
+    cpu.pc = word(low, high);
+}
+
+/// JMP (ind), with its page-wrapped high byte.
+#[total]
+pub fn jmp_ind_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.jmp_ind_body cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    let p = operand_word(cpu, memory, b);
+    let low = cycle_read(memory, b, p);
+    let high = last_read(memory, b, p / 256 * 256 + (p % 256 + 1) % 256);
+    cpu.pc = word(low, high);
+}
+
+/// The stack address k below S, and k above it.
+#[total]
+fn below(cpu: &Cpu, k: u8) -> u16
+    ensures { result ≡ body.below cpu.now k }
+{
+    256 + cpu.s.wrapping_sub(k) as u16
+}
+
+#[total]
+fn above(cpu: &Cpu, k: u8) -> u16
+    ensures { result ≡ body.above cpu.now k }
+{
+    256 + cpu.s.wrapping_add(k) as u16
+}
+
+/// The first cycles of a pull: the next byte, then the stack at S.
+#[total]
+fn pulling(cpu: &Cpu, memory: &mut Memory, b: &mut Polls)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { (cyc.beat memory.new b.new) ≡ body.pulling cpu.now (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 1202 }
+{
+    cycle_read(memory, b, next(cpu, 1));
+    cycle_read(memory, b, below(cpu, 0));
+}
+
+/// PHA and PHP.
+#[total]
+pub fn push_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, value: u8)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.push_body value cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    cycle_read(memory, b, next(cpu, 1));
+    last_write(memory, b, below(cpu, 0), value);
+    cpu.s = cpu.s.wrapping_sub(1);
+    moved(cpu, 1);
+}
+
+/// PLA.
+#[total]
+pub fn pla_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.pla_body cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    pulling(cpu, memory, b);
+    let v = last_read(memory, b, above(cpu, 1));
+    cpu.a = v;
+    cpu.s = cpu.s.wrapping_add(1);
+    set_zn(cpu, v);
+    moved(cpu, 1);
+}
+
+/// PLP.
+#[total]
+pub fn plp_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.plp_body cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    pulling(cpu, memory, b);
+    let v = last_read(memory, b, above(cpu, 1));
+    cpu.s = cpu.s.wrapping_add(1);
+    set_status(cpu, v);
+    moved(cpu, 1);
+}
+
+/// JSR.
+#[total]
+pub fn jsr_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.jsr_body cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    let back = next(cpu, 2);
+    let low = cycle_read(memory, b, next(cpu, 1));
+    cycle_read(memory, b, below(cpu, 0));
+    cycle_write(memory, b, below(cpu, 0), (back / 256) as u8);
+    cycle_write(memory, b, below(cpu, 1), (back % 256) as u8);
+    let high = last_read(memory, b, back);
+    cpu.s = cpu.s.wrapping_sub(2);
+    cpu.pc = word(low, high);
+}
+
+/// RTS.
+#[total]
+pub fn rts_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.rts_body cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    pulling(cpu, memory, b);
+    let low = cycle_read(memory, b, above(cpu, 1));
+    let high = cycle_read(memory, b, above(cpu, 2));
+    let back = word(low, high);
+    last_read(memory, b, back);
+    cpu.s = cpu.s.wrapping_add(2);
+    cpu.pc = back.wrapping_add(1);
+}
+
+/// RTI.
+#[total]
+pub fn rti_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.rti_body cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    pulling(cpu, memory, b);
+    let p = cycle_read(memory, b, above(cpu, 1));
+    let low = cycle_read(memory, b, above(cpu, 2));
+    let high = last_read(memory, b, above(cpu, 3));
+    set_status(cpu, p);
+    cpu.s = cpu.s.wrapping_add(3);
+    cpu.pc = word(low, high);
+}
+
+/// The return address pushed, high byte first.
+#[total]
+fn pushed_pc(cpu: &Cpu, memory: &mut Memory, b: &mut Polls, back: u16)
+    requires { b.old.count < 2 ^ 62 + 4096 }
+    ensures { (cyc.beat memory.new b.new) ≡ body.pushed_pc back cpu.now (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 2 }
+{
+    cycle_write(memory, b, below(cpu, 0), (back / 256) as u8);
+    cycle_write(memory, b, below(cpu, 1), (back % 256) as u8);
+}
+
+/// Forgets the last poll: the interrupt sequences do not poll at their end.
+#[total]
+fn unpoll(memory: &mut Memory, b: &mut Polls)
+    ensures { cyc.beat memory.new b.new ≡ body.unpolled (cyc.beat memory.old b.old) }
+    ensures count { b.new.count ≡ b.old.count }
+{
+    b.irq = false;
+    b.nmi = false;
+}
+
+/// The vector after four cycles, and the NMI cleared if it takes it (IH1).
+#[total]
+fn settle(memory: &mut Memory, b: &mut Polls) -> u16
+    ensures vector { result ≡ body.vector_of (cyc.beat memory.old b.old) }
+    ensures { cyc.beat memory.new b.new ≡ body.settled (cyc.beat memory.old b.old) }
+    ensures count { b.new.count ≡ b.old.count }
+    ensures bounded { result < 65535 }
+{
+    if pending_of(memory) {
+        take_nmi(memory);
+        0xFFFA
+    } else {
+        0xFFFE
+    }
+}
+
+/// The status push, the vector's bytes and the jump.
+#[total]
+fn entry_from(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, brk: bool, vector: u16)
+    requires { b.old.count < 2 ^ 62 + 4096 }
+    requires { vector < 65535 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.entry_from brk vector cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 2048 }
+{
+    let p = status(cpu, brk);
+    cycle_write(memory, b, below(cpu, 2), p);
+    let low = cycle_read(memory, b, vector);
+    let high = last_read(memory, b, vector + 1);
+    unpoll(memory, b);
+    cpu.s = cpu.s.wrapping_sub(3);
+    cpu.i = true;
+    cpu.pc = word(low, high);
+}
+
+/// The rest of BRK or an IRQ after four cycles, when an NMI can take its vector over (IH1).
+#[total]
+fn hijackable(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, brk: bool)
+    requires { b.old.count < 2 ^ 62 + 4096 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.hijackable brk cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 2048 }
+{
+    let vector = settle(memory, b);
+    entry_from(cpu, memory, b, brk, vector);
+}
+
+/// BRK.
+#[total]
+pub fn brk_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.brk_body cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    cycle_read(memory, b, next(cpu, 1));
+    pushed_pc(cpu, memory, b, next(cpu, 2));
+    hijackable(cpu, memory, b, true);
+}
+
+/// The IRQ entry, once the poll has allowed it.
+#[total]
+pub fn irq_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.irq_body cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    cycle_read(memory, b, cpu.pc);
+    cycle_read(memory, b, cpu.pc);
+    pushed_pc(cpu, memory, b, cpu.pc);
+    hijackable(cpu, memory, b, false);
+}
+
+/// The NMI entry; the pending edge is cleared before it.
+#[total]
+pub fn nmi_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.nmi_body cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    cycle_read(memory, b, cpu.pc);
+    cycle_read(memory, b, cpu.pc);
+    pushed_pc(cpu, memory, b, cpu.pc);
+    entry_from(cpu, memory, b, false, 0xFFFA);
+}
+
+/// The operation of a one-byte instruction.
+#[total]
+fn change(op: ImpliedOp, cpu: &mut Cpu)
+    ensures { cpu.new ≡ body.change op cpu.old }
+{
+    match op {
+        ImpliedOp::Tax => { let v = cpu.a; cpu.x = v; set_zn(cpu, v); }
+        ImpliedOp::Tay => { let v = cpu.a; cpu.y = v; set_zn(cpu, v); }
+        ImpliedOp::Txa => { let v = cpu.x; cpu.a = v; set_zn(cpu, v); }
+        ImpliedOp::Tya => { let v = cpu.y; cpu.a = v; set_zn(cpu, v); }
+        ImpliedOp::Tsx => { let v = cpu.s; cpu.x = v; set_zn(cpu, v); }
+        ImpliedOp::Txs => { cpu.s = cpu.x; }
+        ImpliedOp::Inx => { let v = cpu.x.wrapping_add(1); cpu.x = v; set_zn(cpu, v); }
+        ImpliedOp::Iny => { let v = cpu.y.wrapping_add(1); cpu.y = v; set_zn(cpu, v); }
+        ImpliedOp::Dex => { let v = cpu.x.wrapping_sub(1); cpu.x = v; set_zn(cpu, v); }
+        ImpliedOp::Dey => { let v = cpu.y.wrapping_sub(1); cpu.y = v; set_zn(cpu, v); }
+        ImpliedOp::Clc => { cpu.c = false; }
+        ImpliedOp::Sec => { cpu.c = true; }
+        ImpliedOp::Cli => { cpu.i = false; }
+        ImpliedOp::Sei => { cpu.i = true; }
+        ImpliedOp::Clv => { cpu.v = false; }
+        ImpliedOp::Cld => { cpu.d = false; }
+        ImpliedOp::Sed => { cpu.d = true; }
+        ImpliedOp::AslA => { let (v, out) = asl_value(cpu.c, cpu.a); cpu.a = v; cpu.c = out; set_zn(cpu, v); }
+        ImpliedOp::LsrA => { let (v, out) = lsr_value(cpu.c, cpu.a); cpu.a = v; cpu.c = out; set_zn(cpu, v); }
+        ImpliedOp::RolA => { let (v, out) = rol_value(cpu.c, cpu.a); cpu.a = v; cpu.c = out; set_zn(cpu, v); }
+        ImpliedOp::RorA => { let (v, out) = ror_value(cpu.c, cpu.a); cpu.a = v; cpu.c = out; set_zn(cpu, v); }
+        ImpliedOp::Nop => {}
+    }
+}
+
+/// One-byte instructions: the next byte is read and dropped.
+#[total]
+pub fn implied_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, op: ImpliedOp)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.implied_body op cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    last_read(memory, b, next(cpu, 1));
+    change(op, cpu);
+    moved(cpu, 1);
+}
+

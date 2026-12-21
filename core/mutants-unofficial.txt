@@ -18,9 +18,9 @@ rra-izx-7-cycles|/pub fn rra_izx(/,/^}/ s/finish(cpu, 2, 8)/finish(cpu, 2, 7)/
 dcp-no-decrement|/pub fn dcp_zp(/,/^}/ s/let byte: u8 = value.wrapping_sub(1);/let byte: u8 = value;/
 dcp-compares-x|/pub fn dcp_zpx(/,/^}/ s/let a = cpu.a;/let a = cpu.x;/
 isb-adds|/pub fn isb_izx(/,/^}/ s/add_with_carry(cpu, 255 - byte);/add_with_carry(cpu, byte);/
-anc-carry-bit6|/pub fn anc_imm(/,/^}/ s/cpu.c = r >= 128;/cpu.c = r >= 64;/
-alr-carry-from-operand|/pub fn alr_imm(/,/^}/ s/cpu.c = r % 2 == 1;/cpu.c = value % 2 == 1;/
-arr-v-bit6|/pub fn arr_imm(/,/^}/ s/cpu.v = six != five;/cpu.v = six;/
-arr-no-carry-in|/pub fn arr_imm(/,/^}/ s/let high: u8 = if cpu.c { 128 } else { 0 };/let high: u8 = 0;/
-axs-strict|/pub fn axs_imm(/,/^}/ s/cpu.c = r >= value;/cpu.c = r > value;/
-axs-into-a|/pub fn axs_imm(/,/^}/ s/    cpu.x = d;/    cpu.a = d;/
+anc-carry-bit6|/pub fn anc_value(/,/^}/ s/cpu.c = r >= 128;/cpu.c = r >= 64;/
+alr-carry-from-operand|/pub fn alr_value(/,/^}/ s/cpu.c = r % 2 == 1;/cpu.c = value % 2 == 1;/
+arr-v-bit6|/pub fn arr_value(/,/^}/ s/cpu.v = six != five;/cpu.v = six;/
+arr-no-carry-in|/pub fn arr_value(/,/^}/ s/let high: u8 = if cpu.c { 128 } else { 0 };/let high: u8 = 0;/
+axs-strict|/pub fn axs_value(/,/^}/ s/cpu.c = r >= value;/cpu.c = r > value;/
+axs-into-a|/pub fn axs_value(/,/^}/ s/    cpu.x = d;/    cpu.a = d;/

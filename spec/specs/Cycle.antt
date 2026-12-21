@@ -1,0 +1,69 @@
+-- One CPU cycle: what an instruction is made of. AWAITING HUMAN REVIEW (docs/review-queue.md, CY-lines).
+--
+-- Sources: NESdev "Cycle counting", "CPU interrupts", "DMA"; 6502_cpu.txt (nesdev.org), whose tables list
+-- the read or write of every cycle of every instruction. docs/cycle-step-design.md explains the shape.
+--
+-- A cycle does one access at its start, then the console runs one CPU cycle (3 dots). An access in an
+-- instruction's cycle n so happens 3(n - 1) dots into it, the point T-A gave the data access. Interrupts
+-- are polled in the cycles that say so: the IRQ line before the cycle's access (IP1; the order inside
+-- the cycle is test-pinned, not documented) and the NMI edge after its three dots.
+--
+-- Bodies read memory only through `at` and count nothing themselves: a DMA halt (stage 4) will come
+-- before a read, changing both the byte and the number of cycles.
+
+from RattleGenerated.Prelude use Bool, ℕ, ◌+◌
+from Rattle.hardware.specs.Cpu use Cpu, Memory, byte_at, touch, write
+from Rattle.hardware.specs.Timing use advance, irq_line, pending_of
+
+-- The console between two CPU cycles: memory, the last poll, and the CPU cycles so far.
+pub record Beat : Type 0 where
+  pub memory : Memory
+  pub irq : Bool
+  pub nmi : Bool
+  pub count : ℕ
+
+-- A beat less its memory, which the code keeps apart; `beat` puts them together.
+pub record Polls : Type 0 where
+  pub irq : Bool
+  pub nmi : Bool
+  pub count : ℕ
+
+unfoldable pub beat : Memory → Polls → Beat
+beat memory polls = record { memory = memory; irq = polls.irq; nmi = polls.nmi; count = polls.count }
+
+-- The CPU with the console: what an instruction changes.
+pub record Core : Type 0 where
+  pub cpu : Cpu
+  pub beat : Beat
+
+abbrev pub core : Cpu → Beat → Core
+core cpu beat = record { cpu = cpu; beat = beat }
+
+-- The rest of a cycle whose access left memory as `after`: `cycle` polls, `last` does not.
+unfoldable pub cycle : Beat → Memory → Beat
+cycle b after = record { memory = advance 3 after; irq = irq_line b.memory; nmi = pending_of (advance 3 after); count = b.count + 1 }
+
+unfoldable pub last : Beat → Memory → Beat
+last b after = record b { memory = advance 3 after; count = b.count + 1 }
+
+-- What a read cycle at an address waits for before it reads. Nothing yet: DMA still runs between
+-- instructions (Timing.antt, T5, DM5).
+unfoldable pub ready : Beat → ℕ → Beat
+ready b a = b
+
+-- The byte that a read cycle at `a` gets.
+unfoldable pub at : Beat → ℕ → ℕ
+at b a = byte_at (ready b a).memory a
+
+-- Read and write cycles.
+unfoldable pub rd : Beat → ℕ → Beat
+rd b a = cycle (ready b a) (touch (ready b a).memory a)
+
+unfoldable pub rd_last : Beat → ℕ → Beat
+rd_last b a = last (ready b a) (touch (ready b a).memory a)
+
+unfoldable pub wr : Beat → ℕ → ℕ → Beat
+wr b a v = cycle b (write b.memory a v)
+
+unfoldable pub wr_last : Beat → ℕ → ℕ → Beat
+wr_last b a v = last b (write b.memory a v)

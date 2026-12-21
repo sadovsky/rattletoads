@@ -1,0 +1,8 @@
+# The 256-way dispatch to the bodies (CY). Each must be refused by `bazel build //core:nes`.
+file: core/src/perform.rt
+target: //core:nes
+lda-as-ldx|/^        0xA9 /s/Lda/Ldx/
+bne-as-beq|/^        0xD0 /s/!cpu.z/cpu.z/
+wrong-mode|/^        0xBD /s/AbsoluteX/AbsoluteY/
+kil-runs|/^        0x02 /s/return false/{ implied_body(cpu, memory, b, ImpliedOp::Nop); true }/
+php-without-b|/^        0x08 /s/true)/false)/

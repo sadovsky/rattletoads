@@ -13,20 +13,41 @@ from RattleGenerated.Prelude use Bool, List, cond, eqb, false, not, true, ℕ, �
 from Rattle.hardware.specs.Cpu use Cpu, Memory, byte_at, finish, negative_of, operand
 from Rattle.hardware.specs.Modes use word
 
+abbrev pub clc_state : Cpu → Cpu
+clc_state cpu = record cpu { c = false }
+
 abbrev pub clc : Cpu → Cpu
-clc cpu = finish (record cpu { c = false }) 1 2
+clc cpu = finish (clc_state cpu) 1 2
+abbrev pub sec_state : Cpu → Cpu
+sec_state cpu = record cpu { c = true }
+
 abbrev pub sec : Cpu → Cpu
-sec cpu = finish (record cpu { c = true }) 1 2
+sec cpu = finish (sec_state cpu) 1 2
+abbrev pub cli_state : Cpu → Cpu
+cli_state cpu = record cpu { i = false }
+
 abbrev pub cli : Cpu → Cpu
-cli cpu = finish (record cpu { i = false }) 1 2
+cli cpu = finish (cli_state cpu) 1 2
+abbrev pub sei_state : Cpu → Cpu
+sei_state cpu = record cpu { i = true }
+
 abbrev pub sei : Cpu → Cpu
-sei cpu = finish (record cpu { i = true }) 1 2
+sei cpu = finish (sei_state cpu) 1 2
+abbrev pub clv_state : Cpu → Cpu
+clv_state cpu = record cpu { v = false }
+
 abbrev pub clv : Cpu → Cpu
-clv cpu = finish (record cpu { v = false }) 1 2
+clv cpu = finish (clv_state cpu) 1 2
+abbrev pub cld_state : Cpu → Cpu
+cld_state cpu = record cpu { d = false }
+
 abbrev pub cld : Cpu → Cpu
-cld cpu = finish (record cpu { d = false }) 1 2
+cld cpu = finish (cld_state cpu) 1 2
+abbrev pub sed_state : Cpu → Cpu
+sed_state cpu = record cpu { d = true }
+
 abbrev pub sed : Cpu → Cpu
-sed cpu = finish (record cpu { d = true }) 1 2
+sed cpu = finish (sed_state cpu) 1 2
 
 abbrev pub nop : Cpu → Cpu
 nop cpu = finish cpu 1 2

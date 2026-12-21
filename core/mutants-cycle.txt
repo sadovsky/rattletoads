@@ -1,0 +1,11 @@
+# The cycle primitives (CY). Each must be refused by `bazel build //core:nes`.
+file: core/src/cycle.rt
+target: //core:nes
+read-polls-irq-late|/^pub fn cycle_read/,/^}/ { /b.irq = /d; s/^    b.nmi = /    b.irq = irq_line(memory);\n    b.nmi = / }
+read-polls-nmi-early|/^pub fn cycle_read/,/^}/ { /b.nmi = /d; s/^    advance/    b.nmi = pending_of(memory);\n    advance/ }
+read-after-dots|/^pub fn cycle_read/,/^}/ { /let value = /d; s/^    b.nmi = /    let value = read(memory, a);\n    b.nmi = / }
+read-no-touch|/^pub fn last_read/,/^}/ { /touch(/d }
+last-read-polls|/^pub fn last_read/,/^}/ s/^    b.count = /    b.nmi = pending_of(memory);\n    b.count = /
+write-four-dots|/^pub fn cycle_write/,/^}/ s/, 3)/, 4)/
+write-after-dots|/^pub fn last_write/,/^}/ { /^    write(/d; s/^    b.count = /    write(memory, a, v);\n    b.count = / }
+write-uncounted|/^pub fn last_write/,/^}/ { /b.count = /d }

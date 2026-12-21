@@ -7,7 +7,7 @@ ghost { use Rattle.hardware.specs.Modes as modes };
 ghost { use Rattle.hardware.specs.Logic as logic };
 
 #[total]
-fn with_a(cpu: &mut Cpu, value: u8)
+pub fn with_a(cpu: &mut Cpu, value: u8)
     ensures { cpu.new ≡ logic.with_a cpu.old value }
 {
     cpu.a = value;
@@ -16,7 +16,7 @@ fn with_a(cpu: &mut Cpu, value: u8)
 
 /// BIT: Z from A AND M, N and V from bits 7 and 6 of M, by masks.
 #[total]
-fn test_bits(cpu: &mut Cpu, value: u8)
+pub fn test_bits(cpu: &mut Cpu, value: u8)
     ensures { cpu.new ≡ logic.test_bits cpu.old value }
 {
     cpu.z = cpu.a & value == 0;

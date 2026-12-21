@@ -1,0 +1,29 @@
+# The instruction bodies as bus cycles (CY), by kind. Each must be refused by `bazel build //core:nes`.
+file: core/src/bodies.rt
+target: //core:nes
+index-read-fixed-address|/^fn indexed_to/,/^}/ s/address.wrapping_add(0xFF00)/address/
+index-store-no-read|/^fn indexed_to/,/^}/ s/else if always/else if false/
+index-cross-off-by-one|/^fn indexed_to/,/^}/ s/>= 256/> 256/
+zero-page-index-wraps|/^fn aim/,/^}/ s/base.wrapping_add(cpu.y) as u16/base as u16 + cpu.y as u16/
+pointer-no-page-wrap|/^fn pointer/,/^}/ s/p.wrapping_add(1) as u16/p as u16 + 1/
+pointer-x-no-dummy|/Mode::IndirectX => {/,/^        }/ { /cycle_read(memory, b, base as u16);/d }
+read-as-store-aim|/^pub fn read_body/,/^}/ s/aim(cpu, memory, b, false/aim(cpu, memory, b, true/
+store-as-read-aim|/^pub fn store_body/,/^}/ s/aim(cpu, memory, b, true/aim(cpu, memory, b, false/
+read-polls-last|/^pub fn read_body/,/^}/ s/last_read/cycle_read/
+modify-no-write-back|/^pub fn modify_body/,/^}/ { /cycle_write/d }
+modify-new-byte-twice|/^pub fn modify_body/,/^}/ { /cycle_write/d; s/^    last_write/    cycle_write(memory, b, address, new);\n    last_write/ }
+branch-polls-operand|/^pub fn branch_body/,/^}/ s/last_read(memory, b, next(cpu, 1))/cycle_read(memory, b, next(cpu, 1))/
+branch-taken-unpolled|/^pub fn branch_body/,/^}/ s/^        cycle_read(memory, b, after)/        last_read(memory, b, after)/
+branch-same-page-polls|/^pub fn branch_body/,/^}/ s/^        last_read(memory, b, after);/        cycle_read(memory, b, after);/
+jmp-ind-no-wrap|/^pub fn jmp_ind_body/,/^}/ s/p \/ 256 \* 256 + (p % 256 + 1) % 256/p.wrapping_add(1)/
+push-before-read|/^pub fn push_body/,/^}/ s/^    cycle_read(memory, b, next(cpu, 1));/    cycle_read(memory, b, below(cpu, 0));/
+pull-at-new-s|/^fn pulling/,/^}/ s/below(cpu, 0)/above(cpu, 1)/
+jsr-high-byte-early|/^pub fn jsr_body/,/^}/ { /let high/d; s/^    cycle_read(memory, b, below(cpu, 0));/    let high = last_read(memory, b, back);\n    cycle_read(memory, b, below(cpu, 0));/ }
+jsr-low-first|/^pub fn jsr_body/,/^}/ s/back \/ 256/back % 256/
+rts-no-last-read|/^pub fn rts_body/,/^}/ { /last_read(memory, b, back)/d }
+rti-pc-first|/^pub fn rti_body/,/^}/ s/set_status(cpu, p)/set_status(cpu, low)/
+implied-no-read|/^pub fn implied_body/,/^}/ { /last_read/d }
+entry-polls|/^fn unpoll/,/^}/ { /b.nmi = false/d }
+hijack-keeps-nmi|/^fn settle/,/^}/ { /take_nmi/d }
+irq-pushes-pc-plus-two|/^pub fn irq_body/,/^}/ s/pushed_pc(cpu, memory, b, cpu.pc)/pushed_pc(cpu, memory, b, next(cpu, 2))/
+nmi-irq-vector|/^pub fn nmi_body/,/^}/ s/0xFFFA/0xFFFE/

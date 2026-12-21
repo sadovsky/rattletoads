@@ -3,20 +3,38 @@
 
 from Rattle.hardware.specs.Cpu use Cpu, finish, with_zn
 
+abbrev pub tax_state : Cpu → Cpu
+tax_state cpu = with_zn (record cpu { x = cpu.a }) cpu.a
+
 abbrev pub tax : Cpu → Cpu
-tax cpu = finish (with_zn (record cpu { x = cpu.a }) cpu.a) 1 2
+tax cpu = finish (tax_state cpu) 1 2
+
+abbrev pub tay_state : Cpu → Cpu
+tay_state cpu = with_zn (record cpu { y = cpu.a }) cpu.a
 
 abbrev pub tay : Cpu → Cpu
-tay cpu = finish (with_zn (record cpu { y = cpu.a }) cpu.a) 1 2
+tay cpu = finish (tay_state cpu) 1 2
+
+abbrev pub txa_state : Cpu → Cpu
+txa_state cpu = with_zn (record cpu { a = cpu.x }) cpu.x
 
 abbrev pub txa : Cpu → Cpu
-txa cpu = finish (with_zn (record cpu { a = cpu.x }) cpu.x) 1 2
+txa cpu = finish (txa_state cpu) 1 2
+
+abbrev pub tya_state : Cpu → Cpu
+tya_state cpu = with_zn (record cpu { a = cpu.y }) cpu.y
 
 abbrev pub tya : Cpu → Cpu
-tya cpu = finish (with_zn (record cpu { a = cpu.y }) cpu.y) 1 2
+tya cpu = finish (tya_state cpu) 1 2
+
+abbrev pub tsx_state : Cpu → Cpu
+tsx_state cpu = with_zn (record cpu { x = cpu.s }) cpu.s
 
 abbrev pub tsx : Cpu → Cpu
-tsx cpu = finish (with_zn (record cpu { x = cpu.s }) cpu.s) 1 2
+tsx cpu = finish (tsx_state cpu) 1 2
+
+abbrev pub txs_state : Cpu → Cpu
+txs_state cpu = record cpu { s = cpu.x }
 
 abbrev pub txs : Cpu → Cpu
-txs cpu = finish (record cpu { s = cpu.x }) 1 2
+txs cpu = finish (txs_state cpu) 1 2

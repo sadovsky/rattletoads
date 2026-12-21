@@ -157,14 +157,15 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
     3; `mutants.sh --check` tries a list's edits without building, and the parallel runner does that
     first and stops if any fails. An edit of several commands applies only if each of them does something
     (`tools/mutant-commands.py`); no recorded refusal came from an edit that failed this.
-- **Main now: 582 mutants, and all 582 apply**, each refused when it was last run (not all on the
+- **Main now: 621 mutants, and all 621 apply**, each refused when it was last run (not all on the
   current code: only a full rerun shows that). One full
   rerun on a single commit follows the switch to per-cycle instructions.
 - **Latest full rerun** (2026-12-20, all 24 lists at b6ca5b9, one worker): 444 of 454 refused; 10 edits
   did not apply. Those were rewritten and refused at a8ba615 (`results/phase6/mutants-full/`). Added since,
   each refused when added: AP1 4, Reset 25, MMC3 (MM1-MM3) 21, length counters (LC1) 27, IRQ sample point
   (IP1) 6, interrupt hijacking (IH1) 13, sprite overflow search (SO1) 7, frame
-  counter start (PW1) 9, PPU registers while rendering (RR1-RR5) 16. Results are in the folders of
+  counter start (PW1) 9, PPU registers while rendering (RR1-RR5) 16, bus-cycle
+  bodies (CY) 39. Results are in the folders of
   those names in `results/phase6/`.
 - **Full rerun (earlier)** of every list at commit 98c454a (all 17 lists, one worker, `--jobs=4`,
   22:43 to 00:09 UTC, 5,133 s): **231 of 231 refused**, 0 accepted
@@ -229,6 +230,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Sprite overflow's diagonal search (SO1) | Proved, 7 mutants refused; blargg sprite_overflow_tests 3.Timing and 4.Obscure now pass, so all 27 ROMs that report on screen pass; everything else and the 27 certificates unchanged | `results/phase6/so1/` |
 | Frame counter at power-on and Reset (PW1) | Proved, 9 new and 2 rewritten mutants refused; blargg apu_reset 4017_timing and 4017_written now pass, so all six apu_reset ROMs pass; everything else and the 27 certificates unchanged | `results/phase6/pw1/` |
 | PPU registers during rendering (RR1-RR5) | Proved, 16 mutants refused; every earlier check and the 27 certificates unchanged. No test ROM here checks these rules | `results/phase6/rr/` |
+| Instructions as bus cycles, stages 0 and 1 (CY1-CY6) | Proved, 39 mutants refused; on flat memory equal to the old step for all 256 opcodes, cycle counts included. `tick` does not use them yet: the replay binary is unchanged | `results/phase6/cy1/` |
 | Interrupt hijacking (IH1) | Proved, 13 mutants refused; blargg cpu_interrupts_v2 2-nmi_and_brk and 3-nmi_and_irq now pass (1-5 all pass; 46 of the $6000 ROMs pass); everything else and all 17 certificates unchanged | `results/phase6/ih1/` |
 | IRQ sample point (IP1) | Proved, 15 mutants refused (6 IP1, 9 MMC3 dots rewritten for NESdev's 260/324 and the pre-render (261, 4)); blargg cpu_interrupts_v2 4-irq_and_dma and 5-branch_delays_irq now pass (44 of the $6000 ROMs pass); mmc3_test and mmc3_test_2 1-5 and mmc3_irq_tests unchanged (same screens); nestest, Dormann, screen ROMs and all 17 certificates unchanged | `results/phase6/ip1/` |
 | MMC3 clocks (MM1 test-pinned dots, MM2 $2006/$2007 A12 rises, MM3 16 KiB PRG) | Proved, 21 mutants refused (one equivalent mutant replaced); blargg mmc3_test and mmc3_test_2 1-5 pass (all failed); mmc3_irq_tests now parse and pass on screen except revision A (by design); other checks and certificates unchanged; Flintstones 2 certified. Little Ninja Brothers is **not** certifiable: ours and Mesen2 never take the title Start ($81 stays 5), only QuickNES reaches the ENDING password; the earlier "end screen matches" note was two black screens | `results/phase6/mmc3b/` |

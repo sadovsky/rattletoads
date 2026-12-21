@@ -1,0 +1,93 @@
+-- The bodies by instruction, and by opcode through the decode table (Decode.antt). AWAITING HUMAN REVIEW
+-- (docs/review-queue.md, CY-lines).
+
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, bit_and, not, true, ℕ
+from Rattle.hardware.specs.Cpu use Cpu
+from Rattle.hardware.specs.Cycle use Beat, Core
+from Rattle.hardware.specs.Decode use Instruction, decode, LDA, LDX, LDY, TAX, TAY, TXA, TYA, TSX, TXS, STA, STX, STY, ADC, SBC, CMP, CPX, CPY, AND, ORA, EOR, BIT, ASL, ASL_A, LSR, LSR_A, ROL, ROL_A, ROR, ROR_A, INC, DEC, INX, INY, DEX, DEY, CLC, SEC, CLI, SEI, CLV, CLD, SED, NOP, BPL, BMI, BVC, BVS, BCC, BCS, BNE, BEQ, JMP_ABS, JMP_IND, JSR, RTS, PHA, PLA, PHP, PLP, BRK, RTI, LAX, SAX, IGN, SLO, RLA, SRE, RRA, DCP, ISB, ANC, ALR, ARR, AXS
+from Rattle.hardware.specs.Bodies use branch_body, brk_body, implied_body, jmp_body, jmp_ind_body, jsr_body, modify_body, pla_body, plp_body, push_body, read_body, rti_body, rts_body, store_body, i_tax, i_tay, i_txa, i_tya, i_tsx, i_txs, i_inx, i_iny, i_dex, i_dey, i_clc, i_sec, i_cli, i_sei, i_clv, i_cld, i_sed, i_asl_a, i_lsr_a, i_rol_a, i_ror_a, i_nop, r_lda, r_ldx, r_ldy, r_adc, r_sbc, r_cmp, r_cpx, r_cpy, r_and, r_ora, r_eor, r_bit, r_lax, r_ign, r_anc, r_alr, r_arr, r_axs, m_asl, m_lsr, m_rol, m_ror, m_inc, m_dec, m_slo, m_rla, m_sre, m_rra, m_dcp, m_isb
+from Rattle.hardware.specs.Stack use status
+
+abbrev pub perform : Instruction → Cpu → Beat → Core
+perform (LDA mode) cpu b = read_body r_lda mode cpu b
+perform (LDX mode) cpu b = read_body r_ldx mode cpu b
+perform (LDY mode) cpu b = read_body r_ldy mode cpu b
+perform TAX cpu b = implied_body i_tax cpu b
+perform TAY cpu b = implied_body i_tay cpu b
+perform TXA cpu b = implied_body i_txa cpu b
+perform TYA cpu b = implied_body i_tya cpu b
+perform TSX cpu b = implied_body i_tsx cpu b
+perform TXS cpu b = implied_body i_txs cpu b
+perform (STA mode) cpu b = store_body cpu.a mode cpu b
+perform (STX mode) cpu b = store_body cpu.x mode cpu b
+perform (STY mode) cpu b = store_body cpu.y mode cpu b
+perform (ADC mode) cpu b = read_body r_adc mode cpu b
+perform (SBC mode) cpu b = read_body r_sbc mode cpu b
+perform (CMP mode) cpu b = read_body r_cmp mode cpu b
+perform (CPX mode) cpu b = read_body r_cpx mode cpu b
+perform (CPY mode) cpu b = read_body r_cpy mode cpu b
+perform (AND mode) cpu b = read_body r_and mode cpu b
+perform (ORA mode) cpu b = read_body r_ora mode cpu b
+perform (EOR mode) cpu b = read_body r_eor mode cpu b
+perform (BIT mode) cpu b = read_body r_bit mode cpu b
+perform (ASL mode) cpu b = modify_body m_asl mode cpu b
+perform ASL_A cpu b = implied_body i_asl_a cpu b
+perform (LSR mode) cpu b = modify_body m_lsr mode cpu b
+perform LSR_A cpu b = implied_body i_lsr_a cpu b
+perform (ROL mode) cpu b = modify_body m_rol mode cpu b
+perform ROL_A cpu b = implied_body i_rol_a cpu b
+perform (ROR mode) cpu b = modify_body m_ror mode cpu b
+perform ROR_A cpu b = implied_body i_ror_a cpu b
+perform (INC mode) cpu b = modify_body m_inc mode cpu b
+perform (DEC mode) cpu b = modify_body m_dec mode cpu b
+perform INX cpu b = implied_body i_inx cpu b
+perform INY cpu b = implied_body i_iny cpu b
+perform DEX cpu b = implied_body i_dex cpu b
+perform DEY cpu b = implied_body i_dey cpu b
+perform CLC cpu b = implied_body i_clc cpu b
+perform SEC cpu b = implied_body i_sec cpu b
+perform CLI cpu b = implied_body i_cli cpu b
+perform SEI cpu b = implied_body i_sei cpu b
+perform CLV cpu b = implied_body i_clv cpu b
+perform CLD cpu b = implied_body i_cld cpu b
+perform SED cpu b = implied_body i_sed cpu b
+perform NOP cpu b = implied_body i_nop cpu b
+perform BPL cpu b = branch_body (not cpu.n) cpu b
+perform BMI cpu b = branch_body cpu.n cpu b
+perform BVC cpu b = branch_body (not cpu.v) cpu b
+perform BVS cpu b = branch_body cpu.v cpu b
+perform BCC cpu b = branch_body (not cpu.c) cpu b
+perform BCS cpu b = branch_body cpu.c cpu b
+perform BNE cpu b = branch_body (not cpu.z) cpu b
+perform BEQ cpu b = branch_body cpu.z cpu b
+perform JMP_ABS cpu b = jmp_body cpu b
+perform JMP_IND cpu b = jmp_ind_body cpu b
+perform JSR cpu b = jsr_body cpu b
+perform RTS cpu b = rts_body cpu b
+perform PHA cpu b = push_body cpu.a cpu b
+perform PLA cpu b = pla_body cpu b
+perform PHP cpu b = push_body (status cpu true) cpu b
+perform PLP cpu b = plp_body cpu b
+perform BRK cpu b = brk_body cpu b
+perform RTI cpu b = rti_body cpu b
+perform (LAX mode) cpu b = read_body r_lax mode cpu b
+perform (SAX mode) cpu b = store_body (bit_and cpu.a cpu.x) mode cpu b
+perform (IGN mode) cpu b = read_body r_ign mode cpu b
+perform (SLO mode) cpu b = modify_body m_slo mode cpu b
+perform (RLA mode) cpu b = modify_body m_rla mode cpu b
+perform (SRE mode) cpu b = modify_body m_sre mode cpu b
+perform (RRA mode) cpu b = modify_body m_rra mode cpu b
+perform (DCP mode) cpu b = modify_body m_dcp mode cpu b
+perform (ISB mode) cpu b = modify_body m_isb mode cpu b
+perform (ANC mode) cpu b = read_body r_anc mode cpu b
+perform (ALR mode) cpu b = read_body r_alr mode cpu b
+perform (ARR mode) cpu b = read_body r_arr mode cpu b
+perform (AXS mode) cpu b = read_body r_axs mode cpu b
+
+abbrev pub performed : Option Instruction → Cpu → Beat → Option Core
+performed None cpu b = None
+performed (Some instruction) cpu b = Some (perform instruction cpu b)
+
+-- The instruction with this opcode, after its fetch; None when the table has none.
+abbrev pub body_of : ℕ → Cpu → Beat → Option Core
+body_of opcode cpu b = performed (decode opcode) cpu b

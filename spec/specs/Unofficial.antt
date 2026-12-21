@@ -31,12 +31,15 @@ from Rattle.hardware.specs.Modes use Mode, fetch, read_taken, size
 from Rattle.hardware.specs.Arith use add_with_carry
 from Rattle.hardware.specs.Compare use compare
 from Rattle.hardware.specs.Logic use bit6_of, with_a
-from Rattle.hardware.specs.Modify use carried, modify, rotate_left, rotate_right, shift_left, shift_right, shifted
+from Rattle.hardware.specs.Modify use carried, dec_byte, inc_byte, modify, rotate_left, rotate_right, shift_byte, shift_left, shift_right, shifted
 from Rattle.hardware.specs.Store use store
+
+abbrev pub lax_value : Cpu → ℕ → Cpu
+lax_value cpu value = with_zn (record cpu { a = value; x = value }) value
 
 abbrev pub lax : Mode → Cpu → Memory → Cpu
 lax mode cpu memory = finish
-  (with_zn (record cpu { a = fetch mode cpu memory; x = fetch mode cpu memory }) (fetch mode cpu memory))
+  (lax_value cpu (fetch mode cpu memory))
   (size mode) (read_taken mode cpu memory)
 
 abbrev pub ign : Mode → Cpu → Memory → Cpu
@@ -45,31 +48,41 @@ ign mode cpu memory = finish cpu (size mode) (read_taken mode cpu memory)
 abbrev pub sax : Mode → Cpu → Memory → Machine
 sax mode cpu memory = store (bit_and cpu.a cpu.x) mode cpu memory
 
+abbrev pub slo_flags : Cpu → ℕ → Cpu
+slo_flags cpu value = with_a (record cpu { c = carried shift_left value }) (bit_or cpu.a (shifted shift_left cpu.c value))
+
 abbrev pub slo : Mode → Cpu → Memory → Machine
-slo = modify
-  (λ cpu value. with_a (record cpu { c = carried shift_left value }) (bit_or cpu.a (shifted shift_left cpu.c value)))
-  (λ cpu value. shifted shift_left cpu.c value)
+slo = modify slo_flags (shift_byte shift_left)
+
+abbrev pub rla_flags : Cpu → ℕ → Cpu
+rla_flags cpu value = with_a (record cpu { c = carried rotate_left value }) (bit_and cpu.a (shifted rotate_left cpu.c value))
 
 abbrev pub rla : Mode → Cpu → Memory → Machine
-rla = modify
-  (λ cpu value. with_a (record cpu { c = carried rotate_left value }) (bit_and cpu.a (shifted rotate_left cpu.c value)))
-  (λ cpu value. shifted rotate_left cpu.c value)
+rla = modify rla_flags (shift_byte rotate_left)
+
+abbrev pub sre_flags : Cpu → ℕ → Cpu
+sre_flags cpu value = with_a (record cpu { c = carried shift_right value }) (bit_xor cpu.a (shifted shift_right cpu.c value))
 
 abbrev pub sre : Mode → Cpu → Memory → Machine
-sre = modify
-  (λ cpu value. with_a (record cpu { c = carried shift_right value }) (bit_xor cpu.a (shifted shift_right cpu.c value)))
-  (λ cpu value. shifted shift_right cpu.c value)
+sre = modify sre_flags (shift_byte shift_right)
+
+abbrev pub rra_flags : Cpu → ℕ → Cpu
+rra_flags cpu value = add_with_carry (record cpu { c = carried rotate_right value }) (shifted rotate_right cpu.c value)
 
 abbrev pub rra : Mode → Cpu → Memory → Machine
-rra = modify
-  (λ cpu value. add_with_carry (record cpu { c = carried rotate_right value }) (shifted rotate_right cpu.c value))
-  (λ cpu value. shifted rotate_right cpu.c value)
+rra = modify rra_flags (shift_byte rotate_right)
+
+abbrev pub dcp_flags : Cpu → ℕ → Cpu
+dcp_flags cpu value = compare cpu cpu.a ((value + 255) % 256)
 
 abbrev pub dcp : Mode → Cpu → Memory → Machine
-dcp = modify (λ cpu value. compare cpu cpu.a ((value + 255) % 256)) (λ cpu value. (value + 255) % 256)
+dcp = modify dcp_flags dec_byte
+
+abbrev pub isb_flags : Cpu → ℕ → Cpu
+isb_flags cpu value = add_with_carry cpu (255 - (value + 1) % 256)
 
 abbrev pub isb : Mode → Cpu → Memory → Machine
-isb = modify (λ cpu value. add_with_carry cpu (255 - (value + 1) % 256)) (λ cpu value. (value + 1) % 256)
+isb = modify isb_flags inc_byte
 
 -- Bit 5 of a byte.
 abbrev pub bit5_of : ℕ → Bool

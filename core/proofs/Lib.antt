@@ -1,5 +1,6 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Flat
 
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
 
@@ -7,6 +8,9 @@ from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, cond, eqb, false, inl
 from native.Bits use
     bit_and-one, bit_and-two-pow, bit_and-zero, bit_or-add-bit_and, bit_or-zero, test_bit, test_bit-bit_and,
     test_bit-bit_xor, test_bit_def
+from Rattle.nes.crate.needs use bodies-unpoll-returns-goal, bodies-settle-returns-clause-vector-goal, bodies-settle-returns-clause-unnamed-2-goal
+from Rattle.nes.crate.needs use cycle-ready-returns-goal, cycle-cycle_read-returns-goal, cycle-cycle_read-returns-clause-unnamed-2-goal, cycle-last_read-returns-goal, cycle-last_read-returns-clause-unnamed-2-goal, cycle-cycle_write-returns-goal, cycle-last_write-returns-goal
+from Rattle.hardware.specs.Cycle use beat, at, cycle, last, rd, rd_last, ready, wr, wr_last
 from Rattle.nes.crate.needs use
     timing-dots_clocked-returns-then-mapper-ne4-goal, timing-dots_clocked-loop-done-init-goal,
     timing-dots_clocked-loop-done-preserved-goal, cartridge-chr_index-returns-goal, arith-overflow-returns-goal, logic-test_bits-returns-goal, modify-asl_value-returns-clause-out-goal,
@@ -440,3 +444,44 @@ render-draw-put-requires known = grind_qf (known.requires.3 known.loop-x.x,
   scan-draw known.loop-x.x 64 0 0 known.args.ppu.old known.args.image.now known.args.s known.loop-x.x known.args.s,
   scan-draw known.loop-x.x (64 - known.args.first) known.args.first 0 known.args.ppu.old known.args.image.now
     known.args.s known.loop-x.x known.args.s)
+
+-- The cycle primitives are unfoldable, so that the bodies never open them; their functions do.
+pub cycle-ready-returns {𝓁} : cycle-ready-returns-goal {𝓁}
+unfolding beat ready
+cycle-ready-returns known = grind_qf
+
+pub cycle-cycle_read-returns {𝓁} : cycle-cycle_read-returns-goal {𝓁}
+unfolding beat at
+cycle-cycle_read-returns known = grind_qf
+
+pub cycle-cycle_read-returns-clause-unnamed-2 {𝓁} : cycle-cycle_read-returns-clause-unnamed-2-goal {𝓁}
+unfolding beat rd cycle
+cycle-cycle_read-returns-clause-unnamed-2 known = grind_qf
+
+pub cycle-last_read-returns {𝓁} : cycle-last_read-returns-goal {𝓁}
+unfolding beat at
+cycle-last_read-returns known = grind_qf
+
+pub cycle-last_read-returns-clause-unnamed-2 {𝓁} : cycle-last_read-returns-clause-unnamed-2-goal {𝓁}
+unfolding beat rd_last last
+cycle-last_read-returns-clause-unnamed-2 known = grind_qf
+
+pub cycle-cycle_write-returns {𝓁} : cycle-cycle_write-returns-goal {𝓁}
+unfolding beat wr cycle
+cycle-cycle_write-returns known = grind_qf
+
+pub cycle-last_write-returns {𝓁} : cycle-last_write-returns-goal {𝓁}
+unfolding beat wr_last last
+cycle-last_write-returns known = grind_qf
+
+pub bodies-unpoll-returns {𝓁} : bodies-unpoll-returns-goal {𝓁}
+unfolding beat
+bodies-unpoll-returns known = grind_qf
+
+pub bodies-settle-returns-clause-vector {𝓁} : bodies-settle-returns-clause-vector-goal {𝓁}
+unfolding beat
+bodies-settle-returns-clause-vector known = grind_qf
+
+pub bodies-settle-returns-clause-unnamed-2 {𝓁} : bodies-settle-returns-clause-unnamed-2-goal {𝓁}
+unfolding beat
+bodies-settle-returns-clause-unnamed-2 known = grind_qf

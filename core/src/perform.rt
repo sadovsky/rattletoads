@@ -1,0 +1,276 @@
+// The instruction bodies by opcode (spec/specs/Perform.antt). The arms are generated from the decode table.
+// Not used by `tick` yet (docs/cycle-step-design.md, stage 1).
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Cycle as cyc };
+ghost { use Rattle.hardware.specs.Perform as perform };
+
+/// Runs the instruction `opcode` after its fetch. False, with nothing changed, for an opcode that the
+/// spec does not define.
+#[total]
+pub fn perform(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, opcode: u8) -> bool
+    requires { b.old.count < 2 ^ 62 }
+    ensures known { result ≡ true → perform.body_of opcode cpu.old (cyc.beat memory.old b.old) ≡ Some (cyc.core cpu.new (cyc.beat memory.new b.new)) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+    ensures unknown { result ≡ false → (perform.body_of opcode cpu.old (cyc.beat memory.old b.old) ≡ None) × (cpu.new ≡ cpu.old) × ((cyc.beat memory.new b.new) ≡ (cyc.beat memory.old b.old)) }
+{
+    match opcode {
+        0x00 => { brk_body(cpu, memory, b); true }
+        0x01 => { read_body(cpu, memory, b, ReadOp::Ora, Mode::IndirectX); true }
+        0x02 => return false,
+        0x03 => { modify_body(cpu, memory, b, ModifyOp::Slo, Mode::IndirectX); true }
+        0x04 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::ZeroPage); true }
+        0x05 => { read_body(cpu, memory, b, ReadOp::Ora, Mode::ZeroPage); true }
+        0x06 => { modify_body(cpu, memory, b, ModifyOp::Asl, Mode::ZeroPage); true }
+        0x07 => { modify_body(cpu, memory, b, ModifyOp::Slo, Mode::ZeroPage); true }
+        0x08 => { let v = status(cpu, true); push_body(cpu, memory, b, v); true }
+        0x09 => { read_body(cpu, memory, b, ReadOp::Ora, Mode::Immediate); true }
+        0x0A => { implied_body(cpu, memory, b, ImpliedOp::AslA); true }
+        0x0B => { read_body(cpu, memory, b, ReadOp::Anc, Mode::Immediate); true }
+        0x0C => { read_body(cpu, memory, b, ReadOp::Ign, Mode::Absolute); true }
+        0x0D => { read_body(cpu, memory, b, ReadOp::Ora, Mode::Absolute); true }
+        0x0E => { modify_body(cpu, memory, b, ModifyOp::Asl, Mode::Absolute); true }
+        0x0F => { modify_body(cpu, memory, b, ModifyOp::Slo, Mode::Absolute); true }
+        0x10 => { let taken = !cpu.n; branch_body(cpu, memory, b, taken); true }
+        0x11 => { read_body(cpu, memory, b, ReadOp::Ora, Mode::IndirectY); true }
+        0x12 => return false,
+        0x13 => { modify_body(cpu, memory, b, ModifyOp::Slo, Mode::IndirectY); true }
+        0x14 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::ZeroPageX); true }
+        0x15 => { read_body(cpu, memory, b, ReadOp::Ora, Mode::ZeroPageX); true }
+        0x16 => { modify_body(cpu, memory, b, ModifyOp::Asl, Mode::ZeroPageX); true }
+        0x17 => { modify_body(cpu, memory, b, ModifyOp::Slo, Mode::ZeroPageX); true }
+        0x18 => { implied_body(cpu, memory, b, ImpliedOp::Clc); true }
+        0x19 => { read_body(cpu, memory, b, ReadOp::Ora, Mode::AbsoluteY); true }
+        0x1A => { implied_body(cpu, memory, b, ImpliedOp::Nop); true }
+        0x1B => { modify_body(cpu, memory, b, ModifyOp::Slo, Mode::AbsoluteY); true }
+        0x1C => { read_body(cpu, memory, b, ReadOp::Ign, Mode::AbsoluteX); true }
+        0x1D => { read_body(cpu, memory, b, ReadOp::Ora, Mode::AbsoluteX); true }
+        0x1E => { modify_body(cpu, memory, b, ModifyOp::Asl, Mode::AbsoluteX); true }
+        0x1F => { modify_body(cpu, memory, b, ModifyOp::Slo, Mode::AbsoluteX); true }
+        0x20 => { jsr_body(cpu, memory, b); true }
+        0x21 => { read_body(cpu, memory, b, ReadOp::And, Mode::IndirectX); true }
+        0x22 => return false,
+        0x23 => { modify_body(cpu, memory, b, ModifyOp::Rla, Mode::IndirectX); true }
+        0x24 => { read_body(cpu, memory, b, ReadOp::Bit, Mode::ZeroPage); true }
+        0x25 => { read_body(cpu, memory, b, ReadOp::And, Mode::ZeroPage); true }
+        0x26 => { modify_body(cpu, memory, b, ModifyOp::Rol, Mode::ZeroPage); true }
+        0x27 => { modify_body(cpu, memory, b, ModifyOp::Rla, Mode::ZeroPage); true }
+        0x28 => { plp_body(cpu, memory, b); true }
+        0x29 => { read_body(cpu, memory, b, ReadOp::And, Mode::Immediate); true }
+        0x2A => { implied_body(cpu, memory, b, ImpliedOp::RolA); true }
+        0x2B => { read_body(cpu, memory, b, ReadOp::Anc, Mode::Immediate); true }
+        0x2C => { read_body(cpu, memory, b, ReadOp::Bit, Mode::Absolute); true }
+        0x2D => { read_body(cpu, memory, b, ReadOp::And, Mode::Absolute); true }
+        0x2E => { modify_body(cpu, memory, b, ModifyOp::Rol, Mode::Absolute); true }
+        0x2F => { modify_body(cpu, memory, b, ModifyOp::Rla, Mode::Absolute); true }
+        0x30 => { let taken = cpu.n; branch_body(cpu, memory, b, taken); true }
+        0x31 => { read_body(cpu, memory, b, ReadOp::And, Mode::IndirectY); true }
+        0x32 => return false,
+        0x33 => { modify_body(cpu, memory, b, ModifyOp::Rla, Mode::IndirectY); true }
+        0x34 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::ZeroPageX); true }
+        0x35 => { read_body(cpu, memory, b, ReadOp::And, Mode::ZeroPageX); true }
+        0x36 => { modify_body(cpu, memory, b, ModifyOp::Rol, Mode::ZeroPageX); true }
+        0x37 => { modify_body(cpu, memory, b, ModifyOp::Rla, Mode::ZeroPageX); true }
+        0x38 => { implied_body(cpu, memory, b, ImpliedOp::Sec); true }
+        0x39 => { read_body(cpu, memory, b, ReadOp::And, Mode::AbsoluteY); true }
+        0x3A => { implied_body(cpu, memory, b, ImpliedOp::Nop); true }
+        0x3B => { modify_body(cpu, memory, b, ModifyOp::Rla, Mode::AbsoluteY); true }
+        0x3C => { read_body(cpu, memory, b, ReadOp::Ign, Mode::AbsoluteX); true }
+        0x3D => { read_body(cpu, memory, b, ReadOp::And, Mode::AbsoluteX); true }
+        0x3E => { modify_body(cpu, memory, b, ModifyOp::Rol, Mode::AbsoluteX); true }
+        0x3F => { modify_body(cpu, memory, b, ModifyOp::Rla, Mode::AbsoluteX); true }
+        0x40 => { rti_body(cpu, memory, b); true }
+        0x41 => { read_body(cpu, memory, b, ReadOp::Eor, Mode::IndirectX); true }
+        0x42 => return false,
+        0x43 => { modify_body(cpu, memory, b, ModifyOp::Sre, Mode::IndirectX); true }
+        0x44 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::ZeroPage); true }
+        0x45 => { read_body(cpu, memory, b, ReadOp::Eor, Mode::ZeroPage); true }
+        0x46 => { modify_body(cpu, memory, b, ModifyOp::Lsr, Mode::ZeroPage); true }
+        0x47 => { modify_body(cpu, memory, b, ModifyOp::Sre, Mode::ZeroPage); true }
+        0x48 => { let v = cpu.a; push_body(cpu, memory, b, v); true }
+        0x49 => { read_body(cpu, memory, b, ReadOp::Eor, Mode::Immediate); true }
+        0x4A => { implied_body(cpu, memory, b, ImpliedOp::LsrA); true }
+        0x4B => { read_body(cpu, memory, b, ReadOp::Alr, Mode::Immediate); true }
+        0x4C => { jmp_body(cpu, memory, b); true }
+        0x4D => { read_body(cpu, memory, b, ReadOp::Eor, Mode::Absolute); true }
+        0x4E => { modify_body(cpu, memory, b, ModifyOp::Lsr, Mode::Absolute); true }
+        0x4F => { modify_body(cpu, memory, b, ModifyOp::Sre, Mode::Absolute); true }
+        0x50 => { let taken = !cpu.v; branch_body(cpu, memory, b, taken); true }
+        0x51 => { read_body(cpu, memory, b, ReadOp::Eor, Mode::IndirectY); true }
+        0x52 => return false,
+        0x53 => { modify_body(cpu, memory, b, ModifyOp::Sre, Mode::IndirectY); true }
+        0x54 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::ZeroPageX); true }
+        0x55 => { read_body(cpu, memory, b, ReadOp::Eor, Mode::ZeroPageX); true }
+        0x56 => { modify_body(cpu, memory, b, ModifyOp::Lsr, Mode::ZeroPageX); true }
+        0x57 => { modify_body(cpu, memory, b, ModifyOp::Sre, Mode::ZeroPageX); true }
+        0x58 => { implied_body(cpu, memory, b, ImpliedOp::Cli); true }
+        0x59 => { read_body(cpu, memory, b, ReadOp::Eor, Mode::AbsoluteY); true }
+        0x5A => { implied_body(cpu, memory, b, ImpliedOp::Nop); true }
+        0x5B => { modify_body(cpu, memory, b, ModifyOp::Sre, Mode::AbsoluteY); true }
+        0x5C => { read_body(cpu, memory, b, ReadOp::Ign, Mode::AbsoluteX); true }
+        0x5D => { read_body(cpu, memory, b, ReadOp::Eor, Mode::AbsoluteX); true }
+        0x5E => { modify_body(cpu, memory, b, ModifyOp::Lsr, Mode::AbsoluteX); true }
+        0x5F => { modify_body(cpu, memory, b, ModifyOp::Sre, Mode::AbsoluteX); true }
+        0x60 => { rts_body(cpu, memory, b); true }
+        0x61 => { read_body(cpu, memory, b, ReadOp::Adc, Mode::IndirectX); true }
+        0x62 => return false,
+        0x63 => { modify_body(cpu, memory, b, ModifyOp::Rra, Mode::IndirectX); true }
+        0x64 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::ZeroPage); true }
+        0x65 => { read_body(cpu, memory, b, ReadOp::Adc, Mode::ZeroPage); true }
+        0x66 => { modify_body(cpu, memory, b, ModifyOp::Ror, Mode::ZeroPage); true }
+        0x67 => { modify_body(cpu, memory, b, ModifyOp::Rra, Mode::ZeroPage); true }
+        0x68 => { pla_body(cpu, memory, b); true }
+        0x69 => { read_body(cpu, memory, b, ReadOp::Adc, Mode::Immediate); true }
+        0x6A => { implied_body(cpu, memory, b, ImpliedOp::RorA); true }
+        0x6B => { read_body(cpu, memory, b, ReadOp::Arr, Mode::Immediate); true }
+        0x6C => { jmp_ind_body(cpu, memory, b); true }
+        0x6D => { read_body(cpu, memory, b, ReadOp::Adc, Mode::Absolute); true }
+        0x6E => { modify_body(cpu, memory, b, ModifyOp::Ror, Mode::Absolute); true }
+        0x6F => { modify_body(cpu, memory, b, ModifyOp::Rra, Mode::Absolute); true }
+        0x70 => { let taken = cpu.v; branch_body(cpu, memory, b, taken); true }
+        0x71 => { read_body(cpu, memory, b, ReadOp::Adc, Mode::IndirectY); true }
+        0x72 => return false,
+        0x73 => { modify_body(cpu, memory, b, ModifyOp::Rra, Mode::IndirectY); true }
+        0x74 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::ZeroPageX); true }
+        0x75 => { read_body(cpu, memory, b, ReadOp::Adc, Mode::ZeroPageX); true }
+        0x76 => { modify_body(cpu, memory, b, ModifyOp::Ror, Mode::ZeroPageX); true }
+        0x77 => { modify_body(cpu, memory, b, ModifyOp::Rra, Mode::ZeroPageX); true }
+        0x78 => { implied_body(cpu, memory, b, ImpliedOp::Sei); true }
+        0x79 => { read_body(cpu, memory, b, ReadOp::Adc, Mode::AbsoluteY); true }
+        0x7A => { implied_body(cpu, memory, b, ImpliedOp::Nop); true }
+        0x7B => { modify_body(cpu, memory, b, ModifyOp::Rra, Mode::AbsoluteY); true }
+        0x7C => { read_body(cpu, memory, b, ReadOp::Ign, Mode::AbsoluteX); true }
+        0x7D => { read_body(cpu, memory, b, ReadOp::Adc, Mode::AbsoluteX); true }
+        0x7E => { modify_body(cpu, memory, b, ModifyOp::Ror, Mode::AbsoluteX); true }
+        0x7F => { modify_body(cpu, memory, b, ModifyOp::Rra, Mode::AbsoluteX); true }
+        0x80 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::Immediate); true }
+        0x81 => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::IndirectX); true }
+        0x82 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::Immediate); true }
+        0x83 => { let v = cpu.a & cpu.x; store_body(cpu, memory, b, v, Mode::IndirectX); true }
+        0x84 => { let v = cpu.y; store_body(cpu, memory, b, v, Mode::ZeroPage); true }
+        0x85 => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::ZeroPage); true }
+        0x86 => { let v = cpu.x; store_body(cpu, memory, b, v, Mode::ZeroPage); true }
+        0x87 => { let v = cpu.a & cpu.x; store_body(cpu, memory, b, v, Mode::ZeroPage); true }
+        0x88 => { implied_body(cpu, memory, b, ImpliedOp::Dey); true }
+        0x89 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::Immediate); true }
+        0x8A => { implied_body(cpu, memory, b, ImpliedOp::Txa); true }
+        0x8B => return false,
+        0x8C => { let v = cpu.y; store_body(cpu, memory, b, v, Mode::Absolute); true }
+        0x8D => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::Absolute); true }
+        0x8E => { let v = cpu.x; store_body(cpu, memory, b, v, Mode::Absolute); true }
+        0x8F => { let v = cpu.a & cpu.x; store_body(cpu, memory, b, v, Mode::Absolute); true }
+        0x90 => { let taken = !cpu.c; branch_body(cpu, memory, b, taken); true }
+        0x91 => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::IndirectY); true }
+        0x92 => return false,
+        0x93 => return false,
+        0x94 => { let v = cpu.y; store_body(cpu, memory, b, v, Mode::ZeroPageX); true }
+        0x95 => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::ZeroPageX); true }
+        0x96 => { let v = cpu.x; store_body(cpu, memory, b, v, Mode::ZeroPageY); true }
+        0x97 => { let v = cpu.a & cpu.x; store_body(cpu, memory, b, v, Mode::ZeroPageY); true }
+        0x98 => { implied_body(cpu, memory, b, ImpliedOp::Tya); true }
+        0x99 => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::AbsoluteY); true }
+        0x9A => { implied_body(cpu, memory, b, ImpliedOp::Txs); true }
+        0x9B => return false,
+        0x9C => return false,
+        0x9D => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::AbsoluteX); true }
+        0x9E => return false,
+        0x9F => return false,
+        0xA0 => { read_body(cpu, memory, b, ReadOp::Ldy, Mode::Immediate); true }
+        0xA1 => { read_body(cpu, memory, b, ReadOp::Lda, Mode::IndirectX); true }
+        0xA2 => { read_body(cpu, memory, b, ReadOp::Ldx, Mode::Immediate); true }
+        0xA3 => { read_body(cpu, memory, b, ReadOp::Lax, Mode::IndirectX); true }
+        0xA4 => { read_body(cpu, memory, b, ReadOp::Ldy, Mode::ZeroPage); true }
+        0xA5 => { read_body(cpu, memory, b, ReadOp::Lda, Mode::ZeroPage); true }
+        0xA6 => { read_body(cpu, memory, b, ReadOp::Ldx, Mode::ZeroPage); true }
+        0xA7 => { read_body(cpu, memory, b, ReadOp::Lax, Mode::ZeroPage); true }
+        0xA8 => { implied_body(cpu, memory, b, ImpliedOp::Tay); true }
+        0xA9 => { read_body(cpu, memory, b, ReadOp::Lda, Mode::Immediate); true }
+        0xAA => { implied_body(cpu, memory, b, ImpliedOp::Tax); true }
+        0xAB => return false,
+        0xAC => { read_body(cpu, memory, b, ReadOp::Ldy, Mode::Absolute); true }
+        0xAD => { read_body(cpu, memory, b, ReadOp::Lda, Mode::Absolute); true }
+        0xAE => { read_body(cpu, memory, b, ReadOp::Ldx, Mode::Absolute); true }
+        0xAF => { read_body(cpu, memory, b, ReadOp::Lax, Mode::Absolute); true }
+        0xB0 => { let taken = cpu.c; branch_body(cpu, memory, b, taken); true }
+        0xB1 => { read_body(cpu, memory, b, ReadOp::Lda, Mode::IndirectY); true }
+        0xB2 => return false,
+        0xB3 => { read_body(cpu, memory, b, ReadOp::Lax, Mode::IndirectY); true }
+        0xB4 => { read_body(cpu, memory, b, ReadOp::Ldy, Mode::ZeroPageX); true }
+        0xB5 => { read_body(cpu, memory, b, ReadOp::Lda, Mode::ZeroPageX); true }
+        0xB6 => { read_body(cpu, memory, b, ReadOp::Ldx, Mode::ZeroPageY); true }
+        0xB7 => { read_body(cpu, memory, b, ReadOp::Lax, Mode::ZeroPageY); true }
+        0xB8 => { implied_body(cpu, memory, b, ImpliedOp::Clv); true }
+        0xB9 => { read_body(cpu, memory, b, ReadOp::Lda, Mode::AbsoluteY); true }
+        0xBA => { implied_body(cpu, memory, b, ImpliedOp::Tsx); true }
+        0xBB => return false,
+        0xBC => { read_body(cpu, memory, b, ReadOp::Ldy, Mode::AbsoluteX); true }
+        0xBD => { read_body(cpu, memory, b, ReadOp::Lda, Mode::AbsoluteX); true }
+        0xBE => { read_body(cpu, memory, b, ReadOp::Ldx, Mode::AbsoluteY); true }
+        0xBF => { read_body(cpu, memory, b, ReadOp::Lax, Mode::AbsoluteY); true }
+        0xC0 => { read_body(cpu, memory, b, ReadOp::Cpy, Mode::Immediate); true }
+        0xC1 => { read_body(cpu, memory, b, ReadOp::Cmp, Mode::IndirectX); true }
+        0xC2 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::Immediate); true }
+        0xC3 => { modify_body(cpu, memory, b, ModifyOp::Dcp, Mode::IndirectX); true }
+        0xC4 => { read_body(cpu, memory, b, ReadOp::Cpy, Mode::ZeroPage); true }
+        0xC5 => { read_body(cpu, memory, b, ReadOp::Cmp, Mode::ZeroPage); true }
+        0xC6 => { modify_body(cpu, memory, b, ModifyOp::Dec, Mode::ZeroPage); true }
+        0xC7 => { modify_body(cpu, memory, b, ModifyOp::Dcp, Mode::ZeroPage); true }
+        0xC8 => { implied_body(cpu, memory, b, ImpliedOp::Iny); true }
+        0xC9 => { read_body(cpu, memory, b, ReadOp::Cmp, Mode::Immediate); true }
+        0xCA => { implied_body(cpu, memory, b, ImpliedOp::Dex); true }
+        0xCB => { read_body(cpu, memory, b, ReadOp::Axs, Mode::Immediate); true }
+        0xCC => { read_body(cpu, memory, b, ReadOp::Cpy, Mode::Absolute); true }
+        0xCD => { read_body(cpu, memory, b, ReadOp::Cmp, Mode::Absolute); true }
+        0xCE => { modify_body(cpu, memory, b, ModifyOp::Dec, Mode::Absolute); true }
+        0xCF => { modify_body(cpu, memory, b, ModifyOp::Dcp, Mode::Absolute); true }
+        0xD0 => { let taken = !cpu.z; branch_body(cpu, memory, b, taken); true }
+        0xD1 => { read_body(cpu, memory, b, ReadOp::Cmp, Mode::IndirectY); true }
+        0xD2 => return false,
+        0xD3 => { modify_body(cpu, memory, b, ModifyOp::Dcp, Mode::IndirectY); true }
+        0xD4 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::ZeroPageX); true }
+        0xD5 => { read_body(cpu, memory, b, ReadOp::Cmp, Mode::ZeroPageX); true }
+        0xD6 => { modify_body(cpu, memory, b, ModifyOp::Dec, Mode::ZeroPageX); true }
+        0xD7 => { modify_body(cpu, memory, b, ModifyOp::Dcp, Mode::ZeroPageX); true }
+        0xD8 => { implied_body(cpu, memory, b, ImpliedOp::Cld); true }
+        0xD9 => { read_body(cpu, memory, b, ReadOp::Cmp, Mode::AbsoluteY); true }
+        0xDA => { implied_body(cpu, memory, b, ImpliedOp::Nop); true }
+        0xDB => { modify_body(cpu, memory, b, ModifyOp::Dcp, Mode::AbsoluteY); true }
+        0xDC => { read_body(cpu, memory, b, ReadOp::Ign, Mode::AbsoluteX); true }
+        0xDD => { read_body(cpu, memory, b, ReadOp::Cmp, Mode::AbsoluteX); true }
+        0xDE => { modify_body(cpu, memory, b, ModifyOp::Dec, Mode::AbsoluteX); true }
+        0xDF => { modify_body(cpu, memory, b, ModifyOp::Dcp, Mode::AbsoluteX); true }
+        0xE0 => { read_body(cpu, memory, b, ReadOp::Cpx, Mode::Immediate); true }
+        0xE1 => { read_body(cpu, memory, b, ReadOp::Sbc, Mode::IndirectX); true }
+        0xE2 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::Immediate); true }
+        0xE3 => { modify_body(cpu, memory, b, ModifyOp::Isb, Mode::IndirectX); true }
+        0xE4 => { read_body(cpu, memory, b, ReadOp::Cpx, Mode::ZeroPage); true }
+        0xE5 => { read_body(cpu, memory, b, ReadOp::Sbc, Mode::ZeroPage); true }
+        0xE6 => { modify_body(cpu, memory, b, ModifyOp::Inc, Mode::ZeroPage); true }
+        0xE7 => { modify_body(cpu, memory, b, ModifyOp::Isb, Mode::ZeroPage); true }
+        0xE8 => { implied_body(cpu, memory, b, ImpliedOp::Inx); true }
+        0xE9 => { read_body(cpu, memory, b, ReadOp::Sbc, Mode::Immediate); true }
+        0xEA => { implied_body(cpu, memory, b, ImpliedOp::Nop); true }
+        0xEB => { read_body(cpu, memory, b, ReadOp::Sbc, Mode::Immediate); true }
+        0xEC => { read_body(cpu, memory, b, ReadOp::Cpx, Mode::Absolute); true }
+        0xED => { read_body(cpu, memory, b, ReadOp::Sbc, Mode::Absolute); true }
+        0xEE => { modify_body(cpu, memory, b, ModifyOp::Inc, Mode::Absolute); true }
+        0xEF => { modify_body(cpu, memory, b, ModifyOp::Isb, Mode::Absolute); true }
+        0xF0 => { let taken = cpu.z; branch_body(cpu, memory, b, taken); true }
+        0xF1 => { read_body(cpu, memory, b, ReadOp::Sbc, Mode::IndirectY); true }
+        0xF2 => return false,
+        0xF3 => { modify_body(cpu, memory, b, ModifyOp::Isb, Mode::IndirectY); true }
+        0xF4 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::ZeroPageX); true }
+        0xF5 => { read_body(cpu, memory, b, ReadOp::Sbc, Mode::ZeroPageX); true }
+        0xF6 => { modify_body(cpu, memory, b, ModifyOp::Inc, Mode::ZeroPageX); true }
+        0xF7 => { modify_body(cpu, memory, b, ModifyOp::Isb, Mode::ZeroPageX); true }
+        0xF8 => { implied_body(cpu, memory, b, ImpliedOp::Sed); true }
+        0xF9 => { read_body(cpu, memory, b, ReadOp::Sbc, Mode::AbsoluteY); true }
+        0xFA => { implied_body(cpu, memory, b, ImpliedOp::Nop); true }
+        0xFB => { modify_body(cpu, memory, b, ModifyOp::Isb, Mode::AbsoluteY); true }
+        0xFC => { read_body(cpu, memory, b, ReadOp::Ign, Mode::AbsoluteX); true }
+        0xFD => { read_body(cpu, memory, b, ReadOp::Sbc, Mode::AbsoluteX); true }
+        0xFE => { modify_body(cpu, memory, b, ModifyOp::Inc, Mode::AbsoluteX); true }
+        0xFF => { modify_body(cpu, memory, b, ModifyOp::Isb, Mode::AbsoluteX); true }
+    }
+}

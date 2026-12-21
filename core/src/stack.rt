@@ -28,7 +28,7 @@ fn pull(cpu: &mut Cpu, memory: &Memory) -> u8
 
 /// The status byte, with bit 5 set and B as given.
 #[total]
-fn status(cpu: &Cpu, b: bool) -> u8
+pub fn status(cpu: &Cpu, b: bool) -> u8
     ensures { result ≡ stack.status cpu.now b }
 {
     let mut p: u8 = 32;
@@ -44,7 +44,7 @@ fn status(cpu: &Cpu, b: bool) -> u8
 
 /// C Z I D V N from a pulled status byte; bits 4 and 5 are ignored.
 #[total]
-fn set_status(cpu: &mut Cpu, p: u8)
+pub fn set_status(cpu: &mut Cpu, p: u8)
     ensures { cpu.new ≡ stack.with_status cpu.old p }
 {
     cpu.c = p % 2 == 1;

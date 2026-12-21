@@ -1,0 +1,90 @@
+// One CPU cycle (spec/specs/Cycle.antt): what the instruction bodies in bodies.rt are made of. Not used
+// by `tick` yet (docs/cycle-step-design.md, stage 1).
+
+use super::*;
+use core::marker::Model;
+
+ghost { use Rattle.hardware.specs.Cycle as cyc };
+ghost { use Rattle.hardware.specs.Cpu as hw };
+
+/// The last interrupt poll and the CPU cycles so far; with the memory, the spec's `Beat`.
+#[derive(Drop)]
+pub struct Polls {
+    pub irq: bool,
+    pub nmi: bool,
+    pub count: u64,
+}
+
+impl Model for Polls {
+    ghost Value = { cyc.Polls };
+    ghost Polls = { λ irq nmi count. record { irq = irq; nmi = nmi; count = count } };
+}
+
+/// What a read cycle waits for (spec `ready`): nothing yet; DMA by cycle will go here.
+#[total]
+fn ready(memory: &mut Memory, b: &mut Polls, _a: u16)
+    requires { b.old.count < 2 ^ 63 - 1024 }
+    ensures { (cyc.beat memory.new b.new) ≡ cyc.ready (cyc.beat memory.old b.old) _a }
+    ensures bounded { b.new.count ≤ b.old.count + 600 }
+{
+}
+
+/// A polled read cycle.
+#[total]
+pub fn cycle_read(memory: &mut Memory, b: &mut Polls, a: u16) -> u8
+    requires { b.old.count < 2 ^ 63 - 1024 }
+    ensures value { result ≡ cyc.at (cyc.beat memory.old b.old) a }
+    ensures { (cyc.beat memory.new b.new) ≡ cyc.rd (cyc.beat memory.old b.old) a }
+    ensures bounded { b.new.count ≤ b.old.count + 601 }
+{
+    ready(memory, b, a);
+    let value = read(memory, a);
+    b.irq = irq_line(memory);
+    touch(memory, a);
+    advance(memory, 3);
+    b.nmi = pending_of(memory);
+    b.count = b.count + 1;
+    value
+}
+
+/// A read cycle that does not poll.
+#[total]
+pub fn last_read(memory: &mut Memory, b: &mut Polls, a: u16) -> u8
+    requires { b.old.count < 2 ^ 63 - 1024 }
+    ensures value { result ≡ cyc.at (cyc.beat memory.old b.old) a }
+    ensures { (cyc.beat memory.new b.new) ≡ cyc.rd_last (cyc.beat memory.old b.old) a }
+    ensures bounded { b.new.count ≤ b.old.count + 601 }
+{
+    ready(memory, b, a);
+    let value = read(memory, a);
+    touch(memory, a);
+    advance(memory, 3);
+    b.count = b.count + 1;
+    value
+}
+
+/// A polled write cycle.
+#[total]
+pub fn cycle_write(memory: &mut Memory, b: &mut Polls, a: u16, v: u8)
+    requires { b.old.count < 2 ^ 63 - 1024 }
+    ensures { (cyc.beat memory.new b.new) ≡ cyc.wr (cyc.beat memory.old b.old) a v }
+    ensures bounded { b.new.count ≤ b.old.count + 1 }
+{
+    b.irq = irq_line(memory);
+    write(memory, a, v);
+    advance(memory, 3);
+    b.nmi = pending_of(memory);
+    b.count = b.count + 1;
+}
+
+/// A write cycle that does not poll.
+#[total]
+pub fn last_write(memory: &mut Memory, b: &mut Polls, a: u16, v: u8)
+    requires { b.old.count < 2 ^ 63 - 1024 }
+    ensures { (cyc.beat memory.new b.new) ≡ cyc.wr_last (cyc.beat memory.old b.old) a v }
+    ensures bounded { b.new.count ≤ b.old.count + 1 }
+{
+    write(memory, a, v);
+    advance(memory, 3);
+    b.count = b.count + 1;
+}

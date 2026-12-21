@@ -58,15 +58,22 @@ pub fn slo_zp(cpu: &mut Cpu, memory: &mut Memory)
 }
 
 #[total]
+pub fn anc_value(cpu: &mut Cpu, value: u8)
+    ensures { cpu.new ≡ unofficial.anc_value cpu.old value }
+{
+    let r = cpu.a & value;
+    cpu.a = r;
+    set_zn(cpu, r);
+    cpu.c = r >= 128;
+}
+
+#[total]
 pub fn anc_imm(cpu: &mut Cpu, memory: &Memory)
     requires { cpu.old.cycles < 2 ^ 63 }
     ensures { cpu.new ≡ unofficial.anc modes.immediate cpu.old memory.now }
 {
     let (value, taken) = fetch_imm(cpu, memory);
-    let r = cpu.a & value;
-    cpu.a = r;
-    set_zn(cpu, r);
-    cpu.c = r >= 128;
+    anc_value(cpu, value);
     finish(cpu, 2, taken);
 }
 
@@ -379,15 +386,22 @@ pub fn sre_zp(cpu: &mut Cpu, memory: &mut Memory)
 }
 
 #[total]
+pub fn alr_value(cpu: &mut Cpu, value: u8)
+    ensures { cpu.new ≡ unofficial.alr_value cpu.old value }
+{
+    let r = cpu.a & value;
+    cpu.c = r % 2 == 1;
+    cpu.a = r / 2;
+    set_zn(cpu, r / 2);
+}
+
+#[total]
 pub fn alr_imm(cpu: &mut Cpu, memory: &Memory)
     requires { cpu.old.cycles < 2 ^ 63 }
     ensures { cpu.new ≡ unofficial.alr modes.immediate cpu.old memory.now }
 {
     let (value, taken) = fetch_imm(cpu, memory);
-    let r = cpu.a & value;
-    cpu.c = r % 2 == 1;
-    cpu.a = r / 2;
-    set_zn(cpu, r / 2);
+    alr_value(cpu, value);
     finish(cpu, 2, taken);
 }
 
@@ -527,11 +541,9 @@ pub fn rra_zp(cpu: &mut Cpu, memory: &mut Memory)
 }
 
 #[total]
-pub fn arr_imm(cpu: &mut Cpu, memory: &Memory)
-    requires { cpu.old.cycles < 2 ^ 63 }
-    ensures { cpu.new ≡ unofficial.arr modes.immediate cpu.old memory.now }
+pub fn arr_value(cpu: &mut Cpu, value: u8)
+    ensures { cpu.new ≡ unofficial.arr_value cpu.old value }
 {
-    let (value, taken) = fetch_imm(cpu, memory);
     let high: u8 = if cpu.c { 128 } else { 0 };
     let r = (cpu.a & value) / 2 + high;
     let six = r % 128 >= 64;
@@ -540,6 +552,15 @@ pub fn arr_imm(cpu: &mut Cpu, memory: &Memory)
     cpu.v = six != five;
     cpu.a = r;
     set_zn(cpu, r);
+}
+
+#[total]
+pub fn arr_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ unofficial.arr modes.immediate cpu.old memory.now }
+{
+    let (value, taken) = fetch_imm(cpu, memory);
+    arr_value(cpu, value);
     finish(cpu, 2, taken);
 }
 
@@ -801,16 +822,23 @@ pub fn dcp_zp(cpu: &mut Cpu, memory: &mut Memory)
 }
 
 #[total]
-pub fn axs_imm(cpu: &mut Cpu, memory: &Memory)
-    requires { cpu.old.cycles < 2 ^ 63 }
-    ensures { cpu.new ≡ unofficial.axs modes.immediate cpu.old memory.now }
+pub fn axs_value(cpu: &mut Cpu, value: u8)
+    ensures { cpu.new ≡ unofficial.axs_value cpu.old value }
 {
-    let (value, taken) = fetch_imm(cpu, memory);
     let r = cpu.a & cpu.x;
     let d = r.wrapping_sub(value);
     cpu.c = r >= value;
     cpu.x = d;
     set_zn(cpu, d);
+}
+
+#[total]
+pub fn axs_imm(cpu: &mut Cpu, memory: &Memory)
+    requires { cpu.old.cycles < 2 ^ 63 }
+    ensures { cpu.new ≡ unofficial.axs modes.immediate cpu.old memory.now }
+{
+    let (value, taken) = fetch_imm(cpu, memory);
+    axs_value(cpu, value);
     finish(cpu, 2, taken);
 }
 

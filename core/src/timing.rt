@@ -343,7 +343,7 @@ pub fn advance(memory: &mut Memory, n: u64)
 
 /// The IRQ line: the APU frame flag, MMC3's IRQ flag (R9) or the DMC flag (DM6).
 #[total]
-fn irq_line(memory: &Memory) -> bool
+pub fn irq_line(memory: &Memory) -> bool
     ensures { result ≡ timing.irq_line memory.now }
 {
     match memory {
@@ -353,7 +353,7 @@ fn irq_line(memory: &Memory) -> bool
 }
 
 #[total]
-fn pending_of(memory: &Memory) -> bool
+pub fn pending_of(memory: &Memory) -> bool
     ensures { result ≡ timing.pending_of memory.now }
 {
     match memory {
@@ -521,7 +521,7 @@ fn access_cycles(cpu: &Cpu, memory: &Memory, opcode: u8) -> u64
 
 /// IH1: clears the pending NMI edge (spec `taken`).
 #[total]
-fn take_nmi(memory: &mut Memory)
+pub fn take_nmi(memory: &mut Memory)
     ensures { memory.new ≡ timing.taken memory.old }
 {
     match memory {

@@ -1,0 +1,552 @@
+-- The gate for the switch to per-cycle bodies (docs/cycle-step-design.md): on flat memory, where dots and
+-- read side effects do nothing, each new body gives what the old `execute` gives, cycles included.
+
+from Prim.Native.Nat use suc, zero
+from native.List use get_or, set
+from RattleGenerated.Prelude use [], ◌∷◌, bit_and, not, ◌-◌, ◌/◌, Bool, List, None, Option, Some, cond, false, leb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌<◌, ◌≡◌, refl, ⊤
+from Rattle.hardware.specs.Cpu use finish, Cpu, Machine, Memory, byte_at, flat, machine, write
+from Rattle.hardware.specs.Cycle use Beat, Core, at, cycle, last, rd, rd_last, ready, wr, wr_last
+from Rattle.hardware.specs.Modes use before_read, dummied, fetch, modify_cycles, read_taken, size, write_cycles, Mode, absolute, absolute_x, absolute_y, address, crosses, immediate, indirect_x, indirect_y, word, zero_page, zero_page_x, zero_page_y
+from Rattle.hardware.specs.Stack use brk, ended, entered, irq_entry, jsr, jsr_pushed, nmi, pla, plp, push, push_address, rti, rts, status
+from Rattle.hardware.specs.Flow use after_branch, branch, jmp_absolute, jmp_indirect, same_page_next
+from Rattle.hardware.specs.Timing use pending_of
+from Rattle.hardware.specs.Decode use Instruction, decode, execute, run, table, LDA, LDX, LDY, TAX, TAY, TXA, TYA, TSX, TXS, STA, STX, STY, ADC, SBC, CMP, CPX, CPY, AND, ORA, EOR, BIT, ASL, ASL_A, LSR, LSR_A, ROL, ROL_A, ROR, ROR_A, INC, DEC, INX, INY, DEX, DEY, CLC, SEC, CLI, SEI, CLV, CLD, SED, NOP, BPL, BMI, BVC, BVS, BCC, BCS, BNE, BEQ, JMP_ABS, JMP_IND, JSR, RTS, PHA, PLA, PHP, PLP, BRK, RTI, LAX, SAX, IGN, SLO, RLA, SRE, RRA, DCP, ISB, ANC, ALR, ARR, AXS
+from Rattle.hardware.specs.Perform use body_of, perform, performed
+from Rattle.hardware.specs.Bodies use above, below, entry_from, hijackable, irq_body, nmi_body, pushed_pc, branch_body, brk_body, jmp_body, jmp_ind_body, jsr_body, pla_body, plp_body, push_body, rti_body, rts_body, pulling, jsr_pushes, branch_to, ModifyOp, ReadOp, ImpliedOp, change, moved, implied_body, modify_body, new_byte, new_flags, operate, read_body, store_body, r_lda, r_ldx, r_ldy, r_adc, r_sbc, r_cmp, r_cpx, r_cpy, r_and, r_ora, r_eor, r_bit, r_lax, r_ign, r_anc, r_alr, r_arr, r_axs, m_asl, m_lsr, m_rol, m_ror, m_inc, m_dec, m_slo, m_rla, m_sre, m_rra, m_dcp, m_isb, i_tax, i_tay, i_txa, i_tya, i_tsx, i_txs, i_inx, i_iny, i_dex, i_dey, i_clc, i_sec, i_cli, i_sei, i_clv, i_cld, i_sed, i_asl_a, i_lsr_a, i_rol_a, i_ror_a, i_nop, Aim, aim, absolute_to, aim_at, indexed_to, next, pointer_read, pointer_word, zero_page_to
+
+-- The cycle primitives on flat memory.
+pub at-flat : (b : Beat) → (l : List ℕ) → (a : ℕ) → b.memory ≡ flat l → at b a ≡ byte_at (flat l) a
+unfolding at ready
+at-flat b l a h = grind_qf (h)
+
+pub rd-flat : (b : Beat) → (l : List ℕ) → (a : ℕ) → b.memory ≡ flat l → (rd b a).memory ≡ flat l × (rd b a).count ≡ b.count + 1
+unfolding rd ready cycle
+rd-flat b l a h = grind_qf (h)
+
+pub rd_last-flat : (b : Beat) → (l : List ℕ) → (a : ℕ) → b.memory ≡ flat l → (rd_last b a).memory ≡ flat l × (rd_last b a).count ≡ b.count + 1
+unfolding rd_last ready last
+rd_last-flat b l a h = grind_qf (h)
+
+pub wr-flat : (b : Beat) → (l : List ℕ) → (a v : ℕ) → b.memory ≡ flat l → (wr b a v).memory ≡ write (flat l) a v × (wr b a v).count ≡ b.count + 1
+unfolding wr cycle
+wr-flat b l a v h = grind_qf (h)
+
+pub wr_last-flat : (b : Beat) → (l : List ℕ) → (a v : ℕ) → b.memory ≡ flat l → (wr_last b a v).memory ≡ write (flat l) a v × (wr_last b a v).count ≡ b.count + 1
+unfolding wr_last last
+wr_last-flat b l a v h = grind_qf (h)
+
+-- All bytes of the memory are below 256.
+abbrev pub Bytes : List ℕ → Type 0
+Bytes l = (a : ℕ) → byte_at (flat l) a < 256
+
+-- Cycles before the access, after the opcode fetch.
+abbrev pub extra : Bool → Bool → ℕ
+extra always crossed = cond crossed 1 (cond always 1 0)
+
+abbrev pub aim_cost : Bool → Mode → Cpu → List ℕ → ℕ
+aim_cost always immediate cpu l = 0
+aim_cost always zero_page cpu l = 1
+aim_cost always zero_page_x cpu l = 2
+aim_cost always zero_page_y cpu l = 2
+aim_cost always absolute cpu l = 2
+aim_cost always absolute_x cpu l = 2 + extra always (crosses absolute_x cpu (flat l))
+aim_cost always absolute_y cpu l = 2 + extra always (crosses absolute_y cpu (flat l))
+aim_cost always indirect_x cpu l = 4
+aim_cost always indirect_y cpu l = 3 + extra always (crosses indirect_y cpu (flat l))
+
+-- An address found on flat memory: the old address, memory unchanged, n cycles on.
+abbrev pub Found : Aim → ℕ → List ℕ → ℕ → Type 0
+Found m a l n = (m.address ≡ a) × (m.beat.memory ≡ flat l) × (m.beat.count ≡ n)
+
+pub byte-wrap : (l : List ℕ) → (a : ℕ) → byte_at (flat l) (a % 65536) ≡ byte_at (flat l) a
+byte-wrap l a = grind
+
+pub two-flat : (b : Beat) → (l : List ℕ) → (p q : ℕ) → b.memory ≡ flat l →
+  (at b p ≡ byte_at (flat l) p) × (at (rd b p) q ≡ byte_at (flat l) q)
+  × ((rd (rd b p) q).memory ≡ flat l) × ((rd (rd b p) q).count ≡ b.count + 2)
+two-flat b l p q h = grind_qf (at-flat b l p h, rd-flat b l p h, at-flat (rd b p) l q, rd-flat (rd b p) l q)
+
+pub indexed-flat : (always : Bool) → (b : Beat) → (l : List ℕ) → (low high index : ℕ) → b.memory ≡ flat l → low < 256 →
+  Found (indexed_to always (low + 256 * high) index b) ((low + 256 * high + index) % 65536) l (b.count + extra always (leb 256 (low + index)))
+indexed-flat always b l low high index h small = grind (
+  rd-flat b l (((low + 256 * high + index) % 65536 + 65280) % 65536) h, rd-flat b l ((low + 256 * high + index) % 65536) h)
+
+pub aim-flat : (always : Bool) → (mode : Mode) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → Bytes l →
+  Found (aim always mode cpu b) (address mode cpu (flat l)) l (b.count + aim_cost always mode cpu l)
+aim-flat always immediate cpu b l h small = grind_qf (h)
+aim-flat always zero_page cpu b l h small = grind_qf (at-flat b l (next cpu 1) h, rd-flat b l (next cpu 1) h, byte-wrap l (cpu.pc + 1))
+aim-flat always zero_page_x cpu b l h small = grind_qf (two-flat b l (next cpu 1) (at b (next cpu 1)) h, byte-wrap l (cpu.pc + 1))
+aim-flat always zero_page_y cpu b l h small = grind_qf (two-flat b l (next cpu 1) (at b (next cpu 1)) h, byte-wrap l (cpu.pc + 1))
+aim-flat always absolute cpu b l h small = grind_qf (two-flat b l (next cpu 1) (next cpu 2) h, byte-wrap l (cpu.pc + 1), byte-wrap l (cpu.pc + 2))
+aim-flat always absolute_x cpu b l h small = grind_qf (two-flat b l (next cpu 1) (next cpu 2) h, byte-wrap l (cpu.pc + 1), byte-wrap l (cpu.pc + 2),
+  indexed-flat always (rd (rd b (next cpu 1)) (next cpu 2)) l (byte_at (flat l) (cpu.pc + 1)) (byte_at (flat l) (cpu.pc + 2)) cpu.x, small (cpu.pc + 1))
+aim-flat always absolute_y cpu b l h small = grind_qf (two-flat b l (next cpu 1) (next cpu 2) h, byte-wrap l (cpu.pc + 1), byte-wrap l (cpu.pc + 2),
+  indexed-flat always (rd (rd b (next cpu 1)) (next cpu 2)) l (byte_at (flat l) (cpu.pc + 1)) (byte_at (flat l) (cpu.pc + 2)) cpu.y, small (cpu.pc + 1))
+aim-flat always indirect_x cpu b l h small = grind_qf (two-flat b l (next cpu 1) (at b (next cpu 1)) h, byte-wrap l (cpu.pc + 1),
+  two-flat (rd (rd b (next cpu 1)) (at b (next cpu 1))) l ((at b (next cpu 1) + cpu.x) % 256) (((at b (next cpu 1) + cpu.x) % 256 + 1) % 256))
+aim-flat always indirect_y cpu b l h small = grind_qf (at-flat b l (next cpu 1) h, rd-flat b l (next cpu 1) h, byte-wrap l (cpu.pc + 1),
+  two-flat (rd b (next cpu 1)) l (at b (next cpu 1)) ((at b (next cpu 1) + 1) % 256),
+  indexed-flat always (rd (rd (rd b (next cpu 1)) (at b (next cpu 1))) ((at b (next cpu 1) + 1) % 256)) l
+    (byte_at (flat l) (byte_at (flat l) (cpu.pc + 1))) (byte_at (flat l) ((byte_at (flat l) (cpu.pc + 1) + 1) % 256)) cpu.y,
+  small (byte_at (flat l) (cpu.pc + 1)))
+
+-- What the old step gives, m, is what the body gives, c, with the cycles it took (its fetch included)
+-- added to the CPU's own count.
+abbrev pub Same : Core → Machine → Cpu → Beat → Type 0
+Same c m cpu b = (m.cpu ≡ record c.cpu { cycles = m.cpu.cycles }) × (m.memory ≡ c.beat.memory)
+  × (m.cpu.cycles + b.count ≡ cpu.cycles + c.beat.count + 1) × (c.cpu.cycles ≡ cpu.cycles)
+
+pub operate-cycles : (op : ReadOp) → (cpu : Cpu) → (v : ℕ) → ((operate op cpu v).cycles ≡ cpu.cycles) × ((operate op cpu v).pc ≡ cpu.pc)
+operate-cycles r_lda cpu v = grind_qf
+operate-cycles r_ldx cpu v = grind_qf
+operate-cycles r_ldy cpu v = grind_qf
+operate-cycles r_adc cpu v = grind_qf
+operate-cycles r_sbc cpu v = grind_qf
+operate-cycles r_cmp cpu v = grind_qf
+operate-cycles r_cpx cpu v = grind_qf
+operate-cycles r_cpy cpu v = grind_qf
+operate-cycles r_and cpu v = grind_qf
+operate-cycles r_ora cpu v = grind_qf
+operate-cycles r_eor cpu v = grind_qf
+operate-cycles r_bit cpu v = grind_qf
+operate-cycles r_lax cpu v = grind_qf
+operate-cycles r_ign cpu v = grind_qf
+operate-cycles r_anc cpu v = grind_qf
+operate-cycles r_alr cpu v = grind_qf
+operate-cycles r_arr cpu v = grind_qf
+operate-cycles r_axs cpu v = grind_qf
+
+pub flags-cycles : (op : ModifyOp) → (cpu : Cpu) → (v : ℕ) → ((new_flags op cpu v).cycles ≡ cpu.cycles) × ((new_flags op cpu v).pc ≡ cpu.pc)
+flags-cycles m_asl cpu v = grind_qf
+flags-cycles m_lsr cpu v = grind_qf
+flags-cycles m_rol cpu v = grind_qf
+flags-cycles m_ror cpu v = grind_qf
+flags-cycles m_inc cpu v = grind_qf
+flags-cycles m_dec cpu v = grind_qf
+flags-cycles m_slo cpu v = grind_qf
+flags-cycles m_rla cpu v = grind_qf
+flags-cycles m_sre cpu v = grind_qf
+flags-cycles m_rra cpu v = grind_qf
+flags-cycles m_dcp cpu v = grind_qf
+flags-cycles m_isb cpu v = grind_qf
+
+pub read-cost : (mode : Mode) → (cpu : Cpu) → (l : List ℕ) → read_taken mode cpu (flat l) ≡ aim_cost false mode cpu l + 2
+read-cost immediate cpu l = grind_qf
+read-cost zero_page cpu l = grind_qf
+read-cost zero_page_x cpu l = grind_qf
+read-cost zero_page_y cpu l = grind_qf
+read-cost absolute cpu l = grind_qf
+read-cost absolute_x cpu l = grind_qf
+read-cost absolute_y cpu l = grind_qf
+read-cost indirect_x cpu l = grind_qf
+read-cost indirect_y cpu l = grind_qf
+
+pub store-cost : (mode : Mode) → (cpu : Cpu) → (l : List ℕ) → write_cycles mode ≡ aim_cost true mode cpu l + 2
+store-cost immediate cpu l = grind_qf
+store-cost zero_page cpu l = grind_qf
+store-cost zero_page_x cpu l = grind_qf
+store-cost zero_page_y cpu l = grind_qf
+store-cost absolute cpu l = grind_qf
+store-cost absolute_x cpu l = grind_qf
+store-cost absolute_y cpu l = grind_qf
+store-cost indirect_x cpu l = grind_qf
+store-cost indirect_y cpu l = grind_qf
+
+pub read-flat : (op : ReadOp) → (mode : Mode) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → Bytes l →
+  Same (read_body op mode cpu b)
+    (machine (finish (operate op cpu (fetch mode cpu (flat l))) (size mode) (read_taken mode cpu (flat l))) (flat l)) cpu b
+read-flat op mode cpu b l h small = grind_qf (aim-flat false mode cpu b l h small, read-cost mode cpu l,
+  operate-cycles op cpu (fetch mode cpu (flat l)),
+  at-flat (aim false mode cpu b).beat l (aim false mode cpu b).address, rd_last-flat (aim false mode cpu b).beat l (aim false mode cpu b).address)
+
+pub store-flat : (value : ℕ) → (mode : Mode) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → Bytes l →
+  Same (store_body value mode cpu b)
+    (machine (finish cpu (size mode) (write_cycles mode)) (write (flat l) (address mode cpu (flat l)) value)) cpu b
+store-flat value mode cpu b l h small = grind_qf (aim-flat true mode cpu b l h small, store-cost mode cpu l,
+  wr_last-flat (aim true mode cpu b).beat l (aim true mode cpu b).address value)
+
+-- Two writes in turn, the first giving flat memory again.
+pub write-twice : (b : Beat) → (l : List ℕ) → (a v w : ℕ) → b.memory ≡ flat l →
+  ((wr_last (wr b a v) a w).memory ≡ write (write (flat l) a v) a w) × ((wr_last (wr b a v) a w).count ≡ b.count + 2)
+write-twice b l a v w h = grind (wr-flat b l a v h, wr_last-flat (wr b a v))
+
+pub modify-flat : (op : ModifyOp) → (mode : Mode) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → Bytes l →
+  modify_cycles mode ≡ aim_cost true mode cpu l + 4 →
+  Same (modify_body op mode cpu b)
+    (machine (finish (new_flags op cpu (fetch mode cpu (flat l))) (size mode) (modify_cycles mode))
+      (write (write (flat l) (address mode cpu (flat l)) (fetch mode cpu (flat l))) (address mode cpu (flat l))
+        (new_byte op cpu (fetch mode cpu (flat l))))) cpu b
+modify-flat op mode cpu b l h small cost = grind_qf (cost, aim-flat true mode cpu b l h small,
+  flags-cycles op cpu (fetch mode cpu (flat l)),
+  at-flat (aim true mode cpu b).beat l (aim true mode cpu b).address, rd-flat (aim true mode cpu b).beat l (aim true mode cpu b).address,
+  write-twice (rd (aim true mode cpu b).beat (aim true mode cpu b).address) l (aim true mode cpu b).address
+    (fetch mode cpu (flat l)) (new_byte op cpu (fetch mode cpu (flat l))))
+
+pub change-cycles : (op : ImpliedOp) → (cpu : Cpu) → ((change op cpu).cycles ≡ cpu.cycles) × ((change op cpu).pc ≡ cpu.pc)
+change-cycles i_tax cpu = grind_qf
+change-cycles i_tay cpu = grind_qf
+change-cycles i_txa cpu = grind_qf
+change-cycles i_tya cpu = grind_qf
+change-cycles i_tsx cpu = grind_qf
+change-cycles i_txs cpu = grind_qf
+change-cycles i_inx cpu = grind_qf
+change-cycles i_iny cpu = grind_qf
+change-cycles i_dex cpu = grind_qf
+change-cycles i_dey cpu = grind_qf
+change-cycles i_clc cpu = grind_qf
+change-cycles i_sec cpu = grind_qf
+change-cycles i_cli cpu = grind_qf
+change-cycles i_sei cpu = grind_qf
+change-cycles i_clv cpu = grind_qf
+change-cycles i_cld cpu = grind_qf
+change-cycles i_sed cpu = grind_qf
+change-cycles i_asl_a cpu = grind_qf
+change-cycles i_lsr_a cpu = grind_qf
+change-cycles i_rol_a cpu = grind_qf
+change-cycles i_ror_a cpu = grind_qf
+change-cycles i_nop cpu = grind_qf
+
+pub implied-flat : (op : ImpliedOp) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l →
+  Same (implied_body op cpu b) (machine (finish (change op cpu) 1 2) (flat l)) cpu b
+implied-flat op cpu b l h = grind_qf (change-cycles op cpu, rd_last-flat b l (next cpu 1) h)
+
+-- Control flow.
+pub branch-flat : (t : Bool) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l →
+  Same (branch_body t cpu b) (machine (branch t cpu (flat l)) (flat l)) cpu b
+branch-flat false cpu b l h = grind_qf (rd_last-flat b l (next cpu 1) h)
+branch-flat true cpu b l h = grind (at-flat b l (next cpu 1) h, rd_last-flat b l (next cpu 1) h, byte-wrap l (cpu.pc + 1),
+  rd_last-flat (rd_last b (next cpu 1)) l (after_branch cpu), rd-flat (rd_last b (next cpu 1)) l (after_branch cpu),
+  rd_last-flat (rd (rd_last b (next cpu 1)) (after_branch cpu)) l)
+
+pub two-last : (b : Beat) → (l : List ℕ) → (p q : ℕ) → b.memory ≡ flat l →
+  (at b p ≡ byte_at (flat l) p) × (at (rd b p) q ≡ byte_at (flat l) q)
+  × ((rd_last (rd b p) q).memory ≡ flat l) × ((rd_last (rd b p) q).count ≡ b.count + 2)
+two-last b l p q h = grind_qf (at-flat b l p h, rd-flat b l p h, at-flat (rd b p) l q, rd_last-flat (rd b p) l q)
+
+pub jmp-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l →
+  Same (jmp_body cpu b) (machine (jmp_absolute cpu (flat l)) (flat l)) cpu b
+jmp-flat cpu b l h = grind_qf (two-last b l (next cpu 1) (next cpu 2) h, byte-wrap l (cpu.pc + 1), byte-wrap l (cpu.pc + 2))
+
+pub jmp-ind-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l →
+  Same (jmp_ind_body cpu b) (machine (jmp_indirect cpu (flat l)) (flat l)) cpu b
+jmp-ind-flat cpu b l h = grind_qf (two-flat b l (next cpu 1) (next cpu 2) h, byte-wrap l (cpu.pc + 1), byte-wrap l (cpu.pc + 2),
+  two-last (rd (rd b (next cpu 1)) (next cpu 2)) l (word (byte_at (flat l) (cpu.pc + 1)) (byte_at (flat l) (cpu.pc + 2)))
+    (same_page_next (word (byte_at (flat l) (cpu.pc + 1)) (byte_at (flat l) (cpu.pc + 2)))))
+
+-- The stack. S is a byte.
+pub push-flat : (value : ℕ) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → cpu.s < 256 →
+  Same (push_body value cpu b) (ended (push (machine cpu (flat l)) value) 1 3) cpu b
+push-flat value cpu b l h small = grind (rd-flat b l (next cpu 1) h, wr_last-flat (rd b (next cpu 1)) l (below cpu 0) value)
+
+pub pulling-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l →
+  ((pulling cpu b).memory ≡ flat l) × ((pulling cpu b).count ≡ b.count + 2)
+pulling-flat cpu b l h = grind_qf (two-flat b l (next cpu 1) (below cpu 0) h)
+
+pub pla-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l →
+  Same (pla_body cpu b) (machine (pla cpu (flat l)) (flat l)) cpu b
+pla-flat cpu b l h = grind_qf (pulling-flat cpu b l h, at-flat (pulling cpu b) l (above cpu 1), rd_last-flat (pulling cpu b) l (above cpu 1))
+
+pub plp-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l →
+  Same (plp_body cpu b) (machine (plp cpu (flat l)) (flat l)) cpu b
+plp-flat cpu b l h = grind_qf (pulling-flat cpu b l h, at-flat (pulling cpu b) l (above cpu 1), rd_last-flat (pulling cpu b) l (above cpu 1))
+
+pub above-next : (s k : ℕ) → ((s + k) % 256 + 1) % 256 ≡ (s + (k + 1)) % 256
+above-next s k = grind
+
+pub rts-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l →
+  Same (rts_body cpu b) (machine (rts cpu (flat l)) (flat l)) cpu b
+rts-flat cpu b l h = grind_qf (pulling-flat cpu b l h, two-flat (pulling cpu b) l (above cpu 1) (above cpu 2), above-next cpu.s 1,
+  rd_last-flat (rd (rd (pulling cpu b) (above cpu 1)) (above cpu 2)) l
+    (word (at (pulling cpu b) (above cpu 1)) (at (rd (pulling cpu b) (above cpu 1)) (above cpu 2))))
+
+pub rti-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l →
+  Same (rti_body cpu b) (machine (rti cpu (flat l)) (flat l)) cpu b
+rti-flat cpu b l h = grind_qf (pulling-flat cpu b l h, two-flat (pulling cpu b) l (above cpu 1) (above cpu 2), above-next cpu.s 1, above-next cpu.s 2,
+  at-flat (rd (rd (pulling cpu b) (above cpu 1)) (above cpu 2)) l (above cpu 3),
+  rd_last-flat (rd (rd (pulling cpu b) (above cpu 1)) (above cpu 2)) l (above cpu 3))
+
+-- Writes on flat memory give flat memory.
+abbrev pub put : List ℕ → ℕ → ℕ → List ℕ
+put l a v = set l (a % 65536) v
+
+pub pushed-flat : (back : ℕ) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l →
+  ((pushed_pc back cpu b).memory ≡ flat (put (put l (below cpu 0) (back / 256)) (below cpu 1) (back % 256)))
+  × ((pushed_pc back cpu b).count ≡ b.count + 2)
+pushed-flat back cpu b l h = grind_qf (wr-flat b l (below cpu 0) (back / 256) h,
+  wr-flat (wr b (below cpu 0) (back / 256)) (put l (below cpu 0) (back / 256)) (below cpu 1) (back % 256))
+
+pub below-next : (s : ℕ) → s < 256 → ((s + 255) % 256 + 255) % 256 ≡ (s + 254) % 256 × ((s + 254) % 256 + 255) % 256 ≡ (s + 253) % 256
+  × (s + 256 - 0) % 256 ≡ s × (s + 256 - 1) % 256 ≡ (s + 255) % 256 × (s + 256 - 2) % 256 ≡ (s + 254) % 256
+below-next s small = grind
+
+pub jsr-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → cpu.s < 256 →
+  Same (jsr_body cpu b) (jsr cpu (flat l)) cpu b
+jsr-flat cpu b l h small = grind_qf (below-next cpu.s small, two-flat b l (next cpu 1) (below cpu 0) h, byte-wrap l (cpu.pc + 1),
+  pushed-flat (next cpu 2) cpu (rd (rd b (next cpu 1)) (below cpu 0)) l,
+  byte-wrap (put (put l (below cpu 0) (next cpu 2 / 256)) (below cpu 1) (next cpu 2 % 256)) (cpu.pc + 2),
+  at-flat (jsr_pushes cpu b) (put (put l (below cpu 0) (next cpu 2 / 256)) (below cpu 1) (next cpu 2 % 256)) (next cpu 2),
+  rd_last-flat (jsr_pushes cpu b) (put (put l (below cpu 0) (next cpu 2 / 256)) (below cpu 1) (next cpu 2 % 256)) (next cpu 2))
+
+-- As `Same`, with `lead` cycles outside the body.
+abbrev pub Took : ℕ → Core → Machine → Cpu → Beat → Type 0
+Took lead c m cpu b = (m.cpu ≡ record c.cpu { cycles = m.cpu.cycles }) × (m.memory ≡ c.beat.memory)
+  × (m.cpu.cycles + b.count ≡ cpu.cycles + c.beat.count + lead) × (c.cpu.cycles ≡ cpu.cycles)
+
+abbrev pub three : ℕ → Bool → Cpu → List ℕ → List ℕ
+three back brk cpu l = put (put (put l (below cpu 0) (back / 256)) (below cpu 1) (back % 256)) (below cpu 2) (status cpu brk)
+
+pub status-pushed : (back : ℕ) → (brk : Bool) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l →
+  ((wr (pushed_pc back cpu b) (below cpu 2) (status cpu brk)).memory ≡ flat (three back brk cpu l))
+  × ((wr (pushed_pc back cpu b) (below cpu 2) (status cpu brk)).count ≡ b.count + 3)
+status-pushed back brk cpu b l h = grind_qf (pushed-flat back cpu b l h, wr-flat (pushed_pc back cpu b)
+  (put (put l (below cpu 0) (back / 256)) (below cpu 1) (back % 256)) (below cpu 2) (status cpu brk))
+
+pub old-entered : (back : ℕ) → (brk : Bool) → (vector : ℕ) → (cpu : Cpu) → (l : List ℕ) → cpu.s < 256 →
+  entered cpu (flat l) back brk vector ≡ machine (record cpu { s = (cpu.s + 253) % 256; i = true; cycles = cpu.cycles + 7;
+    pc = word (byte_at (flat (three back brk cpu l)) vector) (byte_at (flat (three back brk cpu l)) (vector + 1)) }) (flat (three back brk cpu l))
+old-entered back brk vector cpu l small = grind_qf (below-next cpu.s small)
+
+-- BRK and the interrupts after their first two cycles.
+pub entry-flat : (brk : Bool) → (vector back : ℕ) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → cpu.s < 256 →
+  Took 2 (entry_from brk vector cpu (pushed_pc back cpu b)) (entered cpu (flat l) back brk vector) cpu b
+entry-flat brk vector back cpu b l h small = grind_qf (old-entered back brk vector cpu l small, status-pushed back brk cpu b l h,
+  two-last (wr (pushed_pc back cpu b) (below cpu 2) (status cpu brk)) (three back brk cpu l) vector (vector + 1))
+
+pub quiet : (m : Memory) → (l : List ℕ) → m ≡ flat l → pending_of m ≡ false
+quiet m l h = grind_qf (h)
+
+pub brk-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → cpu.s < 256 →
+  Same (brk_body cpu b) (brk cpu (flat l)) cpu b
+brk-flat cpu b l h small = grind_qf (rd-flat b l (next cpu 1) h, entry-flat true 65534 (next cpu 2) cpu (rd b (next cpu 1)) l,
+  pushed-flat (next cpu 2) cpu (rd b (next cpu 1)) l, small,
+  quiet (pushed_pc (next cpu 2) cpu (rd b (next cpu 1))).memory (put (put l (below cpu 0) (next cpu 2 / 256)) (below cpu 1) (next cpu 2 % 256)))
+
+pub irq-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → cpu.s < 256 →
+  Took 0 (irq_body cpu b) (irq_entry cpu (flat l)) cpu b
+irq-flat cpu b l h small = grind_qf (two-flat b l cpu.pc cpu.pc h, entry-flat false 65534 cpu.pc cpu (rd (rd b cpu.pc) cpu.pc) l,
+  pushed-flat cpu.pc cpu (rd (rd b cpu.pc) cpu.pc) l, small,
+  quiet (pushed_pc cpu.pc cpu (rd (rd b cpu.pc) cpu.pc)).memory (put (put l (below cpu 0) (cpu.pc / 256)) (below cpu 1) (cpu.pc % 256)))
+
+pub nmi-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → cpu.s < 256 →
+  Took 0 (nmi_body cpu b) (nmi cpu (flat l)) cpu b
+nmi-flat cpu b l h small = grind_qf (two-flat b l cpu.pc cpu.pc h, entry-flat false 65530 cpu.pc cpu (rd (rd b cpu.pc) cpu.pc) l, small)
+
+-- Every instruction. Read-modify-writes have no immediate form; `fits` says so and the table below meets it.
+abbrev pub fits_mode : Mode → Bool
+fits_mode immediate = false
+fits_mode zero_page = true
+fits_mode zero_page_x = true
+fits_mode zero_page_y = true
+fits_mode absolute = true
+fits_mode absolute_x = true
+fits_mode absolute_y = true
+fits_mode indirect_x = true
+fits_mode indirect_y = true
+
+abbrev pub fits : Instruction → Bool
+fits (LDA mode) = true
+fits (LDX mode) = true
+fits (LDY mode) = true
+fits TAX = true
+fits TAY = true
+fits TXA = true
+fits TYA = true
+fits TSX = true
+fits TXS = true
+fits (STA mode) = true
+fits (STX mode) = true
+fits (STY mode) = true
+fits (ADC mode) = true
+fits (SBC mode) = true
+fits (CMP mode) = true
+fits (CPX mode) = true
+fits (CPY mode) = true
+fits (AND mode) = true
+fits (ORA mode) = true
+fits (EOR mode) = true
+fits (BIT mode) = true
+fits (ASL mode) = fits_mode mode
+fits ASL_A = true
+fits (LSR mode) = fits_mode mode
+fits LSR_A = true
+fits (ROL mode) = fits_mode mode
+fits ROL_A = true
+fits (ROR mode) = fits_mode mode
+fits ROR_A = true
+fits (INC mode) = fits_mode mode
+fits (DEC mode) = fits_mode mode
+fits INX = true
+fits INY = true
+fits DEX = true
+fits DEY = true
+fits CLC = true
+fits SEC = true
+fits CLI = true
+fits SEI = true
+fits CLV = true
+fits CLD = true
+fits SED = true
+fits NOP = true
+fits BPL = true
+fits BMI = true
+fits BVC = true
+fits BVS = true
+fits BCC = true
+fits BCS = true
+fits BNE = true
+fits BEQ = true
+fits JMP_ABS = true
+fits JMP_IND = true
+fits JSR = true
+fits RTS = true
+fits PHA = true
+fits PLA = true
+fits PHP = true
+fits PLP = true
+fits BRK = true
+fits RTI = true
+fits (LAX mode) = true
+fits (SAX mode) = true
+fits (IGN mode) = true
+fits (SLO mode) = fits_mode mode
+fits (RLA mode) = fits_mode mode
+fits (SRE mode) = fits_mode mode
+fits (RRA mode) = fits_mode mode
+fits (DCP mode) = fits_mode mode
+fits (ISB mode) = fits_mode mode
+fits (ANC mode) = true
+fits (ALR mode) = true
+fits (ARR mode) = true
+fits (AXS mode) = true
+
+pub modify-cost : (mode : Mode) → (cpu : Cpu) → (l : List ℕ) → fits_mode mode ≡ true → modify_cycles mode ≡ aim_cost true mode cpu l + 4
+modify-cost immediate cpu l fit = grind_qf (fit)
+modify-cost zero_page cpu l fit = grind_qf (fit)
+modify-cost zero_page_x cpu l fit = grind_qf (fit)
+modify-cost zero_page_y cpu l fit = grind_qf (fit)
+modify-cost absolute cpu l fit = grind_qf (fit)
+modify-cost absolute_x cpu l fit = grind_qf (fit)
+modify-cost absolute_y cpu l fit = grind_qf (fit)
+modify-cost indirect_x cpu l fit = grind_qf (fit)
+modify-cost indirect_y cpu l fit = grind_qf (fit)
+
+pub before-flat : (mode : Mode) → (cpu : Cpu) → (l : List ℕ) → (before_read mode cpu (flat l) ≡ flat l) × (dummied mode cpu (flat l) ≡ flat l)
+before-flat immediate cpu l = grind_qf
+before-flat zero_page cpu l = grind_qf
+before-flat zero_page_x cpu l = grind_qf
+before-flat zero_page_y cpu l = grind_qf
+before-flat absolute cpu l = grind_qf
+before-flat absolute_x cpu l = grind_qf
+before-flat absolute_y cpu l = grind_qf
+before-flat indirect_x cpu l = grind_qf
+before-flat indirect_y cpu l = grind_qf
+
+pub step-flat : (i : Instruction) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → Bytes l → cpu.s < 256 → fits i ≡ true →
+  Same (perform i cpu b) (execute i cpu (flat l)) cpu b
+step-flat (LDA mode) cpu b l h small byte fit = grind_qf (read-flat r_lda mode cpu b l h small, before-flat mode cpu l)
+step-flat (LDX mode) cpu b l h small byte fit = grind_qf (read-flat r_ldx mode cpu b l h small, before-flat mode cpu l)
+step-flat (LDY mode) cpu b l h small byte fit = grind_qf (read-flat r_ldy mode cpu b l h small, before-flat mode cpu l)
+step-flat TAX cpu b l h small byte fit = grind_qf (implied-flat i_tax cpu b l h)
+step-flat TAY cpu b l h small byte fit = grind_qf (implied-flat i_tay cpu b l h)
+step-flat TXA cpu b l h small byte fit = grind_qf (implied-flat i_txa cpu b l h)
+step-flat TYA cpu b l h small byte fit = grind_qf (implied-flat i_tya cpu b l h)
+step-flat TSX cpu b l h small byte fit = grind_qf (implied-flat i_tsx cpu b l h)
+step-flat TXS cpu b l h small byte fit = grind_qf (implied-flat i_txs cpu b l h)
+step-flat (STA mode) cpu b l h small byte fit = grind_qf (store-flat cpu.a mode cpu b l h small, before-flat mode cpu l)
+step-flat (STX mode) cpu b l h small byte fit = grind_qf (store-flat cpu.x mode cpu b l h small, before-flat mode cpu l)
+step-flat (STY mode) cpu b l h small byte fit = grind_qf (store-flat cpu.y mode cpu b l h small, before-flat mode cpu l)
+step-flat (ADC mode) cpu b l h small byte fit = grind_qf (read-flat r_adc mode cpu b l h small, before-flat mode cpu l)
+step-flat (SBC mode) cpu b l h small byte fit = grind_qf (read-flat r_sbc mode cpu b l h small, before-flat mode cpu l)
+step-flat (CMP mode) cpu b l h small byte fit = grind_qf (read-flat r_cmp mode cpu b l h small, before-flat mode cpu l)
+step-flat (CPX mode) cpu b l h small byte fit = grind_qf (read-flat r_cpx mode cpu b l h small, before-flat mode cpu l)
+step-flat (CPY mode) cpu b l h small byte fit = grind_qf (read-flat r_cpy mode cpu b l h small, before-flat mode cpu l)
+step-flat (AND mode) cpu b l h small byte fit = grind_qf (read-flat r_and mode cpu b l h small, before-flat mode cpu l)
+step-flat (ORA mode) cpu b l h small byte fit = grind_qf (read-flat r_ora mode cpu b l h small, before-flat mode cpu l)
+step-flat (EOR mode) cpu b l h small byte fit = grind_qf (read-flat r_eor mode cpu b l h small, before-flat mode cpu l)
+step-flat (BIT mode) cpu b l h small byte fit = grind_qf (read-flat r_bit mode cpu b l h small, before-flat mode cpu l)
+step-flat (ASL mode) cpu b l h small byte fit = grind_qf (modify-flat m_asl mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat ASL_A cpu b l h small byte fit = grind_qf (implied-flat i_asl_a cpu b l h)
+step-flat (LSR mode) cpu b l h small byte fit = grind_qf (modify-flat m_lsr mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat LSR_A cpu b l h small byte fit = grind_qf (implied-flat i_lsr_a cpu b l h)
+step-flat (ROL mode) cpu b l h small byte fit = grind_qf (modify-flat m_rol mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat ROL_A cpu b l h small byte fit = grind_qf (implied-flat i_rol_a cpu b l h)
+step-flat (ROR mode) cpu b l h small byte fit = grind_qf (modify-flat m_ror mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat ROR_A cpu b l h small byte fit = grind_qf (implied-flat i_ror_a cpu b l h)
+step-flat (INC mode) cpu b l h small byte fit = grind_qf (modify-flat m_inc mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat (DEC mode) cpu b l h small byte fit = grind_qf (modify-flat m_dec mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat INX cpu b l h small byte fit = grind_qf (implied-flat i_inx cpu b l h)
+step-flat INY cpu b l h small byte fit = grind_qf (implied-flat i_iny cpu b l h)
+step-flat DEX cpu b l h small byte fit = grind_qf (implied-flat i_dex cpu b l h)
+step-flat DEY cpu b l h small byte fit = grind_qf (implied-flat i_dey cpu b l h)
+step-flat CLC cpu b l h small byte fit = grind_qf (implied-flat i_clc cpu b l h)
+step-flat SEC cpu b l h small byte fit = grind_qf (implied-flat i_sec cpu b l h)
+step-flat CLI cpu b l h small byte fit = grind_qf (implied-flat i_cli cpu b l h)
+step-flat SEI cpu b l h small byte fit = grind_qf (implied-flat i_sei cpu b l h)
+step-flat CLV cpu b l h small byte fit = grind_qf (implied-flat i_clv cpu b l h)
+step-flat CLD cpu b l h small byte fit = grind_qf (implied-flat i_cld cpu b l h)
+step-flat SED cpu b l h small byte fit = grind_qf (implied-flat i_sed cpu b l h)
+step-flat NOP cpu b l h small byte fit = grind_qf (implied-flat i_nop cpu b l h)
+step-flat BPL cpu b l h small byte fit = branch-flat (not cpu.n) cpu b l h
+step-flat BMI cpu b l h small byte fit = branch-flat cpu.n cpu b l h
+step-flat BVC cpu b l h small byte fit = branch-flat (not cpu.v) cpu b l h
+step-flat BVS cpu b l h small byte fit = branch-flat cpu.v cpu b l h
+step-flat BCC cpu b l h small byte fit = branch-flat (not cpu.c) cpu b l h
+step-flat BCS cpu b l h small byte fit = branch-flat cpu.c cpu b l h
+step-flat BNE cpu b l h small byte fit = branch-flat (not cpu.z) cpu b l h
+step-flat BEQ cpu b l h small byte fit = branch-flat cpu.z cpu b l h
+step-flat JMP_ABS cpu b l h small byte fit = jmp-flat cpu b l h
+step-flat JMP_IND cpu b l h small byte fit = jmp-ind-flat cpu b l h
+step-flat JSR cpu b l h small byte fit = jsr-flat cpu b l h byte
+step-flat RTS cpu b l h small byte fit = rts-flat cpu b l h
+step-flat PHA cpu b l h small byte fit = push-flat cpu.a cpu b l h byte
+step-flat PLA cpu b l h small byte fit = pla-flat cpu b l h
+step-flat PHP cpu b l h small byte fit = push-flat (status cpu true) cpu b l h byte
+step-flat PLP cpu b l h small byte fit = plp-flat cpu b l h
+step-flat BRK cpu b l h small byte fit = brk-flat cpu b l h byte
+step-flat RTI cpu b l h small byte fit = rti-flat cpu b l h
+step-flat (LAX mode) cpu b l h small byte fit = grind_qf (read-flat r_lax mode cpu b l h small, before-flat mode cpu l)
+step-flat (SAX mode) cpu b l h small byte fit = grind_qf (store-flat (bit_and cpu.a cpu.x) mode cpu b l h small, before-flat mode cpu l)
+step-flat (IGN mode) cpu b l h small byte fit = grind_qf (read-flat r_ign mode cpu b l h small, before-flat mode cpu l)
+step-flat (SLO mode) cpu b l h small byte fit = grind_qf (modify-flat m_slo mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat (RLA mode) cpu b l h small byte fit = grind_qf (modify-flat m_rla mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat (SRE mode) cpu b l h small byte fit = grind_qf (modify-flat m_sre mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat (RRA mode) cpu b l h small byte fit = grind_qf (modify-flat m_rra mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat (DCP mode) cpu b l h small byte fit = grind_qf (modify-flat m_dcp mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat (ISB mode) cpu b l h small byte fit = grind_qf (modify-flat m_isb mode cpu b l h small (modify-cost mode cpu l fit), before-flat mode cpu l)
+step-flat (ANC mode) cpu b l h small byte fit = grind_qf (read-flat r_anc mode cpu b l h small, before-flat mode cpu l)
+step-flat (ALR mode) cpu b l h small byte fit = grind_qf (read-flat r_alr mode cpu b l h small, before-flat mode cpu l)
+step-flat (ARR mode) cpu b l h small byte fit = grind_qf (read-flat r_arr mode cpu b l h small, before-flat mode cpu l)
+step-flat (AXS mode) cpu b l h small byte fit = grind_qf (read-flat r_axs mode cpu b l h small, before-flat mode cpu l)
+
+-- Every opcode: the table holds only instructions that fit.
+abbrev pub fits_entry : Option Instruction → Bool
+fits_entry None = true
+fits_entry (Some i) = fits i
+
+abbrev pub all_fit : List (Option Instruction) → Bool
+all_fit [] = true
+all_fit (e ∷ rest) = cond (fits_entry e) (all_fit rest) false
+
+pub fit-at : (es : List (Option Instruction)) → (k : ℕ) → all_fit es ≡ true → fits_entry (get_or es k None) ≡ true
+fit-at [] k all = grind
+fit-at (e ∷ rest) zero all = grind (all)
+fit-at (e ∷ rest) (suc k) all = grind (fit-at rest k, all)
+
+pub table-fits : all_fit table ≡ true
+table-fits = refl
+
+abbrev pub SameOption : Option Core → Option Machine → Cpu → Beat → Type 0
+SameOption None None cpu b = ⊤
+SameOption None (Some m) cpu b = ⊥
+SameOption (Some c) None cpu b = ⊥
+SameOption (Some c) (Some m) cpu b = Same c m cpu b
+
+pub entry-flat-step : (e : Option Instruction) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → Bytes l → cpu.s < 256 → fits_entry e ≡ true →
+  SameOption (performed e cpu b) (run e cpu (flat l)) cpu b
+entry-flat-step None cpu b l h small byte fit = tt
+entry-flat-step (Some i) cpu b l h small byte fit = step-flat i cpu b l h small byte fit
+
+-- THE GATE: for every opcode, the body after its fetch does what the old step does.
+pub opcode-flat : (opcode : ℕ) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → Bytes l → cpu.s < 256 →
+  SameOption (body_of opcode cpu b) (run (decode opcode) cpu (flat l)) cpu b
+opcode-flat opcode cpu b l h small byte = entry-flat-step (decode opcode) cpu b l h small byte (fit-at table opcode table-fits)

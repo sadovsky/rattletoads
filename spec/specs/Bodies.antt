@@ -1,0 +1,343 @@
+-- Every instruction as its bus cycles, after the opcode fetch (cycle 1, which `tick` will do for all).
+-- AWAITING HUMAN REVIEW (docs/review-queue.md, CY-lines). Each sequence is a table of 6502_cpu.txt
+-- (nesdev.org), one access per row; "(polled)" is every cycle but the last, except in branches and BRK.
+--
+-- What an instruction computes is not restated: the operations are the value rules of Load, Arith,
+-- Compare, Logic, Modify, Unofficial, Transfer and Flow. `cycles` of the CPU is left alone; the count is
+-- in the beat.
+
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
+from Prim.Native.Nat use suc, zero
+from Rattle.hardware.specs.Cpu use Cpu, with_zn
+from Rattle.hardware.specs.Cycle use Beat, Core, at, core, rd, rd_last, wr, wr_last
+from Rattle.hardware.specs.Modes use Mode, absolute, absolute_x, absolute_y, immediate, indirect_x, indirect_y, size, word, zero_page, zero_page_x, zero_page_y
+from Rattle.hardware.specs.Load use lda_value, ldx_value, ldy_value
+from Rattle.hardware.specs.Arith use add_with_carry
+from Rattle.hardware.specs.Compare use compare
+from Rattle.hardware.specs.Logic use test_bits, with_a
+from Rattle.hardware.specs.Modify use Shift, dex_state, dey_state, inx_state, iny_state, dec_byte, dec_flags, inc_byte, inc_flags, rotate_left, rotate_right, shift_a_state, shift_byte, shift_flags, shift_left, shift_right
+from Rattle.hardware.specs.Unofficial use alr_value, anc_value, arr_value, axs_value, dcp_flags, isb_flags, lax_value, rla_flags, rra_flags, slo_flags, sre_flags
+from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, ◌-◌
+from Rattle.hardware.specs.Flow use after_branch, clc_state, cld_state, cli_state, clv_state, other_page, same_page_next, sec_state, sed_state, sei_state
+from Rattle.hardware.specs.Transfer use tax_state, tay_state, tsx_state, txa_state, txs_state, tya_state
+from Rattle.hardware.specs.Stack use status, with_status
+from Rattle.hardware.specs.Timing use pending_of, taken
+
+-- PC moved past an instruction's bytes.
+abbrev pub moved : Cpu → ℕ → Cpu
+moved cpu n = record cpu { pc = (cpu.pc + n) % 65536 }
+
+abbrev pub next : Cpu → ℕ → ℕ
+next cpu k = (cpu.pc + k) % 65536
+
+-- An operand's address, and the console after the cycles that found it.
+pub record Aim : Type 0 where
+  pub address : ℕ
+  pub beat : Beat
+
+abbrev pub aim_at : ℕ → Beat → Aim
+aim_at address beat = record { address = address; beat = beat }
+
+-- An indexed access: the address with the high byte not yet fixed is read first, always for stores
+-- and read-modify-writes, only on a page cross for reads.
+abbrev pub indexed_to : Bool → ℕ → ℕ → Beat → Aim
+indexed_to always base index b = aim_at ((base + index) % 65536)
+  (cond (leb 256 (base % 256 + index)) (rd b (((base + index) % 65536 + 65280) % 65536))
+    (cond always (rd b ((base + index) % 65536)) b))
+
+abbrev pub absolute_to : Bool → ℕ → Cpu → Beat → Aim
+absolute_to always index cpu b = indexed_to always
+  (word (at b (next cpu 1)) (at (rd b (next cpu 1)) (next cpu 2))) index (rd (rd b (next cpu 1)) (next cpu 2))
+
+-- A pointer in page 0, read low byte first; its high byte wraps within the page.
+abbrev pub pointer_word : Beat → ℕ → ℕ
+pointer_word b p = word (at b p) (at (rd b p) ((p + 1) % 256))
+
+abbrev pub pointer_read : Beat → ℕ → Beat
+pointer_read b p = rd (rd b p) ((p + 1) % 256)
+
+-- Zero page indexing reads the unindexed address first.
+abbrev pub zero_page_to : ℕ → ℕ → Beat → Aim
+zero_page_to base index b = aim_at ((base + index) % 256) (rd b base)
+
+abbrev pub aim : Bool → Mode → Cpu → Beat → Aim
+aim always immediate cpu b = aim_at (next cpu 1) b
+aim always zero_page cpu b = aim_at (at b (next cpu 1)) (rd b (next cpu 1))
+aim always zero_page_x cpu b = zero_page_to (at b (next cpu 1)) cpu.x (rd b (next cpu 1))
+aim always zero_page_y cpu b = zero_page_to (at b (next cpu 1)) cpu.y (rd b (next cpu 1))
+aim always absolute cpu b = aim_at (word (at b (next cpu 1)) (at (rd b (next cpu 1)) (next cpu 2)))
+  (rd (rd b (next cpu 1)) (next cpu 2))
+aim always absolute_x cpu b = absolute_to always cpu.x cpu b
+aim always absolute_y cpu b = absolute_to always cpu.y cpu b
+aim always indirect_x cpu b = aim_at
+  (pointer_word (rd (rd b (next cpu 1)) (at b (next cpu 1))) ((at b (next cpu 1) + cpu.x) % 256))
+  (pointer_read (rd (rd b (next cpu 1)) (at b (next cpu 1))) ((at b (next cpu 1) + cpu.x) % 256))
+aim always indirect_y cpu b = indexed_to always (pointer_word (rd b (next cpu 1)) (at b (next cpu 1))) cpu.y
+  (pointer_read (rd b (next cpu 1)) (at b (next cpu 1)))
+
+-- The operations of instructions that read their operand, from the byte read.
+pub data ReadOp : Type 0 where
+  r_lda : ReadOp
+  r_ldx : ReadOp
+  r_ldy : ReadOp
+  r_adc : ReadOp
+  r_sbc : ReadOp
+  r_cmp : ReadOp
+  r_cpx : ReadOp
+  r_cpy : ReadOp
+  r_and : ReadOp
+  r_ora : ReadOp
+  r_eor : ReadOp
+  r_bit : ReadOp
+  r_lax : ReadOp
+  r_ign : ReadOp
+  r_anc : ReadOp
+  r_alr : ReadOp
+  r_arr : ReadOp
+  r_axs : ReadOp
+
+abbrev pub operate : ReadOp → Cpu → ℕ → Cpu
+operate r_lda cpu v = lda_value cpu v
+operate r_ldx cpu v = ldx_value cpu v
+operate r_ldy cpu v = ldy_value cpu v
+operate r_adc cpu v = add_with_carry cpu v
+operate r_sbc cpu v = add_with_carry cpu (255 - v)
+operate r_cmp cpu v = compare cpu cpu.a v
+operate r_cpx cpu v = compare cpu cpu.x v
+operate r_cpy cpu v = compare cpu cpu.y v
+operate r_and cpu v = with_a cpu (bit_and cpu.a v)
+operate r_ora cpu v = with_a cpu (bit_or cpu.a v)
+operate r_eor cpu v = with_a cpu (bit_xor cpu.a v)
+operate r_bit cpu v = test_bits cpu v
+operate r_lax cpu v = lax_value cpu v
+operate r_ign cpu v = cpu
+operate r_anc cpu v = anc_value cpu v
+operate r_alr cpu v = alr_value cpu v
+operate r_arr cpu v = arr_value cpu v
+operate r_axs cpu v = axs_value cpu v
+
+-- The read-modify-write operations: the new byte, and the flags (and A), from the old byte.
+pub data ModifyOp : Type 0 where
+  m_asl : ModifyOp
+  m_lsr : ModifyOp
+  m_rol : ModifyOp
+  m_ror : ModifyOp
+  m_inc : ModifyOp
+  m_dec : ModifyOp
+  m_slo : ModifyOp
+  m_rla : ModifyOp
+  m_sre : ModifyOp
+  m_rra : ModifyOp
+  m_dcp : ModifyOp
+  m_isb : ModifyOp
+
+abbrev pub new_byte : ModifyOp → Cpu → ℕ → ℕ
+new_byte m_asl cpu v = shift_byte shift_left cpu v
+new_byte m_lsr cpu v = shift_byte shift_right cpu v
+new_byte m_rol cpu v = shift_byte rotate_left cpu v
+new_byte m_ror cpu v = shift_byte rotate_right cpu v
+new_byte m_inc cpu v = inc_byte cpu v
+new_byte m_dec cpu v = dec_byte cpu v
+new_byte m_slo cpu v = shift_byte shift_left cpu v
+new_byte m_rla cpu v = shift_byte rotate_left cpu v
+new_byte m_sre cpu v = shift_byte shift_right cpu v
+new_byte m_rra cpu v = shift_byte rotate_right cpu v
+new_byte m_dcp cpu v = dec_byte cpu v
+new_byte m_isb cpu v = inc_byte cpu v
+
+abbrev pub new_flags : ModifyOp → Cpu → ℕ → Cpu
+new_flags m_asl cpu v = shift_flags shift_left cpu v
+new_flags m_lsr cpu v = shift_flags shift_right cpu v
+new_flags m_rol cpu v = shift_flags rotate_left cpu v
+new_flags m_ror cpu v = shift_flags rotate_right cpu v
+new_flags m_inc cpu v = inc_flags cpu v
+new_flags m_dec cpu v = dec_flags cpu v
+new_flags m_slo cpu v = slo_flags cpu v
+new_flags m_rla cpu v = rla_flags cpu v
+new_flags m_sre cpu v = sre_flags cpu v
+new_flags m_rra cpu v = rra_flags cpu v
+new_flags m_dcp cpu v = dcp_flags cpu v
+new_flags m_isb cpu v = isb_flags cpu v
+
+-- The three frames. A read-modify-write reads, writes the old byte back, then writes the new one.
+abbrev pub read_at : ReadOp → ℕ → Cpu → Aim → Core
+read_at op n cpu m = core (moved (operate op cpu (at m.beat m.address)) n) (rd_last m.beat m.address)
+
+abbrev pub store_at : ℕ → ℕ → Cpu → Aim → Core
+store_at value n cpu m = core (moved cpu n) (wr_last m.beat m.address value)
+
+abbrev pub modify_byte : ModifyOp → ℕ → Cpu → Aim → Core
+modify_byte op n cpu m = core (moved (new_flags op cpu (at m.beat m.address)) n)
+  (wr_last (wr (rd m.beat m.address) m.address (at m.beat m.address)) m.address (new_byte op cpu (at m.beat m.address)))
+
+abbrev pub read_body : ReadOp → Mode → Cpu → Beat → Core
+read_body op mode cpu b = read_at op (size mode) cpu (aim false mode cpu b)
+
+abbrev pub store_body : ℕ → Mode → Cpu → Beat → Core
+store_body value mode cpu b = store_at value (size mode) cpu (aim true mode cpu b)
+
+abbrev pub modify_body : ModifyOp → Mode → Cpu → Beat → Core
+modify_body op mode cpu b = modify_byte op (size mode) cpu (aim true mode cpu b)
+
+-- The operations of one-byte instructions on the CPU alone.
+pub data ImpliedOp : Type 0 where
+  i_tax : ImpliedOp
+  i_tay : ImpliedOp
+  i_txa : ImpliedOp
+  i_tya : ImpliedOp
+  i_tsx : ImpliedOp
+  i_txs : ImpliedOp
+  i_inx : ImpliedOp
+  i_iny : ImpliedOp
+  i_dex : ImpliedOp
+  i_dey : ImpliedOp
+  i_clc : ImpliedOp
+  i_sec : ImpliedOp
+  i_cli : ImpliedOp
+  i_sei : ImpliedOp
+  i_clv : ImpliedOp
+  i_cld : ImpliedOp
+  i_sed : ImpliedOp
+  i_asl_a : ImpliedOp
+  i_lsr_a : ImpliedOp
+  i_rol_a : ImpliedOp
+  i_ror_a : ImpliedOp
+  i_nop : ImpliedOp
+
+abbrev pub change : ImpliedOp → Cpu → Cpu
+change i_tax cpu = tax_state cpu
+change i_tay cpu = tay_state cpu
+change i_txa cpu = txa_state cpu
+change i_tya cpu = tya_state cpu
+change i_tsx cpu = tsx_state cpu
+change i_txs cpu = txs_state cpu
+change i_inx cpu = inx_state cpu
+change i_iny cpu = iny_state cpu
+change i_dex cpu = dex_state cpu
+change i_dey cpu = dey_state cpu
+change i_clc cpu = clc_state cpu
+change i_sec cpu = sec_state cpu
+change i_cli cpu = cli_state cpu
+change i_sei cpu = sei_state cpu
+change i_clv cpu = clv_state cpu
+change i_cld cpu = cld_state cpu
+change i_sed cpu = sed_state cpu
+change i_asl_a cpu = shift_a_state shift_left cpu
+change i_lsr_a cpu = shift_a_state shift_right cpu
+change i_rol_a cpu = shift_a_state rotate_left cpu
+change i_ror_a cpu = shift_a_state rotate_right cpu
+change i_nop cpu = cpu
+
+-- Implied and accumulator instructions: the next byte is read and dropped.
+abbrev pub implied_body : ImpliedOp → Cpu → Beat → Core
+implied_body op cpu b = core (moved (change op cpu) 1) (rd_last b (next cpu 1))
+
+-- A branch: the operand (not polled), then if taken a fetch at the next instruction, then if the page
+-- changes a fetch at the target with the old page; only then is that third cycle polled (SC1).
+abbrev pub branch_to : Cpu → ℕ → ℕ
+branch_to cpu offset = (after_branch cpu + offset + cond (leb 128 offset) 65280 0) % 65536
+
+abbrev pub branch_go : ℕ → Cpu → Beat → Core
+branch_go target cpu b = core (record cpu { pc = target }) (cond (other_page (after_branch cpu) target)
+  (rd_last (rd b (after_branch cpu)) (after_branch cpu / 256 * 256 + target % 256)) (rd_last b (after_branch cpu)))
+
+abbrev pub branch_body : Bool → Cpu → Beat → Core
+branch_body taken cpu b = cond taken
+  (branch_go (branch_to cpu (at b (next cpu 1))) cpu (rd_last b (next cpu 1)))
+  (core (moved cpu 2) (rd_last b (next cpu 1)))
+
+abbrev pub jmp_body : Cpu → Beat → Core
+jmp_body cpu b = core (record cpu { pc = word (at b (next cpu 1)) (at (rd b (next cpu 1)) (next cpu 2)) })
+  (rd_last (rd b (next cpu 1)) (next cpu 2))
+
+abbrev pub jmp_through : ℕ → Cpu → Beat → Core
+jmp_through p cpu b = core (record cpu { pc = word (at b p) (at (rd b p) (same_page_next p)) })
+  (rd_last (rd b p) (same_page_next p))
+
+abbrev pub jmp_ind_body : Cpu → Beat → Core
+jmp_ind_body cpu b = jmp_through (word (at b (next cpu 1)) (at (rd b (next cpu 1)) (next cpu 2))) cpu
+  (rd (rd b (next cpu 1)) (next cpu 2))
+
+-- The stack: page 1, k below S. Pushes write and go down, pulls go up and read.
+abbrev pub below : Cpu → ℕ → ℕ
+below cpu k = 256 + (cpu.s + 256 - k) % 256
+
+abbrev pub above : Cpu → ℕ → ℕ
+above cpu k = 256 + (cpu.s + k) % 256
+
+abbrev pub push_body : ℕ → Cpu → Beat → Core
+push_body value cpu b = core (record (moved cpu 1) { s = (cpu.s + 255) % 256 })
+  (wr_last (rd b (next cpu 1)) (below cpu 0) value)
+
+-- A pull: the next byte, the stack at S, then the byte above it.
+abbrev pub pulling : Cpu → Beat → Beat
+pulling cpu b = rd (rd b (next cpu 1)) (below cpu 0)
+
+abbrev pub pla_body : Cpu → Beat → Core
+pla_body cpu b = core
+  (moved (with_zn (record cpu { a = at (pulling cpu b) (above cpu 1); s = (cpu.s + 1) % 256 }) (at (pulling cpu b) (above cpu 1))) 1)
+  (rd_last (pulling cpu b) (above cpu 1))
+
+abbrev pub plp_body : Cpu → Beat → Core
+plp_body cpu b = core (moved (with_status (record cpu { s = (cpu.s + 1) % 256 }) (at (pulling cpu b) (above cpu 1))) 1)
+  (rd_last (pulling cpu b) (above cpu 1))
+
+-- JSR: low byte, the stack read, PCH, PCL, then the high byte. PC pushed is its last byte's address.
+abbrev pub jsr_pushes : Cpu → Beat → Beat
+jsr_pushes cpu b = wr (wr (rd (rd b (next cpu 1)) (below cpu 0)) (below cpu 0) (next cpu 2 / 256)) (below cpu 1) (next cpu 2 % 256)
+
+abbrev pub jsr_body : Cpu → Beat → Core
+jsr_body cpu b = core
+  (record cpu { s = (cpu.s + 254) % 256; pc = word (at b (next cpu 1)) (at (jsr_pushes cpu b) (next cpu 2)) })
+  (rd_last (jsr_pushes cpu b) (next cpu 2))
+
+-- RTS: PCL, PCH, then a read at the address pulled, one before where it goes on.
+abbrev pub rts_to : ℕ → Cpu → Beat → Core
+rts_to back cpu b = core (record cpu { s = (cpu.s + 2) % 256; pc = (back + 1) % 65536 }) (rd_last b back)
+
+abbrev pub rts_body : Cpu → Beat → Core
+rts_body cpu b = rts_to (word (at (pulling cpu b) (above cpu 1)) (at (rd (pulling cpu b) (above cpu 1)) (above cpu 2)))
+  cpu (rd (rd (pulling cpu b) (above cpu 1)) (above cpu 2))
+
+-- RTI: the status, PCL, PCH.
+abbrev pub rti_body : Cpu → Beat → Core
+rti_body cpu b = core
+  (record (with_status cpu (at (pulling cpu b) (above cpu 1))) {
+    s = (cpu.s + 3) % 256;
+    pc = word (at (rd (pulling cpu b) (above cpu 1)) (above cpu 2))
+      (at (rd (rd (pulling cpu b) (above cpu 1)) (above cpu 2)) (above cpu 3)) })
+  (rd_last (rd (rd (pulling cpu b) (above cpu 1)) (above cpu 2)) (above cpu 3))
+
+-- BRK and the interrupt entries. IH1: an NMI pending after the first four cycles takes over the vector
+-- of BRK or an IRQ, and is then handled. None of them polls at its end.
+abbrev pub pushed_pc : ℕ → Cpu → Beat → Beat
+pushed_pc back cpu b = wr (wr b (below cpu 0) (back / 256)) (below cpu 1) (back % 256)
+
+abbrev pub vector_of : Beat → ℕ
+vector_of b = cond (pending_of b.memory) 65530 65534
+
+abbrev pub settled : Beat → Beat
+settled b = cond (pending_of b.memory) (record b { memory = taken b.memory }) b
+
+abbrev pub unpolled : Beat → Beat
+unpolled b = record b { irq = false; nmi = false }
+
+-- From the third push: the status with B as given, then the vector's two bytes.
+abbrev pub entry_from : Bool → ℕ → Cpu → Beat → Core
+entry_from brk vector cpu b = core
+  (record cpu { s = (cpu.s + 253) % 256; i = true;
+    pc = word (at (wr b (below cpu 2) (status cpu brk)) vector) (at (rd (wr b (below cpu 2) (status cpu brk)) vector) (vector + 1)) })
+  (unpolled (rd_last (rd (wr b (below cpu 2) (status cpu brk)) vector) (vector + 1)))
+
+abbrev pub hijackable : Bool → Cpu → Beat → Core
+hijackable brk cpu b = entry_from brk (vector_of b) cpu (settled b)
+
+abbrev pub brk_body : Cpu → Beat → Core
+brk_body cpu b = hijackable true cpu (pushed_pc (next cpu 2) cpu (rd b (next cpu 1)))
+
+-- An interrupt's first two cycles read at PC and drop the byte.
+abbrev pub irq_body : Cpu → Beat → Core
+irq_body cpu b = hijackable false cpu (pushed_pc cpu.pc cpu (rd (rd b cpu.pc) cpu.pc))
+
+abbrev pub nmi_body : Cpu → Beat → Core
+nmi_body cpu b = entry_from false 65530 cpu (pushed_pc cpu.pc cpu (rd (rd b cpu.pc) cpu.pc))

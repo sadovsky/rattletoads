@@ -1,0 +1,45 @@
+read-polls-irq-late: refused by a handwritten proof
+read-polls-nmi-early: refused by a handwritten proof
+read-after-dots: refused by a handwritten proof
+read-no-touch: refused by a handwritten proof
+last-read-polls: refused by a handwritten proof
+write-four-dots: refused by a handwritten proof
+write-after-dots: refused by a handwritten proof
+write-uncounted: refused by a handwritten proof
+core/mutants-cycle.txt: 8 mutants, 8 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+cycle exit 0
+lda-as-ldx: refused with open goals
+bne-as-beq: refused with open goals
+wrong-mode: refused with open goals
+kil-runs: refused with open goals
+php-without-b: refused with open goals
+core/mutants-perform.txt: 5 mutants, 5 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+perform exit 0
+index-read-fixed-address: refused with open goals
+index-store-no-read: refused with open goals
+index-cross-off-by-one: refused with open goals
+zero-page-index-wraps: refused with open goals
+pointer-no-page-wrap: refused with open goals
+pointer-x-no-dummy: refused with open goals
+read-as-store-aim: refused with open goals
+store-as-read-aim: refused with open goals
+read-polls-last: refused with open goals
+modify-no-write-back: refused with open goals
+modify-new-byte-twice: refused with open goals
+branch-polls-operand: refused with open goals
+branch-taken-unpolled: refused with open goals
+branch-same-page-polls: refused with open goals
+jmp-ind-no-wrap: refused with open goals
+push-before-read: refused with open goals
+pull-at-new-s: refused with open goals
+jsr-high-byte-early: refused with open goals
+jsr-low-first: refused with open goals
+rts-no-last-read: refused with open goals
+rti-pc-first: refused with open goals
+implied-no-read: refused with open goals
+entry-polls: refused by a handwritten proof
+hijack-keeps-nmi: refused by a handwritten proof
+irq-pushes-pc-plus-two: refused with open goals
+nmi-irq-vector: refused with open goals
+core/mutants-bodies.txt: 26 mutants, 26 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+bodies exit 0

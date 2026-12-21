@@ -6,14 +6,23 @@ from RattleGenerated.Prelude use List, ℕ
 from Rattle.hardware.specs.Cpu use Cpu, Memory, finish, with_zn
 from Rattle.hardware.specs.Modes use Mode, fetch, read_taken, size
 
+abbrev pub lda_value : Cpu → ℕ → Cpu
+lda_value cpu value = with_zn (record cpu { a = value }) value
+
 abbrev pub lda : Mode → Cpu → Memory → Cpu
-lda mode cpu memory = finish (with_zn (record cpu { a = fetch mode cpu memory }) (fetch mode cpu memory))
+lda mode cpu memory = finish (lda_value cpu (fetch mode cpu memory))
   (size mode) (read_taken mode cpu memory)
+
+abbrev pub ldx_value : Cpu → ℕ → Cpu
+ldx_value cpu value = with_zn (record cpu { x = value }) value
 
 abbrev pub ldx : Mode → Cpu → Memory → Cpu
-ldx mode cpu memory = finish (with_zn (record cpu { x = fetch mode cpu memory }) (fetch mode cpu memory))
+ldx mode cpu memory = finish (ldx_value cpu (fetch mode cpu memory))
   (size mode) (read_taken mode cpu memory)
 
+abbrev pub ldy_value : Cpu → ℕ → Cpu
+ldy_value cpu value = with_zn (record cpu { y = value }) value
+
 abbrev pub ldy : Mode → Cpu → Memory → Cpu
-ldy mode cpu memory = finish (with_zn (record cpu { y = fetch mode cpu memory }) (fetch mode cpu memory))
+ldy mode cpu memory = finish (ldy_value cpu (fetch mode cpu memory))
   (size mode) (read_taken mode cpu memory)
