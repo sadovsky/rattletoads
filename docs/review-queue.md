@@ -349,6 +349,18 @@ entries (`irq-flat`, `nmi-flat`). It says nothing about the order of accesses, t
 flat memory cannot show: those rest on this review, on the mutants and on the test ROMs at the switch. The switch gets
 its own entry.
 
+The code keeps the memory and the polls apart (`Polls`), since `tick` only borrows the memory; `Cycle.antt`'s `beat` puts the
+two together for the contracts and has no other meaning.
+
+### `tick` from bus cycles (CS1-CS4; proposed 2026-12-21; documented hardware; the switch, stage 2; **not on main: waits for the lead after the scratch report**)
+
+| # | File | Item | Claim | Source | Choice or doubt |
+|---|---|---|---|---|---|
+| CS1 | `Timing.antt` `tick` and what it uses | One system step | The opcode fetch as a polled read cycle, then the instruction's body (CY6), then OAM DMA and the DMC fetch as now, then the NMI entry if the last poll saw the edge, else the IRQ entry if the last poll saw the line and the polled I flag (AF5) was clear. The access point (T-A), its cycle counts, the page-cross and branch rules (SC1), the hijack windows (IH1) and the IRQ sample point (IP1) are no longer stated separately: they follow from the bodies | 6502_cpu.txt; "CPU interrupts" | None beyond CY2's |
+| CS2 | the bodies on the NES bus | **What changes:** | Every bus access now happens at its own cycle, with its side effects: operand fetches, dummy reads, the write-back, stack reads, and the reads of a taken branch and of the interrupt entries. The pushes and the vector reads of the entries too. Before, all of an instruction's accesses happened at the point of its last one | 6502_cpu.txt | Programs that run from I/O space, or whose dummy reads hit $2002, $2007, $4015 or $4016, can behave differently |
+| CS3 | `Interrupts`, `Stack` | The old entries | `nmi`, `irq_through` and the split 12 + 9 cycles of the IRQ entry go; the bodies replace them (gate: `irq-flat`, `nmi-flat`) | as CY5 | None |
+| CS4 | `Decode.antt` `execute`, `step` | The old step | Stays in the spec only as the right-hand side of the gate theorem, or goes with it: to be decided when the switch lands | none | None |
+
 ### Named profiles (PR1-PR5; proposed 2026-12-20 16:12 UTC; the user approved named profiles (option A), the lead gave the go-ahead; changes the claim's shape, flagged for human review)
 
 **Status (2026-12-20, lead decision, option 2): design approved by the user; not landed: no certificate needs it yet. `mesen-2.1.1` reproduces Mesen2 (Godzilla's RAM equals Mesen's for all 24,078 frames), but no surveyed movie reaches its goal on Mesen2 itself (Godzilla, Superman any%, Vice, Little Ninja Brothers checked; Robin Hood, Punisher, G.I. Joe 2 end on other screens). The proved code is kept off main, in the local branch `profiles-wip-2` (ca886aa: PR1-PR5 proved on top of AP1; the older `profiles-wip` holds the first scratch version). A profile is landed only when a certificate needs it, and a movie counts as a candidate only if its goal is reached on the reference core itself.**
