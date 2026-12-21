@@ -1,5 +1,5 @@
-# For every commit that touches core/: which mutants' edits leave their file unchanged.
-import subprocess,re,sys,os
+# For every commit that touches core/: which mutants' edits leave their file unchanged, or have a command that does nothing.
+import subprocess,re,sys,os,tempfile
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 g=lambda *a:subprocess.run(['git','-C',R,*a],capture_output=True,text=True).stdout
 cs=g('log','--reverse','--format=%h %ad','--date=format:%m-%d_%H:%M','--','core').split('\n')[:-1]
@@ -20,6 +20,10 @@ for l in cs:
             if k not in cache:
                 s=g('cat-file','blob',sh) if sh else ''
                 cache[k]=subprocess.run(['sed',ed],input=s,capture_output=True,text=True).stdout!=s
+                if cache[k]:  # every command must do something (tools/mutant-commands.py)
+                    with tempfile.NamedTemporaryFile('w') as t:
+                        t.write(s); t.flush()
+                        cache[k]=subprocess.run(['python3','-I',R+'/tools/mutant-commands.py',t.name,ed],capture_output=True).returncode==0
             if not cache[k]: st.add(os.path.basename(f)[8:-4]+':'+nm)
     if st!=prev.get('st'): print(c,d,n,'mutants; stale:',sorted(st))
     prev['st']=st

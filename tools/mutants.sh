@@ -8,7 +8,8 @@
 # of each is saved as NAME.log in the folder MUTANT_LOGS, when that is set.
 # --check only tries the edits, without building.
 #
-# An edit that sed rejects, or that leaves the file unchanged, tests nothing: it is reported as
+# An edit that sed rejects, that leaves the file unchanged, or of which any one command does nothing
+# (tools/mutant-commands.py) is not the mutant that was written: it is reported as
 # DID NOT APPLY and never counted as refused. The last line counts every outcome.
 # Exit status: 0 every mutant refused (with --check: every edit applies); 3 at least one edit did not
 # apply; 1 otherwise (a mutant was accepted, or a build failed for another reason).
@@ -34,6 +35,9 @@ while IFS= read -r line; do
   fi
   if cmp -s "$saved" "$source"; then
     echo "$name: DID NOT APPLY (the edit leaves $source unchanged)"; stale=$((stale + 1)); continue
+  fi
+  if ! idle=$(python3 -I tools/mutant-commands.py "$saved" "$edit"); then
+    echo "$name: DID NOT APPLY ($idle)"; stale=$((stale + 1)); continue
   fi
   applied=$((applied + 1))
   [ "$check" ] && continue

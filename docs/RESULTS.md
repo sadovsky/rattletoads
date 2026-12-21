@@ -149,15 +149,16 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
   - `mutants-parallel.sh`'s total line left them out ("444 refused, 0 accepted" for 454 mutants). Affected
     runs: the full rerun at b6ca5b9 (10), the R7 rerun at 8f72845 (7) and the SC2 rerun (1).
   - The total given here after that rerun, "528 of 528", added up refusals from when each mutant was
-    written. Seven had since stopped applying, so on main's code the coverage was overstated by 7:
+    written. Nine had since stopped applying, so on main's code the coverage was overstated by 9:
     `rp11-boot-with-alt-ignored`, `rp11-verify-with-boot-ram` (since AP1), `mmc3-prg-16`,
-    `a12-dot-324-as-260` (since MM1-MM3), `ip1-two-cycles-early`, `ip1-one-dot-off`, `irq-entry-cycles`
-    (since IH1). It also left out AP1's 4 and Reset's 25.
+    `a12-dot-324-as-260` (since MM1-MM3), `ip1-two-cycles-early`, `ip1-one-dot-off`, `irq-entry-cycles`,
+    `ip1-irq-at-access`, `ip1-nmi-early` (since IH1; of the last two, one command of two still matched). It also left out AP1's 4 and Reset's 25.
   - Now an edit that does not apply is reported as DID NOT APPLY, counted apart, and makes the exit status
     3; `mutants.sh --check` tries a list's edits without building, and the parallel runner does that
-    first and stops if any fails.
-- **Main now: 557 mutants, of which 550 apply**, each refused when it was last run (not all on the
-  current code: only a full rerun shows that). The other 7 are rewritten and refused in a scratch tree,
+    first and stops if any fails. An edit of several commands applies only if each of them does something
+    (`tools/mutant-commands.py`); no recorded refusal came from an edit that failed this.
+- **Main now: 557 mutants, of which 548 apply**, each refused when it was last run (not all on the
+  current code: only a full rerun shows that). The other 9 are rewritten and refused in a scratch tree,
   and land with RR1-RR5.
 - **Latest full rerun** (2026-12-20, all 24 lists at b6ca5b9, one worker): 444 of 454 refused; 10 edits
   did not apply. Those were rewritten and refused at a8ba615 (`results/phase6/mutants-full/`). Added since,
