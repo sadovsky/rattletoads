@@ -310,6 +310,22 @@ sweep), "APU Triangle", "APU Noise", "APU Frame Counter", "CPU power up state" (
 Not stated by NESdev, chosen here: when a timer or sequencer clock and a frame-counter clock fall in the same CPU
 cycle, the frame-counter clock goes first.
 
+### PPU registers during rendering (RR1-RR5; proposed 2026-12-21 08:37 UTC; documented hardware; amends P-B and P-C; queue first, no code yet)
+
+"Rendering" below means the pre-render line or lines 0-239, with background or sprites enabled. All from NESdev
+"PPU registers" and "PPU scrolling" (fetched 2026-12-20 and 2026-12-21).
+
+| # | File | Item | Claim | Source | Choice or doubt |
+|---|---|---|---|---|---|
+| RR1 | `Ppu.antt` `stepped` | $2007 during rendering | A read or write steps v by a coarse X increment and a Y increment together, whatever $2000 bit 2 says, instead of by 1 or 32 | "it will update v in an odd way, triggering a coarse X increment and a Y increment simultaneously" | v's coarse X does not move along the line in this model (R-A), so the X part is only as good as that until rendering inside a line exists. What the access itself reads or writes stays as outside rendering; NESdev says a write "can corrupt VRAM" without saying how |
+| RR2 | `Ppu.antt` `register_write` r=4, `Timing.antt` `dma_byte` | $2004 writes during rendering | OAM is not changed; OAMADDR's high 6 bits go up by 1, so it moves by 4 modulo 256. OAM DMA does the same, since it writes $2004 | "do not modify values in OAM, but do perform a glitchy increment of OAMADDR, bumping only the high 6 bits [...] This extends to DMA transfers" | NESdev adds that it may bump the low bits instead depending on sprite evaluation, and advises emulators to ignore such writes. The documented increment is used. OAM DMA copies all its bytes at one moment here, so one that crosses the start or end of rendering is treated as wholly inside or outside |
+| RR3 | `Timing.antt`, one dot | OAMADDR during rendering | OAMADDR is 0 during dots 257-320 of each rendered line. **Not modelled before, and not on any list until now** | "OAMADDR is set to 0 during each of ticks 257-320" | None. The fast-forward over quiet dots must not skip it |
+| RR4 | `Ppu.antt` `register_read`, r=7 | Grayscale and palette reads | With $2001 bit 0 set, a palette read returns the entry AND $30; the stored byte is unchanged | "When reading from palette RAM, the returned value reflects this AND behavior, but the underlying data is preserved" | None |
+| RR5 | `Ppu.antt` `oam_read` | $2004 reads during rendering | On dots 1-64 of lines 0-239 a read gives $FF | "PPU sprite evaluation": "attempting to read $2004 will return $FF" | The rest of the line shows the evaluation's own OAM accesses; that needs rendering inside a line, so reads there stay as they are |
+
+Left out: grayscale and emphasis on the picture (R-B). The frame buffer has no room for the emphasis bits, so that
+changes its format and is a separate item.
+
 ### Named profiles (PR1-PR5; proposed 2026-12-20 16:12 UTC; the user approved named profiles (option A), the lead gave the go-ahead; changes the claim's shape, flagged for human review)
 
 **Status (2026-12-20, lead decision, option 2): design approved by the user; not landed: no certificate needs it yet. `mesen-2.1.1` reproduces Mesen2 (Godzilla's RAM equals Mesen's for all 24,078 frames), but no surveyed movie reaches its goal on Mesen2 itself (Godzilla, Superman any%, Vice, Little Ninja Brothers checked; Robin Hood, Punisher, G.I. Joe 2 end on other screens). The proved code is kept off main, in the local branch `profiles-wip-2` (ca886aa: PR1-PR5 proved on top of AP1; the older `profiles-wip` holds the first scratch version). A profile is landed only when a certificate needs it, and a movie counts as a candidate only if its goal is reached on the reference core itself.**
