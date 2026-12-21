@@ -190,6 +190,17 @@ fn hit_of(ppu: &Ppu, image: &Cartridge, s: u16, x: u16, background: u16, sprite:
     sprite / 128 == 1 && sprite % 64 != 0 && background != 0 && x != 255
 }
 
+/// The frame buffer entry of a palette index (spec `colour`): the colour, and the emphasis bits above it.
+#[total]
+fn colour_of(ppu: &Ppu, index: u16) -> u16
+    requires { index < 64 }
+    ensures { result ≡ render.colour ppu.now index }
+{
+    let c = shown(ppu, ppu.palette[palette_index(16128 + index)]);
+    let emphasis = ppu.mask / 32;
+    c as u16 + emphasis as u16 * 64
+}
+
 /// Pixel x of line s, drawn: the frame buffer entry, and the line's first sprite 0 hit.
 #[total]
 fn put(ppu: &mut Ppu, image: &Cartridge, s: u16, x: u16, first: u16)
@@ -199,7 +210,7 @@ fn put(ppu: &mut Ppu, image: &Cartridge, s: u16, x: u16, first: u16)
     let background = bg_index(ppu, image, x);
     let sprite = sprite_at(ppu, image, s, x, first);
     let index = pixel_of(ppu, image, s, x, background, sprite);
-    let colour = ppu.palette[palette_index(16128 + index)] % 64;
+    let colour = colour_of(ppu, index);
     let hit = hit_of(ppu, image, s, x, background, sprite);
     ppu.frame[(s * 256 + x) as usize] = colour;
     if ppu.hit_dot == 0 && hit {

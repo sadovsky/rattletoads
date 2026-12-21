@@ -1,6 +1,6 @@
 //! `nes_frames ROM FRAMES OUT` runs an NROM image from power-on with no input on the proved system step
 //! `tick` and, at each of the first FRAMES frame boundaries, appends to OUT the frame buffer (61,440
-//! NES colour bytes, row by row) and the 2,048 bytes of CPU RAM. A frame boundary is the first
+//! NES colour bytes, row by row, without the emphasis bits) and the 2,048 bytes of CPU RAM. A frame boundary is the first
 //! instruction boundary at which the PPU has reached scanline 240 (the picture is finished; Replay.antt RP8) since the last
 //! one. Prints one line with the frame count and CPU cycles. I/O glue only.
 //! Experiment options (RP7 fitting): `nes_frames ROM FRAMES OUT LINE DOT ODD CUT` starts the PPU at
@@ -122,7 +122,11 @@ fn main() -> ExitCode {
             }
             if !ram_only {
                 if let Memory::Nes(bus) = &memory {
-                    out.extend_from_slice(&bus.ppu.frame);
+                    let mut p = 0;
+                    while p < 61440 {
+                        out.push((bus.ppu.frame[p] % 64) as u8);
+                        p += 1;
+                    }
                 }
             }
             let mut a: u16 = 0;
@@ -169,7 +173,11 @@ fn main() -> ExitCode {
         if let Memory::Nes(bus) = &memory {
             let visible = bus.ppu.scanline < cut;
             if was_visible && !visible {
-                out.extend_from_slice(&bus.ppu.frame);
+                let mut p = 0;
+                while p < 61440 {
+                    out.push((bus.ppu.frame[p] % 64) as u8);
+                    p += 1;
+                }
                 let mut a: u16 = 0;
                 while a < 2048 {
                     out.push(read(&memory, a));

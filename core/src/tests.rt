@@ -1017,6 +1017,12 @@ fn renders_a_line() {
     ppu.dot = 1;
     render_line(&mut ppu, &cart);
     check(ppu.frame[0] == 0x0F && ppu.frame[8] == 0x16 && ppu.frame[12] == 0x16 && ppu.hit_dot == 0);
+    // The same line with grayscale and emphasized blue and red ($2001 bits 0, 7 and 5): 5 * 64 is added.
+    ppu.mask = 0xBF; // 0x1E, with bits 0, 5 and 7
+    ppu.scanline = 0;
+    render_line(&mut ppu, &cart);
+    check(ppu.frame[0] == 320 && ppu.frame[8] == 320 + 0x10);
+    ppu.mask = 0x1E;
     // But line 0's evaluation finds them (drawn on line 1): the ninth, sprite 8, sets overflow at dot
     // 129 + 2 (8 - 8).
     check(ppu.overflow_dot == 129 && ppu.status / 32 % 2 == 0);

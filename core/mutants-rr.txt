@@ -9,7 +9,7 @@ rr-line-240|/^pub fn fetching/,/^}/ s/ppu.scanline < 240/ppu.scanline < 241/
 rr-background-only|/^pub fn fetching/,/^}/ s/ppu.mask \/ 8 % 4 != 0/ppu.mask \/ 8 % 2 != 0/
 rr2-oam-written|/^pub fn register_write/,/^}/ s/        if fetching(ppu) {/        if false {/
 rr2-low-bits|/^pub fn register_write/,/^}/ s/ppu.oam_addr as u16 + 4/ppu.oam_addr as u16 + 1/
-rr4-no-grayscale|/^fn shown/,/^}/ s/if ppu.mask % 2 == 1 { c % 64 \/ 16 \* 16 } else { c % 64 }/c % 64/
-rr4-wrong-bits|/^fn shown/,/^}/ s/c % 64 \/ 16 \* 16/c % 16/
+rr4-no-grayscale|/^pub fn shown/,/^}/ s/if ppu.mask % 2 == 1 { c % 64 \/ 16 \* 16 } else { c % 64 }/c % 64/
+rr4-wrong-bits|/^pub fn shown/,/^}/ s/c % 64 \/ 16 \* 16/c % 16/
 rr5-dot-65|/^fn oam_read/,/^}/ s/ppu.dot < 65/ppu.dot < 66/
 rr5-on-prerender|/^fn oam_read/,/^}/ s/ && ppu.scanline != 261//

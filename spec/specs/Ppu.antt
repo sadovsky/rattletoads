@@ -16,14 +16,13 @@
 -- at (261, 339), the dot that decides the odd-frame skip; OF1) and was_on (rendering was on before
 -- that write), resetting (RS3: after the console Reset, writes to $2000, $2001, $2005 and $2006 are
 -- ignored until the end of vblank, (261, 1)).
--- Rendering (Render.antt): frame (256 x 240 colours, row by row), hit_dot (the dot of this line's
+-- Rendering (Render.antt): frame (256 x 240 colours with their emphasis bits, row by row), hit_dot (the dot of this line's
 -- sprite 0 hit, 0 if none), overflow_dot (the dot of this line's sprite overflow, 0 if none).
 --
 -- Modeled choices (also in the review queue):
 --   The latch does not decay. A write to any register sets it; a read sets it to the value read,
 --   whose undriven bits are the latch's own (so the latch keeps them).
---   Register accesses during rendering behave as outside it ($2004 and $2007 glitches not modeled).
---   Palette reads are not affected by the grayscale bit of $2001.
+--   Accesses of $2004, $2007 and OAM DMA during rendering follow RR1-RR3, and palette reads RR4.
 --   CHR is ROM (the parser accepts only 1 CHR unit, no CHR RAM): pattern-table writes do nothing.
 
 from RattleGenerated.Prelude use Bool, List, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌

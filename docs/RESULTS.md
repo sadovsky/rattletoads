@@ -156,7 +156,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
     3; `mutants.sh --check` tries a list's edits without building, and the parallel runner does that
     first and stops if any fails. An edit of several commands applies only if each of them does something
     (`tools/mutant-commands.py`); no recorded refusal came from an edit that failed this.
-- **Main now: 573 mutants, and all 573 apply**, each refused when it was last run (not all on the
+- **Main now: 576 mutants, and all 576 apply**, each refused when it was last run (not all on the
   current code: only a full rerun shows that; one on a single commit comes next). The switch to bus
   cycles (CS1-CS4) retired the 138 aimed at the old step's code, which is gone, and added 78 for the
   code that replaced it (13 for `tick`, 59 for what each instruction computes, 6 more).
@@ -231,6 +231,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Frame counter at power-on and Reset (PW1) | Proved, 9 new and 2 rewritten mutants refused; blargg apu_reset 4017_timing and 4017_written now pass, so all six apu_reset ROMs pass; everything else and the 27 certificates unchanged | `results/phase6/pw1/` |
 | PPU registers during rendering (RR1-RR5) | Proved, 16 mutants refused; every earlier check and the 27 certificates unchanged. No test ROM here checks these rules | `results/phase6/rr/` |
 | Instructions as bus cycles, stages 0 and 1 (CY1-CY6) | Proved, 39 mutants refused; on flat memory equal to the old step for all 256 opcodes, cycle counts included. `tick` does not use them yet: the replay binary is unchanged | `results/phase6/cy1/` |
+| Grayscale and emphasis on the picture (GE1) | Proved; 4 new and 2 rewritten mutants refused. The frame buffer's entries now carry the colour and the three emphasis bits. No test ROM here checks them; every blargg verdict, the 27 on-screen pictures, nestest, Dormann and the 27 certificates unchanged | `results/phase6/ge/` |
 | CPU open bus, stage 3 (OB1-OB5) | Proved, 12 new and 3 rewritten mutants refused; blargg cpu_exec_space apu now passes (48 of the 57 $6000 ROMs); every other verdict, the 27 on-screen pictures, nestest, Dormann and the 27 certificates unchanged | `results/phase6/ob/` |
 | The switch to bus cycles, stage 2 (CS1-CS4) | Proved; the old step's code removed (about 3,200 lines). blargg cpu_exec_space ppuio now passes (47 of the 57 $6000 ROMs); every other verdict, the 27 on-screen pictures, nestest, Dormann and the 27 certificates unchanged. 78 new mutants refused. `nes_check` rechecked with AnTT alone: 6 min 11 s at 2 jobs, largest process 3.0 GB | `results/phase6/cs1/` |
 | Interrupt hijacking (IH1) | Proved, 13 mutants refused; blargg cpu_interrupts_v2 2-nmi_and_brk and 3-nmi_and_irq now pass (1-5 all pass; 46 of the $6000 ROMs pass); everything else and all 17 certificates unchanged | `results/phase6/ih1/` |

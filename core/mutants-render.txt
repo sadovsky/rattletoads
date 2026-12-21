@@ -24,7 +24,6 @@ sprites-in-front-always|/fn pixel_of/,/^}/ s/} else if sprite \/ 64 % 2 == 1 {/}
 hit-at-255|/fn hit_of/,/^}/ s/ \&\& x != 255//
 hit-without-background|/fn hit_of/,/^}/ s/ \&\& background != 0 \&\& x != 255/ \&\& x != 255/
 hit-dot-one-early|/fn put/,/^}/ s/ppu.hit_dot = x + 1;/ppu.hit_dot = x;/
-colour-not-masked|/fn put/,/^}/ s/\[palette_index(16128 + index)\] % 64/[palette_index(16128 + index)] % 128/
 overflow-at-eight|/fn ninth/,/^}/ s/if seen == 8 {/if seen == 7 {/
 hit-dot-not-reset|/pub fn render_line/,/^}/ s/ppu.hit_dot = 0;//
 coarse-x-no-switch|/fn increment_x/,/^}/ s/(1 - v \/ 1024 % 4 % 2)/(v \/ 1024 % 4 % 2)/
@@ -43,3 +42,7 @@ first-starts-at-1|/fn first_in_range/,/^}/ s/let mut i: u16 = 0;/let mut i: u16 
 first-skips-in-range|/fn first_in_range/,/^}/ s/\&\& !in_range(ppu, i, s)/\&\& in_range(ppu, i, s)/
 first-always-64|/fn first_in_range/,/^}/ s/^    i$/    64/
 scan-starts-after-first|s/let mut i: u16 = first;/let mut i: u16 = first + 1;/
+colour-not-grayscale|/^fn colour_of/,/^}/ s/shown(ppu, ppu.palette\[palette_index(16128 + index)\])/ppu.palette[palette_index(16128 + index)] % 64/
+colour-no-emphasis|/^fn colour_of/,/^}/ s/ + emphasis as u16 \* 64//
+colour-emphasis-with-bit4|/^fn colour_of/,/^}/ s/ppu.mask \/ 32/ppu.mask \/ 16/
+colour-emphasis-overlaps|/^fn colour_of/,/^}/ s/emphasis as u16 \* 64/emphasis as u16 * 32/

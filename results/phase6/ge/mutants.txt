@@ -1,0 +1,8 @@
+colour-not-grayscale: refused with open goals
+colour-no-emphasis: refused with open goals
+colour-emphasis-with-bit4: refused with open goals
+colour-emphasis-overlaps: refused with open goals
+/tmp/claude-1000/s/766537731381/scratchpad/ge-mut.txt: 4 mutants, 4 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+rr4-no-grayscale: refused with open goals
+rr4-wrong-bits: refused with open goals
+/tmp/claude-1000/s/766537731381/scratchpad/ge-mut2.txt: 2 mutants, 2 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
