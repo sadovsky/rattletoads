@@ -377,6 +377,30 @@ Pages: "Open bus behavior", "APU" ($4015), "Controller reading" (fetched 2026-12
 | OB4 | `Bus.antt` `bus_read` | $4015 | Bit 5 is the byte's, which by OB1 is from the last cycle that did not read $4015. Now it reads as 0 | "Bit 5 is open bus [...] the open bus value comes from the last cycle that did not read $4015" | None |
 | OB5 | `Timing.antt` `dma_done`, `dmc_done` | DMA | After OAM DMA the byte is the last one copied; after a DMC fetch it is the sample byte | "A DMC DMA may also alter the last value read if it interrupts an instruction" | Placed after the instruction until stage 4 puts DMA inside it. For OAM DMA the page says nothing; it follows from OB1, since its cycles are bus reads and writes |
 
+### DMA by cycle (DA1-DA9; proposed 2026-12-21; documented hardware; stage 4; **no code; waits for the lead**; would replace T-E, DM5's timing, SC2's count parity, `dma_alt` (AP1) and part of DM7)
+
+Pages: "DMA", "APU DMC", "CPU interrupts" (fetched 2026-12-20 and 2026-12-21). Today both DMAs run between instructions, as one
+block, reading without side effects.
+
+| # | File | Item | Claim | Source | Choice or doubt |
+|---|---|---|---|---|---|
+| DA1 | `Bus.antt`, `Timing.antt`, `Replay.antt` | One phase | A CPU cycle is a get or a put cycle, given by the APU's half-cycle bit `apu_odd` (get when set). OAM DMA's alignment follows from it, so `dma_alt` and the cycle count's parity go | "get and put cycles [...] are the first and second halves of APU cycles"; "At power-on, whether the first CPU cycle is get or put is random" | **Claim shape:** the certificate line `apu_phase 0/1` stays, with the same meaning, but `bus_start_with` sets one field instead of two |
+| DA2 | `Cycle.antt` `ready` | Halt | A DMA halts the CPU only on a read cycle; on a write it tries again the next cycle. The halted CPU repeats its read, side effects included, on every cycle in which neither DMA unit uses the bus. Afterwards it does the read it was halted on | "DMA can only halt on CPU read cycles"; "the 6502 core repeats the last read cycle indefinitely" | None |
+| DA3 | `Cycle.antt` | OAM DMA | Tries to halt from the first cycle after the $4014 write. A halt cycle, an alignment cycle if the next is a put, then 256 pairs of get (read) and put (write to $2004): 513 or 514. The last page written counts. Reads have their side effects | "OAM DMA halts the CPU, performs an optional alignment cycle, and then gets and puts 256 times" | While rendering, RR2 governs the $2004 writes |
+| DA4 | `Cycle.antt`, `Dmc.antt` | DMC DMA | A load tries to halt on the get cycle in the 2nd APU cycle after the $4015 write, a reload on a put cycle after the buffer empties. Halt, dummy, alignment if needed, then one get: 3 or 4 cycles | "The first, "load" DMC DMA [...]"; "Failed halts try again on the next CPU cycle" | **Reload:** the pages say "immediately" and "on a put cycle". Read here as the first put cycle after the emptying |
+| DA5 | `Cycle.antt` | Both at once | The units run side by side. When both want the bus on a get, the DMC takes it and OAM DMA waits, then aligns again | "DMC DMA is allowed to run and OAM DMA is paused, trying again on the next cycle"; the page's five worked examples (2, 2, 2, 1 and 3 extra cycles) | None. The five examples can be stated as theorems |
+| DA6 | `Cycle.antt` | Interrupts and halts | The DMA cycles before a read poll the interrupt lines exactly when the cycle before the halt did. So an interrupt that arrives while an instruction's last read is halted is taken after that instruction; one that arrives while a taken branch's third cycle is halted is not | "it's really the status of the interrupt lines at the end of the second-to-last cycle that matters"; the halted CPU is not "handling interrupts" | **Not stated by NESdev:** it follows from reading the halted cycles as ordinary cycles. Test: cpu_interrupts_v2 4-irq_and_dma |
+| DA7 | `Bus.antt` | Controller ports | $4016 and $4017 see one read for each unbroken run of read cycles at the same port, in ordinary instructions too | "controllers only see a single read for each contiguous set of reads of a joypad register"; "The AV Famicom and NES-001 are confirmed" | Follows the NES-001 chosen in OB3. Needs one new field: the port read in the last cycle |
+| DA8 | `Bus.antt` | Register activation | The 2A03's registers answer to bits 15-5 of the halted CPU's address and bits 4-0 of the DMA's. So DMA from page $40 reads open bus unless the CPU is halted in $4000-$401F, and a DMC fetch during a port read can hit $4015-$4017 | "it checks bits 4-0 from the 2A03 address bus and bits 15-5 from the 6502 core"; the page's register conflict examples | A bus conflict "corrupts" the DMC's byte; the page gives no value for it |
+| DA9 | `Dmc.antt` | The two stop bugs | Aborted DMA (playback stopped 2 or 3 cycles before a reload's halt attempt: one halted cycle and no fetch, or nothing if a write delays the halt): modelled. Unexpected DMA (stopped 1 cycle before): not modelled | "DMC DMA suffers from two bugs"; the second only "On RP2A03H and late RP2A03G CPUs"; "earlier chips are unaffected" | **Choice of CPU revision:** an RP2A03 before the 1990 change |
+
+**Order proposed.** 4a: DA1 alone (no behaviour change expected). 4b: DA2-DA7 in one commit, since repeated port reads without DA7 would be
+wrong on the NES-001. 4c: DA8. 4d: DA9. Each has the gates of stage 2, with a scratch run reported first for 4b.
+
+**Targets, failing today:** dmc_dma_during_read4 dma_2007_read, double_2007_read and dma_4016_read, and both sprdma_and_dmc_dma ROMs.
+
+**Certificates at risk:** 4b changes when every DMC fetch and OAM DMA happens, so any certificate can move, above all those of games that play samples.
+
 **Unspecified:** the byte at power-on; 0 is used, as for RAM without a stated image. It is replaced by the first fetch.
 **Evidence available:** blargg cpu_exec_space `test_cpu_exec_space_apu` fails now (#2); whether open bus alone makes it
 pass is not known. Bits 7-5 of the controller ports stay 010 for LDA $4016, but not for every way of reading them, so
