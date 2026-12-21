@@ -377,6 +377,14 @@ Pages: "Open bus behavior", "APU" ($4015), "Controller reading" (fetched 2026-12
 | OB4 | `Bus.antt` `bus_read` | $4015 | Bit 5 is the byte's, which by OB1 is from the last cycle that did not read $4015. Now it reads as 0 | "Bit 5 is open bus [...] the open bus value comes from the last cycle that did not read $4015" | None |
 | OB5 | `Timing.antt` `dma_done`, `dmc_done` | DMA | After OAM DMA the byte is the last one copied; after a DMC fetch it is the sample byte | "A DMC DMA may also alter the last value read if it interrupts an instruction" | Placed after the instruction until stage 4 puts DMA inside it. For OAM DMA the page says nothing; it follows from OB1, since its cycles are bus reads and writes |
 
+### Small items (GE1, LC2, MM4; proposed 2026-12-21)
+
+| # | File | Item | Claim | Source | Choice or doubt |
+|---|---|---|---|---|---|
+| GE1 | `Render.antt` `colour`, `Ppu.frame` | Grayscale and emphasis on the picture (replaces R-B's first part) | A pixel is colour + 64 x emphasis: the colour is the palette byte mod 64, AND $30 when $2001 bit 0 is set; emphasis is $2001 bits 7-5. The frame buffer's entries go from 0-63 to 0-511. The backdrop with rendering off is treated the same | "bitwise ANDing the color with $30"; "Emphasize red [...] green [...] blue" ($2001 bits 5-7); "This works independently of greyscale" ("PPU registers") | Documented; approved by the lead as a small item. $2001 is read once per line, as the rest of the line's drawing (R-A). What the tint looks like belongs to the display, not the spec |
+| LC2 | `Timing.antt` | A length load in the same cycle as a half-frame clock | **Not built.** NESdev's length counter page does not say which wins | none on NESdev's page | Would be a test-pinned rule: blargg's 2005 APU tests check it, and that ROM set is not among the fixtures. Waits for the lead |
+| MM4 | `Timing.antt` | MMC3's A12 low-time filter | **Not built; moved to stage 5.** A rise of A12 counts only after the line "has remained low for three falling edges of M2" | "MMC3" | The rule is documented, but A12 during rendering is a fixed schedule until stage 5 puts the real fetches on the bus |
+
 ### DMA by cycle (DA1-DA9; proposed 2026-12-21; documented hardware; stage 4; **no code; waits for the lead**; would replace T-E, DM5's timing, SC2's count parity, `dma_alt` (AP1) and part of DM7)
 
 Pages: "DMA", "APU DMC", "CPU interrupts" (fetched 2026-12-20 and 2026-12-21). Today both DMAs run between instructions, as one
