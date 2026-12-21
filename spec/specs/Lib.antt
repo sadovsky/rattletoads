@@ -8,6 +8,7 @@ pub mod Dmc
 pub mod Render
 pub mod Pipeline
 pub mod Evaluate
+pub mod Units
 pub mod Replay
 pub mod Bus
 pub mod Cpu

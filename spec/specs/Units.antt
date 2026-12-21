@@ -1,0 +1,124 @@
+-- The eight sprite units, dot by dot. AWAITING HUMAN REVIEW (docs/review-queue.md, RD6). STAGE 5.4: nothing
+-- uses them yet.
+--
+-- Source: NESdev "PPU rendering", cycles 257-320: for each of the 8 sprites of the next line, 8 dots, of which
+-- the first four are garbage nametable fetches and the others read the two pattern bytes. "The X positions and
+-- attributes for each sprite are loaded from the secondary OAM into their respective counters/latches. This
+-- happens during the second garbage nametable fetch, with the attribute byte loaded during the first tick and
+-- the X coordinate during the second." Left-over sprites fetch tile $FF, and "this data is then discarded, and
+-- the sprites are loaded with a transparent set of values instead".
+-- INFERRED, not stated there: a unit's counter goes down one a dot, and once it is 0 its two 8-bit pattern
+-- registers shift out a pixel a dot; a horizontal flip is made when the byte is loaded.
+
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, not, leb, ltb, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
+from native.List use get_or
+from Rattle.hardware.specs.Cartridge use Cartridge
+from Rattle.hardware.specs.Ppu use Ppu, fetching, vram_read
+from Rattle.hardware.specs.Render use height, show_sprites, sprites_left
+from Rattle.hardware.specs.Evaluate use Search
+
+-- `look`: the attribute byte. `x`: dots until the sprite starts.
+pub record Unit : Type 0 where
+  pub low : ℕ
+  pub high : ℕ
+  pub look : ℕ
+  pub x : ℕ
+
+-- `first`: unit 0 holds sprite 0.
+pub record SpriteUnits : Type 0 where
+  pub u0 : Unit
+  pub u1 : Unit
+  pub u2 : Unit
+  pub u3 : Unit
+  pub u4 : Unit
+  pub u5 : Unit
+  pub u6 : Unit
+  pub u7 : Unit
+  pub first : Bool
+
+abbrev pub slot_byte : List ℕ → ℕ → ℕ → ℕ
+slot_byte l j k = get_or l (4 * j + k) 0
+
+-- The row of the sprite in place j to be drawn on the next line. (+ 256: an empty place has Y = $FF; only the
+-- low bits count.)
+abbrev pub slot_row : Ppu → List ℕ → ℕ → ℕ
+slot_row ppu l j = cond (eqb (slot_byte l j 2 / 128) 1)
+  (height ppu - 1 - (ppu.scanline + 256 - slot_byte l j 0) % height ppu) ((ppu.scanline + 256 - slot_byte l j 0) % height ppu)
+
+-- Its low pattern byte's address (the high one is 8 on), as `sprite_address` in Render.antt has it.
+abbrev pub slot_address : Ppu → List ℕ → ℕ → ℕ
+slot_address ppu l j = cond (eqb (height ppu) 16)
+  (slot_byte l j 1 % 2 * 4096 + (slot_byte l j 1 / 2 * 2 + slot_row ppu l j / 8) * 16 + slot_row ppu l j % 8)
+  (ppu.ctrl / 8 % 2 * 4096 + slot_byte l j 1 * 16 + slot_row ppu l j)
+
+abbrev pub mirrored : ℕ → ℕ
+mirrored b = b % 2 * 128 + b / 2 % 2 * 64 + b / 4 % 2 * 32 + b / 8 % 2 * 16 + b / 16 % 2 * 8 + b / 32 % 2 * 4 + b / 64 % 2 * 2 + b / 128 % 2
+
+-- The byte as it goes into the unit: mirrored with attribute bit 6, 0 for a left-over place. The pre-render
+-- line loads none (CHOICE C5: "no sprites will be rendered on the first scanline").
+abbrev pub taken_in : Ppu → Search → ℕ → ℕ → ℕ
+taken_in ppu e j b = cond (ltb j e.found && ltb ppu.scanline 240) (cond (eqb (slot_byte e.secondary j 2 / 64 % 2) 1) (mirrored b) b) 0
+
+-- Unit j after one of its own 8 dots.
+abbrev pub filled : Ppu → Cartridge → Search → ℕ → Unit → Unit
+filled ppu cart e j u =
+  cond (eqb (ppu.dot % 8) 3) (record u { look = slot_byte e.secondary j 2 })
+  (cond (eqb (ppu.dot % 8) 4) (record u { x = slot_byte e.secondary j 3 })
+  (cond (eqb (ppu.dot % 8) 6) (record u { low = taken_in ppu e j (vram_read ppu cart (slot_address ppu e.secondary j)) })
+  (cond (eqb (ppu.dot % 8) 0) (record u { high = taken_in ppu e j (vram_read ppu cart (slot_address ppu e.secondary j + 8)) })
+  u)))
+
+-- The slot whose turn it is on dots 257-320.
+abbrev pub slot : ℕ → ℕ
+slot dot = (dot - 257) / 8
+
+abbrev pub fill : Ppu → Cartridge → Search → SpriteUnits → SpriteUnits
+fill ppu cart e s =
+  cond (eqb (slot ppu.dot) 0) (record s { u0 = filled ppu cart e 0 s.u0; first = e.zero })
+  (cond (eqb (slot ppu.dot) 1) (record s { u1 = filled ppu cart e 1 s.u1 })
+  (cond (eqb (slot ppu.dot) 2) (record s { u2 = filled ppu cart e 2 s.u2 })
+  (cond (eqb (slot ppu.dot) 3) (record s { u3 = filled ppu cart e 3 s.u3 })
+  (cond (eqb (slot ppu.dot) 4) (record s { u4 = filled ppu cart e 4 s.u4 })
+  (cond (eqb (slot ppu.dot) 5) (record s { u5 = filled ppu cart e 5 s.u5 })
+  (cond (eqb (slot ppu.dot) 6) (record s { u6 = filled ppu cart e 6 s.u6 })
+  (record s { u7 = filled ppu cart e 7 s.u7 })))))))
+
+-- One dot of drawing.
+abbrev pub ticked : Unit → Unit
+ticked u = cond (eqb u.x 0) (record u { low = u.low * 2 % 256; high = u.high * 2 % 256 }) (record u { x = u.x - 1 })
+
+abbrev pub all_ticked : SpriteUnits → SpriteUnits
+all_ticked s = record s { u0 = ticked s.u0; u1 = ticked s.u1; u2 = ticked s.u2; u3 = ticked s.u3;
+  u4 = ticked s.u4; u5 = ticked s.u5; u6 = ticked s.u6; u7 = ticked s.u7 }
+
+-- The units after the dot, with the search as it stands.
+abbrev pub units_after : Ppu → Cartridge → Search → SpriteUnits → SpriteUnits
+units_after ppu cart e s = cond (not (fetching ppu) || eqb ppu.dot 0 || ltb 320 ppu.dot) s
+  (cond (ltb ppu.dot 257) (cond (ltb ppu.scanline 240) (all_ticked s) s) (fill ppu cart e s))
+
+-- The unit's pixel now, before the tick.
+abbrev pub unit_pixel : Unit → ℕ
+unit_pixel u = cond (eqb u.x 0) (u.low / 128 % 2 + 2 * (u.high / 128 % 2)) 0
+
+-- As one number, like `sprite_found` in Render.antt: palette index + 64 if behind + 128 for sprite 0.
+abbrev pub unit_shown : Unit → Bool → ℕ → ℕ
+unit_shown u z later = cond (eqb (unit_pixel u) 0) later
+  (16 + u.look % 4 * 4 + unit_pixel u + u.look / 32 % 2 * 64 + cond z 128 0)
+
+-- The first unit with a pixel wins.
+abbrev pub units_shown : SpriteUnits → ℕ
+units_shown s = unit_shown s.u0 s.first (unit_shown s.u1 false (unit_shown s.u2 false (unit_shown s.u3 false
+  (unit_shown s.u4 false (unit_shown s.u5 false (unit_shown s.u6 false (unit_shown s.u7 false 0)))))))
+
+-- At screen x: nothing when hidden ($2001 bit 4) or in the left 8 pixels with $2001 bit 2 clear.
+abbrev pub sprites : Ppu → SpriteUnits → ℕ → ℕ
+sprites ppu s x = cond (not (show_sprites ppu) || (ltb x 8 && not (sprites_left ppu))) 0 (units_shown s)
+
+-- The two pixels mixed: "whether each pixel is transparent (low 2 bits are both 0) and the sprite's priority".
+abbrev pub mixed : ℕ → ℕ → ℕ
+mixed back sprite = cond (eqb (sprite % 64) 0) back
+  (cond (eqb back 0) (sprite % 64) (cond (eqb (sprite / 64 % 2) 1) back (sprite % 64)))
+
+-- A sprite 0 hit: both opaque, not at x = 255.
+abbrev pub struck : ℕ → ℕ → ℕ → Bool
+struck back sprite x = eqb (sprite / 128) 1 && not (eqb (sprite % 64) 0) && not (eqb back 0) && not (eqb x 255)

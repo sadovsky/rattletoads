@@ -3,6 +3,7 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 pub mod Flat
 pub mod Quiet
 pub mod QuietSprites
+pub mod QuietUnits
 
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
 

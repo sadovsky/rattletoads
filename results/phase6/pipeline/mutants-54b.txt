@@ -1,0 +1,10 @@
+Stage 5.4, sprite units and mixer (un-*, core/mutants-units.txt): 22 of 22 refused.
+Spec and code wrong together, refused by core/proofs/QuietUnits.antt:
+both-row refused: core/proofs/QuietUnits.antt:153
+both-count-late refused: core/proofs/QuietUnits.antt:29
+both-flip-bit refused: core/proofs/QuietUnits.antt:171
+both-left-over refused: core/proofs/QuietUnits.antt:211
+both-left-clip refused: core/proofs/QuietUnits.antt:295
+both-hit-255 refused: core/proofs/QuietUnits.antt:301
+both-line-0 refused: core/proofs/QuietUnits.antt:313
+both-line-0 was accepted at first; the lemma sprite-line-0 was added for it.

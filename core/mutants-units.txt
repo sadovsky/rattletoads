@@ -1,0 +1,26 @@
+# Stage 5.4: the sprite units and the pixel mixer. Broken variants of core/src/units.rt; each must be refused by
+# `bazel build //core:nes`.
+file: core/src/units.rt
+target: //core:nes
+un-row|/^fn slot_address/,/^}/ s/ppu.scanline + 256 - y/ppu.scanline + 255 - y/
+un-flip-vertical|/^fn slot_address/,/^}/ s/{ 7 - below % 8 }/{ below % 8 }/
+un-table|/^fn slot_address/,/^}/ s|ppu.ctrl as u16 / 8 % 2|ppu.ctrl as u16 / 16 % 2|
+un-tall-table|/^fn slot_address/,/^}/ s/tile % 2 \* 4096/0/
+un-mirror|/^fn mirrored/,/^}/ s/^    b % 2 \* 128/    b \/ 128 * 128/
+un-flip-bit|/^fn taken_in/,/^}/ s|/ 64 % 2 == 1|/ 128 % 2 == 1|
+un-left-over-shown|/^fn taken_in/,/^}/ s/j < e.found \&\& //
+un-line-0|/^fn taken_in/,/^}/ s/ \&\& ppu.scanline < 240//
+un-high-plane|/^fn fill_one/,/^}/ s/slot_address(ppu, e, j) + 8/slot_address(ppu, e, j)/
+un-look-dot|/^fn fill_one/,/^}/ s/phase == 3/phase == 2/
+un-first|/^fn fill(/,/^}/ s/s.first = e.zero;//
+un-slot|/^fn fill(/,/^}/ s/fill_one(&mut s.u5, ppu, image, e, 5)/fill_one(\&mut s.u5, ppu, image, e, 6)/
+un-count|/^fn tick/,/^}/ s/u.x == 0/u.x <= 1/
+un-shift|/^fn tick/,/^}/ s/u.high = u.high % 128 \* 2;//
+un-tick-prerender|/^pub fn run_units/,/^}/ s/ppu.scanline < 240/ppu.scanline < 262/
+un-early|/^fn shown_or/,/^}/ s/u.x != 0/u.x > 1/
+un-priority-bit|/^fn shown_or/,/^}/ s|u.look / 32 % 2|u.look / 64 % 2|
+un-left-clip|/^pub fn sprites/,/^}/ s|ppu.mask / 4 % 2|ppu.mask / 2 % 2|
+un-order|/^pub fn sprites/,/^}/ s/r = shown_or(&s.u7, false, r);//
+un-behind|/^pub fn mixed/,/^}/ s/back != 0 \&\& //
+un-hit-255|/^pub fn struck/,/^}/ s/ \&\& x != 255//
+un-hit-back|/^pub fn struck/,/^}/ s/ \&\& back != 0//

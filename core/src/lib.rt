@@ -29,6 +29,8 @@ mod pipeline;
 pub use pipeline::*;
 mod evaluate;
 pub use evaluate::*;
+mod units;
+pub use units::*;
 mod timing;
 pub use timing::*;
 mod dma;

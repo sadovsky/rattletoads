@@ -260,6 +260,17 @@ pub record Stands (ppu : Ppu) (e : Search) (fuel i f : ℕ) : Type 0 where
   pub turn : 0 < fuel → Turn e i f
   pub no-zero : f ≡ 0 → e.zero ≡ false
 
+-- Place j of `l` holds some sprite that is in range.
+pub record Place (ppu : Ppu) (l : List ℕ) (j : ℕ) : Type 0 where
+  pub who : ℕ
+  pub holds : Copied ppu l who j
+  pub on-line : covers ppu (byte_of ppu who 0) ≡ true
+
+place-any-dot : (ppu : Ppu) → (l : List ℕ) → (j d : ℕ) → Place (at_dot ppu d) l j → Place ppu l j
+place-any-dot ppu l j d k = record { who = k.who;
+  holds = record { y-copied = k.holds.y-copied; tile-copied = k.holds.tile-copied; look-copied = k.holds.look-copied; x-copied = k.holds.x-copied };
+  on-line = k.on-line }
+
 -- What the finished search `r` says about line s = scanline + 1, from there: the places from f on hold the
 -- sprites that `sprite_scan` uses, in its order, and those before f are as they were.
 pub record Ends (ppu : Ppu) (cart : Cartridge) (e r : Search) (fuel i f : ℕ) : Type 0 where
@@ -269,6 +280,7 @@ pub record Ends (ppu : Ppu) (cart : Cartridge) (e r : Search) (fuel i f : ℕ) :
   pub kept : (a : ℕ) → a < 4 * f → get_or r.secondary a 0 ≡ get_or e.secondary a 0
   pub zero-kept : 0 < i → 0 < f → r.zero ≡ e.zero
   pub no-first : 0 < i → f ≡ 0 → r.zero ≡ false
+  pub real : (j : ℕ) → f ≤ j → j < f + more → Place ppu r.secondary j
   pub same-scan : (x : ℕ) → sprite_scan fuel i f ppu cart (ppu.scanline + 1) x ≡ place_scan more f r.zero ppu cart r.secondary (ppu.scanline + 1) x
 
 scan-none : (i f : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (l : List ℕ) → (z : Bool) → (s x : ℕ) → sprite_scan zero i f ppu cart s x ≡ place_scan zero f z ppu cart l s x
@@ -279,6 +291,9 @@ full-scan : (fuel i : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (l : List 
 unfolding place_scan
 full-scan fuel i ppu cart l z s x = scan-full fuel i ppu cart s x
 
+absurd-between : {A : Type 0} → (j f : ℕ) → f ≤ j → j < f + 0 → A
+absurd-between j f a b = grind_qf only (a, b)
+
 ends-over : (n i f : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (e : Search) → Stands ppu e 0 i f → Ends ppu cart e (evals n ppu e) 0 i f
 ends-over n i f ppu cart e h = let r = at-rest n ppu e (h.done refl) in let c = h.count in let b = h.places-free in let z = h.no-zero in record {
   more = 0;
@@ -287,6 +302,7 @@ ends-over n i f ppu cart e h = let r = at-rest n ppu e (h.done refl) in let c = 
   kept = λ a q. grind_qf only (r);
   zero-kept = λ p q. grind_qf only (r);
   no-first = λ p q. grind_qf only (r, z q);
+  real = λ j a b. absurd-between j f a b;
   same-scan = λ x. scan-none i f ppu cart (evals n ppu e).secondary (evals n ppu e).zero (ppu.scanline + 1) x }
 
 ends-full : (n fuel i : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (e : Search) → Stands ppu e fuel i 8 → Ends ppu cart e (evals n ppu e) fuel i 8
@@ -297,6 +313,7 @@ ends-full n fuel i ppu cart e h = let r = full-stays n ppu e h.count in record {
   kept = λ a q. grind_qf only (r);
   zero-kept = λ p q. grind_qf only (r);
   no-first = λ p q. grind_qf only (q);
+  real = λ j a b. absurd-between j 8 a b;
   same-scan = λ x. full-scan fuel i ppu cart (evals n ppu e).secondary (evals n ppu e).zero (ppu.scanline + 1) x }
 
 -- One sprite further.
@@ -369,6 +386,7 @@ ends-missed fuel i f ppu cart e r h hf hc k = record {
   kept = λ a q. grind_qf only (k.kept a q, beside e.secondary (4 * f) a (byte_of ppu i 0) (inr q));
   zero-kept = λ p q. k.zero-kept omega q;
   no-first = λ p q. k.no-first omega q;
+  real = λ j a b. place-any-dot ppu r.secondary j (ppu.dot + 2) (k.real j a b);
   same-scan = λ x. grind_qf only (k.same-scan x, scan-any-dot fuel (i + 1) f (ppu.dot + 2) ppu cart (ppu.scanline + 1) x,
     places-any-dot k.more f (ppu.dot + 2) r.zero ppu cart r.secondary (ppu.scanline + 1) x, scan-miss fuel i f ppu cart (ppu.scanline + 1) x (grind_qf only (hc, same-range ppu i))) }
 
@@ -387,6 +405,16 @@ zero-place (suc n) zero f ppu e h g = grind_qf only (h.first refl, g refl)
 zero-place fuel (suc i) zero ppu e h g = grind_qf only (h.no-zero refl, h.later omega)
 zero-place fuel (suc i) (suc f) ppu e h g = grind_qf
 
+next-place : (j f more : ℕ) → j < f + suc more → j < f + 1 + more
+next-place j f more h = omega
+
+equal : (f j : ℕ) → eqb j f ≡ true → f ≡ j
+equal f j h = grind_qf only (h)
+
+place-by : (t : Bool) → (j f : ℕ) → (ppu : Ppu) → (l : List ℕ) → f ≤ j → eqb j f ≡ t → Place ppu l f → (f + 1 ≤ j → Place ppu l j) → Place ppu l j
+place-by true j f ppu l a ht p q = subst (λ m. Place ppu l m) (equal f j ht) p
+place-by false j f ppu l a ht p q = q (grind_qf only (a, ht))
+
 ends-taken : (fuel i f : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (e r : Search) → Stands ppu e (suc fuel) i f → f < 8 → (i ≡ 0 → f ≡ 0)
   → covers ppu (byte_of ppu i 0) ≡ true
   → Ends (at_dot ppu (ppu.dot + 8)) cart (taken ppu e i f) r fuel (i + 1) (f + 1) → Ends ppu cart e r (suc fuel) i f
@@ -397,6 +425,9 @@ ends-taken fuel i f ppu cart e r h hf g hc k = record {
   kept = λ a q. grind_qf only (k.kept a omega, placed-kept ppu i f a e.secondary q);
   zero-kept = λ p q. grind_qf only (zero-taken fuel i f ppu cart e r h k, zero-later fuel i f ppu e h p);
   no-first = λ p q. grind_qf only (zero-taken fuel i f ppu cart e r h k, zero-later fuel i f ppu e h p, h.no-zero q);
+  real = λ j a b. place-by (eqb j f) j f ppu r.secondary a refl
+    (record { who = i; holds = still-copied ppu (placed ppu i f e.secondary) r.secondary i f (placed-copied ppu i f e.secondary h.room hf) k.kept; on-line = hc })
+    (λ q. place-any-dot ppu r.secondary j (ppu.dot + 8) (k.real j q (next-place j f k.more b)));
   same-scan = λ x. scan-hit fuel i f ppu cart r.secondary r.zero (ppu.scanline + 1) x k.more
     (still-copied ppu (placed ppu i f e.secondary) r.secondary i f (placed-copied ppu i f e.secondary h.room hf) k.kept)
     (grind_qf only (hc, same-range ppu i)) hf
@@ -412,6 +443,7 @@ ends-same ppu cart e q r fuel i f h k = record {
   kept = λ a w. grind_qf only (h, k.kept a w);
   zero-kept = λ a b. grind_qf only (h, k.zero-kept a b);
   no-first = λ a b. grind_qf only (h, k.no-first a b);
+  real = λ j a b. subst (λ m. Place ppu m.secondary j) (sym h) (k.real j a b);
   same-scan = λ x. grind_qf only (h, k.same-scan x) }
 
 same-count : (n m : ℕ) → m ≤ n → n - m + m ≡ n
@@ -463,6 +495,12 @@ sweep zero ppu cart r i f n d e h g b k = ends-same (at_dot ppu d) cart e (evals
 sweep (suc fuel) ppu cart r i f n d e h g b k =
   sweep-by (ltb f 8) (covers (at_dot ppu d) (byte_of (at_dot ppu d) i 0)) fuel i f n d ppu cart e r (sweep fuel ppu cart r) h g b k refl refl
 
+-- What evaluation leaves of line s: as many places as it found, each a sprite in range.
+pub record Chosen (ppu : Ppu) (cart : Cartridge) (r : Search) : Type 0 where
+  pub enough : r.found ≤ 8
+  pub each : (j : ℕ) → j < r.found → Place ppu r.secondary j
+  pub scan : (x : ℕ) → place_scan r.found 0 r.zero ppu cart r.secondary (ppu.scanline + 1) x ≡ sprite_scan 64 0 0 ppu cart (ppu.scanline + 1) x
+
 -- THE GATE, sprite selection: evaluation on line s, begun at dot 65 with OAMADDR 0 and run for its 192 dots,
 -- leaves in secondary OAM the sprites that `sprite_scan` uses on line s + 1, for every x, in the same order,
 -- with the same pixel, palette, priority and sprite 0 mark.
@@ -473,6 +511,14 @@ evaluated-line ppu cart e hl x =
   let k = sweep 64 ppu cart (evals 192 (at_dot ppu 65) (start_search 0 e)) 0 0 192 65 (start_search 0 e) (starts ppu e hl) (λ q. refl) omega refl in
   grind_qf only (k.total, k.same-scan x, scan-any-dot 64 0 0 65 ppu cart (ppu.scanline + 1) x,
     places-any-dot k.more 0 65 (evals 192 (at_dot ppu 65) (start_search 0 e)).zero ppu cart (evals 192 (at_dot ppu 65) (start_search 0 e)).secondary (ppu.scanline + 1) x)
+
+pub chosen-line : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → length e.secondary ≡ 32
+  → Chosen ppu cart (evals 192 (at_dot ppu 65) (start_search 0 e))
+chosen-line ppu cart e hl =
+  let k = sweep 64 ppu cart (evals 192 (at_dot ppu 65) (start_search 0 e)) 0 0 192 65 (start_search 0 e) (starts ppu e hl) (λ q. refl) omega refl in record {
+    enough = grind_qf only (k.total, k.at-most);
+    each = λ j q. place-any-dot ppu (evals 192 (at_dot ppu 65) (start_search 0 e)).secondary j 65 (k.real j omega (grind_qf only (k.total, q)));
+    scan = λ x. evaluated-line ppu cart e hl x }
 
 -- The overflow flag. Sprite i, with f found before it, is looked at from dot 65 + 2 i + 6 f, at byte m.
 pub record Looks (d : ℕ) (e : Search) (fuel i f m : ℕ) : Type 0 where

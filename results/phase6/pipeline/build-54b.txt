@@ -1,0 +1,27 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 27 targets (2 packages loaded, 0 targets configured)
+Analyzing: 27 targets (2 packages loaded, 68 targets configured)
+
+INFO: Analyzed 27 targets (2 packages loaded, 95 targets configured).
+INFO: From Running the build step of //harness/frames:nes_frames_o3:
+note: this build checks no proof, so no theorem covers it
+[88 / 115] Running the build step of //harness/replay:nes_replay_o3; 0s linux-sandbox ... (2 actions, 1 running)
+INFO: From Running the build step of //harness/replay:nes_replay_o3:
+note: this build checks no proof, so no theorem covers it
+[94 / 118] Checking the contracts of //core:nes.tests; 1s linux-sandbox ... (3 actions running)
+[97 / 118] Checking the theorem of //core:nes.tests; 3s linux-sandbox ... (3 actions running)
+[98 / 118] Checking the theorem of //core:nes.tests; 7s linux-sandbox ... (3 actions, 2 running)
+[98 / 118] Checking the theorem of //core:nes.tests; 8s linux-sandbox ... (3 actions running)
+[98 / 118] Checking the theorem of //core:nes.tests; 18s linux-sandbox ... (3 actions running)
+[99 / 118] Checking the theorem of //core:nes.tests; 29s linux-sandbox ... (3 actions, 2 running)
+[100 / 118] Checking the theorem of //core:nes.tests; 30s linux-sandbox ... (3 actions running)
+[102 / 118] Checking the theorem of //core:nes; 26s linux-sandbox ... (3 actions, 2 running)
+[109 / 118] Checking the theorem of //core:nes; 28s linux-sandbox ... (2 actions running)
+[110 / 118] Checking the verdict of //core:nes_test_harness; 2s linux-sandbox ... (2 actions, 1 running)
+[115 / 118] Checking the verdict of //harness/check:nes_check; 1s linux-sandbox
+INFO: Found 27 targets...
+INFO: Elapsed time: 42.651s, Critical Path: 38.47s
+INFO: 54 processes: 64 action cache hit, 1 internal, 53 linux-sandbox.
+INFO: Build completed successfully, 54 total actions
