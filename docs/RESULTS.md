@@ -143,12 +143,27 @@ inline. Most of it is:
 Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.txt`); it counts only if
 `bazel build //core:nes` refuses it.
 
-- **Latest full rerun** (2026-12-20, all 24 lists at b6ca5b9, one worker): 454 of 454 refused after 10
-  stale edits were rewritten (`results/phase6/mutants-full/`). Added since, each refused when added:
-  21 for MMC3 (MM1-MM3, `results/phase6/mmc3b/`), 27 for the length counters (LC1,
-  `results/phase6/lc1/`) and 6 for the IRQ sample point (IP1; the 9 MMC3-dot mutants were rewritten
-  and rerun, `results/phase6/ip1/`) and 13 for interrupt hijacking (IH1, `results/phase6/ih1/`) and 7 for the sprite overflow search (SO1,
-  `results/phase6/so1/`): **528 of 528**.
+- **Mutants whose edit did not apply** (audit of 2026-12-21, `results/phase6/mutants-audit/`): an edit that
+  leaves the file unchanged tests nothing. `mutants.sh` never counted one as refused (it said so on the
+  mutant's line and exited 1), so no recorded number of refusals is too high. Two things were wrong:
+  - `mutants-parallel.sh`'s total line left them out ("444 refused, 0 accepted" for 454 mutants). Affected
+    runs: the full rerun at b6ca5b9 (10), the R7 rerun at 8f72845 (7) and the SC2 rerun (1).
+  - The total given here after that rerun, "528 of 528", added up refusals from when each mutant was
+    written. Seven had since stopped applying, so on main's code the coverage was overstated by 7:
+    `rp11-boot-with-alt-ignored`, `rp11-verify-with-boot-ram` (since AP1), `mmc3-prg-16`,
+    `a12-dot-324-as-260` (since MM1-MM3), `ip1-two-cycles-early`, `ip1-one-dot-off`, `irq-entry-cycles`
+    (since IH1). It also left out AP1's 4 and Reset's 25.
+  - Now an edit that does not apply is reported as DID NOT APPLY, counted apart, and makes the exit status
+    3; `mutants.sh --check` tries a list's edits without building, and the parallel runner does that
+    first and stops if any fails.
+- **Main now: 557 mutants, of which 550 apply**, each refused when it was last run (not all on the
+  current code: only a full rerun shows that). The other 7 are rewritten and refused in a scratch tree,
+  and land with RR1-RR5.
+- **Latest full rerun** (2026-12-20, all 24 lists at b6ca5b9, one worker): 444 of 454 refused; 10 edits
+  did not apply. Those were rewritten and refused at a8ba615 (`results/phase6/mutants-full/`). Added since,
+  each refused when added: AP1 4, Reset 25, MMC3 (MM1-MM3) 21, length counters (LC1) 27, IRQ sample point
+  (IP1) 6, interrupt hijacking (IH1) 13, sprite overflow search (SO1) 7. Results are in the folders of
+  those names in `results/phase6/`.
 - **Full rerun (earlier)** of every list at commit 98c454a (all 17 lists, one worker, `--jobs=4`,
   22:43 to 00:09 UTC, 5,133 s): **231 of 231 refused**, 0 accepted
   (`results/results-md/full2/mutants-parallel.txt`, per-list logs beside it). The earlier full rerun

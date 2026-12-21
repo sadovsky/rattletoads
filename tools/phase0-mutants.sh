@@ -3,7 +3,7 @@
 # `bazel build //phase0` must refuse every one. The refusals of 2026-12-19 are in results/phase0/mutant-*.log.
 #
 # Usage: tools/phase0-mutants.sh [bazel options], e.g. --jobs=4 --local_resources=cpu=4
-# It restores phase0/src/lib.rt on exit. Exit status 0 means every mutant was refused.
+# It restores phase0/src/lib.rt on exit. Exit status 0 means every mutant was refused, 3 that an edit did not apply.
 
 set -euo pipefail
 cd "$(dirname "$(realpath "$0")")/.."
@@ -24,13 +24,13 @@ for mutant in "${mutants[@]}"; do
   name=${mutant%%|*} edit=${mutant#*|}
   cp "$saved" "$source"
   sed -i "$edit" "$source"
-  if cmp -s "$saved" "$source"; then echo "$name: the edit no longer applies"; failed=1; continue; fi
+  if cmp -s "$saved" "$source"; then echo "$name: DID NOT APPLY (the edit leaves $source unchanged)"; failed=3; continue; fi
   if output=$(bazel build "$@" //phase0 2>&1); then
-    echo "$name: ACCEPTED, so a contract is too weak"; failed=1
+    echo "$name: ACCEPTED, so a contract is too weak"; [ $failed = 3 ] || failed=1
   elif grep -q "has goals that its tactic doesn't prove" <<< "$output"; then
     echo "$name: refused with open goals"
   else
-    echo "$name: the build failed for another reason"; echo "$output" | tail -20; failed=1
+    echo "$name: the build failed for another reason"; echo "$output" | tail -20; [ $failed = 3 ] || failed=1
   fi
 done
 exit $failed
