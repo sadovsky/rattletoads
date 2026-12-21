@@ -361,6 +361,24 @@ two together for the contracts and has no other meaning.
 | CS3 | `Interrupts`, `Stack` | The old entries | `nmi`, `irq_through` and the split 12 + 9 cycles of the IRQ entry go; the bodies replace them (gate: `irq-flat`, `nmi-flat`) | as CY5 | None |
 | CS4 | `Decode.antt` `execute`, `step` | The old step | Stays in the spec only as the right-hand side of the gate theorem, or goes with it: to be decided when the switch lands | none | None |
 
+### CPU open bus (OB1-OB5; proposed 2026-12-21; documented hardware; stage 3; no code; needs the switch (CS1) first; replaces the open-bus parts of A6, B7, B11 and AF3)
+
+One new field of `Bus`, the last byte on the CPU's data bus. It is console state, not part of a certificate.
+Pages: "Open bus behavior", "APU" ($4015), "Controller reading" (fetched 2026-12-20 and 2026-12-21).
+
+| # | File | Item | Claim | Source | Choice or doubt |
+|---|---|---|---|---|---|
+| OB1 | `Bus.antt` | What sets the byte | Every CPU read cycle, fetches and dummy reads included, sets it to the byte read; every write cycle sets it to the byte written. A $4015 read leaves it alone | "reading open bus repeats the last value that was read from the bus before this read"; "A data bus behaves as a dynamic latch"; $4015: "the external CPU data bus is disconnected when reading it [...] the value does not affect open bus" | **Writes:** the page's rule speaks only of reads. Its electrical section says any driven value stays, so writes are included. The byte never decays here; NESdev gives no time for the CPU's bus |
+| OB2 | `Bus.antt` `bus_read` | Undriven addresses | $4000-$4014 and $4018-$5FFF read as the byte, instead of 0. PRG RAM at $6000-$7FFF stays on every board, as now: the iNES header cannot say that it is missing | "no circuit in the Control Deck decodes reads from $4000-$4014 or $4018-$7FFF" | None. Boards that pull lines high or low are not modelled |
+| OB3 | `Bus.antt` `bus_read` | $4016 and $4017 | Bits 7-5 are the byte's; bits 4-1 are 0; bit 0 is the controller. Now they read as 64 plus the button | "Controller reading": D5-D7 open bus, D1-D4 "0 if not connected" (NES-001) | **Choice of console:** the front-loading NES-001. On the NES-101 bit 2 of $4016 is open bus, and the Famicom differs too |
+| OB4 | `Bus.antt` `bus_read` | $4015 | Bit 5 is the byte's, which by OB1 is from the last cycle that did not read $4015. Now it reads as 0 | "Bit 5 is open bus [...] the open bus value comes from the last cycle that did not read $4015" | None |
+| OB5 | `Timing.antt` `dma_done`, `dmc_done` | DMA | After OAM DMA the byte is the last one copied; after a DMC fetch it is the sample byte | "A DMC DMA may also alter the last value read if it interrupts an instruction" | Placed after the instruction until stage 4 puts DMA inside it. For OAM DMA the page says nothing; it follows from OB1, since its cycles are bus reads and writes |
+
+**Unspecified:** the byte at power-on; 0 is used, as for RAM without a stated image. It is replaced by the first fetch.
+**Evidence available:** blargg cpu_exec_space `test_cpu_exec_space_apu` fails now (#2); whether open bus alone makes it
+pass is not known. Bits 7-5 of the controller ports stay 010 for LDA $4016, but not for every way of reading them, so
+a certificate could move.
+
 ### Named profiles (PR1-PR5; proposed 2026-12-20 16:12 UTC; the user approved named profiles (option A), the lead gave the go-ahead; changes the claim's shape, flagged for human review)
 
 **Status (2026-12-20, lead decision, option 2): design approved by the user; not landed: no certificate needs it yet. `mesen-2.1.1` reproduces Mesen2 (Godzilla's RAM equals Mesen's for all 24,078 frames), but no surveyed movie reaches its goal on Mesen2 itself (Godzilla, Superman any%, Vice, Little Ninja Brothers checked; Robin Hood, Punisher, G.I. Joe 2 end on other screens). The proved code is kept off main, in the local branch `profiles-wip-2` (ca886aa: PR1-PR5 proved on top of AP1; the older `profiles-wip` holds the first scratch version). A profile is landed only when a certificate needs it, and a movie counts as a candidate only if its goal is reached on the reference core itself.**
