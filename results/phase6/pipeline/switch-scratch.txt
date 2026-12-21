@@ -1,0 +1,35 @@
+Stage 5.5 in scratch, 2026-12-21. NOT on main.
+p1 = unproved experiment (certificates and ROMs below); p2 = the proved version in ~/.cache/rattletoads-scratch/sw.
+
+Certificates with p1 (file, seconds with other jobs running, verdict):
+games/king-neptunes-adventure/king-neptunes-adventure.cert .106382600 VALID
+homebrew/warp/warp.cert .166514099 VALID
+games/robodemons/robodemons.cert .292044099 VALID
+games/castle-of-deceit/castle-of-deceit.cert .303211199 VALID
+games/raid-2020/raid-2020.cert .487448899 VALID
+games/shockwave/shockwave.cert 1.026656196 VALID
+games/secret-scout/secret-scout.cert 1.192213296 VALID
+games/flintstones-2/flintstones-2.cert 3.233313478 VALID
+games/trolls-on-treasure-island/trolls-on-treasure-island.cert 4.717448566 VALID
+homebrew/maze/maze.cert 9.728725495 VALID
+games/dudes-with-attitude/dudes-with-attitude.cert 9.316007736 VALID
+games/rocketeer/rocketeer.cert 10.337118109 VALID
+games/rocky-bullwinkle/rocky-bullwinkle.cert 10.632702695 VALID
+games/last-ninja/last-ninja.cert 15.082360364 VALID
+games/hollywood-squares/hollywood-squares.cert 24.306670854 VALID
+games/jungle-book/jungle-book.cert 26.208418026 VALID
+games/thwaite/thwaite.cert 27.449754203 VALID
+games/superman/superman.cert 26.538141693 VALID
+games/predator/predator.cert 35.244421600 VALID
+games/wacky-races/wacky-races.cert 42.299705209 VALID
+games/destination-earthstar/destination-earthstar.cert 51.446392803 VALID
+games/commando/commando.cert 68.876191168 VALID
+games/dash-galaxy/dash-galaxy.cert 190.823282423 VALID
+games/barbie/barbie.cert 421.556540368 VALID
+games/fun-house/fun-house.cert 539.437928727 VALID
+
+blargg text verdicts, p1 against main: 59 same, 0 different
+pictures, p1 against main: 43 same of 43 ROMs
+replay user seconds, p2 / main: Rocketeer 11.18 / 7.81, Maze 10.04 / 6.87
+nes_check with AnTT alone, p2, 2 jobs: 4:05, 3.0 GB, meets its claim
+C1, reload at dot 9 instead of 8: the six mid-line pictures are the same
