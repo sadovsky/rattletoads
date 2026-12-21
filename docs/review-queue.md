@@ -326,6 +326,25 @@ cycle, the frame-counter clock goes first.
 Left out: grayscale and emphasis on the picture (R-B). The frame buffer has no room for the emphasis bits, so that
 changes its format and is a separate item.
 
+### Instructions as bus cycles (CY1-CY6; proposed 2026-12-21; design in `cycle-step-design.md`, stages 0 and 1, approved by the lead; queue first; `tick` does not use any of it, so nothing it computes changes yet)
+
+Sources: 6502_cpu.txt (nesdev.org) for the access of every cycle; NESdev "CPU interrupts", "Cycle counting".
+
+| # | File | Item | Claim | Source | Choice or doubt |
+|---|---|---|---|---|---|
+| CY1 | the instruction spec files | Value-level rules (stage 0) | Each operation is named as a rule on the CPU and a byte (`lda_value`, `shift_byte`, `slo_flags`, `tax_state`, ...), and the old specs are defined through these. No meaning changes | none needed: same terms, renamed | None |
+| CY2 | `Cycle.antt` | One cycle | A cycle does its access first, then 3 dots run. A polled cycle samples the IRQ line before its access and the NMI edge after its dots; an unpolled one leaves the last poll as it was. The bus access of cycle n so happens 3(n - 1) dots into the instruction (T-A) | "CPU interrupts"; IP1, T-A | The IRQ sample coming before the access of its cycle is pinned by test ROMs, not documented (IP1; weak-spots list) |
+| CY3 | `Bodies.antt` `aim`, `read_body`, `store_body`, `modify_body` | Addressing and the three frames | One access per row of the 6502_cpu.txt tables. **New against main:** the operand bytes, the dummy read of zp,X / zp,Y / (zp,X), and the write-back each get their own cycle, and are real reads of the bus | 6502_cpu.txt | None |
+| CY4 | `Bodies.antt` `branch_body` | Branches | The operand cycle does not poll in the way the others do: polls come at the end of the first cycle (the fetch) and, only when the page changes, in the third. **New against main:** a taken branch reads the next opcode and, on a page change, the target with the old high byte | 6502_cpu.txt; "CPU interrupts" (SC1) | None |
+| CY5 | `Bodies.antt` jumps, stack, implied, BRK and the interrupt entries | The rest | As the tables: implied instructions read the next byte; pulls read the stack at S first; JSR reads the stack, pushes, then reads the high byte; RTS reads at the address it pulled. BRK and the IRQ entry choose their vector after four cycles (IH1); none polls at its end | 6502_cpu.txt; "CPU interrupts" | The interrupt entries read PC twice, as the table for IRQ and NMI has it |
+| CY6 | `Perform.antt` | Dispatch | The bodies by instruction, through the existing decode table | none needed | None |
+
+**The gate for the switch** (`core/proofs/Flat.antt`, `opcode-flat`): on flat memory whose cells are bytes, with S a byte,
+every opcode's body plus its fetch gives the registers, memory and cycle count of the old step; so do the interrupt
+entries (`irq-flat`, `nmi-flat`). It says nothing about the order of accesses, their side effects or the polls, which
+flat memory cannot show: those rest on this review, on the mutants and on the test ROMs at the switch. The switch gets
+its own entry.
+
 ### Named profiles (PR1-PR5; proposed 2026-12-20 16:12 UTC; the user approved named profiles (option A), the lead gave the go-ahead; changes the claim's shape, flagged for human review)
 
 **Status (2026-12-20, lead decision, option 2): design approved by the user; not landed: no certificate needs it yet. `mesen-2.1.1` reproduces Mesen2 (Godzilla's RAM equals Mesen's for all 24,078 frames), but no surveyed movie reaches its goal on Mesen2 itself (Godzilla, Superman any%, Vice, Little Ninja Brothers checked; Robin Hood, Punisher, G.I. Joe 2 end on other screens). The proved code is kept off main, in the local branch `profiles-wip-2` (ca886aa: PR1-PR5 proved on top of AP1; the older `profiles-wip` holds the first scratch version). A profile is landed only when a certificate needs it, and a movie counts as a candidate only if its goal is reached on the reference core itself.**
