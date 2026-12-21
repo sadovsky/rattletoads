@@ -1,6 +1,6 @@
 # One step per CPU cycle: design (item 7)
 
-Written 2026-12-21 for the lead's decision. Nothing here is on main. What was tried is a scratch prototype,
+Written 2026-12-21. **Approved by the lead 2026-12-21**; the decisions are at the end. Nothing here is on main yet. What was tried is a scratch prototype,
 kept in `results/phase6/cycle-proto/`; the rest is a plan and says so.
 
 ## Summary
@@ -11,7 +11,6 @@ kept in `results/phase6/cycle-proto/`; the rest is a plan and says so.
 - Build the new instruction bodies beside the old ones, proved but unused, and switch `tick` in one commit.
   Every commit before the switch leaves the emulator's behaviour unchanged.
 - Then, each as its own step: open bus, DMA by cycle, and rendering inside a line.
-- Five decisions are needed; they are at the end.
 
 ## How the step works today
 
@@ -39,6 +38,20 @@ and a branch marks its own polled cycles (SC1), so polling is visible in each bo
 LDA abs,X, as an example: read PC; read PC+1 (low); read PC+2 (high); if low + X carried, read the address less
 $100; read the address, unpolled.
 
+### DMA inside an instruction (checked 2026-12-21, before any body is built)
+
+A DMA halts the CPU on a read cycle, the next one if it falls due during a write. The list form holds, with the
+halt inside the read primitive: `ready` runs the halted cycles (the read repeated, side effects included) and the
+fetch, then the read happens. The first prototype had two things wrong for this, so the primitives changed:
+
+- **The byte read** comes from the console after the halt, not before it. Bodies get it from `at`, which is opaque,
+  and never look at memory themselves.
+- **The cycle count** lives in `Beat`, because a halt adds cycles in the middle. Bodies no longer add a fixed number.
+
+The prototype now has a real DMC halt in `ready` and is proved in full, the four bodies included. OAM DMA has not
+been tried; it uses the same place. Until stage 4, `ready` changes nothing. How an interrupt poll behaves when a
+halt lands on an instruction's last cycle is a question for stage 4's queue entry.
+
 **Not chosen: a state machine with a micro-instruction counter in the CPU state.** It could stop inside an
 instruction, but nothing we claim needs that (a console Reset lands on a frame boundary, RS1). It would add state
 to every invariant and replace each instruction's single claim with one claim per phase.
@@ -62,8 +75,8 @@ to every invariant and replace each instruction's single claim with one claim pe
   files now hold about 260 functions. By mode and kind (read, write, read-modify-write, stack, branch, jump,
   implied, interrupt entry) I expect about 35 cycle bodies, with the operation passed in.
 - **Turned into a cross-check:** on flat memory, dots and side effects do nothing, so the new body should equal the
-  old `step` for each opcode. I plan to state and prove that before the switch. It ties the new bodies to specs
-  that already have evidence from nestest and Dormann. **Not tried yet**; if it proves expensive I will report it.
+  old `step` for each opcode. Proving that is **a gate for the switch**. It ties the new bodies to specs that
+  already have evidence from nestest and Dormann. **Not tried yet**; if it is too expensive, I stop and report.
 
 ## Items 3 and 4 on top
 
@@ -87,9 +100,10 @@ Two consequences:
 
 **Measured on the prototype** (four cycle primitives, and the bodies of LDA abs,X, ASL abs, JSR and the branch):
 
-- All of it is proved. The primitives needed one unfolding line each; the four bodies needed no hand proof.
-  LDA abs,X failed until its spec wrote the unfixed address the way `dummy_address` does.
-- The two theorem checks of `//core:nes` (library and tests) took 20.0 s and 22.6 s with the prototype in. A build
+- All of it is proved. The primitives need one short answer each; the four bodies needed no hand proof.
+  LDA abs,X failed until its spec wrote the unfixed address the way `dummy_address` does. With the halt added, the
+  bodies failed until spec and code wrapped every address to 16 bits in the same way.
+- Before the halt was added, the two theorem checks of `//core:nes` (library and tests) took 20.0 s and 22.6 s with the prototype in. A build
   from a cold cache took about 5 minutes with other jobs running.
 - Advancing every cycle separately cost no measurable time: 9.8 s against 10.4 s for The Rocketeer, 31.4 s against
   32.6 s for The Jungle Book. This was the present step with its advances split, not the new bodies.
@@ -113,8 +127,8 @@ Each commit builds fully proved. "Gate" is what must hold before the push.
 | 4 | DMA by cycle: halts only on read cycles, get and put cycles, repeated reads, DMC and OAM DMA overlapping | DMA lengths and side effects | As stage 2; NESdev "DMA" |
 | 5 | Rendering inside a line, in steps: state and fetches, scroll increments, background pixels, sprites, then MMC3 from A12 | Mid-line effects | As stage 2, plus the ROMs that report on screen |
 
-Every stage from 2 on gets its own queue entry first. If a certificate stops verifying, I stop and report before
-reissuing it. A scratch run comes before each switch, so you see the effect before it reaches main.
+Every stage from 2 on gets its own queue entry first. If a certificate stops verifying, I report it before
+retiring it. A scratch run comes before each switch, so you see the effect before it reaches main.
 
 ## Risks
 
@@ -126,11 +140,13 @@ reissuing it. A scratch run comes before each switch, so you see the effect befo
 - **DMA rules now in force come from Mesen2 (SC2) or are simplified (DM5).** Stage 4 replaces them with NESdev's, and
   must say what becomes of `dma_alt`, which certificates can state.
 
-## Decisions needed
+## Decisions (lead, 2026-12-21)
 
-1. The instruction as a list of cycles, rather than a state machine with a micro-instruction counter?
-2. One switch commit (stage 2), rather than moving instructions one kind at a time inside `tick`? I recommend one:
-   a mixed step would need both timing rules at once.
-3. If stage 2 or later moves a certificate: is it retired, or reissued after your review of the cause?
-4. Stage 4 changes DMA rules that certificates depend on. Go ahead under its own queue entry, or ask again then?
-5. Stage order: 3 (open bus) before 5 (rendering) as listed, or rendering first?
+1. The instruction is a list of cycles. A DMA halt inside one had to be checked first; see above.
+2. One switch commit, after a scratch run of all blargg ROMs, nestest, Dormann and the 27 certificates is reported.
+3. A certificate moved by a documented-hardware change is retired, with the cause recorded in the survey and each one
+   reported first. No retiming or parameter search to save it. It is reissued only if the same inputs verify again.
+4. Stage 4 asks again, with its queue entry, including what becomes of `dma_alt` and `apu_phase` in the claim.
+5. Order as listed: open bus, DMA, rendering.
+6. The flat-memory theorem is a gate for the switch. If it is too expensive, stop and report.
+7. The IRQ sample coming before its cycle's access is listed as a test-pinned choice in the verification matrix.

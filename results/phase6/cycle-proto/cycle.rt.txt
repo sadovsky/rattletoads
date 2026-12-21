@@ -5,64 +5,174 @@ use core::marker::Model;
 
 ghost { use Rattle.hardware.specs.Cycle as cyc };
 ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Timing as timing };
+ghost { use Rattle.hardware.specs.Bus as bus };
+ghost { use Rattle.hardware.specs.Dmc as dmc };
+ghost { use native.List as list };
 ghost { use Rattle.hardware.specs.Modes as modes };
 
 pub struct Beat {
     pub memory: Memory,
     pub irq: bool,
     pub nmi: bool,
+    pub count: u64,
 }
 
 impl Model for Beat {
     ghost Value = { cyc.Beat };
-    ghost Beat = { λ memory irq nmi. record { memory = memory; irq = irq; nmi = nmi } };
+    ghost Beat = { λ memory irq nmi count. record { memory = memory; irq = irq; nmi = nmi; count = count } };
+}
+
+/// One halted cycle: the read repeated.
+#[total]
+fn idle_once(b: &mut Beat, a: u16)
+    requires { b.old.count < 2 ^ 63 }
+    ensures { b.new ≡ cyc.last b.old (hw.touch b.old.memory a) }
+    ensures bounded { b.new.count ≡ b.old.count + 1 }
+{
+    touch(&mut b.memory, a);
+    advance(&mut b.memory, 3);
+    b.count = b.count + 1;
+}
+
+#[total]
+fn idle(b: &mut Beat, a: u16, n: u64)
+    requires { b.old.count < 2 ^ 63 - 64 }
+    requires { n < 16 }
+    ensures { b.new ≡ cyc.idle n b.old a }
+    ensures bounded { b.new.count ≡ b.old.count + n }
+{
+    let mut done: u64 = 0;
+    while done < n {
+        idle_once(b, a);
+        done += 1;
+    }
+}
+
+/// How long a due DMC fetch halts the CPU; 0 when none is due.
+#[total]
+fn dmc_wait(memory: &Memory) -> u64
+    ensures { result ≡ cond (timing.dmc_requested memory.now) (timing.dmc_cost_of memory.now) 0 }
+    ensures due { timing.dmc_requested memory.now ≡ true → 0 < result }
+    ensures small { result < 5 }
+{
+    match memory {
+        Memory::Flat(_) => 0,
+        Memory::Nes(nes) => {
+            if !nes.dmc.full && nes.dmc.left > 0 {
+                if nes.dmc.load { 3 } else { 4 }
+            } else {
+                0
+            }
+        }
+    }
+}
+
+/// The byte the DMC's reader points at.
+#[total]
+fn dmc_byte(memory: &Memory) -> u8
+    ensures { (b : bus.Bus) → memory.now ≡ hw.nes b → result ≡ bus.bus_read b b.dmc.addr }
+{
+    match memory {
+        Memory::Flat(_) => 0,
+        Memory::Nes(nes) => bus_read(nes, nes.dmc.addr),
+    }
+}
+
+#[total]
+fn dmc_store(nes: &mut Bus, v: u8)
+    ensures { nes.new ≡ record nes.old { dmc = dmc.dmc_fetched (list.get_or nes.old.apu 16 0) (list.get_or nes.old.apu 18 0) (list.get_or nes.old.apu 19 0) v nes.old.dmc } }
+{
+    let flags = nes.apu[16];
+    let start = nes.apu[18];
+    let length = nes.apu[19];
+    dmc_fetched(&mut nes.dmc, flags, start, length, v);
+}
+
+#[total]
+fn dmc_fetch(memory: &mut Memory)
+    ensures { memory.new ≡ timing.dmc_done memory.old }
+{
+    let v = dmc_byte(memory);
+    match memory {
+        Memory::Flat(_) => {}
+        Memory::Nes(nes) => dmc_store(nes, v),
+    }
+}
+
+#[total]
+fn ready(b: &mut Beat, a: u16)
+    requires { b.old.count < 2 ^ 63 - 64 }
+    ensures { b.new ≡ cyc.ready b.old a }
+    ensures bounded { b.new.count ≤ b.old.count + 4 }
+{
+    let n = dmc_wait(&b.memory);
+    if n > 0 {
+        idle(b, a, n);
+        dmc_fetch(&mut b.memory);
+    }
 }
 
 #[total]
 pub fn cycle_read(b: &mut Beat, a: u16) -> u8
-    ensures value { result ≡ hw.byte_at b.old.memory a }
+    requires { b.old.count < 2 ^ 63 - 64 }
+    ensures value { result ≡ cyc.at b.old a }
     ensures { b.new ≡ cyc.rd b.old a }
+    ensures bounded { b.new.count ≤ b.old.count + 5 }
 {
+    ready(b, a);
     let value = read(&b.memory, a);
     b.irq = irq_line(&b.memory);
     touch(&mut b.memory, a);
     advance(&mut b.memory, 3);
     b.nmi = pending_of(&b.memory);
+    b.count = b.count + 1;
+    value
+}
+
+#[total]
+pub fn last_read(b: &mut Beat, a: u16) -> u8
+    requires { b.old.count < 2 ^ 63 - 64 }
+    ensures value { result ≡ cyc.at b.old a }
+    ensures { b.new ≡ cyc.rd_last b.old a }
+    ensures bounded { b.new.count ≤ b.old.count + 5 }
+{
+    ready(b, a);
+    let value = read(&b.memory, a);
+    touch(&mut b.memory, a);
+    advance(&mut b.memory, 3);
+    b.count = b.count + 1;
     value
 }
 
 #[total]
 pub fn cycle_write(b: &mut Beat, a: u16, v: u8)
+    requires { b.old.count < 2 ^ 63 - 64 }
     ensures { b.new ≡ cyc.wr b.old a v }
+    ensures bounded { b.new.count ≤ b.old.count + 5 }
 {
     b.irq = irq_line(&b.memory);
     write(&mut b.memory, a, v);
     advance(&mut b.memory, 3);
     b.nmi = pending_of(&b.memory);
-}
-
-#[total]
-pub fn last_read(b: &mut Beat, a: u16) -> u8
-    ensures value { result ≡ hw.byte_at b.old.memory a }
-    ensures { b.new ≡ cyc.rd_last b.old a }
-{
-    let value = read(&b.memory, a);
-    touch(&mut b.memory, a);
-    advance(&mut b.memory, 3);
-    value
+    b.count = b.count + 1;
 }
 
 #[total]
 pub fn last_write(b: &mut Beat, a: u16, v: u8)
+    requires { b.old.count < 2 ^ 63 - 64 }
     ensures { b.new ≡ cyc.wr_last b.old a v }
+    ensures bounded { b.new.count ≤ b.old.count + 5 }
 {
     write(&mut b.memory, a, v);
     advance(&mut b.memory, 3);
+    b.count = b.count + 1;
 }
 
 #[total]
 pub fn cyc_lda_abx(cpu: &mut Cpu, b: &mut Beat)
     requires { cpu.old.cycles < 2 ^ 62 }
+    requires { b.old.count < 2 ^ 62 }
     ensures { cyc.core cpu.new b.new ≡ cyc.lda_abx cpu.old b.old }
 {
     cycle_read(b, cpu.pc);
@@ -74,12 +184,13 @@ pub fn cyc_lda_abx(cpu: &mut Cpu, b: &mut Beat)
         cycle_read(b, address.wrapping_add(0xFF00));
     }
     let v = last_read(b, address);
-    load_a(cpu, v, 3, if crossed { 5 } else { 4 });
+    load_a(cpu, v, 3, 0);
 }
 
 #[total]
 pub fn cyc_asl_abs(cpu: &mut Cpu, b: &mut Beat)
     requires { cpu.old.cycles < 2 ^ 62 }
+    requires { b.old.count < 2 ^ 62 }
     ensures { cyc.core cpu.new b.new ≡ cyc.asl_abs cpu.old b.old }
 {
     cycle_read(b, cpu.pc);
@@ -92,12 +203,13 @@ pub fn cyc_asl_abs(cpu: &mut Cpu, b: &mut Beat)
     last_write(b, address, new);
     cpu.c = old >= 128;
     set_zn(cpu, new);
-    finish(cpu, 3, 6);
+    finish(cpu, 3, 0);
 }
 
 #[total]
 pub fn cyc_jsr(cpu: &mut Cpu, b: &mut Beat)
     requires { cpu.old.cycles < 2 ^ 62 }
+    requires { b.old.count < 2 ^ 62 }
     ensures { cyc.core cpu.new b.new ≡ cyc.jsr cpu.old b.old }
 {
     cycle_read(b, cpu.pc);
@@ -110,19 +222,19 @@ pub fn cyc_jsr(cpu: &mut Cpu, b: &mut Beat)
     let hi = last_read(b, back);
     cpu.s = s.wrapping_sub(2);
     cpu.pc = word(lo, hi);
-    cpu.cycles = cpu.cycles + 6;
 }
 
 #[total]
 pub fn cyc_branch(cpu: &mut Cpu, b: &mut Beat, taken: bool)
     requires { cpu.old.cycles < 2 ^ 62 }
+    requires { b.old.count < 2 ^ 62 }
     ensures { cyc.core cpu.new b.new ≡ cyc.branch taken cpu.old b.old }
 {
     cycle_read(b, cpu.pc);
     let offset = last_read(b, cpu.pc.wrapping_add(1));
     let next = cpu.pc.wrapping_add(2);
     if !taken {
-        finish(cpu, 2, 2);
+        finish(cpu, 2, 0);
         return;
     }
     let target = if offset >= 128 {
@@ -133,10 +245,8 @@ pub fn cyc_branch(cpu: &mut Cpu, b: &mut Beat, taken: bool)
     if next / 256 != target / 256 {
         cycle_read(b, next);
         last_read(b, next / 256 * 256 + target % 256);
-        cpu.cycles = cpu.cycles + 4;
     } else {
         last_read(b, next);
-        cpu.cycles = cpu.cycles + 3;
     }
     cpu.pc = target;
 }
