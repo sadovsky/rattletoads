@@ -11,8 +11,10 @@ skip-ignores-odd|/fn dot_core/,/^}/ s/let skip = decides \&\& ppu.odd \&\& on;/l
 parity-stuck|/fn dot_core/,/^}/ s/{ !ppu.odd }/{ ppu.odd }/
 suppress-ignored|/fn status_after/,/^}/ s/if ppu.scanline == 241 \&\& ppu.dot == 1 \&\& !ppu.suppress {/if ppu.scanline == 241 \&\& ppu.dot == 1 {/
 frame-263-lines|/fn dot_core/,/^}/ s/% 262/% 263/
-dma-512|/fn with_dma/,/^}/ s/let cost = 513 + (cpu.cycles + if nes.dma_alt { 0 } else { 1 }) % 2;/let cost = 512 + (cpu.cycles + if nes.dma_alt { 0 } else { 1 }) % 2;/
-dma-no-parity|/fn with_dma/,/^}/ s/let cost = 513 + (cpu.cycles + if nes.dma_alt { 0 } else { 1 }) % 2;/let cost = 513;/
+dma-512|/fn with_dma/,/^}/ s/{ 514 } else { 513 }/{ 513 } else { 512 }/
+dma-no-parity|/fn with_dma/,/^}/ s/{ 514 } else { 513 }/{ 513 } else { 513 }/
+da1-parity-inverted|/fn with_dma/,/^}/ s/{ 514 } else { 513 }/{ 513 } else { 514 }/
+da1-count-parity|/fn with_dma/,/^}/ s/if nes.apu_odd { 514 }/if cpu.cycles % 2 == 0 { 514 }/
 dma-ignores-oam-addr|/fn dma_byte/,/^}/ s/((nes.ppu.oam_addr as u16 + i) % 256)/(i % 256)/
 dma-stays-pending|/fn with_dma/,/^}/ s/nes.dma_pending = false;//
 hit-not-set|/fn status_after/,/^}/ s/let status = if ppu.scanline < 240 \&\& ppu.hit_dot != 0 \&\& ppu.dot == ppu.hit_dot {/let status = if false {/

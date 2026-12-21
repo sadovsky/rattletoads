@@ -1,0 +1,12 @@
+dma-512: refused with open goals
+dma-no-parity: refused with open goals
+da1-parity-inverted: refused with open goals
+da1-count-parity: refused with open goals
+dma-ignores-oam-addr: refused with open goals
+dma-stays-pending: refused with open goals
+dma-no-apu: refused with open goals
+/tmp/claude-1000/s/766537731381/scratchpad/da1-mut.txt: 7 mutants, 7 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+ap1-phase-ignored: refused with open goals
+ap1-phase-inverted: refused with open goals
+ap1-delay-ignores-phase: refused with open goals
+core/mutants-ap1.txt: 3 mutants, 3 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

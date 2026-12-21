@@ -146,7 +146,7 @@ retiring it. A scratch run comes before each switch, so you see the effect befor
 2. One switch commit, after a scratch run of all blargg ROMs, nestest, Dormann and the 27 certificates is reported.
 3. A certificate moved by a documented-hardware change is retired, with the cause recorded in the survey and each one
    reported first. No retiming or parameter search to save it. It is reissued only if the same inputs verify again.
-4. Stage 4 asks again, with its queue entry, including what becomes of `dma_alt` and `apu_phase` in the claim.
+4. Stage 4 asks again, with its queue entry, including what becomes of `dma_alt` and `apu_phase` in the claim. (Answered by DA1: `dma_alt` is gone, `apu_phase` stays.)
 5. Order as listed: open bus, DMA, rendering.
 6. The flat-memory theorem is a gate for the switch. If it is too expensive, stop and report.
 7. The IRQ sample coming before its cycle's access is listed as a test-pinned choice in the verification matrix.

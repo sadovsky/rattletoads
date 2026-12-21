@@ -26,7 +26,6 @@ pub struct Bus {
     pub frame_delay: u8,
     pub frame_irq: bool,
     pub apu_odd: bool,
-    pub dma_alt: bool,
     pub dmc: Dmc,
     pub lengths: [u8; 4],
     pub data_bus: u8,
@@ -34,7 +33,7 @@ pub struct Bus {
 
 impl Model for Bus {
     ghost Value = { bus.Bus };
-    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dma_alt dmc lengths data_bus. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dma_alt = dma_alt; dmc = dmc; lengths = lengths; data_bus = data_bus } };
+    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dmc lengths data_bus. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dmc = dmc; lengths = lengths; data_bus = data_bus } };
 }
 
 /// LC1: $4015 bits 0-3 (spec `length_status`).

@@ -1,8 +1,7 @@
-# AP1: the stated APU phase drives the OAM DMA alignment and the APU's odd cycle together. Broken
+# AP1, DA1: the stated APU phase, one bit, drives OAM DMA's alignment and the $4017 delay. Broken
 # variants of `boot_with` in core/src/replay.rt; each must be refused by `bazel build //core:nes`.
 file: core/src/replay.rt
 target: //core:nes
-ap1-phase-ignored|/pub fn boot_with/,/^}/ s/apu_odd: phase, dma_alt: phase,/apu_odd: false, dma_alt: false,/
-ap1-drives-dma-only|/pub fn boot_with/,/^}/ s/apu_odd: phase, dma_alt: phase,/apu_odd: false, dma_alt: phase,/
-ap1-drives-apu-only|/pub fn boot_with/,/^}/ s/apu_odd: phase, dma_alt: phase,/apu_odd: phase, dma_alt: false,/
-ap1-phase-inverted|/pub fn boot_with/,/^}/ s/apu_odd: phase, dma_alt: phase,/apu_odd: !phase, dma_alt: !phase,/
+ap1-phase-ignored|/pub fn boot_with/,/^}/ s/apu_odd: phase,/apu_odd: false,/
+ap1-phase-inverted|/pub fn boot_with/,/^}/ s/apu_odd: phase,/apu_odd: !phase,/
+ap1-delay-ignores-phase|/pub fn boot_with/,/^}/ s/frame_delay: if phase { 3 } else { 2 }/frame_delay: 2/

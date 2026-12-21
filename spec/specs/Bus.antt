@@ -69,7 +69,6 @@ pub record Bus : Type 0 where
   pub frame_delay : ℕ
   pub frame_irq : Bool
   pub apu_odd : Bool
-  pub dma_alt : Bool
   pub dmc : Dmc
   pub lengths : List ℕ
   pub data_bus : ℕ

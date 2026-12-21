@@ -8,7 +8,7 @@
 -- One system step is `tick` (Tick.antt): an instruction as bus cycles, each running 3 dots here
 -- (`advance`, which also runs the APU's frame counter and the DMC), then:
 --   - OAM DMA, if the instruction wrote $4014: the 256 bytes of that page go to OAM, starting at oam_addr,
---     in 513 cycles, or 514 when the cycle count after the write is even (SC2);
+--     in 513 cycles, or 514 when the cycle after the write is a get (DA1);
 --   - the DMC's fetch, if its sample buffer is empty and bytes remain (DM5): 3 cycles (load) or 4 (reload);
 --   - the interrupt entry that the instruction's last poll asked for.
 --
@@ -208,14 +208,16 @@ unfoldable pub dma_copy : ℕ → Bus → Bus
 dma_copy zero bus = bus
 dma_copy (suc n) bus = dma_byte (dma_copy n bus) n
 
--- SC2: 514 cycles when the count after the write is even (Mesen2's parity); RP11: a certificate may
--- state the other alignment (`dma_alt`, QuickNES's parity, the rule before SC2).
-abbrev pub alt_of : Memory → Bool
-alt_of (flat bytes) = false
-alt_of (nes bus) = bus.dma_alt
+-- DA1 (NESdev "DMA"): CPU cycles alternate between get cycles, when DMA can read, and put cycles, when it
+-- can write: the first and second halves of an APU cycle, so `apu_odd` tells them apart. The first cycle
+-- after the $4014 write halts the CPU. When it is a get, the next is a put and one alignment cycle passes
+-- before the first read: 514 cycles, else 513.
+abbrev pub on_get : Memory → Bool
+on_get (flat bytes) = false
+on_get (nes bus) = bus.apu_odd
 
-abbrev pub dma_cycles : Cpu → Memory → ℕ
-dma_cycles cpu memory = 513 + (cpu.cycles + cond (alt_of memory) 0 1) % 2
+abbrev pub dma_cycles : Memory → ℕ
+dma_cycles memory = 513 + cond (on_get memory) 1 0
 
 abbrev pub dma_requested : Memory → Bool
 dma_requested (flat bytes) = false
@@ -255,8 +257,8 @@ with_dmc m = cond (dmc_requested m.memory)
 
 abbrev pub with_dma : Machine → Machine
 with_dma m = cond (dma_requested m.memory)
-  (machine (record m.cpu { cycles = m.cpu.cycles + dma_cycles m.cpu m.memory })
-    (advance (3 * dma_cycles m.cpu m.memory) (dma_done m.memory)))
+  (machine (record m.cpu { cycles = m.cpu.cycles + dma_cycles m.memory })
+    (advance (3 * dma_cycles m.memory) (dma_done m.memory)))
   m
 
 -- The I flag the IRQ poll sees (AF5): CLI ($58), SEI ($78) and PLP ($28) change I after the poll, so

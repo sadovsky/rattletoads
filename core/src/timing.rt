@@ -365,7 +365,7 @@ pub fn with_dma(cpu: &mut Cpu, memory: &mut Memory)
         Memory::Flat(_) => {}
         Memory::Nes(nes) => {
             if nes.dma_pending {
-                let cost = 513 + (cpu.cycles + if nes.dma_alt { 0 } else { 1 }) % 2;
+                let cost: u64 = if nes.apu_odd { 514 } else { 513 };
                 dma_copy(nes, 256);
                 nes.dma_pending = false;
                 dots_clocked(nes, 3 * cost);
