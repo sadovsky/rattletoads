@@ -33,3 +33,29 @@ pictures, p1 against main: 43 same of 43 ROMs
 replay user seconds, p2 / main: Rocketeer 11.18 / 7.81, Maze 10.04 / 6.87
 nes_check with AnTT alone, p2, 2 jobs: 4:05, 3.0 GB, meets its claim
 C1, reload at dot 9 instead of 8: the six mid-line pictures are the same
+
+== Final scratch build p3 (2026-12-21): gate complete, render_line code removed ==
+Proved: all of //core //harness //spec; 32 unit tests; nestest 8991 instructions agree; Dormann passes.
+Gate (core/proofs/QuietLine.antt): quiet-line (lines 1-239), quiet-line-0 with pre-priming (line 0 from the
+pre-render line, 340 or 341 dots), hit-line (bit 6 rises one dot after render_line's hit dot), over-line (bit 5
+on render_line's overflow dot), idle-line (rendering off: backdrop, when v is outside the palette).
+Joint faults (spec and code changed together), all refused: hit-late, stale-hit, old-latches, overflow-window,
+overflow-even, hit-flag-late, idle-not-backdrop, sprites-on-line-0.
+Mutants, each refused when last run: timing 45, drawing 19, render 9, units 22, evaluate 13, pipeline 31 (139).
+render.rt lost its whole-line drawing; 47 mutants of removed code retired (render 31 incl. so1's 7 list, timing 9 quiet/render-line ones).
+dr-old-search was accepted: equivalent (units read the search only on dots 257-320, where it does not change); replaced.
+blargg verdicts, p3 against main: 59 of 59 same. Pictures: 43 of 43 same. Certificates: 25 of 25 VALID.
+nes_check with AnTT alone, p3: 3:18, 3.6 GB, meets its claim.
+
+== Choices, by variant builds (sw2, unproved, each one change) over 59 verdicts, 43 blargg pictures, 36 extra ROM pictures ==
+C2 hit at x+2 (NESdev): x+2..x+4 all pass sprite_hit 1-11; not distinguished; NESdev's taken.
+C3 palette/$2001 read 3 dots later: no verdict changes; pictures of full_palette x3, nmi_sync x2, RasterTest1-2, colorwin_pal move. Unsettled.
+C4 register write acts 1 or 2 dots later: $2000 pinned (ppu_vbl_nmi 07, 08 fail; vbl_nmi_timing 6 fails); $2001 pinned (ppu_vbl_nmi 10 fails);
+   $2005/$2006 not pinned (only pictures: scanline x2, full_palette x2, RasterTest2, colorwin_pal). Kept: own dot.
+C5 sprites on line 0: PINNED: drawing them fails sprite_hit_tests 07 (screen_bottom, #4). Kept: none.
+C6 pre-render clear of secondary OAM: unobservable while C5 draws no sprites on line 0.
+C7 overflow on the write (even) dot: nothing changes anywhere. Unsettled; the gate fixes today's dot (overflow-even joint fault refused).
+C8 rendering on/off seen 1, 2 or 3 dots late: no verdict changes; pictures of RasterTest1-3e and colorwin_pal move. Unsettled.
+Mesen (libretro core, tools/refcompare.py with emphasis kept), last frame pixels differing, base / best variant:
+   scanline 32 / 6 (C4 $2005-$2006 two dots late), full_palette 2975 / 2783 (same), nmi_sync 3 / 0 (C3), colorwin 8 / 8, midscanline 0.
+   No single variant is closest on all: Mesen does not settle C3 or C4 for $2005/$2006.
