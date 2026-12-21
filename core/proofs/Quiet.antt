@@ -2,11 +2,12 @@
 -- pipeline draws what the reference spec `render_line` draws. Stage 5.1: the bytes a tile's four fetches read
 -- are those that `render_line` uses for its pixels.
 
-from RattleGenerated.Prelude use cond, eqb, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌≡◌
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use true, cond, eqb, ltb, refl, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌≡◌
 from Rattle.hardware.specs.Cartridge use Cartridge
-from Rattle.hardware.specs.Ppu use Ppu, coarse_x, coarse_y, fine_y, increment_x, nametable, scroll, vram_read
+from Rattle.hardware.specs.Ppu use Ppu, coarse_x, coarse_y, fetching, fine_y, increment_x, nametable, scroll, vram_read
 from Rattle.hardware.specs.Render use bg_attribute, bg_column, bg_table, bg_tile
-from Rattle.hardware.specs.Pipeline use attribute_address, quadrant, tile_address
+from Rattle.hardware.specs.Pipeline use Latches, Shifters, attribute_address, fetches_tiles, latched, loaded, moved, pattern_address, quadrant, shifted, tile_address
 
 -- v while the tile under pixel x (counted with fine X) is fetched, for a line drawn from `ppu`.
 abbrev pub v_for : Ppu → ℕ → ℕ
@@ -44,3 +45,183 @@ next-tile ppu x = grind_qf
 
 pub two-ahead : (ppu : Ppu) → ppu.v < 32768 → ppu.x < 8 → increment_x (increment_x (v_for ppu 0)) ≡ ppu.v
 two-ahead ppu hv hx = grind_qf (hv, hx)
+
+-- Stage 5.2. The pipeline over n dots of one tile, from the dot `ppu` stands at. v does not move inside a
+-- tile: it steps after the 8th dot.
+pub record Pipe : Type 0 where
+  pub latches : Latches
+  pub shifters : Shifters
+
+abbrev pub at_dot : Ppu → ℕ → Ppu
+at_dot ppu d = record ppu { dot = d }
+
+abbrev pub pipe_dot : Ppu → Cartridge → Pipe → Pipe
+pipe_dot ppu cart p = record { latches = latched ppu cart p.latches; shifters = moved ppu (latched ppu cart p.latches) p.shifters }
+
+unfoldable pub pipe_dots : ℕ → Ppu → Cartridge → Pipe → Pipe
+pipe_dots zero ppu cart p = p
+pipe_dots (suc n) ppu cart p = pipe_dot (at_dot ppu (ppu.dot + n)) cart (pipe_dots n ppu cart p)
+
+-- Eight shifts.
+unfoldable pub shifts : ℕ → Shifters → Shifters
+shifts zero s = s
+shifts (suc n) s = shifted (shifts n s)
+
+pub eight-shifts-low : (s : Shifters) → (shifts 8 s).low ≡ s.low % 256 * 256
+unfolding shifts
+eight-shifts-low s = grind_qf
+
+pub eight-shifts-high : (s : Shifters) → (shifts 8 s).high ≡ s.high % 256 * 256 + 255
+unfolding shifts
+eight-shifts-high s = grind_qf
+
+pub eight-shifts-palette : (s : Shifters) → s.next_low < 2 → s.next_high < 2 → (shifts 8 s).palette_low ≡ s.next_low * 255 × (shifts 8 s).palette_high ≡ s.next_high * 255
+unfolding shifts
+eight-shifts-palette s hl hh = grind_qf (hl, hh)
+
+-- The latches after the eight dots of a tile: its four bytes.
+abbrev pub bytes_at : Ppu → Cartridge → Latches
+bytes_at ppu cart = record {
+  tile = vram_read ppu cart (tile_address ppu.v);
+  palette = quadrant ppu.v (vram_read ppu cart (attribute_address ppu.v));
+  low = vram_read ppu cart (pattern_address ppu.ctrl ppu.v (vram_read ppu cart (tile_address ppu.v)));
+  high = vram_read ppu cart (pattern_address ppu.ctrl ppu.v (vram_read ppu cart (tile_address ppu.v)) + 8) }
+
+-- A tile's eight dots, all of them fetching the background.
+abbrev pub TileStart : Ppu → Type 0
+TileStart ppu = (n : ℕ) → ltb n 8 ≡ true → fetches_tiles (at_dot ppu (ppu.dot + n)) ≡ true
+
+-- One dot at a time. `r` is the dot's place in the tile, 1 to 8.
+place : (d n r : ℕ) → d % 8 ≡ 1 → r ≡ (n + 1) % 8 → (d + n) % 8 ≡ r
+place d n r h hr = grind_qf (h, hr)
+
+shift-dot : (ppu : Ppu) → (l : Latches) → (s : Shifters) → fetches_tiles ppu ≡ true → 0 < ppu.dot % 8 → moved ppu l s ≡ shifted s
+shift-dot ppu l s hf hp = grind_qf only (hf, hp)
+
+load-dot : (ppu : Ppu) → (l : Latches) → (s : Shifters) → fetches_tiles ppu ≡ true → ppu.dot % 8 ≡ 0 → moved ppu l s ≡ loaded l (shifted s)
+load-dot ppu l s hf hp = grind_qf only (hf, hp)
+
+odd-dot : (ppu : Ppu) → (cart : Cartridge) → (l : Latches) → ppu.dot % 2 ≡ 1 → latched ppu cart l ≡ l
+odd-dot ppu cart l hp = grind_qf only (hp)
+
+tile-dot : (ppu : Ppu) → (cart : Cartridge) → (l : Latches) → fetches_tiles ppu ≡ true → ppu.dot % 8 ≡ 2
+  → latched ppu cart l ≡ record l { tile = vram_read ppu cart (tile_address ppu.v) }
+tile-dot ppu cart l hf hp = grind_qf only (hf, hp)
+
+palette-dot : (ppu : Ppu) → (cart : Cartridge) → (l : Latches) → fetches_tiles ppu ≡ true → ppu.dot % 8 ≡ 4
+  → latched ppu cart l ≡ record l { palette = quadrant ppu.v (vram_read ppu cart (attribute_address ppu.v)) }
+palette-dot ppu cart l hf hp = grind_qf only (hf, hp)
+
+low-dot : (ppu : Ppu) → (cart : Cartridge) → (l : Latches) → fetches_tiles ppu ≡ true → ppu.dot % 8 ≡ 6
+  → latched ppu cart l ≡ record l { low = vram_read ppu cart (pattern_address ppu.ctrl ppu.v l.tile) }
+low-dot ppu cart l hf hp = grind_qf only (hf, hp)
+
+high-dot : (ppu : Ppu) → (cart : Cartridge) → (l : Latches) → fetches_tiles ppu ≡ true → ppu.dot % 8 ≡ 0
+  → latched ppu cart l ≡ record l { high = vram_read ppu cart (pattern_address ppu.ctrl ppu.v l.tile + 8) }
+high-dot ppu cart l hf hp = grind_qf only (hf, hp)
+
+-- The dots of a tile, chained.
+latches-step : (n : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (p : Pipe)
+  → (pipe_dots (suc n) ppu cart p).latches ≡ latched (at_dot ppu (ppu.dot + n)) cart (pipe_dots n ppu cart p).latches
+unfolding pipe_dots
+latches-step n ppu cart p = refl
+
+shifters-step : (n : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (p : Pipe)
+  → (pipe_dots (suc n) ppu cart p).shifters ≡ moved (at_dot ppu (ppu.dot + n)) (pipe_dots (suc n) ppu cart p).latches (pipe_dots n ppu cart p).shifters
+unfolding pipe_dots
+shifters-step n ppu cart p = refl
+
+latches-1 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 1 ppu cart p).latches ≡ p.latches
+unfolding pipe_dots
+latches-1 ppu cart p hd hf = grind_qf only (latches-step 0 ppu cart p, odd-dot (at_dot ppu (ppu.dot + 0)) cart (p.latches) (grind_qf only (hd)))
+
+latches-2 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 2 ppu cart p).latches ≡ record p.latches { tile = vram_read ppu cart (tile_address ppu.v) }
+latches-2 ppu cart p hd hf = grind_qf only (latches-step 1 ppu cart p, latches-1 ppu cart p hd hf, tile-dot (at_dot ppu (ppu.dot + 1)) cart (p.latches) (hf 1 refl) (place ppu.dot 1 2 hd refl))
+
+latches-3 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 3 ppu cart p).latches ≡ record p.latches { tile = vram_read ppu cart (tile_address ppu.v) }
+latches-3 ppu cart p hd hf = grind_qf only (latches-step 2 ppu cart p, latches-2 ppu cart p hd hf, odd-dot (at_dot ppu (ppu.dot + 2)) cart (record p.latches { tile = vram_read ppu cart (tile_address ppu.v) }) (grind_qf only (hd)))
+
+latches-4 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 4 ppu cart p).latches ≡ record p.latches { tile = vram_read ppu cart (tile_address ppu.v); palette = quadrant ppu.v (vram_read ppu cart (attribute_address ppu.v)) }
+latches-4 ppu cart p hd hf = grind_qf only (latches-step 3 ppu cart p, latches-3 ppu cart p hd hf, palette-dot (at_dot ppu (ppu.dot + 3)) cart (record p.latches { tile = vram_read ppu cart (tile_address ppu.v) }) (hf 3 refl) (place ppu.dot 3 4 hd refl))
+
+latches-5 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 5 ppu cart p).latches ≡ record p.latches { tile = vram_read ppu cart (tile_address ppu.v); palette = quadrant ppu.v (vram_read ppu cart (attribute_address ppu.v)) }
+latches-5 ppu cart p hd hf = grind_qf only (latches-step 4 ppu cart p, latches-4 ppu cart p hd hf, odd-dot (at_dot ppu (ppu.dot + 4)) cart (record p.latches { tile = vram_read ppu cart (tile_address ppu.v); palette = quadrant ppu.v (vram_read ppu cart (attribute_address ppu.v)) }) (grind_qf only (hd)))
+
+latches-6 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 6 ppu cart p).latches ≡ record p.latches { tile = vram_read ppu cart (tile_address ppu.v); palette = quadrant ppu.v (vram_read ppu cart (attribute_address ppu.v)); low = vram_read ppu cart (pattern_address ppu.ctrl ppu.v (vram_read ppu cart (tile_address ppu.v))) }
+latches-6 ppu cart p hd hf = grind_qf only (latches-step 5 ppu cart p, latches-5 ppu cart p hd hf, low-dot (at_dot ppu (ppu.dot + 5)) cart (record p.latches { tile = vram_read ppu cart (tile_address ppu.v); palette = quadrant ppu.v (vram_read ppu cart (attribute_address ppu.v)) }) (hf 5 refl) (place ppu.dot 5 6 hd refl))
+
+latches-7 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 7 ppu cart p).latches ≡ record p.latches { tile = vram_read ppu cart (tile_address ppu.v); palette = quadrant ppu.v (vram_read ppu cart (attribute_address ppu.v)); low = vram_read ppu cart (pattern_address ppu.ctrl ppu.v (vram_read ppu cart (tile_address ppu.v))) }
+latches-7 ppu cart p hd hf = grind_qf only (latches-step 6 ppu cart p, latches-6 ppu cart p hd hf, odd-dot (at_dot ppu (ppu.dot + 6)) cart (record p.latches { tile = vram_read ppu cart (tile_address ppu.v); palette = quadrant ppu.v (vram_read ppu cart (attribute_address ppu.v)); low = vram_read ppu cart (pattern_address ppu.ctrl ppu.v (vram_read ppu cart (tile_address ppu.v))) }) (grind_qf only (hd)))
+
+latches-8 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 8 ppu cart p).latches ≡ bytes_at ppu cart
+latches-8 ppu cart p hd hf = grind_qf only (latches-step 7 ppu cart p, latches-7 ppu cart p hd hf, high-dot (at_dot ppu (ppu.dot + 7)) cart (record p.latches { tile = vram_read ppu cart (tile_address ppu.v); palette = quadrant ppu.v (vram_read ppu cart (attribute_address ppu.v)); low = vram_read ppu cart (pattern_address ppu.ctrl ppu.v (vram_read ppu cart (tile_address ppu.v))) }) (hf 7 refl) (place ppu.dot 7 0 hd refl))
+
+shifters-1 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 1 ppu cart p).shifters ≡ shifts 1 p.shifters
+unfolding shifts pipe_dots
+shifters-1 ppu cart p hd hf = grind_qf only (shifters-step 0 ppu cart p, shift-dot (at_dot ppu (ppu.dot + 0)) (pipe_dots 1 ppu cart p).latches (pipe_dots 0 ppu cart p).shifters (hf 0 refl) (grind_qf only (hd)))
+
+shifters-2 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 2 ppu cart p).shifters ≡ shifts 2 p.shifters
+unfolding shifts
+shifters-2 ppu cart p hd hf = grind_qf only (shifters-step 1 ppu cart p, shift-dot (at_dot ppu (ppu.dot + 1)) (pipe_dots 2 ppu cart p).latches (pipe_dots 1 ppu cart p).shifters (hf 1 refl) (grind_qf only (hd)), shifters-1 ppu cart p hd hf)
+
+shifters-3 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 3 ppu cart p).shifters ≡ shifts 3 p.shifters
+unfolding shifts
+shifters-3 ppu cart p hd hf = grind_qf only (shifters-step 2 ppu cart p, shift-dot (at_dot ppu (ppu.dot + 2)) (pipe_dots 3 ppu cart p).latches (pipe_dots 2 ppu cart p).shifters (hf 2 refl) (grind_qf only (hd)), shifters-2 ppu cart p hd hf)
+
+shifters-4 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 4 ppu cart p).shifters ≡ shifts 4 p.shifters
+unfolding shifts
+shifters-4 ppu cart p hd hf = grind_qf only (shifters-step 3 ppu cart p, shift-dot (at_dot ppu (ppu.dot + 3)) (pipe_dots 4 ppu cart p).latches (pipe_dots 3 ppu cart p).shifters (hf 3 refl) (grind_qf only (hd)), shifters-3 ppu cart p hd hf)
+
+shifters-5 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 5 ppu cart p).shifters ≡ shifts 5 p.shifters
+unfolding shifts
+shifters-5 ppu cart p hd hf = grind_qf only (shifters-step 4 ppu cart p, shift-dot (at_dot ppu (ppu.dot + 4)) (pipe_dots 5 ppu cart p).latches (pipe_dots 4 ppu cart p).shifters (hf 4 refl) (grind_qf only (hd)), shifters-4 ppu cart p hd hf)
+
+shifters-6 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 6 ppu cart p).shifters ≡ shifts 6 p.shifters
+unfolding shifts
+shifters-6 ppu cart p hd hf = grind_qf only (shifters-step 5 ppu cart p, shift-dot (at_dot ppu (ppu.dot + 5)) (pipe_dots 6 ppu cart p).latches (pipe_dots 5 ppu cart p).shifters (hf 5 refl) (grind_qf only (hd)), shifters-5 ppu cart p hd hf)
+
+shifters-7 : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 7 ppu cart p).shifters ≡ shifts 7 p.shifters
+unfolding shifts
+shifters-7 ppu cart p hd hf = grind_qf only (shifters-step 6 ppu cart p, shift-dot (at_dot ppu (ppu.dot + 6)) (pipe_dots 7 ppu cart p).latches (pipe_dots 6 ppu cart p).shifters (hf 6 refl) (grind_qf only (hd)), shifters-6 ppu cart p hd hf)
+
+-- A tile's eight dots: its four bytes are fetched, the registers shift eight times, and the tile is loaded.
+pub tile-done : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 8 ppu cart p).latches ≡ bytes_at ppu cart
+tile-done ppu cart p hd hf = latches-8 ppu cart p hd hf
+
+pub tile-loaded : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → ppu.dot % 8 ≡ 1 → TileStart ppu → (pipe_dots 8 ppu cart p).shifters ≡ loaded (bytes_at ppu cart) (shifts 8 p.shifters)
+unfolding shifts
+tile-loaded ppu cart p hd hf = grind_qf only (shifters-step 7 ppu cart p, shifters-7 ppu cart p hd hf, latches-8 ppu cart p hd hf, load-dot (at_dot ppu (ppu.dot + 7)) (pipe_dots 8 ppu cart p).latches (pipe_dots 7 ppu cart p).shifters (hf 7 refl) (place ppu.dot 7 0 hd refl))
+
+-- Priming, the background's half: whatever the registers held, after two tiles the first is in their upper
+-- halves (its attribute bits in all 8 places) and the second in their lower halves (its bits in the latches).
+pub two-loaded-low : (a b : Latches) → (s : Shifters) → a.low < 256 → b.low < 256
+  → (loaded b (shifts 8 (loaded a s))).low ≡ a.low * 256 + b.low
+two-loaded-low a b s ha hb = grind_qf only (ha, hb, eight-shifts-low (loaded a s))
+
+pub two-loaded-high : (a b : Latches) → (s : Shifters) → a.high < 256 → b.high < 256
+  → (loaded b (shifts 8 (loaded a s))).high ≡ a.high * 256 + b.high
+two-loaded-high a b s ha hb = grind_qf only (ha, hb, eight-shifts-high (loaded a s))
+
+pub two-loaded-palette : (a b : Latches) → (s : Shifters)
+  → (loaded b (shifts 8 (loaded a s))).palette_low ≡ a.palette % 2 * 255 × (loaded b (shifts 8 (loaded a s))).palette_high ≡ a.palette / 2 % 2 * 255
+two-loaded-palette a b s = grind_qf only (eight-shifts-palette (loaded a s) (grind_qf) (grind_qf))
+
+pub two-loaded-next : (a b : Latches) → (s : Shifters)
+  → (loaded b (shifts 8 (loaded a s))).next_low ≡ b.palette % 2 × (loaded b (shifts 8 (loaded a s))).next_high ≡ b.palette / 2 % 2
+two-loaded-next a b s = grind_qf
+
+-- Dots 321-336 as the pipeline runs them: `first` stands at the first tile's first dot, `second` at the next
+-- tile's, where v has stepped on (`next-tile`).
+pub primed : (first second : Ppu) → (cart : Cartridge) → (p : Pipe)
+  → first.dot % 8 ≡ 1 → TileStart first → second.dot % 8 ≡ 1 → TileStart second
+  → (pipe_dots 8 second cart (pipe_dots 8 first cart p)).shifters
+    ≡ loaded (bytes_at second cart) (shifts 8 (loaded (bytes_at first cart) (shifts 8 p.shifters)))
+primed first second cart p h1 f1 h2 f2 = grind_qf only (tile-loaded first cart p h1 f1, tile-loaded second cart (pipe_dots 8 first cart p) h2 f2)
+
+-- The hypothesis of these theorems holds for every tile of a rendered line: those of dots 1-256, and the
+-- two of dots 321-336.
+pub line-tile : (ppu : Ppu) → (k : ℕ) → k < 32 → fetching ppu ≡ true → ppu.dot ≡ 8 * k + 1 → TileStart ppu
+line-tile ppu k hk hf hd n hn = grind_qf (hk, hf, hd, hn)
+
+pub early-tile : (ppu : Ppu) → (k : ℕ) → k < 2 → fetching ppu ≡ true → ppu.dot ≡ 8 * k + 321 → TileStart ppu
+early-tile ppu k hk hf hd n hn = grind_qf (hk, hf, hd, hn)

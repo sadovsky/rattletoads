@@ -1,5 +1,6 @@
--- The PPU's background pipeline, dot by dot: the fetch schedule and its latches. AWAITING HUMAN REVIEW
--- (docs/review-queue.md, RD-lines). STAGE 5.1: nothing uses it yet; lines are still drawn by Render.antt.
+-- The PPU's background pipeline, dot by dot: the fetch schedule, its latches and the shift
+-- registers. AWAITING HUMAN REVIEW
+-- (docs/review-queue.md, RD-lines). STAGES 5.1 and 5.2: nothing uses it yet; lines are still drawn by Render.antt.
 --
 -- Source: NESdev "PPU rendering" (NTSC). "The PPU performs memory fetches on dots 321-336 and 1-256 of
 -- scanlines 0-239 and 261. Each memory fetch takes 2 dots: on the 1st, the full address is placed onto the
@@ -44,3 +45,36 @@ latched ppu cart l = cond (fetches_tiles ppu)
   (cond (eqb (ppu.dot % 8) 6) (record l { low = vram_read ppu cart (pattern_address ppu.ctrl ppu.v l.tile) })
   (cond (eqb (ppu.dot % 8) 0) (record l { high = vram_read ppu cart (pattern_address ppu.ctrl ppu.v l.tile + 8) })
   l)))) l
+
+-- RD2. The shift registers: 16 bits for each pattern plane, 8 for each attribute bit, fed by a 1-bit latch. The
+-- leftmost pixel is the top bit, so they shift up here.
+pub record Shifters : Type 0 where
+  pub low : ℕ
+  pub high : ℕ
+  pub palette_low : ℕ
+  pub palette_high : ℕ
+  pub next_low : ℕ
+  pub next_high : ℕ
+
+-- One shift. "The two 16-bit pattern shift registers each shift in a constant value [...] 1 for the high
+-- bitplane and 0 for the low bitplane."
+abbrev pub shifted : Shifters → Shifters
+shifted s = record s {
+  low = s.low * 2 % 65536;
+  high = s.high * 2 % 65536 + 1;
+  palette_low = s.palette_low * 2 % 256 + s.next_low;
+  palette_high = s.palette_high * 2 % 256 + s.next_high }
+
+-- The tile fetched goes into the empty half, its attribute bits into the 1-bit latches.
+abbrev pub loaded : Latches → Shifters → Shifters
+loaded l s = record s {
+  low = s.low / 256 * 256 + l.low;
+  high = s.high / 256 * 256 + l.high;
+  next_low = l.palette % 2;
+  next_high = l.palette / 2 % 2 }
+
+-- The registers after the dot, with the latches as that dot leaves them. They shift on every dot that
+-- fetches the background, and load "on every 8th dot [...] (the same dot on which the coarse x component of v
+-- is incremented)". CHOICE C1: the same page also says "during ticks 9, 17, 25, ..., 257".
+abbrev pub moved : Ppu → Latches → Shifters → Shifters
+moved ppu l s = cond (fetches_tiles ppu) (cond (eqb (ppu.dot % 8) 0) (loaded l (shifted s)) (shifted s)) s

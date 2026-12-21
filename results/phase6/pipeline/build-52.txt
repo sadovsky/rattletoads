@@ -1,0 +1,30 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 27 targets (0 packages loaded, 0 targets configured)
+Analyzing: 27 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 27 targets (0 packages loaded, 0 targets configured).
+INFO: From Running the build step of //harness/frames:nes_frames_o3:
+note: this build checks no proof, so no theorem covers it
+INFO: From Running the build step of //harness/replay:nes_replay_o3:
+note: this build checks no proof, so no theorem covers it
+[90 / 114] Checking the theorem of //spec:hardware; 0s linux-sandbox ... (3 actions running)
+[94 / 114] Checking the theorem of //core:nes.tests; 0s linux-sandbox ... (3 actions running)
+[97 / 114] Checking the theorem of //core:nes.tests; 1s linux-sandbox ... (3 actions running)
+[98 / 114] Checking the theorem of //core:nes.tests; 2s linux-sandbox ... (3 actions running)
+[99 / 114] Checking the theorem of //core:nes.tests; 4s linux-sandbox ... (3 actions, 2 running)
+[99 / 114] Checking the theorem of //core:nes.tests; 6s linux-sandbox ... (3 actions running)
+[100 / 114] Checking the theorem of //core:nes.tests; 9s linux-sandbox ... (3 actions, 2 running)
+[100 / 114] Checking the theorem of //core:nes.tests; 10s linux-sandbox ... (3 actions running)
+[100 / 114] Checking the theorem of //core:nes.tests; 20s linux-sandbox ... (3 actions running)
+[101 / 114] Checking the theorem of //core:nes; 25s linux-sandbox ... (2 actions running)
+[102 / 114] Checking the theorem of //core:nes.tests; 19s linux-sandbox ... (2 actions, 1 running)
+[103 / 114] Checking the theorem of //core:nes.tests; 21s linux-sandbox ... (2 actions running)
+[106 / 114] Checking the theorem of //core:nes.tests; 23s linux-sandbox
+[107 / 114] [Prepa] Checking the verdict of //core:nes_test_io_harness
+[110 / 114] Checking the verdict of //core:nes_test_harness; 1s linux-sandbox
+INFO: Found 27 targets...
+INFO: Elapsed time: 39.109s, Critical Path: 32.85s
+INFO: 54 processes: 12 action cache hit, 1 internal, 53 linux-sandbox.
+INFO: Build completed successfully, 54 total actions

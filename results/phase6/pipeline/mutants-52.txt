@@ -1,0 +1,6 @@
+Stage 5.2 mutants (p2-*, core/mutants-pipeline.txt): 9 of 9 refused.
+Spec and code wrong together, refused by core/proofs/Quiet.antt:
+both-load-at-dot-1 refused:   --> core/proofs/Quiet.antt:99:27
+both-tile-read-late refused:    --> core/proofs/Quiet.antt:105:25
+both-high-plane refused:    --> core/proofs/Quiet.antt:121:29
+both-attribute-bits refused:    --> core/proofs/Quiet.antt:207:28

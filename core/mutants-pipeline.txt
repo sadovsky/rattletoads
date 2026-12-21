@@ -15,3 +15,13 @@ p1-past-336|/^fn fetches_tiles/,/^}/ s/ppu.dot < 337/ppu.dot < 341/
 p1-first-dot|/^pub fn latch/,/^}/ s/phase == 2/phase == 1/
 p1-planes-swapped|/^pub fn latch/,/^}/ s/l.tile) + 8);/l.tile));/
 p1-not-rendering|/^pub fn latch/,/^}/ s/if !fetches_tiles(ppu) {/if false {/
+# Stage 5.2: the shift registers.
+p2-low-constant|/^fn shift(/,/^}/ s/s.low % 32768 \* 2;/s.low % 32768 * 2 + 1;/
+p2-high-constant|/^fn shift(/,/^}/ s/s.high % 32768 \* 2 + 1;/s.high % 32768 * 2;/
+p2-latch-swapped|/^fn shift(/,/^}/ s/% 128 \* 2 + s.next_low/% 128 * 2 + s.next_high/
+p2-load-top|/^fn load_tile/,/^}/ s|s.low / 256 \* 256 + l.low|s.low % 256 * 256 + l.low|
+p2-load-planes|/^fn load_tile/,/^}/ s/ + l.high as u16/ + l.low as u16/
+p2-attribute-bit|/^fn load_tile/,/^}/ s|l.palette / 2 % 2|l.palette % 2|
+p2-load-late|/^pub fn move_tiles/,/^}/ s/% 8 == 0/% 8 == 1/
+p2-load-no-shift|/^pub fn move_tiles/,/^}/ s/        shift(s);//
+p2-always-moves|/^pub fn move_tiles/,/^}/ s/if fetches_tiles(ppu) {/if true {/

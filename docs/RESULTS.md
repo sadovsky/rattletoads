@@ -157,7 +157,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
     3; `mutants.sh --check` tries a list's edits without building, and the parallel runner does that
     first and stops if any fails. An edit of several commands applies only if each of them does something
     (`tools/mutant-commands.py`); no recorded refusal came from an edit that failed this.
-- **Main now: 650 mutants, and all 650 apply**, each refused when it was last run (not all on the
+- **Main now: 659 mutants, and all 659 apply**, each refused when it was last run (not all on the
   current code: only a full rerun shows that; the latest, below, was at ea625fb). The switch to bus
   cycles (CS1-CS4) retired the 138 aimed at the old step's code, which is gone, and added 78 for the
   code that replaced it (13 for `tick`, 59 for what each instruction computes, 6 more).

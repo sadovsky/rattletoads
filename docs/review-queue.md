@@ -423,7 +423,7 @@ dot 1 of line s is a real difference, not covered by the gate.**
 | Stage | Change | Proved with it |
 |---|---|---|
 | 5.1 | **Done 2026-12-21** (`Pipeline.antt`, `Quiet.antt`): the fetch latches and the background's fetch schedule (RD1), used by nothing. The whole address bus (RD7) moves to 5.4 and 5.6, since it needs the sprites' addresses | The tile number and attribute bits fetched are the ones `bg_tile` and `bg_attribute` read, v's increment goes from one tile to the next, and a line starts two tiles before v. Not yet: the pattern bytes against `bg_pixel`, and the dots (5.2, 5.3) |
-| 5.2 | Shift registers with the scroll increments (RD2) | Background half of *Priming* |
+| 5.2 | **Done 2026-12-21:** the shift registers (RD2, with C1 at dot 8), used by nothing. v's increments are already in `scrolled` | Background half of *Priming*: a tile's eight dots fetch its four bytes, shift eight times and load it; after two tiles the first is in the upper halves and the second in the lower, whatever was there before. The hypotheses hold for every tile of a line. Not yet: joining this to the PPU's own dot step (5.5) |
 | 5.3 | Background pixels (RD3, RD4) | Background half of *Line*; *Rendering off* |
 | 5.4 | Evaluation and sprite units (RD5, RD6) | The rest of *Line* and *Priming* |
 | 5.5 | The switch: the dots draw, `render_line` becomes a reference spec | Scratch report to the lead first |

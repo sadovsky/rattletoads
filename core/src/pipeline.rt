@@ -1,4 +1,4 @@
-// The PPU's background pipeline (spec/specs/Pipeline.antt). STAGE 5.1: used by nothing yet.
+// The PPU's background pipeline (spec/specs/Pipeline.antt). STAGES 5.1 and 5.2: used by nothing yet.
 
 use super::*;
 
@@ -73,5 +73,56 @@ pub fn latch(l: &mut Latches, ppu: &Ppu, image: &Cartridge)
         l.low = vram_read(ppu, image, pattern_address(ppu.ctrl, v, l.tile));
     } else if phase == 0 {
         l.high = vram_read(ppu, image, pattern_address(ppu.ctrl, v, l.tile) + 8);
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Shifters {
+    pub low: u16,
+    pub high: u16,
+    pub palette_low: u8,
+    pub palette_high: u8,
+    pub next_low: u8,
+    pub next_high: u8,
+}
+
+impl Model for Shifters {
+    ghost Value = { pipe.Shifters };
+    ghost Shifters = { λ low high palette_low palette_high next_low next_high. record { low = low; high = high; palette_low = palette_low; palette_high = palette_high; next_low = next_low; next_high = next_high } };
+}
+
+#[total]
+fn shift(s: &mut Shifters)
+    requires { s.old.next_low < 2 × s.old.next_high < 2 }
+    ensures { s.new ≡ pipe.shifted s.old }
+{
+    s.low = s.low % 32768 * 2;
+    s.high = s.high % 32768 * 2 + 1;
+    s.palette_low = s.palette_low % 128 * 2 + s.next_low;
+    s.palette_high = s.palette_high % 128 * 2 + s.next_high;
+}
+
+#[total]
+fn load_tile(s: &mut Shifters, l: &Latches)
+    ensures { s.new ≡ pipe.loaded l.now s.old }
+{
+    s.low = s.low / 256 * 256 + l.low as u16;
+    s.high = s.high / 256 * 256 + l.high as u16;
+    s.next_low = l.palette % 2;
+    s.next_high = l.palette / 2 % 2;
+}
+
+/// The shift registers after the dot, with the latches as the dot leaves them.
+#[total]
+pub fn move_tiles(s: &mut Shifters, l: &Latches, ppu: &Ppu)
+    requires { s.old.next_low < 2 × s.old.next_high < 2 }
+    ensures { s.new ≡ pipe.moved ppu.now l.now s.old }
+    ensures bits { s.new.next_low < 2 × s.new.next_high < 2 }
+{
+    if fetches_tiles(ppu) {
+        shift(s);
+        if ppu.dot % 8 == 0 {
+            load_tile(s, l);
+        }
     }
 }
