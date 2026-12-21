@@ -1,0 +1,31 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 27 targets (2 packages loaded, 0 targets configured)
+Analyzing: 27 targets (2 packages loaded, 25 targets configured)
+
+INFO: Analyzed 27 targets (4 packages loaded, 261 targets configured).
+INFO: From Running the build step of //harness/replay:nes_replay_o3:
+note: this build checks no proof, so no theorem covers it
+[120 / 157] Checking the contracts of //spec:hardware; 0s linux-sandbox ... (3 actions, 2 running)
+INFO: From Running the build step of //harness/frames:nes_frames_o3:
+note: this build checks no proof, so no theorem covers it
+[156 / 180] Checking the theorem of //spec:hardware; 1s linux-sandbox ... (3 actions running)
+[158 / 180] Checking the theorem of //core:nes.tests; 2s linux-sandbox ... (3 actions running)
+[160 / 180] Checking the theorem of //core:nes.tests; 3s linux-sandbox ... (3 actions running)
+[162 / 180] Checking the theorem of //core:nes.tests; 4s linux-sandbox ... (3 actions running)
+[163 / 180] Checking the theorem of //core:nes.tests; 8s linux-sandbox ... (3 actions, 2 running)
+[163 / 180] Checking the theorem of //core:nes.tests; 10s linux-sandbox ... (3 actions running)
+[164 / 180] Checking the theorem of //core:nes.tests; 13s linux-sandbox ... (3 actions, 2 running)
+[166 / 180] Checking the theorem of //core:nes.tests; 14s linux-sandbox ... (3 actions running)
+[166 / 180] Checking the theorem of //core:nes.tests; 24s linux-sandbox ... (3 actions running)
+[167 / 180] Checking the theorem of //core:nes; 25s linux-sandbox ... (2 actions running)
+[168 / 180] Checking the theorem of //core:nes.tests; 16s linux-sandbox ... (2 actions, 1 running)
+[169 / 180] Checking the theorem of //core:nes.tests; 17s linux-sandbox ... (2 actions running)
+[172 / 180] Checking the theorem of //core:nes.tests; 19s linux-sandbox
+[173 / 180] [Prepa] Checking the verdict of //core:nes_test_io_harness
+[176 / 180] Checking the verdict of //core:nes_test_harness; 1s linux-sandbox
+INFO: Found 27 targets...
+INFO: Elapsed time: 39.718s, Critical Path: 32.75s
+INFO: 54 processes: 126 action cache hit, 1 internal, 53 linux-sandbox.
+INFO: Build completed successfully, 54 total actions

@@ -386,7 +386,7 @@ Pages: "Open bus behavior", "APU" ($4015), "Controller reading" (fetched 2026-12
 | LC3 | `Timing.antt` | A halt flag written in the same cycle as a half-frame clock | **Approved by the lead 2026-12-21, with LC2, as a test-pinned rule; built 2026-12-21.** A write of a halt flag takes effect one cycle later, so a clock in the write's own cycle still sees the old flag | the same readme, "Length Halt": "Write to halt flag is delayed by one clock" | Test-pinned, like LC2. Test: `10.len_halt_timing`, which fails (code 3) without this rule. The other nine ROMs of the set pass |
 | MM4 | `Timing.antt` | MMC3's A12 low-time filter | **Not built; moved to stage 5.** A rise of A12 counts only after the line "has remained low for three falling edges of M2" | "MMC3" | The rule is documented, but A12 during rendering is a fixed schedule until stage 5 puts the real fetches on the bus |
 
-### Rendering inside a line (RD1-RD9; proposed 2026-12-21; documented hardware; stage 5; **order and gates set by the lead 2026-12-21; not built; RD9 still waits for an answer**; replaces R-A, R-B's second part, R-D, SO1's and RR3's whole-line shortcuts, RN10's `hit_dot`, `a12_dot` and MM1, and builds MM4)
+### Rendering inside a line (RD1-RD9; proposed 2026-12-21; documented hardware; stage 5; **order and gates set by the lead 2026-12-21; being built in the stages below, unused until 5.5; RD9 still waits for an answer**; replaces R-A, R-B's second part, R-D, SO1's and RR3's whole-line shortcuts, RN10's `hit_dot`, `a12_dot` and MM1, and builds MM4)
 
 Pages: "PPU rendering", "PPU sprite evaluation", "PPU scrolling", "PPU registers", "MMC3" (fetched 2026-12-21). Today a visible line is drawn
 whole at its dot 1; only v's updates, OAMADDR, sprite 0 hit and overflow happen on their dots.
@@ -422,7 +422,7 @@ dot 1 of line s is a real difference, not covered by the gate.**
 
 | Stage | Change | Proved with it |
 |---|---|---|
-| 5.1 | The pipeline's state and the fetch schedule (RD1, RD7), used by nothing | The addresses of a tile's four fetches are those `bg_tile`, `bg_attribute` and `bg_pixel` read |
+| 5.1 | **Done 2026-12-21** (`Pipeline.antt`, `Quiet.antt`): the fetch latches and the background's fetch schedule (RD1), used by nothing. The whole address bus (RD7) moves to 5.4 and 5.6, since it needs the sprites' addresses | The tile number and attribute bits fetched are the ones `bg_tile` and `bg_attribute` read, v's increment goes from one tile to the next, and a line starts two tiles before v. Not yet: the pattern bytes against `bg_pixel`, and the dots (5.2, 5.3) |
 | 5.2 | Shift registers with the scroll increments (RD2) | Background half of *Priming* |
 | 5.3 | Background pixels (RD3, RD4) | Background half of *Line*; *Rendering off* |
 | 5.4 | Evaluation and sprite units (RD5, RD6) | The rest of *Line* and *Priming* |

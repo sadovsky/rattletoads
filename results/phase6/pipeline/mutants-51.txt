@@ -1,0 +1,5 @@
+Stage 5.1 mutants (core/mutants-pipeline.txt): 13 of 13 refused.
+Spec and code wrong together, refused by core/proofs/Quiet.antt:
+both-tile-table refused:   --> core/proofs/Quiet.antt:16:27
+both-attribute-column refused:   --> core/proofs/Quiet.antt:33:45
+both-quadrant refused:   --> core/proofs/Quiet.antt:33:45

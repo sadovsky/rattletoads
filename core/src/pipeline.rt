@@ -1,0 +1,77 @@
+// The PPU's background pipeline (spec/specs/Pipeline.antt). STAGE 5.1: used by nothing yet.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Pipeline as pipe };
+ghost { use Rattle.hardware.specs.Ppu as video };
+
+#[derive(Clone, Copy)]
+pub struct Latches {
+    pub tile: u8,
+    pub palette: u8,
+    pub low: u8,
+    pub high: u8,
+}
+
+impl Model for Latches {
+    ghost Value = { pipe.Latches };
+    ghost Latches = { λ tile palette low high. record { tile = tile; palette = palette; low = low; high = high } };
+}
+
+#[total]
+fn tile_address(v: u16) -> u16
+    ensures { result ≡ pipe.tile_address v × result < 16128 }
+{
+    8192 + v % 4096
+}
+
+#[total]
+fn attribute_address(v: u16) -> u16
+    ensures { result ≡ pipe.attribute_address v × result < 16384 }
+{
+    8192 + v / 1024 % 4 * 1024 + 960 + v / 32 % 32 / 4 * 8 + v % 32 / 4
+}
+
+#[total]
+fn pattern_address(ctrl: u8, v: u16, tile: u8) -> u16
+    ensures { result ≡ pipe.pattern_address ctrl v tile × result + 8 < 8192 }
+{
+    ctrl as u16 / 16 % 2 * 4096 + tile as u16 * 16 + v / 4096 % 8
+}
+
+#[total]
+fn quadrant(v: u16, byte: u8) -> u8
+    ensures { result ≡ pipe.quadrant v byte × result < 4 }
+{
+    let high: u8 = if v / 32 % 32 / 2 % 2 == 1 { 16 } else { 1 };
+    let low: u8 = if v % 32 / 2 % 2 == 1 { 4 } else { 1 };
+    byte / (high * low) % 4
+}
+
+#[total]
+fn fetches_tiles(ppu: &Ppu) -> bool
+    ensures { result ≡ pipe.fetches_tiles ppu.now }
+{
+    fetching(ppu) && ((ppu.dot > 0 && ppu.dot < 257) || (ppu.dot > 320 && ppu.dot < 337))
+}
+
+/// The fetch latches after the dot.
+#[total]
+pub fn latch(l: &mut Latches, ppu: &Ppu, image: &Cartridge)
+    ensures { l.new ≡ pipe.latched ppu.now image.now l.old }
+{
+    if !fetches_tiles(ppu) {
+        return;
+    }
+    let v = ppu.v;
+    let phase = ppu.dot % 8;
+    if phase == 2 {
+        l.tile = vram_read(ppu, image, tile_address(v));
+    } else if phase == 4 {
+        l.palette = quadrant(v, vram_read(ppu, image, attribute_address(v)));
+    } else if phase == 6 {
+        l.low = vram_read(ppu, image, pattern_address(ppu.ctrl, v, l.tile));
+    } else if phase == 0 {
+        l.high = vram_read(ppu, image, pattern_address(ppu.ctrl, v, l.tile) + 8);
+    }
+}

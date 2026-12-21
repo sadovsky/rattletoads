@@ -1,0 +1,46 @@
+-- The gate for stage 5 (docs/review-queue.md, "Rendering inside a line"): on a quiet line the dot-by-dot
+-- pipeline draws what the reference spec `render_line` draws. Stage 5.1: the bytes a tile's four fetches read
+-- are those that `render_line` uses for its pixels.
+
+from RattleGenerated.Prelude use cond, eqb, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌≡◌
+from Rattle.hardware.specs.Cartridge use Cartridge
+from Rattle.hardware.specs.Ppu use Ppu, coarse_x, coarse_y, fine_y, increment_x, nametable, scroll, vram_read
+from Rattle.hardware.specs.Render use bg_attribute, bg_column, bg_table, bg_tile
+from Rattle.hardware.specs.Pipeline use attribute_address, quadrant, tile_address
+
+-- v while the tile under pixel x (counted with fine X) is fetched, for a line drawn from `ppu`.
+abbrev pub v_for : Ppu → ℕ → ℕ
+v_for ppu x = scroll (fine_y ppu.v) (bg_table ppu x) (coarse_y ppu.v) (bg_column ppu x % 32)
+
+pub tile-fetched : (ppu : Ppu) → (cart : Cartridge) → (x : ℕ) → vram_read ppu cart (tile_address (v_for ppu x)) ≡ bg_tile ppu cart x
+tile-fetched ppu cart x = grind_qf
+
+-- The fields of v_for.
+x-of : (ppu : Ppu) → (x : ℕ) → coarse_x (v_for ppu x) ≡ bg_column ppu x % 32
+x-of ppu x = grind_qf
+
+y-of : (ppu : Ppu) → (x : ℕ) → coarse_y (v_for ppu x) ≡ coarse_y ppu.v
+y-of ppu x = grind_qf
+
+table-of : (ppu : Ppu) → (x : ℕ) → nametable (v_for ppu x) ≡ bg_table ppu x
+table-of ppu x = grind_qf
+
+-- `bg_attribute` for a tile given by its row, column and table.
+attribute-at : (ppu : Ppu) → (cart : Cartridge) → (v nt cy cx : ℕ) → coarse_x v ≡ cx → coarse_y v ≡ cy → nametable v ≡ nt
+  → quadrant v (vram_read ppu cart (attribute_address v))
+    ≡ vram_read ppu cart (8192 + nt * 1024 + 960 + cy / 4 * 8 + cx / 4)
+        / (cond (eqb (cy / 2 % 2) 1) 16 1 * cond (eqb (cx / 2 % 2) 1) 4 1) % 4
+attribute-at ppu cart v nt cy cx hx hy ht = grind_qf only (hx, hy, ht)
+
+pub attribute-fetched : (ppu : Ppu) → (cart : Cartridge) → (x : ℕ) → quadrant (v_for ppu x) (vram_read ppu cart (attribute_address (v_for ppu x))) ≡ bg_attribute ppu cart x
+attribute-fetched ppu cart x = attribute-at ppu cart (v_for ppu x) (bg_table ppu x) (coarse_y ppu.v) (bg_column ppu x % 32) (x-of ppu x) (y-of ppu x) (table-of ppu x)
+
+pub row-fetched : (ppu : Ppu) → (x : ℕ) → fine_y (v_for ppu x) ≡ fine_y ppu.v
+row-fetched ppu x = grind_qf
+
+-- The coarse X increment goes from one tile to the next, and the line starts two tiles before v.
+pub next-tile : (ppu : Ppu) → (x : ℕ) → increment_x (v_for ppu x) ≡ v_for ppu (x + 8)
+next-tile ppu x = grind_qf
+
+pub two-ahead : (ppu : Ppu) → ppu.v < 32768 → ppu.x < 8 → increment_x (increment_x (v_for ppu 0)) ≡ ppu.v
+two-ahead ppu hv hx = grind_qf (hv, hx)

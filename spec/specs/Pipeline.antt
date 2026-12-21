@@ -1,0 +1,46 @@
+-- The PPU's background pipeline, dot by dot: the fetch schedule and its latches. AWAITING HUMAN REVIEW
+-- (docs/review-queue.md, RD-lines). STAGE 5.1: nothing uses it yet; lines are still drawn by Render.antt.
+--
+-- Source: NESdev "PPU rendering" (NTSC). "The PPU performs memory fetches on dots 321-336 and 1-256 of
+-- scanlines 0-239 and 261. Each memory fetch takes 2 dots: on the 1st, the full address is placed onto the
+-- PPU's address bus [...], and on the 2nd, the read is performed." Each 8 dots fetch a tile number, its
+-- attributes, and the low and high pattern bytes, at addresses made from v as it is at that dot.
+
+from RattleGenerated.Prelude use Bool, cond, eqb, leb, ltb, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
+from Rattle.hardware.specs.Cartridge use Cartridge
+from Rattle.hardware.specs.Ppu use Ppu, coarse_x, coarse_y, fetching, fine_y, nametable, vram_read
+
+-- The bytes fetched for the tile under way; `palette` is the attribute byte's 2 bits for this tile.
+pub record Latches : Type 0 where
+  pub tile : ℕ
+  pub palette : ℕ
+  pub low : ℕ
+  pub high : ℕ
+
+-- The four addresses.
+abbrev pub tile_address : ℕ → ℕ
+tile_address v = 8192 + v % 4096
+
+abbrev pub attribute_address : ℕ → ℕ
+attribute_address v = 8192 + nametable v * 1024 + 960 + coarse_y v / 4 * 8 + coarse_x v / 4
+
+-- The low plane's; the high plane is 8 bytes on. The table is $2000 bit 4.
+abbrev pub pattern_address : ℕ → ℕ → ℕ → ℕ
+pattern_address ctrl v tile = ctrl / 16 % 2 * 4096 + tile * 16 + fine_y v
+
+-- "coarse_x bit 1 and coarse_y bit 1 select 2 bits" of the attribute byte.
+abbrev pub quadrant : ℕ → ℕ → ℕ
+quadrant v byte = byte / (cond (eqb (coarse_y v / 2 % 2) 1) 16 1 * cond (eqb (coarse_x v / 2 % 2) 1) 4 1) % 4
+
+-- The dots on which the background is fetched, while rendering.
+abbrev pub fetches_tiles : Ppu → Bool
+fetches_tiles ppu = fetching ppu && ((ltb 0 ppu.dot && ltb ppu.dot 257) || (ltb 320 ppu.dot && ltb ppu.dot 337))
+
+-- The latches after the dot: each read is on the 2nd dot of its pair.
+abbrev pub latched : Ppu → Cartridge → Latches → Latches
+latched ppu cart l = cond (fetches_tiles ppu)
+  (cond (eqb (ppu.dot % 8) 2) (record l { tile = vram_read ppu cart (tile_address ppu.v) })
+  (cond (eqb (ppu.dot % 8) 4) (record l { palette = quadrant ppu.v (vram_read ppu cart (attribute_address ppu.v)) })
+  (cond (eqb (ppu.dot % 8) 6) (record l { low = vram_read ppu cart (pattern_address ppu.ctrl ppu.v l.tile) })
+  (cond (eqb (ppu.dot % 8) 0) (record l { high = vram_read ppu cart (pattern_address ppu.ctrl ppu.v l.tile + 8) })
+  l)))) l

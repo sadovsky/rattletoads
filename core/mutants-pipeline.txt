@@ -1,0 +1,17 @@
+# Stage 5.1: the background fetch latches. Broken variants of core/src/pipeline.rt; each must be refused by
+# `bazel build //core:nes`.
+file: core/src/pipeline.rt
+target: //core:nes
+p1-tile-table|/^fn tile_address/,/^}/ s/v % 4096/v % 1024/
+p1-attribute-row|/^fn attribute_address/,/^}/ s|/ 4 \* 8|/ 4 * 4|
+p1-attribute-table|/^fn attribute_address/,/^}/ s|v / 1024 % 4 \* 1024|v / 1024 % 2 * 1024|
+p1-pattern-table-bit|/^fn pattern_address/,/^}/ s|/ 16 % 2|/ 8 % 2|
+p1-pattern-row|/^fn pattern_address/,/^}/ s|v / 4096 % 8|v / 4096 % 4|
+p1-quadrant-swapped|/^fn quadrant/,/^}/ s/{ 16 } else/{ 4 } else/
+p1-quadrant-x|/^fn quadrant/,/^}/ s|v % 32 / 2 % 2|v % 32 % 2|
+p1-dot-0|/^fn fetches_tiles/,/^}/ s/ppu.dot > 0/ppu.dot >= 0/
+p1-early-next-line|/^fn fetches_tiles/,/^}/ s/ppu.dot > 320/ppu.dot > 312/
+p1-past-336|/^fn fetches_tiles/,/^}/ s/ppu.dot < 337/ppu.dot < 341/
+p1-first-dot|/^pub fn latch/,/^}/ s/phase == 2/phase == 1/
+p1-planes-swapped|/^pub fn latch/,/^}/ s/l.tile) + 8);/l.tile));/
+p1-not-rendering|/^pub fn latch/,/^}/ s/if !fetches_tiles(ppu) {/if false {/
