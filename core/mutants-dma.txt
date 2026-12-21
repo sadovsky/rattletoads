@@ -22,3 +22,4 @@ da-write-wrong-register|/^pub fn dma_access/,/^}/ s/0x2004/0x2003/
 da-oam-255-bytes|/^pub fn dma_access/,/^}/ s/u.index < 255/u.index < 254/
 da-cpu-read-not-repeated|/^pub fn dma_access/,/^}/ s/            touch(memory, a);//
 da-dmc-halt-skipped|/^pub fn dma_access/,/^}/ s/if dmc_wants(memory) { 1 } else { 0 }/if dmc_wants(memory) { 2 } else { 0 }/
+da9-not-halting|/^pub fn halted/,/^}/ s/ || dmc_aborts(memory)//

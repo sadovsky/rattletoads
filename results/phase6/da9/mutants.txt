@@ -1,0 +1,109 @@
+da9-never: refused with open goals
+da9-one-later: refused with open goals
+da9-one-earlier: refused with open goals
+da9-empty-buffer: refused with open goals
+da9-still-playing: refused with open goals
+da9-every-clock: refused with open goals
+da9-abort-stays: refused with open goals
+da9-no-countdown: refused with open goals
+da9-implicit-not-noted: refused with open goals
+da9-explicit-not-noted: refused with open goals
+da9-stop-when-stopped: refused with open goals
+core/mutants-da9.txt: 11 mutants, 11 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+dm8-phase-ignored: refused with open goals
+dm8-put-half: refused with open goals
+dm8-early: refused with open goals
+core/mutants-dm8.txt: 3 mutants, 3 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+ap1-phase-ignored: refused with open goals
+ap1-phase-inverted: refused with open goals
+ap1-delay-ignores-phase: refused with open goals
+dm8-not-used: refused with open goals
+dm8-phase-inverted: refused with open goals
+core/mutants-ap1.txt: 5 mutants, 5 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+da-get-put-swapped: refused with open goals
+da-reload-on-get: refused with open goals
+da-reload-any-cycle: refused with open goals
+da-load-at-once: refused with open goals
+da-no-retry: refused with open goals
+da-due-with-full-buffer: refused with open goals
+da-miss-forgotten: refused with open goals
+da-halt-ignores-dmc: refused with open goals
+da-halt-ignores-oam: refused with open goals
+da-ends-after-dummy: refused with open goals
+da-page-fixed: refused with open goals
+da-fetch-wrong-flags: refused with open goals
+da-oam-stays-pending: refused with open goals
+da-fetch-on-put: refused with open goals
+da-no-dummy: refused with open goals
+da-oam-over-dmc: refused with open goals
+da-write-without-byte: refused with open goals
+da-write-wrong-register: refused with open goals
+da-oam-255-bytes: refused with open goals
+da-cpu-read-not-repeated: refused with open goals
+da-dmc-halt-skipped: refused with open goals
+da9-not-halting: refused with open goals
+core/mutants-dma.txt: 22 mutants, 22 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+da-no-halt: refused by a handwritten proof
+da-halt-too-short: refused by a handwritten proof
+da-halt-never-polls: refused by a handwritten proof
+da-halt-always-polls: refused by a handwritten proof
+da-halt-no-time: refused by a handwritten proof
+da-halt-uncounted: refused with open goals
+da-read-not-marked: refused by a handwritten proof
+da-last-read-marked: refused by a handwritten proof
+da-write-not-marked: refused by a handwritten proof
+da-write-no-miss: refused by a handwritten proof
+da-last-write-no-miss: refused by a handwritten proof
+core/mutants-dma-cycle.txt: 11 mutants, 11 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+da-wait-same-for-both: refused with open goals
+da-wait-swapped: refused with open goals
+da-wait-stuck: refused with open goals
+da-tried-stays: refused with open goals
+core/mutants-dma-dmc.txt: 4 mutants, 4 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+dmc-power-timer: refused with open goals
+dmc-power-bits: refused with open goals
+dmc-period-rate5: refused with open goals
+dmc-period-mask: refused with open goals
+dmc-level-up-bound: refused with open goals
+dmc-level-down-bound: refused with open goals
+dmc-level-step: refused with open goals
+dmc-silent-ignored: refused with open goals
+dmc-bit-inverted: refused with open goals
+dmc-clock-no-reload: refused with open goals
+dmc-new-cycle-bits: refused with open goals
+dmc-buffer-kept: refused with open goals
+dmc-silent-inverted: refused with open goals
+dmc-shift-not-loaded: refused with open goals
+dmc-cycle-off-by-one: refused with open goals
+dmc-cycles-skip: refused by a handwritten proof
+dmc-fetch-wrap: refused with open goals
+dmc-fetch-loop-ignored: refused with open goals
+dmc-fetch-irq-always: refused with open goals
+dmc-fetch-irq-never: refused with open goals
+dmc-fetch-left-kept: refused with open goals
+dmc-fetch-load-kept: refused with open goals
+dmc-fetch-buffer-kept: refused with open goals
+dmc-fetch-last-byte: refused with open goals
+dmc-loop-addr: refused with open goals
+dmc-flags-irq: refused with open goals
+dmc-level-write: refused with open goals
+dmc-control-irq-kept: refused with open goals
+dmc-control-restart-always: refused with open goals
+dmc-control-stop-ignored: refused with open goals
+dmc-control-load-inverted: refused with open goals
+dmc-control-addr: refused with open goals
+dmc-control-length: refused with open goals
+dmc-status-irq-bit: refused with open goals
+dmc-status-left: refused with open goals
+core/mutants-dmc.txt: 35 mutants, 35 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+dmc-bus-status-missing: refused with open goals
+dmc-bus-4015-no-control: refused with open goals
+dmc-bus-4010-no-flags: refused with open goals
+dmc-bus-4011-no-level: refused with open goals
+dmc-bus-start-from-4013: refused with open goals
+dmc-bus-4015-not-stored: refused with open goals
+core/mutants-dmc-bus.txt: 6 mutants, 6 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+dmc-advance-skipped: refused with open goals
+dmc-run-rate: refused with open goals
+dmc-irq-line-ignored: refused with open goals
+core/mutants-dmc-timing.txt: 3 mutants, 3 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

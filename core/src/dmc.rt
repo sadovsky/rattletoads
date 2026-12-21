@@ -20,11 +20,13 @@ pub struct Dmc {
     pub load: bool,
     pub wait: u8,
     pub tried: bool,
+    pub ended: u8,
+    pub abort: bool,
 }
 
 impl Model for Dmc {
     ghost Value = { dmc.Dmc };
-    ghost Dmc = { λ timer shift bits silent level buffer full addr left irq load wait tried. record { timer = timer; shift = shift; bits = bits; silent = silent; level = level; buffer = buffer; full = full; addr = addr; left = left; irq = irq; load = load; wait = wait; tried = tried } };
+    ghost Dmc = { λ timer shift bits silent level buffer full addr left irq load wait tried ended abort. record { timer = timer; shift = shift; bits = bits; silent = silent; level = level; buffer = buffer; full = full; addr = addr; left = left; irq = irq; load = load; wait = wait; tried = tried; ended = ended; abort = abort } };
 }
 
 /// The DMC at power-on (choice DM-a).
@@ -34,7 +36,7 @@ pub fn dmc_power_on() -> Dmc
 {
     Dmc {
         timer: 428, shift: 0, bits: 8, silent: true, level: 0, buffer: 0, full: false, addr: 0xC000,
-        left: 0, irq: false, load: false, wait: 0, tried: false,
+        left: 0, irq: false, load: false, wait: 0, tried: false, ended: 0, abort: false,
     }
 }
 
@@ -45,7 +47,7 @@ pub fn dmc_power_on_with(phase: bool) -> Dmc
 {
     Dmc {
         timer: if phase { 429 } else { 428 }, shift: 0, bits: 8, silent: true, level: 0, buffer: 0, full: false,
-        addr: 0xC000, left: 0, irq: false, load: false, wait: 0, tried: false,
+        addr: 0xC000, left: 0, irq: false, load: false, wait: 0, tried: false, ended: 0, abort: false,
     }
 }
 
@@ -94,6 +96,7 @@ fn dmc_clock(d: &mut Dmc, flags: u8)
     ensures { d.new ≡ dmc.dmc_clock flags d.old }
 {
     let level = level_after(d);
+    d.abort = d.bits <= 1 && d.full && d.left == 0 && d.ended > 0 && d.ended < 3;
     d.timer = dmc_period(flags);
     d.level = level;
     if d.bits <= 1 {
@@ -116,6 +119,10 @@ fn dmc_cycle(d: &mut Dmc, flags: u8)
         dmc_clock(d, flags);
     } else {
         d.timer = d.timer - 1;
+        d.abort = false;
+    }
+    if d.ended > 0 {
+        d.ended = d.ended - 1;
     }
     if d.wait > 0 {
         d.wait = d.wait - 1;
@@ -150,6 +157,7 @@ pub fn dmc_fetched(d: &mut Dmc, flags: u8, start: u8, length: u8, v: u8)
         } else {
             d.addr = if d.addr == 0xFFFF { 0x8000 } else { d.addr + 1 };
             d.left = 0;
+            d.ended = 3;
             d.irq = d.irq || flags / 128 % 2 == 1;
         }
     } else {
@@ -183,6 +191,9 @@ pub fn control_write(d: &mut Dmc, get: bool, v: u8, start: u8, length: u8)
 {
     d.irq = false;
     if v / 16 % 2 == 0 {
+        if d.left > 0 {
+            d.ended = 3;
+        }
         d.left = 0;
         d.load = false;
     } else if d.left == 0 {

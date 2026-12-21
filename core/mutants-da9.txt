@@ -1,0 +1,15 @@
+# DA9: the aborted DMA of an RP2A03 from before the 1990 change. Broken variants of core/src/dmc.rt; each must be
+# refused by `bazel build //core:nes`.
+file: core/src/dmc.rt
+target: //core:nes
+da9-never|/^fn dmc_clock/,/^}/ s/d.abort = .*;/d.abort = false;/
+da9-one-later|/^fn dmc_clock/,/^}/ s/d.ended < 3/d.ended < 4/
+da9-one-earlier|/^fn dmc_clock/,/^}/ s/d.ended > 0 \&\& //
+da9-empty-buffer|/^fn dmc_clock/,/^}/ s/ \&\& d.full \&\& d.left/ \&\& d.left/
+da9-still-playing|/^fn dmc_clock/,/^}/ s/ \&\& d.left == 0//
+da9-every-clock|/^fn dmc_clock/,/^}/ s/d.abort = d.bits <= 1 \&\& /d.abort = /
+da9-abort-stays|/^fn dmc_cycle/,/^}/ s/        d.abort = false;//
+da9-no-countdown|/^fn dmc_cycle/,/^}/ s/d.ended = d.ended - 1;//
+da9-implicit-not-noted|/^pub fn dmc_fetched/,/^}/ s/d.ended = 3;//
+da9-explicit-not-noted|/^pub fn control_write/,/^}/ s/d.ended = 3;//
+da9-stop-when-stopped|/^pub fn control_write/,/^}/ s/if d.left > 0 {/if true {/

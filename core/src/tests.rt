@@ -1212,3 +1212,50 @@ fn dmc_clock_half() {
     check(clock_ends_get(false, 427));
     check(clock_ends_get(true, 428));
 }
+
+/// CPU cycles that a write of `v` to $4015 and seven reads take, the write on a get cycle (`get`) or a put cycle, when
+/// the DMC's buffer empties at the end of the `empties`th cycle, the write's own being the first.
+fn reads_after_control(v: u8, get: bool, playing: bool, empties: u16, write_at: u8) -> u64 {
+    let mut memory = nes_bus();
+    match &mut memory {
+        Memory::Nes(bus) => {
+            bus.apu_odd = get;
+            bus.dmc.addr = 0xC000;
+            bus.dmc.bits = 1;
+            bus.dmc.timer = empties;
+            bus.dmc.full = playing;
+            bus.dmc.left = if playing { 5 } else { 0 };
+        }
+        Memory::Flat(_) => {}
+    }
+    let mut b = Polls { count: 0, irq: false, nmi: false, polled: false };
+    cycle_write(&mut memory, &mut b, 0x4015, v);
+    cycle_read(&mut memory, &mut b, 0);
+    cycle_read(&mut memory, &mut b, 0);
+    if write_at == 3 {
+        cycle_write(&mut memory, &mut b, 0, 0);
+    } else {
+        cycle_read(&mut memory, &mut b, 0);
+    }
+    cycle_read(&mut memory, &mut b, 0);
+    cycle_read(&mut memory, &mut b, 0);
+    cycle_read(&mut memory, &mut b, 0);
+    cycle_read(&mut memory, &mut b, 0);
+    b.count
+}
+
+#[test]
+fn aborted_dma() {
+    // DA9: NESdev "DMA", "Examples - DMC DMA bugs". Playback stopped on the 3rd or 2nd cycle before a
+    // reload's halt costs one cycle; a cycle earlier or later costs none, and so does a write in its place.
+    check(reads_after_control(0, true, true, 3, 0) == 9);
+    check(reads_after_control(0, false, true, 2, 0) == 9);
+    check(reads_after_control(0, false, true, 4, 0) == 8);
+    check(reads_after_control(0, true, true, 1, 0) == 8);
+    check(reads_after_control(0, true, true, 3, 3) == 8);
+    // A one-byte sample started 9 or 8 cycles before the halt: the load's 3 cycles, then the aborted one.
+    check(reads_after_control(16, true, false, 9, 0) == 12);
+    check(reads_after_control(16, false, false, 8, 0) == 12);
+    // Two cycles later the byte is still in the buffer when playback has long stopped.
+    check(reads_after_control(16, true, false, 11, 0) == 11);
+}

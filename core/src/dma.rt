@@ -74,11 +74,22 @@ pub fn missed(memory: &mut Memory)
     }
 }
 
+/// Whether an aborted reload holds the CPU in this cycle (DA9).
+#[total]
+fn dmc_aborts(memory: &Memory) -> bool
+    ensures { result ≡ dma.dmc_aborts memory.now }
+{
+    match memory {
+        Memory::Flat(_) => false,
+        Memory::Nes(nes) => nes.dmc.abort,
+    }
+}
+
 #[total]
 pub fn halted(u: &Units, memory: &Memory) -> bool
     ensures { result ≡ dma.halted u.now memory.now }
 {
-    u.oam || oam_wants(memory) || u.dmc > 0 || dmc_wants(memory)
+    u.oam || oam_wants(memory) || u.dmc > 0 || dmc_wants(memory) || dmc_aborts(memory)
 }
 
 #[total]

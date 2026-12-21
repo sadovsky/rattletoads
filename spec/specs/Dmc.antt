@@ -29,11 +29,13 @@ pub record Dmc : Type 0 where
   pub load : Bool
   pub wait : ℕ
   pub tried : Bool
+  pub ended : ℕ
+  pub abort : Bool
 
 -- Power-on (choice DM-a): NESdev gives no timer value; rate 0's period is used.
 abbrev pub dmc_start : Dmc
 dmc_start = record { timer = 428; shift = 0; bits = 8; silent = true; level = 0; buffer = 0;
-  full = false; addr = 49152; left = 0; irq = false; load = false; wait = 0; tried = false }
+  full = false; addr = 49152; left = 0; irq = false; load = false; wait = 0; tried = false; ended = 0; abort = false }
 
 -- DM8: the timer is clocked "only on every second CPU cycle" (NESdev "APU"), so its output clocks fall on one
 -- half of the APU cycle for either power-on alignment. Here they end a get cycle, so the put on which a
@@ -57,17 +59,25 @@ level_after d = cond d.silent d.level
   (cond (eqb (d.shift % 2) 1) (cond (leb d.level 125) (d.level + 2) d.level)
     (cond (leb 2 d.level) (d.level - 2) d.level))
 
+-- DA9, an RP2A03 from before the 1990 change (NESdev "DMA", "Bugs"). `ended` counts down from 3 once playback
+-- stops with no bytes left. When the buffer empties "on the 2nd or 3rd CPU cycle" after that, a reload's DMA
+-- "starts, but is aborted after a single cycle": `abort` holds during the next cycle only, so "if the halt is
+-- delayed due to a write cycle, the aborted DMA doesn't occur at all". The later chips' unexpected DMA is not modelled.
+abbrev pub aborts : Dmc → Bool
+aborts d = d.full && eqb d.left 0 && ltb 0 d.ended && ltb d.ended 3
+
 -- One output clock: the timer reloads, the level moves, the shift register moves right, and when the
 -- last bit is spent a new output cycle starts from the sample buffer (silent if it is empty).
 abbrev pub dmc_clock : ℕ → Dmc → Dmc
 dmc_clock flags d = cond (leb d.bits 1)
   (record d { timer = dmc_period flags; level = level_after d; bits = 8;
-    shift = cond d.full d.buffer (d.shift / 2); full = false; silent = not d.full })
-  (record d { timer = dmc_period flags; level = level_after d; bits = d.bits - 1; shift = d.shift / 2 })
+    shift = cond d.full d.buffer (d.shift / 2); full = false; silent = not d.full; abort = aborts d })
+  (record d { timer = dmc_period flags; level = level_after d; bits = d.bits - 1; shift = d.shift / 2; abort = false })
 
 -- One CPU cycle.
 abbrev pub dmc_cycle : ℕ → Dmc → Dmc
-dmc_cycle flags d = record (cond (leb d.timer 1) (dmc_clock flags d) (record d { timer = d.timer - 1 })) { wait = d.wait - 1 }
+dmc_cycle flags d = record (cond (leb d.timer 1) (dmc_clock flags d) (record d { timer = d.timer - 1; abort = false }))
+  { wait = d.wait - 1; ended = d.ended - 1 }
 
 -- m CPU cycles.
 unfoldable pub dmc_cycles : ℕ → ℕ → Dmc → Dmc
@@ -94,7 +104,7 @@ abbrev pub dmc_fetched : ℕ → ℕ → ℕ → ℕ → Dmc → Dmc
 dmc_fetched flags start length v d = cond (leb d.left 1)
   (cond (eqb (flags / 64 % 2) 1)
     (record d { buffer = v; full = true; load = false; tried = false; addr = sample_addr start; left = sample_length length })
-    (record d { buffer = v; full = true; load = false; tried = false; addr = next_addr d.addr; left = 0;
+    (record d { buffer = v; full = true; load = false; tried = false; addr = next_addr d.addr; left = 0; ended = 3;
       irq = d.irq || eqb (flags / 128 % 2) 1 }))
   (record d { buffer = v; full = true; load = false; tried = false; addr = next_addr d.addr; left = d.left - 1 })
 
@@ -111,7 +121,7 @@ level_write v d = record d { level = v % 128 }
 -- DA4: `get` says that the write is on a get cycle. The load tries to halt on the get cycle in the 2nd APU
 -- cycle after the write's: 4 cycles after a write on a get, 3 after one on a put.
 abbrev pub control_write : Bool → ℕ → ℕ → ℕ → Dmc → Dmc
-control_write get v start length d = cond (eqb (v / 16 % 2) 0) (record d { irq = false; left = 0; load = false })
+control_write get v start length d = cond (eqb (v / 16 % 2) 0) (record d { irq = false; left = 0; load = false; ended = cond (ltb 0 d.left) 3 d.ended })
   (cond (eqb d.left 0)
     (record d { irq = false; addr = sample_addr start; left = sample_length length; load = not d.full; wait = cond get 4 3 })
     (record d { irq = false }))

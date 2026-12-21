@@ -80,8 +80,13 @@ abbrev pub missed : Memory → Memory
 missed (flat bytes) = flat bytes
 missed (nes bus) = nes (record bus { dmc = record bus.dmc { tried = dmc_wants (nes bus) } })
 
+-- DA9: an aborted reload holds the CPU for this one cycle.
+abbrev pub dmc_aborts : Memory → Bool
+dmc_aborts (flat bytes) = false
+dmc_aborts (nes bus) = bus.dmc.abort
+
 abbrev pub halted : Units → Memory → Bool
-halted u m = u.oam || oam_wants m || ltb 0 u.dmc || dmc_wants m
+halted u m = u.oam || oam_wants m || ltb 0 u.dmc || dmc_wants m || dmc_aborts m
 
 -- What this cycle's bus access is.
 abbrev pub fetches : Units → Memory → Bool

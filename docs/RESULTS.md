@@ -157,7 +157,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
     3; `mutants.sh --check` tries a list's edits without building, and the parallel runner does that
     first and stops if any fails. An edit of several commands applies only if each of them does something
     (`tools/mutant-commands.py`); no recorded refusal came from an edit that failed this.
-- **Main now: 625 mutants, and all 625 apply**, each refused when it was last run (not all on the
+- **Main now: 637 mutants, and all 637 apply**, each refused when it was last run (not all on the
   current code: only a full rerun shows that; the latest, below, was at ea625fb). The switch to bus
   cycles (CS1-CS4) retired the 138 aimed at the old step's code, which is gone, and added 78 for the
   code that replaced it (13 for `tick`, 59 for what each instruction computes, 6 more).
@@ -236,6 +236,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Frame counter at power-on and Reset (PW1) | Proved, 9 new and 2 rewritten mutants refused; blargg apu_reset 4017_timing and 4017_written now pass, so all six apu_reset ROMs pass; everything else and the 27 certificates unchanged | `results/phase6/pw1/` |
 | PPU registers during rendering (RR1-RR5) | Proved, 16 mutants refused; every earlier check and the 27 certificates unchanged. No test ROM here checks these rules | `results/phase6/rr/` |
 | Instructions as bus cycles, stages 0 and 1 (CY1-CY6) | Proved, 39 mutants refused; on flat memory equal to the old step for all 256 opcodes, cycle counts included. `tick` does not use them yet: the replay binary is unchanged | `results/phase6/cy1/` |
+| The aborted DMA (DA9), on an RP2A03 from before the 1990 change | Proved, 12 mutants refused; NESdev's two aborted-DMA examples pass as unit tests. No test ROM here checks it. Every ROM verdict and on-screen picture, nestest, Dormann and the 25 certificates unchanged | `results/phase6/da9/` |
 | The DMC timer's half of the APU cycle (DM8) | Proved, 5 mutants refused. **An inference from two NESdev pages, not a quoted rule.** Only the start state for `apu_phase 1` changes (for human review); Hollywood Squares, the one such certificate, and the other 24 are VALID. The blargg binary is byte-identical, so every ROM verdict stands | `results/phase6/dm8/` |
 | DMA cycle by cycle (DA2-DA7) and the 2A03's registers during DMA (DA8) | Proved; 47 and 22 mutants refused. **Four more ROMs pass:** dma_2007_read, dma_4016_read, sprdma_and_dmc_dma and its _512 version. double_2007_read still fails, as before. Every other blargg verdict, the earlier on-screen pictures, nestest and Dormann unchanged. **Two certificates became INVALID and are retired:** Championship Pool and Palamedes; the other 25 are VALID | `results/phase6/dma/` |
 | Length counter writes in a half-frame clock's own cycle (LC2, LC3; test-pinned) | Proved, 10 new and 4 rewritten mutants refused. blargg_apu_2005.07.30, new to the regular set: all 11 pass, 10.len_halt_timing and 11.len_reload_timing failed before, and each fails again without its own rule. Every other verdict, the 27 earlier on-screen pictures, nestest, Dormann and the 27 certificates unchanged | `results/phase6/lc2/` |
