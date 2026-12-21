@@ -1,0 +1,73 @@
+-- Sprite evaluation, dot by dot. AWAITING HUMAN REVIEW (docs/review-queue.md, RD5). STAGE 5.4: nothing uses it
+-- yet; Render.antt still finds a line's sprites itself.
+--
+-- Source: NESdev "PPU sprite evaluation". On each visible line, for the sprites of the next one:
+--   dots 1-64    secondary OAM (32 bytes) is set to $FF;
+--   dots 65-256  "On odd cycles, data is read from (primary) OAM. On even cycles, data is written to secondary
+--                OAM". A sprite in range takes 8 dots (its 4 bytes), any other 2.
+-- After eight sprites the search goes on with the hardware's bug (SO1): a miss moves on both the sprite and the
+-- byte compared.
+
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
+from native.List use get_or, set
+from Rattle.hardware.specs.Ppu use Ppu, fetching
+from Rattle.hardware.specs.Render use height
+
+-- `sprite` (0-63) and `byte` (0-3): the OAM byte being looked at. `found`: sprites copied, up to 8. `copying`:
+-- the sprite under way is in range. `value`: the byte read on the odd dot. `over`: all 64 sprites are done, or
+-- the overflow flag is set, and nothing more happens. `zero`: the first sprite looked at was in range (the
+-- "sprite 0" of the next line).
+pub record Search : Type 0 where
+  pub secondary : List ℕ
+  pub sprite : ℕ
+  pub byte : ℕ
+  pub found : ℕ
+  pub copying : Bool
+  pub value : ℕ
+  pub over : Bool
+  pub zero : Bool
+  pub overflow : Bool
+
+abbrev pub start_search : ℕ → Search → Search
+start_search oam_addr e = record e { sprite = oam_addr / 4; byte = oam_addr % 4; found = 0; copying = false;
+  over = false; zero = false; overflow = false }
+
+-- Whether `y`, read as a Y coordinate, puts a sprite on the line after `s`.
+abbrev pub covers : Ppu → ℕ → Bool
+covers ppu y = not (ltb ppu.scanline y) && ltb ppu.scanline (y + height ppu)
+
+-- An odd dot: the byte is read. With eight sprites found, a byte in range sets the overflow flag.
+abbrev pub look : Ppu → Search → Search
+look ppu e = record e {
+  value = get_or ppu.oam (4 * e.sprite + e.byte) 0;
+  overflow = eqb e.found 8 && covers ppu (get_or ppu.oam (4 * e.sprite + e.byte) 0) }
+
+-- On to the next sprite; the search is over after the 64th.
+abbrev pub next_sprite : ℕ → Search → Search
+next_sprite byte e = record e { sprite = (e.sprite + 1) % 64; byte = byte; copying = false; over = eqb e.sprite 63 }
+
+-- An even dot, with fewer than eight sprites found: the byte is written to the next free place, and the
+-- sprite's other bytes follow if its Y is in range.
+abbrev pub copy : Ppu → Search → Search
+copy ppu e = cond (e.copying || covers ppu e.value)
+  (cond (eqb e.byte 3)
+    (next_sprite 0 (record e { secondary = set e.secondary (4 * e.found + e.byte) e.value; found = e.found + 1 }))
+    (record e { secondary = set e.secondary (4 * e.found + e.byte) e.value; byte = e.byte + 1; copying = true;
+      zero = e.zero || eqb ppu.dot 66 }))
+  (next_sprite 0 (record e { secondary = set e.secondary (4 * e.found + e.byte) e.value }))
+
+-- An even dot with eight found: nothing is written. A hit ends what the flag can show; a miss moves on
+-- diagonally.
+abbrev pub search_on : Search → Search
+search_on e = cond e.overflow (record e { over = true }) (next_sprite ((e.byte + 1) % 4) e)
+
+abbrev pub evaluate : Ppu → Search → Search
+evaluate ppu e = cond (e.over) e
+  (cond (eqb (ppu.dot % 2) 1) (look ppu e) (cond (eqb e.found 8) (search_on e) (copy ppu e)))
+
+-- The search after the dot (scanline, dot).
+abbrev pub searched : Ppu → Search → Search
+searched ppu e = cond (not (fetching ppu) || not (ltb ppu.scanline 240) || eqb ppu.dot 0 || ltb 256 ppu.dot) e
+  (cond (ltb ppu.dot 65)
+    (cond (eqb (ppu.dot % 2) 0) (record e { secondary = set e.secondary (ppu.dot / 2 - 1) 255 }) e)
+    (evaluate ppu (cond (eqb ppu.dot 65) (start_search ppu.oam_addr e) e)))

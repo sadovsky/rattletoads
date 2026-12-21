@@ -1,0 +1,114 @@
+// Sprite evaluation, dot by dot (spec/specs/Evaluate.antt). STAGE 5.4: used by nothing yet.
+
+use super::*;
+
+ghost { use Rattle.hardware.specs.Evaluate as eval };
+
+#[derive(Clone, Copy)]
+pub struct Search {
+    pub secondary: [u8; 32],
+    pub sprite: u8,
+    pub byte: u8,
+    pub found: u8,
+    pub copying: bool,
+    pub value: u8,
+    pub over: bool,
+    pub zero: bool,
+    pub overflow: bool,
+}
+
+impl Model for Search {
+    ghost Value = { eval.Search };
+    ghost Search = { λ secondary sprite byte found copying value over zero overflow. record { secondary = secondary; sprite = sprite; byte = byte; found = found; copying = copying; value = value; over = over; zero = zero; overflow = overflow } };
+}
+
+#[total]
+fn covers(ppu: &Ppu, y: u8) -> bool
+    ensures { result ≡ eval.covers ppu.now y }
+{
+    let tall: u16 = if ppu.ctrl / 32 % 2 == 1 { 16 } else { 8 };
+    ppu.scanline >= y as u16 && ppu.scanline < y as u16 + tall
+}
+
+#[total]
+fn look(e: &mut Search, ppu: &Ppu)
+    requires { e.old.sprite < 64 × e.old.byte < 4 }
+    ensures { e.new ≡ eval.look ppu.now e.old }
+{
+    let v = ppu.oam[(4 * e.sprite as u16 + e.byte as u16) as usize];
+    e.value = v;
+    e.overflow = e.found == 8 && covers(ppu, v);
+}
+
+#[total]
+fn next_sprite(e: &mut Search, byte: u8)
+    requires { e.old.sprite < 64 }
+    ensures { e.new ≡ eval.next_sprite byte e.old }
+{
+    e.over = e.sprite == 63;
+    e.sprite = (e.sprite + 1) % 64;
+    e.byte = byte;
+    e.copying = false;
+}
+
+#[total]
+fn copy(e: &mut Search, ppu: &Ppu)
+    requires { e.old.sprite < 64 × e.old.byte < 4 × e.old.found < 8 }
+    ensures { e.new ≡ eval.copy ppu.now e.old }
+{
+    e.secondary[(4 * e.found + e.byte) as usize] = e.value;
+    if e.copying || covers(ppu, e.value) {
+        if e.byte == 3 {
+            e.found = e.found + 1;
+            next_sprite(e, 0);
+        } else {
+            e.byte = e.byte + 1;
+            e.copying = true;
+            e.zero = e.zero || ppu.dot == 66;
+        }
+    } else {
+        next_sprite(e, 0);
+    }
+}
+
+/// The search after the dot (spec `searched`).
+#[total]
+pub fn search(e: &mut Search, ppu: &Ppu)
+    requires { e.old.sprite < 64 × e.old.byte < 4 × e.old.found ≤ 8 }
+    ensures { e.new ≡ eval.searched ppu.now e.old }
+    ensures bounds { e.new.sprite < 64 × e.new.byte < 4 × e.new.found ≤ 8 }
+{
+    if !fetching(ppu) || ppu.scanline >= 240 || ppu.dot == 0 || ppu.dot > 256 {
+        return;
+    }
+    if ppu.dot < 65 {
+        if ppu.dot % 2 == 0 {
+            e.secondary[(ppu.dot / 2 - 1) as usize] = 255;
+        }
+        return;
+    }
+    if ppu.dot == 65 {
+        e.sprite = ppu.oam_addr / 4;
+        e.byte = ppu.oam_addr % 4;
+        e.found = 0;
+        e.copying = false;
+        e.over = false;
+        e.zero = false;
+        e.overflow = false;
+    }
+    if e.over {
+        return;
+    }
+    if ppu.dot % 2 == 1 {
+        look(e, ppu);
+    } else if e.found == 8 {
+        if e.overflow {
+            e.over = true;
+        } else {
+            let byte = (e.byte + 1) % 4;
+            next_sprite(e, byte);
+        }
+    } else {
+        copy(e, ppu);
+    }
+}

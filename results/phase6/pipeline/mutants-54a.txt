@@ -1,0 +1,7 @@
+Stage 5.4, sprite evaluation (ev-*, core/mutants-evaluate.txt): 13 of 13 refused.
+Spec and code wrong together, refused by core/proofs/QuietSprites.antt:
+both-line-below refused: core/proofs/QuietSprites.antt:163
+both-no-diagonal refused: core/proofs/QuietSprites.antt:118
+both-last-sprite refused: core/proofs/QuietSprites.antt:55
+both-zero-dot refused: core/proofs/QuietSprites.antt:66
+both-place refused: core/proofs/QuietSprites.antt:71

@@ -27,6 +27,8 @@ mod render;
 pub use render::*;
 mod pipeline;
 pub use pipeline::*;
+mod evaluate;
+pub use evaluate::*;
 mod timing;
 pub use timing::*;
 mod dma;
