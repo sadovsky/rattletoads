@@ -81,6 +81,7 @@ settle; the rules themselves are in `docs/review-queue.md`.
 | Known failure | blargg's double_2007_read (two reads of $2007 on adjacent cycles) prints D84F6815, not one of its four accepted checksums | NESdev says only that such reads "may have unexpected behavior". Open gap |
 | Test-pinned, on NESdev's outline | AF2's three set cycles, AF4's delays and parity | NESdev gives the 3 or 4 cycle rule; the offset and which parity is longer come from blargg apu_test 4 and 6 |
 | Fitted to emulators | the power-on PPU position (0, 28) and the frame boundary (RP8), the power-on palette (TG2b) | User decisions: match the reference cores. Hardware leaves these unspecified |
+| Known differences, left out on purpose (RD9, the lead, 2026-12-21) | The 2C02's OAM corruption (rendering switched off inside a line, OAMADDR of 8 or more when rendering starts, $2003 writes on the 2C02G) and palette corruption | NESdev: "The exact corruption isn't fully described"; "It's unclear exactly how or why this happens" |
 | Stated simplifications | whole lines drawn at dot 1 (R-A), no A12 low-time filter on MMC3 (MM2), a console Reset only at a frame boundary (RS1) | Known differences from the hardware, some visible to test ROMs |
 
 ## Test-pinned timing rules

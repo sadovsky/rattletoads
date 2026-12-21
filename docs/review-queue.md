@@ -386,7 +386,7 @@ Pages: "Open bus behavior", "APU" ($4015), "Controller reading" (fetched 2026-12
 | LC3 | `Timing.antt` | A halt flag written in the same cycle as a half-frame clock | **Approved by the lead 2026-12-21, with LC2, as a test-pinned rule; built 2026-12-21.** A write of a halt flag takes effect one cycle later, so a clock in the write's own cycle still sees the old flag | the same readme, "Length Halt": "Write to halt flag is delayed by one clock" | Test-pinned, like LC2. Test: `10.len_halt_timing`, which fails (code 3) without this rule. The other nine ROMs of the set pass |
 | MM4 | `Timing.antt` | MMC3's A12 low-time filter | **Not built; moved to stage 5.** A rise of A12 counts only after the line "has remained low for three falling edges of M2" | "MMC3" | The rule is documented, but A12 during rendering is a fixed schedule until stage 5 puts the real fetches on the bus |
 
-### Rendering inside a line (RD1-RD9; proposed 2026-12-21; documented hardware; stage 5; **order and gates set by the lead 2026-12-21; being built in the stages below, unused until 5.5; RD9 still waits for an answer**; replaces R-A, R-B's second part, R-D, SO1's and RR3's whole-line shortcuts, RN10's `hit_dot`, `a12_dot` and MM1, and builds MM4)
+### Rendering inside a line (RD1-RD9; proposed 2026-12-21; documented hardware; stage 5; **order and gates set by the lead 2026-12-21; RD9 approved the same day; being built in the stages below, unused until 5.5**; replaces R-A, R-B's second part, R-D, SO1's and RR3's whole-line shortcuts, RN10's `hit_dot`, `a12_dot` and MM1, and builds MM4)
 
 Pages: "PPU rendering", "PPU sprite evaluation", "PPU scrolling", "PPU registers", "MMC3" (fetched 2026-12-21). Today a visible line is drawn
 whole at its dot 1; only v's updates, OAMADDR, sprite 0 hit and overflow happen on their dots.
@@ -401,7 +401,7 @@ whole at its dot 1; only v's updates, OAMADDR, sprite 0 hit and overflow happen 
 | RD6 | same | Sprite units | Dots 257-320 load eight units: pattern bytes, attributes and X counters; an empty slot fetches tile $FF and is transparent. They count and shift during the next line | "dummy fetches to tile $FF occur for the left-over sprites" | - |
 | RD7 | `Timing.antt`, `Cartridge.antt` | The PPU's address bus | The address on the bus on each dot: the fetches above, the two unused nametable fetches (dots 337-340), the garbage ones (257-320), and v when not rendering | "PPU address bus contents" | Dot 0's address "appears to be" the next pattern address; the page is not sure |
 | RD8 (MM4) | same | MMC3 from A12 | The counter is clocked by a rise of A12 after it "has remained low for three falling edges of M2", whatever caused it | "MMC3" | Which dot of a CPU cycle M2 falls on is not on these pages; to be stated as a choice. If blargg's MMC3 tests still need MM1's extra clock, I report it instead of keeping it |
-| RD9 | - | Left out | OAM corruption (rendering switched off in mid-line; OAMADDR of 8 or more when rendering starts; $2003 writes on the 2C02G) and palette corruption | "The exact corruption isn't fully described"; "It's unclear exactly how or why this happens" | **For the lead:** the PPU is then a 2C02 without these faults, to be listed as a known difference |
+| RD9 | - | Left out | OAM corruption (rendering switched off in mid-line; OAMADDR of 8 or more when rendering starts; $2003 writes on the 2C02G) and palette corruption | "The exact corruption isn't fully described"; "It's unclear exactly how or why this happens" | **Approved by the lead 2026-12-21:** left out, and listed in the matrix as known differences |
 
 **The gate: the pipeline equals `render_line` on a quiet line** (lead, point 1). `render_line` stays as a reference spec, as `execute` did; no code
 is proved against it after the switch. Three theorems, in `core/proofs/`:
@@ -437,8 +437,8 @@ scratch, by building each variant; the last column says where to look, not a res
 
 | # | Choice | The pages say | Test ROMs to try each variant on |
 |---|---|---|---|
-| C1 | Shift registers reload at dot 8 or 9 | Both ("PPU rendering") | scanline, scanline-a1 |
-| C2 | The dot that makes pixel x, for sprite 0 hit | "the image starts at cycle 2", so pixel 0 at dot 2; today x + 1 | sprite_hit_tests 09, 10, 11 |
+| C1 | Shift registers reload at dot 8 or 9. **Lead:** report which the tests pin, if any; otherwise an unsettled choice | Both ("PPU rendering") | scanline, scanline-a1 |
+| C2 | The dot that makes pixel x, for sprite 0 hit. **Lead: where NESdev gives a value and the tests accept both, take NESdev's: x + 2**, one dot later than today. The *Line* theorem then says "one dot after `render_line`'s", and the switch changes that dot | "the image starts at cycle 2", so pixel 0 at dot 2; today x + 1 | sprite_hit_tests 09, 10, 11 |
 | C3 | The dot that reads the palette and $2001 for pixel x | "the first pixel is output during cycle 4" | scanline (area 1), full_palette |
 | C4 | Whether a $2000, $2001, $2005 or $2006 write acts on its own dot or later | Nothing on these two pages | scanline (areas 1-3), nmi_sync |
 | C5 | Sprites on line 0 | Contradictory: fetches use "whatever data is currently in secondary OAM", but "no sprites will be rendered on the first scanline" | None found. Kept: no sprites |
@@ -446,7 +446,7 @@ scratch, by building each variant; the last column says where to look, not a res
 | C7 | The dot of the overflow flag inside a read-write pair | "On odd cycles, data is read", "on even cycles, data is written" | sprite_overflow_tests 3 (Timing) |
 | C8 | Rendering switched on or off inside a line | Only that it "will be halted immediately" and may corrupt OAM (RD9) | scanline (area 1); ppu_vbl_nmi 09, 10 for the skipped dot |
 | C9 | Dot 0's address | "appears to be" the next low pattern byte's | mmc3_test 4, mmc3_irq_tests 4 |
-| C10 | The dots on which M2 falls, for the A12 filter | Not stated | mmc3_test and mmc3_test_2 3, 4; mmc3_irq_tests 3, 4 |
+| C10 | The dots on which M2 falls, for the A12 filter. **Lead: not a new choice.** M2 is the CPU clock, so its edges follow from the CPU-cycle-to-dot alignment the model already has, which is itself test-pinned; MM4 states that dependence | Not stated | mmc3_test and mmc3_test_2 3, 4; mmc3_irq_tests 3, 4 |
 
 **Test ROMs outside the regular set, run on main today** (from the same repository, all but the last with source; read by eye from the final picture):
 
