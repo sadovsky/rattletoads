@@ -1,4 +1,4 @@
-// The PPU's background pipeline (spec/specs/Pipeline.antt). STAGES 5.1 and 5.2: used by nothing yet.
+// The PPU's background pipeline (spec/specs/Pipeline.antt). STAGES 5.1 to 5.3: used by nothing yet.
 
 use super::*;
 
@@ -125,4 +125,36 @@ pub fn move_tiles(s: &mut Shifters, l: &Latches, ppu: &Ppu)
             load_tile(s, l);
         }
     }
+}
+
+#[total]
+fn picked(register: u16, fine: u8) -> u8
+    requires { fine < 8 }
+    ensures { result ≡ pipe.picked register fine × result < 2 }
+{
+    let masks: [u16; 8] = [32768, 16384, 8192, 4096, 2048, 1024, 512, 256];
+    ((register / masks[fine as usize]) % 2) as u8
+}
+
+/// The background's palette index at screen x, from the registers before they shift.
+#[total]
+pub fn background(ppu: &Ppu, s: &Shifters, x: u16) -> u8
+    requires { ppu.now.x < 8 }
+    ensures { result ≡ pipe.background ppu.now s.now x × result < 16 }
+{
+    let pixel = picked(s.low, ppu.x) + 2 * picked(s.high, ppu.x);
+    if ppu.mask / 8 % 2 != 1 || (x < 8 && ppu.mask / 2 % 2 != 1) || pixel == 0 {
+        return 0;
+    }
+    let palette = picked(s.palette_low as u16 * 256, ppu.x) + 2 * picked(s.palette_high as u16 * 256, ppu.x);
+    4 * palette + pixel
+}
+
+/// The palette index drawn while the PPU isn't rendering (RD4).
+#[total]
+pub fn idle_index(ppu: &Ppu) -> u8
+    ensures { result ≡ pipe.idle_index ppu.now × result < 32 }
+{
+    let a = ppu.v % 16384;
+    if a < 16128 { 0 } else { palette_index(a) as u8 }
 }

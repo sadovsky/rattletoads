@@ -3,11 +3,11 @@
 -- are those that `render_line` uses for its pixels.
 
 from Prim.Native.Nat use suc, zero
-from RattleGenerated.Prelude use true, cond, eqb, ltb, refl, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌≡◌
+from RattleGenerated.Prelude use Bool, false, true, cond, eqb, ltb, refl, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌, ◌≡◌
 from Rattle.hardware.specs.Cartridge use Cartridge
-from Rattle.hardware.specs.Ppu use Ppu, coarse_x, coarse_y, fetching, fine_y, increment_x, nametable, scroll, vram_read
-from Rattle.hardware.specs.Render use bg_attribute, bg_column, bg_table, bg_tile
-from Rattle.hardware.specs.Pipeline use Latches, Shifters, attribute_address, fetches_tiles, latched, loaded, moved, pattern_address, quadrant, shifted, tile_address
+from Rattle.hardware.specs.Ppu use Ppu, pattern_byte, coarse_x, coarse_y, fetching, fine_y, increment_x, nametable, scroll, vram_read
+from Rattle.hardware.specs.Render use bg_attribute, bg_column, bg_index, bg_pixel, bg_table, bg_tile, pattern_bit, pattern_pixel
+from Rattle.hardware.specs.Pipeline use Latches, Shifters, idle_index, attribute_address, background, fetches_tiles, picked, tile_palette, tile_pixel, latched, loaded, moved, pattern_address, quadrant, shifted, tile_address
 
 -- v while the tile under pixel x (counted with fine X) is fetched, for a line drawn from `ppu`.
 abbrev pub v_for : Ppu → ℕ → ℕ
@@ -225,3 +225,352 @@ line-tile ppu k hk hf hd n hn = grind_qf (hk, hf, hd, hn)
 
 pub early-tile : (ppu : Ppu) → (k : ℕ) → k < 2 → fetching ppu ≡ true → ppu.dot ≡ 8 * k + 321 → TileStart ppu
 early-tile ppu k hk hf hd n hn = grind_qf (hk, hf, hd, hn)
+
+-- Stage 5.3. Bit f + n of a tile pair, after n shifts: from the first tile while f + n < 8, then the second.
+
+picked-low-0 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.low ≡ a * 256 + b
+  → picked (shifts 0 s).low f ≡ cond (ltb (f + 0) 8) (pattern_bit a (f + 0)) (pattern_bit b (f + 0 - 8))
+unfolding shifts
+picked-low-0 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-low-1 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.low ≡ a * 256 + b
+  → picked (shifts 1 s).low f ≡ cond (ltb (f + 1) 8) (pattern_bit a (f + 1)) (pattern_bit b (f + 1 - 8))
+unfolding shifts
+picked-low-1 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-low-2 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.low ≡ a * 256 + b
+  → picked (shifts 2 s).low f ≡ cond (ltb (f + 2) 8) (pattern_bit a (f + 2)) (pattern_bit b (f + 2 - 8))
+unfolding shifts
+picked-low-2 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-low-3 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.low ≡ a * 256 + b
+  → picked (shifts 3 s).low f ≡ cond (ltb (f + 3) 8) (pattern_bit a (f + 3)) (pattern_bit b (f + 3 - 8))
+unfolding shifts
+picked-low-3 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-low-4 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.low ≡ a * 256 + b
+  → picked (shifts 4 s).low f ≡ cond (ltb (f + 4) 8) (pattern_bit a (f + 4)) (pattern_bit b (f + 4 - 8))
+unfolding shifts
+picked-low-4 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-low-5 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.low ≡ a * 256 + b
+  → picked (shifts 5 s).low f ≡ cond (ltb (f + 5) 8) (pattern_bit a (f + 5)) (pattern_bit b (f + 5 - 8))
+unfolding shifts
+picked-low-5 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-low-6 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.low ≡ a * 256 + b
+  → picked (shifts 6 s).low f ≡ cond (ltb (f + 6) 8) (pattern_bit a (f + 6)) (pattern_bit b (f + 6 - 8))
+unfolding shifts
+picked-low-6 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-low-7 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.low ≡ a * 256 + b
+  → picked (shifts 7 s).low f ≡ cond (ltb (f + 7) 8) (pattern_bit a (f + 7)) (pattern_bit b (f + 7 - 8))
+unfolding shifts
+picked-low-7 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-high-0 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.high ≡ a * 256 + b
+  → picked (shifts 0 s).high f ≡ cond (ltb (f + 0) 8) (pattern_bit a (f + 0)) (pattern_bit b (f + 0 - 8))
+unfolding shifts
+picked-high-0 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-palette-0 : (s : Shifters) → (p q r t f : ℕ) → p < 2 → q < 2 → r < 2 → t < 2 → f < 8
+  → s.palette_low ≡ p * 255 → s.next_low ≡ q → s.palette_high ≡ r * 255 → s.next_high ≡ t
+  → picked ((shifts 0 s).palette_low * 256) f ≡ cond (ltb (f + 0) 8) p q × picked ((shifts 0 s).palette_high * 256) f ≡ cond (ltb (f + 0) 8) r t
+unfolding shifts
+picked-palette-0 s p q r t f hp hq hr ht hf h1 h2 h3 h4 = grind_qf only (hp, hq, hr, ht, hf, h1, h2, h3, h4)
+
+picked-high-1 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.high ≡ a * 256 + b
+  → picked (shifts 1 s).high f ≡ cond (ltb (f + 1) 8) (pattern_bit a (f + 1)) (pattern_bit b (f + 1 - 8))
+unfolding shifts
+picked-high-1 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-palette-1 : (s : Shifters) → (p q r t f : ℕ) → p < 2 → q < 2 → r < 2 → t < 2 → f < 8
+  → s.palette_low ≡ p * 255 → s.next_low ≡ q → s.palette_high ≡ r * 255 → s.next_high ≡ t
+  → picked ((shifts 1 s).palette_low * 256) f ≡ cond (ltb (f + 1) 8) p q × picked ((shifts 1 s).palette_high * 256) f ≡ cond (ltb (f + 1) 8) r t
+unfolding shifts
+picked-palette-1 s p q r t f hp hq hr ht hf h1 h2 h3 h4 = grind_qf only (hp, hq, hr, ht, hf, h1, h2, h3, h4)
+
+picked-high-2 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.high ≡ a * 256 + b
+  → picked (shifts 2 s).high f ≡ cond (ltb (f + 2) 8) (pattern_bit a (f + 2)) (pattern_bit b (f + 2 - 8))
+unfolding shifts
+picked-high-2 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-palette-2 : (s : Shifters) → (p q r t f : ℕ) → p < 2 → q < 2 → r < 2 → t < 2 → f < 8
+  → s.palette_low ≡ p * 255 → s.next_low ≡ q → s.palette_high ≡ r * 255 → s.next_high ≡ t
+  → picked ((shifts 2 s).palette_low * 256) f ≡ cond (ltb (f + 2) 8) p q × picked ((shifts 2 s).palette_high * 256) f ≡ cond (ltb (f + 2) 8) r t
+unfolding shifts
+picked-palette-2 s p q r t f hp hq hr ht hf h1 h2 h3 h4 = grind_qf only (hp, hq, hr, ht, hf, h1, h2, h3, h4)
+
+picked-high-3 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.high ≡ a * 256 + b
+  → picked (shifts 3 s).high f ≡ cond (ltb (f + 3) 8) (pattern_bit a (f + 3)) (pattern_bit b (f + 3 - 8))
+unfolding shifts
+picked-high-3 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-palette-3 : (s : Shifters) → (p q r t f : ℕ) → p < 2 → q < 2 → r < 2 → t < 2 → f < 8
+  → s.palette_low ≡ p * 255 → s.next_low ≡ q → s.palette_high ≡ r * 255 → s.next_high ≡ t
+  → picked ((shifts 3 s).palette_low * 256) f ≡ cond (ltb (f + 3) 8) p q × picked ((shifts 3 s).palette_high * 256) f ≡ cond (ltb (f + 3) 8) r t
+unfolding shifts
+picked-palette-3 s p q r t f hp hq hr ht hf h1 h2 h3 h4 = grind_qf only (hp, hq, hr, ht, hf, h1, h2, h3, h4)
+
+picked-high-4 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.high ≡ a * 256 + b
+  → picked (shifts 4 s).high f ≡ cond (ltb (f + 4) 8) (pattern_bit a (f + 4)) (pattern_bit b (f + 4 - 8))
+unfolding shifts
+picked-high-4 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-palette-4 : (s : Shifters) → (p q r t f : ℕ) → p < 2 → q < 2 → r < 2 → t < 2 → f < 8
+  → s.palette_low ≡ p * 255 → s.next_low ≡ q → s.palette_high ≡ r * 255 → s.next_high ≡ t
+  → picked ((shifts 4 s).palette_low * 256) f ≡ cond (ltb (f + 4) 8) p q × picked ((shifts 4 s).palette_high * 256) f ≡ cond (ltb (f + 4) 8) r t
+unfolding shifts
+picked-palette-4 s p q r t f hp hq hr ht hf h1 h2 h3 h4 = grind_qf only (hp, hq, hr, ht, hf, h1, h2, h3, h4)
+
+picked-high-5 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.high ≡ a * 256 + b
+  → picked (shifts 5 s).high f ≡ cond (ltb (f + 5) 8) (pattern_bit a (f + 5)) (pattern_bit b (f + 5 - 8))
+unfolding shifts
+picked-high-5 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-palette-5 : (s : Shifters) → (p q r t f : ℕ) → p < 2 → q < 2 → r < 2 → t < 2 → f < 8
+  → s.palette_low ≡ p * 255 → s.next_low ≡ q → s.palette_high ≡ r * 255 → s.next_high ≡ t
+  → picked ((shifts 5 s).palette_low * 256) f ≡ cond (ltb (f + 5) 8) p q × picked ((shifts 5 s).palette_high * 256) f ≡ cond (ltb (f + 5) 8) r t
+unfolding shifts
+picked-palette-5 s p q r t f hp hq hr ht hf h1 h2 h3 h4 = grind_qf only (hp, hq, hr, ht, hf, h1, h2, h3, h4)
+
+picked-high-6 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.high ≡ a * 256 + b
+  → picked (shifts 6 s).high f ≡ cond (ltb (f + 6) 8) (pattern_bit a (f + 6)) (pattern_bit b (f + 6 - 8))
+unfolding shifts
+picked-high-6 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-palette-6 : (s : Shifters) → (p q r t f : ℕ) → p < 2 → q < 2 → r < 2 → t < 2 → f < 8
+  → s.palette_low ≡ p * 255 → s.next_low ≡ q → s.palette_high ≡ r * 255 → s.next_high ≡ t
+  → picked ((shifts 6 s).palette_low * 256) f ≡ cond (ltb (f + 6) 8) p q × picked ((shifts 6 s).palette_high * 256) f ≡ cond (ltb (f + 6) 8) r t
+unfolding shifts
+picked-palette-6 s p q r t f hp hq hr ht hf h1 h2 h3 h4 = grind_qf only (hp, hq, hr, ht, hf, h1, h2, h3, h4)
+
+picked-high-7 : (s : Shifters) → (a b f : ℕ) → a < 256 → b < 256 → f < 8 → s.high ≡ a * 256 + b
+  → picked (shifts 7 s).high f ≡ cond (ltb (f + 7) 8) (pattern_bit a (f + 7)) (pattern_bit b (f + 7 - 8))
+unfolding shifts
+picked-high-7 s a b f ha hb hf hs = grind_qf only (ha, hb, hf, hs)
+
+picked-palette-7 : (s : Shifters) → (p q r t f : ℕ) → p < 2 → q < 2 → r < 2 → t < 2 → f < 8
+  → s.palette_low ≡ p * 255 → s.next_low ≡ q → s.palette_high ≡ r * 255 → s.next_high ≡ t
+  → picked ((shifts 7 s).palette_low * 256) f ≡ cond (ltb (f + 7) 8) p q × picked ((shifts 7 s).palette_high * 256) f ≡ cond (ltb (f + 7) 8) r t
+unfolding shifts
+picked-palette-7 s p q r t f hp hq hr ht hf h1 h2 h3 h4 = grind_qf only (hp, hq, hr, ht, hf, h1, h2, h3, h4)
+
+-- The registers hold tile `a` in their upper halves and `b` in their lower ones.
+pub record Held (s : Shifters) (a b : Latches) : Type 0 where
+  pub low-held : s.low ≡ a.low * 256 + b.low
+  pub high-held : s.high ≡ a.high * 256 + b.high
+  pub palette-low-held : s.palette_low ≡ a.palette % 2 * 255
+  pub palette-high-held : s.palette_high ≡ a.palette / 2 % 2 * 255
+  pub next-low-held : s.next_low ≡ b.palette % 2
+  pub next-high-held : s.next_high ≡ b.palette / 2 % 2
+
+-- Bytes in range: what the PPU's memory gives, and 2 attribute bits.
+pub record Fits (l : Latches) : Type 0 where
+  pub low-fits : l.low < 256
+  pub high-fits : l.high < 256
+  pub palette-fits : l.palette < 4
+
+-- Pixel m of a fetched tile.
+abbrev pub pixel_in : Latches → ℕ → ℕ
+pixel_in l m = pattern_bit l.low m + 2 * pattern_bit l.high m
+
+two-bits : (p : ℕ) → p < 4 → p % 2 + 2 * (p / 2 % 2) ≡ p
+two-bits p h = grind_qf (h)
+
+pixel-0 : (s : Shifters) → (a b : Latches) → (f : ℕ) → Held s a b → Fits a → Fits b → f < 8
+  → tile_pixel (shifts 0 s) f ≡ cond (ltb (f + 0) 8) (pixel_in a (f + 0)) (pixel_in b (f + 0 - 8)) × tile_palette (shifts 0 s) f ≡ cond (ltb (f + 0) 8) a.palette b.palette
+pixel-0 s a b f h fa fb hf = grind_qf only (hf, picked-low-0 s a.low b.low f fa.low-fits fb.low-fits hf h.low-held, picked-high-0 s a.high b.high f fa.high-fits fb.high-fits hf h.high-held,
+  picked-palette-0 s (a.palette % 2) (b.palette % 2) (a.palette / 2 % 2) (b.palette / 2 % 2) f (grind_qf) (grind_qf) (grind_qf) (grind_qf) hf h.palette-low-held h.next-low-held h.palette-high-held h.next-high-held,
+  two-bits a.palette fa.palette-fits, two-bits b.palette fb.palette-fits)
+
+pixel-1 : (s : Shifters) → (a b : Latches) → (f : ℕ) → Held s a b → Fits a → Fits b → f < 8
+  → tile_pixel (shifts 1 s) f ≡ cond (ltb (f + 1) 8) (pixel_in a (f + 1)) (pixel_in b (f + 1 - 8)) × tile_palette (shifts 1 s) f ≡ cond (ltb (f + 1) 8) a.palette b.palette
+pixel-1 s a b f h fa fb hf = grind_qf only (hf, picked-low-1 s a.low b.low f fa.low-fits fb.low-fits hf h.low-held, picked-high-1 s a.high b.high f fa.high-fits fb.high-fits hf h.high-held,
+  picked-palette-1 s (a.palette % 2) (b.palette % 2) (a.palette / 2 % 2) (b.palette / 2 % 2) f (grind_qf) (grind_qf) (grind_qf) (grind_qf) hf h.palette-low-held h.next-low-held h.palette-high-held h.next-high-held,
+  two-bits a.palette fa.palette-fits, two-bits b.palette fb.palette-fits)
+
+pixel-2 : (s : Shifters) → (a b : Latches) → (f : ℕ) → Held s a b → Fits a → Fits b → f < 8
+  → tile_pixel (shifts 2 s) f ≡ cond (ltb (f + 2) 8) (pixel_in a (f + 2)) (pixel_in b (f + 2 - 8)) × tile_palette (shifts 2 s) f ≡ cond (ltb (f + 2) 8) a.palette b.palette
+pixel-2 s a b f h fa fb hf = grind_qf only (hf, picked-low-2 s a.low b.low f fa.low-fits fb.low-fits hf h.low-held, picked-high-2 s a.high b.high f fa.high-fits fb.high-fits hf h.high-held,
+  picked-palette-2 s (a.palette % 2) (b.palette % 2) (a.palette / 2 % 2) (b.palette / 2 % 2) f (grind_qf) (grind_qf) (grind_qf) (grind_qf) hf h.palette-low-held h.next-low-held h.palette-high-held h.next-high-held,
+  two-bits a.palette fa.palette-fits, two-bits b.palette fb.palette-fits)
+
+pixel-3 : (s : Shifters) → (a b : Latches) → (f : ℕ) → Held s a b → Fits a → Fits b → f < 8
+  → tile_pixel (shifts 3 s) f ≡ cond (ltb (f + 3) 8) (pixel_in a (f + 3)) (pixel_in b (f + 3 - 8)) × tile_palette (shifts 3 s) f ≡ cond (ltb (f + 3) 8) a.palette b.palette
+pixel-3 s a b f h fa fb hf = grind_qf only (hf, picked-low-3 s a.low b.low f fa.low-fits fb.low-fits hf h.low-held, picked-high-3 s a.high b.high f fa.high-fits fb.high-fits hf h.high-held,
+  picked-palette-3 s (a.palette % 2) (b.palette % 2) (a.palette / 2 % 2) (b.palette / 2 % 2) f (grind_qf) (grind_qf) (grind_qf) (grind_qf) hf h.palette-low-held h.next-low-held h.palette-high-held h.next-high-held,
+  two-bits a.palette fa.palette-fits, two-bits b.palette fb.palette-fits)
+
+pixel-4 : (s : Shifters) → (a b : Latches) → (f : ℕ) → Held s a b → Fits a → Fits b → f < 8
+  → tile_pixel (shifts 4 s) f ≡ cond (ltb (f + 4) 8) (pixel_in a (f + 4)) (pixel_in b (f + 4 - 8)) × tile_palette (shifts 4 s) f ≡ cond (ltb (f + 4) 8) a.palette b.palette
+pixel-4 s a b f h fa fb hf = grind_qf only (hf, picked-low-4 s a.low b.low f fa.low-fits fb.low-fits hf h.low-held, picked-high-4 s a.high b.high f fa.high-fits fb.high-fits hf h.high-held,
+  picked-palette-4 s (a.palette % 2) (b.palette % 2) (a.palette / 2 % 2) (b.palette / 2 % 2) f (grind_qf) (grind_qf) (grind_qf) (grind_qf) hf h.palette-low-held h.next-low-held h.palette-high-held h.next-high-held,
+  two-bits a.palette fa.palette-fits, two-bits b.palette fb.palette-fits)
+
+pixel-5 : (s : Shifters) → (a b : Latches) → (f : ℕ) → Held s a b → Fits a → Fits b → f < 8
+  → tile_pixel (shifts 5 s) f ≡ cond (ltb (f + 5) 8) (pixel_in a (f + 5)) (pixel_in b (f + 5 - 8)) × tile_palette (shifts 5 s) f ≡ cond (ltb (f + 5) 8) a.palette b.palette
+pixel-5 s a b f h fa fb hf = grind_qf only (hf, picked-low-5 s a.low b.low f fa.low-fits fb.low-fits hf h.low-held, picked-high-5 s a.high b.high f fa.high-fits fb.high-fits hf h.high-held,
+  picked-palette-5 s (a.palette % 2) (b.palette % 2) (a.palette / 2 % 2) (b.palette / 2 % 2) f (grind_qf) (grind_qf) (grind_qf) (grind_qf) hf h.palette-low-held h.next-low-held h.palette-high-held h.next-high-held,
+  two-bits a.palette fa.palette-fits, two-bits b.palette fb.palette-fits)
+
+pixel-6 : (s : Shifters) → (a b : Latches) → (f : ℕ) → Held s a b → Fits a → Fits b → f < 8
+  → tile_pixel (shifts 6 s) f ≡ cond (ltb (f + 6) 8) (pixel_in a (f + 6)) (pixel_in b (f + 6 - 8)) × tile_palette (shifts 6 s) f ≡ cond (ltb (f + 6) 8) a.palette b.palette
+pixel-6 s a b f h fa fb hf = grind_qf only (hf, picked-low-6 s a.low b.low f fa.low-fits fb.low-fits hf h.low-held, picked-high-6 s a.high b.high f fa.high-fits fb.high-fits hf h.high-held,
+  picked-palette-6 s (a.palette % 2) (b.palette % 2) (a.palette / 2 % 2) (b.palette / 2 % 2) f (grind_qf) (grind_qf) (grind_qf) (grind_qf) hf h.palette-low-held h.next-low-held h.palette-high-held h.next-high-held,
+  two-bits a.palette fa.palette-fits, two-bits b.palette fb.palette-fits)
+
+pixel-7 : (s : Shifters) → (a b : Latches) → (f : ℕ) → Held s a b → Fits a → Fits b → f < 8
+  → tile_pixel (shifts 7 s) f ≡ cond (ltb (f + 7) 8) (pixel_in a (f + 7)) (pixel_in b (f + 7 - 8)) × tile_palette (shifts 7 s) f ≡ cond (ltb (f + 7) 8) a.palette b.palette
+pixel-7 s a b f h fa fb hf = grind_qf only (hf, picked-low-7 s a.low b.low f fa.low-fits fb.low-fits hf h.low-held, picked-high-7 s a.high b.high f fa.high-fits fb.high-fits hf h.high-held,
+  picked-palette-7 s (a.palette % 2) (b.palette % 2) (a.palette / 2 % 2) (b.palette / 2 % 2) f (grind_qf) (grind_qf) (grind_qf) (grind_qf) hf h.palette-low-held h.next-low-held h.palette-high-held h.next-high-held,
+  two-bits a.palette fa.palette-fits, two-bits b.palette fb.palette-fits)
+
+pub pixel : (n : ℕ) → n < 8 → (s : Shifters) → (a b : Latches) → (f : ℕ) → Held s a b → Fits a → Fits b → f < 8
+  → tile_pixel (shifts n s) f ≡ cond (ltb (f + n) 8) (pixel_in a (f + n)) (pixel_in b (f + n - 8)) × tile_palette (shifts n s) f ≡ cond (ltb (f + n) 8) a.palette b.palette
+pixel zero hn s a b f h fa fb hf = pixel-0 s a b f h fa fb hf
+pixel (suc zero) hn s a b f h fa fb hf = pixel-1 s a b f h fa fb hf
+pixel (suc (suc zero)) hn s a b f h fa fb hf = pixel-2 s a b f h fa fb hf
+pixel (suc (suc (suc zero))) hn s a b f h fa fb hf = pixel-3 s a b f h fa fb hf
+pixel (suc (suc (suc (suc zero)))) hn s a b f h fa fb hf = pixel-4 s a b f h fa fb hf
+pixel (suc (suc (suc (suc (suc zero))))) hn s a b f h fa fb hf = pixel-5 s a b f h fa fb hf
+pixel (suc (suc (suc (suc (suc (suc zero)))))) hn s a b f h fa fb hf = pixel-6 s a b f h fa fb hf
+pixel (suc (suc (suc (suc (suc (suc (suc zero))))))) hn s a b f h fa fb hf = pixel-7 s a b f h fa fb hf
+pixel (suc (suc (suc (suc (suc (suc (suc (suc m)))))))) hn s a b f h fa fb hf = grind_qf only (hn)
+
+-- The tile in column k of the line drawn from `ppu`: 0 and 1 are the two fetched before the line.
+abbrev pub column : Ppu → Cartridge → ℕ → Latches
+column ppu cart k = bytes_at (record ppu { v = v_for ppu (8 * k) }) cart
+
+same-column : (ppu : Ppu) → (x : ℕ) → ppu.x < 8 → bg_column ppu (8 * ((x + ppu.x) / 8)) ≡ bg_column ppu x
+same-column ppu x hf = grind_qf only (hf)
+
+same-v : (ppu : Ppu) → (x : ℕ) → ppu.x < 8 → v_for ppu (8 * ((x + ppu.x) / 8)) ≡ v_for ppu x
+same-v ppu x hf = grind_qf only (same-column ppu x hf)
+
+-- Every byte of the PPU's memory is below 256.
+abbrev pub Bytes : Ppu → Cartridge → Type 0
+Bytes ppu cart = (a : ℕ) → vram_read ppu cart a < 256
+
+pub column-palette : (ppu : Ppu) → (cart : Cartridge) → (x : ℕ) → ppu.x < 8
+  → (column ppu cart ((x + ppu.x) / 8)).palette ≡ bg_attribute ppu cart x
+column-palette ppu cart x hf = grind_qf only (same-v ppu x hf, attribute-fetched ppu cart x)
+
+column-tile : (ppu : Ppu) → (cart : Cartridge) → (x : ℕ) → ppu.x < 8
+  → (column ppu cart ((x + ppu.x) / 8)).tile ≡ bg_tile ppu cart x
+column-tile ppu cart x hf = grind_qf only (same-v ppu x hf, tile-fetched ppu cart x)
+
+pattern-read : (ppu : Ppu) → (cart : Cartridge) → (a : ℕ) → a < 8192 → vram_read ppu cart a ≡ pattern_byte ppu cart a
+pattern-read ppu cart a h = grind_qf only (h)
+
+pattern-fits : (ctrl v tile : ℕ) → tile < 256 → pattern_address ctrl v tile + 8 < 8192
+pattern-fits ctrl v tile h = grind_qf only (h)
+
+-- A tile's pixels are those `pattern_pixel` reads at its address.
+bytes-pixel : (ppu : Ppu) → (cart : Cartridge) → (m : ℕ) → vram_read ppu cart (tile_address ppu.v) < 256
+  → pixel_in (bytes_at ppu cart) m ≡ pattern_pixel ppu cart (pattern_address ppu.ctrl ppu.v (bytes_at ppu cart).tile) m
+bytes-pixel ppu cart m h = grind_qf only (pattern-fits ppu.ctrl ppu.v (vram_read ppu cart (tile_address ppu.v)) h,
+  pattern-read ppu cart (pattern_address ppu.ctrl ppu.v (vram_read ppu cart (tile_address ppu.v))),
+  pattern-read ppu cart (pattern_address ppu.ctrl ppu.v (vram_read ppu cart (tile_address ppu.v)) + 8))
+
+-- The same memory seen with another v.
+moved-v : (ppu : Ppu) → (cart : Cartridge) → (v a : ℕ) → vram_read (record ppu { v = v }) cart a ≡ vram_read ppu cart a
+moved-v ppu cart v a = refl
+
+moved-pattern : (ppu : Ppu) → (cart : Cartridge) → (v a m : ℕ) → pattern_pixel (record ppu { v = v }) cart a m ≡ pattern_pixel ppu cart a m
+moved-pattern ppu cart v a m = refl
+
+pub column-pixel : (ppu : Ppu) → (cart : Cartridge) → (x : ℕ) → ppu.x < 8 → Bytes ppu cart
+  → pixel_in (column ppu cart ((x + ppu.x) / 8)) ((x + ppu.x) % 8) ≡ bg_pixel ppu cart x
+column-pixel ppu cart x hf hb = grind_qf only (
+  bytes-pixel (record ppu { v = v_for ppu (8 * ((x + ppu.x) / 8)) }) cart ((x + ppu.x) % 8) (hb (tile_address (v_for ppu (8 * ((x + ppu.x) / 8))))),
+  column-tile ppu cart x hf, same-v ppu x hf, row-fetched ppu x,
+  moved-pattern ppu cart (v_for ppu (8 * ((x + ppu.x) / 8))) (pattern_address ppu.ctrl (v_for ppu x) (bg_tile ppu cart x)) ((x + ppu.x) % 8))
+
+pub column-fits : (ppu : Ppu) → (cart : Cartridge) → (k : ℕ) → Bytes ppu cart → Fits (column ppu cart k)
+column-fits ppu cart k hb = record { low-fits = hb (pattern_address ppu.ctrl (v_for ppu (8 * k)) (vram_read ppu cart (tile_address (v_for ppu (8 * k))))); high-fits = hb ((pattern_address ppu.ctrl (v_for ppu (8 * k)) (vram_read ppu cart (tile_address (v_for ppu (8 * k))))) + 8); palette-fits = grind_qf }
+
+-- Which of two neighbouring columns the pixel is in, and where.
+near : (k n f : ℕ) → n < 8 → f < 8 → ltb (f + n) 8 ≡ true → (8 * k + n + f) / 8 ≡ k × (8 * k + n + f) % 8 ≡ f + n
+near k n f hn hf h = grind_qf only (hn, hf, h)
+
+far : (k n f : ℕ) → n < 8 → f < 8 → ltb (f + n) 8 ≡ false → (8 * k + n + f) / 8 ≡ k + 1 × (8 * k + n + f) % 8 ≡ f + n - 8
+far k n f hn hf h = grind_qf only (hn, hf, h)
+
+chosen : (t : Bool) → (c : ℕ → Latches) → (k j m f n : ℕ) → ltb (f + n) 8 ≡ t
+  → (t ≡ true → j ≡ k × m ≡ f + n) → (t ≡ false → j ≡ k + 1 × m ≡ f + n - 8)
+  → cond t (pixel_in (c k) (f + n)) (pixel_in (c (k + 1)) (f + n - 8)) ≡ pixel_in (c j) m × cond t (c k).palette (c (k + 1)).palette ≡ (c j).palette
+chosen true c k j m f n ht h1 h2 = grind_qf only (h1 refl)
+chosen false c k j m f n ht h1 h2 = grind_qf only (h2 refl)
+
+from-columns : (c : ℕ → Latches) → (s : Shifters) → (k n f : ℕ) → n < 8 → f < 8 → Held s (c k) (c (k + 1)) → Fits (c k) → Fits (c (k + 1))
+  → tile_pixel (shifts n s) f ≡ pixel_in (c ((8 * k + n + f) / 8)) ((8 * k + n + f) % 8) × tile_palette (shifts n s) f ≡ (c ((8 * k + n + f) / 8)).palette
+from-columns c s k n f hn hf h fa fb = grind_qf only (pixel n hn s (c k) (c (k + 1)) f h fa fb hf,
+  chosen (ltb (f + n) 8) c k ((8 * k + n + f) / 8) ((8 * k + n + f) % 8) f n refl (near k n f hn hf) (far k n f hn hf))
+
+same-index : (ppu : Ppu) → (cart : Cartridge) → (s : Shifters) → (x : ℕ) → tile_pixel s ppu.x ≡ bg_pixel ppu cart x
+  → tile_palette s ppu.x ≡ bg_attribute ppu cart x → background ppu s x ≡ bg_index ppu cart x
+same-index ppu cart s x hp ha = grind_qf only (hp, ha)
+
+-- One pixel: n dots into a tile, x = 8 k + n, with columns k and k + 1 in the registers.
+pub pixel-drawn : (ppu : Ppu) → (cart : Cartridge) → (s : Shifters) → (k n : ℕ) → ppu.x < 8 → Bytes ppu cart → n < 8
+  → Held s (column ppu cart k) (column ppu cart (k + 1))
+  → background ppu (shifts n s) (8 * k + n) ≡ bg_index ppu cart (8 * k + n)
+pixel-drawn ppu cart s k n hf hb hn h = same-index ppu cart (shifts n s) (8 * k + n)
+  (grind_qf only (from-columns (column ppu cart) s k n ppu.x hn hf h (column-fits ppu cart k hb) (column-fits ppu cart (k + 1) hb), column-pixel ppu cart (8 * k + n) hf hb))
+  (grind_qf only (from-columns (column ppu cart) s k n ppu.x hn hf h (column-fits ppu cart k hb) (column-fits ppu cart (k + 1) hb), column-palette ppu cart (8 * k + n) hf))
+
+-- After the tile, the next one is in front and the one just fetched behind it.
+pub held-next : (s : Shifters) → (a b c : Latches) → Held s a b → Fits b → Fits c → Held (loaded c (shifts 8 s)) b c
+held-next s a b c h fb fc = record {
+  low-held = grind_qf only (h.low-held, fb.low-fits, fc.low-fits, eight-shifts-low s);
+  high-held = grind_qf only (h.high-held, fb.high-fits, fc.high-fits, eight-shifts-high s);
+  palette-low-held = grind_qf only (h.next-low-held, h.next-high-held, eight-shifts-palette s);
+  palette-high-held = grind_qf only (h.next-low-held, h.next-high-held, eight-shifts-palette s);
+  next-low-held = refl;
+  next-high-held = refl }
+
+-- The pipeline after the first k tiles of a line drawn from `ppu`, which stands at dot 1: tile k is fetched
+-- with v at column k + 2.
+abbrev pub tile_at : Ppu → ℕ → Ppu
+tile_at ppu k = record ppu { v = v_for ppu (8 * (k + 2)); dot = 8 * k + 1 }
+
+unfoldable pub line : ℕ → Ppu → Cartridge → Pipe → Pipe
+line zero ppu cart p = p
+line (suc k) ppu cart p = pipe_dots 8 (tile_at ppu k) cart (line k ppu cart p)
+
+fetched-column : (ppu : Ppu) → (cart : Cartridge) → (k : ℕ) → bytes_at (tile_at ppu k) cart ≡ column ppu cart (k + 2)
+fetched-column ppu cart k = refl
+
+pub line-held : (k : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → k ≤ 32 → fetching ppu ≡ true → Bytes ppu cart
+  → Held p.shifters (column ppu cart 0) (column ppu cart 1)
+  → Held (line k ppu cart p).shifters (column ppu cart k) (column ppu cart (k + 1))
+unfolding line
+line-held zero ppu cart p hk hf hb h = h
+line-held (suc k) ppu cart p hk hf hb h = grind_qf only (
+  tile-loaded (tile_at ppu k) cart (line k ppu cart p) (grind_qf) (line-tile (tile_at ppu k) k (grind_qf only (hk)) hf refl),
+  fetched-column ppu cart k,
+  held-next (line k ppu cart p).shifters (column ppu cart k) (column ppu cart (k + 1)) (column ppu cart (k + 2))
+    (line-held k ppu cart p (grind_qf only (hk)) hf hb h) (column-fits ppu cart (k + 1) hb) (column-fits ppu cart (k + 2) hb))
+
+-- THE GATE, background half of *Line*: from primed registers, the pixel the pipeline gives at every x of the
+-- line is the one `render_line` gives.
+pub background-line : (ppu : Ppu) → (cart : Cartridge) → (p : Pipe) → (k n : ℕ) → k < 32 → n < 8
+  → ppu.x < 8 → fetching ppu ≡ true → Bytes ppu cart → Held p.shifters (column ppu cart 0) (column ppu cart 1)
+  → background ppu (shifts n (line k ppu cart p).shifters) (8 * k + n) ≡ bg_index ppu cart (8 * k + n)
+background-line ppu cart p k n hk hn hx hf hb h =
+  pixel-drawn ppu cart (line k ppu cart p).shifters k n hx hb hn (line-held k ppu cart p (grind_qf only (hk)) hf hb h)
+
+-- *Priming* and *Line* meet: the two tiles fetched on dots 321-336 are what the line starts from.
+pub primed-held : (a b : Latches) → (s : Shifters) → Fits a → Fits b → Held (loaded b (shifts 8 (loaded a s))) a b
+primed-held a b s fa fb = record {
+  low-held = two-loaded-low a b s fa.low-fits fb.low-fits;
+  high-held = two-loaded-high a b s fa.high-fits fb.high-fits;
+  palette-low-held = grind_qf only (two-loaded-palette a b s);
+  palette-high-held = grind_qf only (two-loaded-palette a b s);
+  next-low-held = refl;
+  next-high-held = refl }
+
+-- *Rendering off*: outside the palette v gives the backdrop, entry 0, as `render_line` draws it.
+pub idle-backdrop : (ppu : Ppu) → ppu.v % 16384 < 16128 → idle_index ppu ≡ 0
+idle-backdrop ppu h = grind_qf only (h)

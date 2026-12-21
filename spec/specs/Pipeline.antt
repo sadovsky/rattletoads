@@ -1,15 +1,16 @@
 -- The PPU's background pipeline, dot by dot: the fetch schedule, its latches and the shift
 -- registers. AWAITING HUMAN REVIEW
--- (docs/review-queue.md, RD-lines). STAGES 5.1 and 5.2: nothing uses it yet; lines are still drawn by Render.antt.
+-- (docs/review-queue.md, RD-lines). STAGES 5.1 to 5.3: nothing uses it yet; lines are still drawn by Render.antt.
 --
 -- Source: NESdev "PPU rendering" (NTSC). "The PPU performs memory fetches on dots 321-336 and 1-256 of
 -- scanlines 0-239 and 261. Each memory fetch takes 2 dots: on the 1st, the full address is placed onto the
 -- PPU's address bus [...], and on the 2nd, the read is performed." Each 8 dots fetch a tile number, its
 -- attributes, and the low and high pattern bytes, at addresses made from v as it is at that dot.
 
-from RattleGenerated.Prelude use Bool, cond, eqb, leb, ltb, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
+from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, not, leb, ltb, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
+from native.List use get_or
 from Rattle.hardware.specs.Cartridge use Cartridge
-from Rattle.hardware.specs.Ppu use Ppu, coarse_x, coarse_y, fetching, fine_y, nametable, vram_read
+from Rattle.hardware.specs.Ppu use Ppu, coarse_x, coarse_y, fetching, fine_y, nametable, palette_index, vram_read
 
 -- The bytes fetched for the tile under way; `palette` is the attribute byte's 2 bits for this tile.
 pub record Latches : Type 0 where
@@ -78,3 +79,29 @@ loaded l s = record s {
 -- is incremented)". CHOICE C1: the same page also says "during ticks 9, 17, 25, ..., 257".
 abbrev pub moved : Ppu → Latches → Shifters → Shifters
 moved ppu l s = cond (fetches_tiles ppu) (cond (eqb (ppu.dot % 8) 0) (loaded l (shifted s)) (shifted s)) s
+
+-- RD3. The background pixel: "selected by the fine x register" from the shift registers, before they shift.
+-- `masks` are the top 8 bits of a 16-bit register, leftmost first; a palette register's are 256 times less.
+abbrev pub masks : List ℕ
+masks = [ 32768, 16384, 8192, 4096, 2048, 1024, 512, 256 ]
+
+abbrev pub picked : ℕ → ℕ → ℕ
+picked register fine = register / get_or masks fine 1 % 2
+
+abbrev pub tile_pixel : Shifters → ℕ → ℕ
+tile_pixel s fine = picked s.low fine + 2 * picked s.high fine
+
+abbrev pub tile_palette : Shifters → ℕ → ℕ
+tile_palette s fine = picked (s.palette_low * 256) fine + 2 * picked (s.palette_high * 256) fine
+
+-- The palette index at screen x: 0 when transparent, hidden ($2001 bit 3), or in the left 8 pixels with
+-- $2001 bit 1 clear.
+abbrev pub background : Ppu → Shifters → ℕ → ℕ
+background ppu s x = cond (not (eqb (ppu.mask / 8 % 2) 1) || (ltb x 8 && not (eqb (ppu.mask / 2 % 2) 1)) || eqb (tile_pixel s ppu.x) 0) 0
+  (4 * tile_palette s ppu.x + tile_pixel s ppu.x)
+
+-- RD4. The palette index while the PPU isn't rendering: the backdrop, or the entry v points at. "Whenever the
+-- low 14 bits of v point into palette RAM ($3F00-$3FFF), the PPU will continuously draw the color at that
+-- address".
+abbrev pub idle_index : Ppu → ℕ
+idle_index ppu = cond (ltb (ppu.v % 16384) 16128) 0 (palette_index (ppu.v % 16384))

@@ -1,0 +1,5 @@
+Stage 5.3 mutants (p3-*, core/mutants-pipeline.txt): 9 of 9 refused.
+Spec and code wrong together, refused by core/proofs/Quiet.antt:
+both-pattern-table refused:    --> core/proofs/Quiet.antt:485:33
+both-fine-reversed refused:    --> core/proofs/Quiet.antt:234:36
+both-clip-bit refused:    --> core/proofs/Quiet.antt:513:33

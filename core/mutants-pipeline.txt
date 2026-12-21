@@ -25,3 +25,13 @@ p2-attribute-bit|/^fn load_tile/,/^}/ s|l.palette / 2 % 2|l.palette % 2|
 p2-load-late|/^pub fn move_tiles/,/^}/ s/% 8 == 0/% 8 == 1/
 p2-load-no-shift|/^pub fn move_tiles/,/^}/ s/        shift(s);//
 p2-always-moves|/^pub fn move_tiles/,/^}/ s/if fetches_tiles(ppu) {/if true {/
+# Stage 5.3: the background pixel.
+p3-fine-reversed|/^fn picked/,/^}/ s/masks\[fine as usize\]/masks[7 - fine as usize]/
+p3-bottom-half|/^fn picked/,/^}/ s/\[32768, 16384, 8192, 4096, 2048, 1024, 512, 256\]/[128, 64, 32, 16, 8, 4, 2, 1]/
+p3-planes-swapped|/^pub fn background/,/^}/ s/picked(s.low, ppu.x) + 2/picked(s.high, ppu.x) + 2/
+p3-left-clip|/^pub fn background/,/^}/ s/x < 8 \&\& //
+p3-clip-bit|/^pub fn background/,/^}/ s|ppu.mask / 2 % 2|ppu.mask / 4 % 2|
+p3-transparent-palette|/^pub fn background/,/^}/ s/ || pixel == 0//
+p3-palette-order|/^pub fn background/,/^}/ s/picked(s.palette_low as u16 \* 256, ppu.x) + 2/picked(s.palette_high as u16 * 256, ppu.x) + 2/
+p3-idle-always-backdrop|/^pub fn idle_index/,/^}/ s/palette_index(a) as u8/0/
+p3-idle-range|/^pub fn idle_index/,/^}/ s/a < 16128/a < 16384/
