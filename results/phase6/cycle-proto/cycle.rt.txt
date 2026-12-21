@@ -1,0 +1,142 @@
+// PROTOTYPE of the per-cycle instruction bodies (spec/specs/Cycle.antt).
+
+use super::*;
+use core::marker::Model;
+
+ghost { use Rattle.hardware.specs.Cycle as cyc };
+ghost { use Rattle.hardware.specs.Cpu as hw };
+ghost { use Rattle.hardware.specs.Modes as modes };
+
+pub struct Beat {
+    pub memory: Memory,
+    pub irq: bool,
+    pub nmi: bool,
+}
+
+impl Model for Beat {
+    ghost Value = { cyc.Beat };
+    ghost Beat = { λ memory irq nmi. record { memory = memory; irq = irq; nmi = nmi } };
+}
+
+#[total]
+pub fn cycle_read(b: &mut Beat, a: u16) -> u8
+    ensures value { result ≡ hw.byte_at b.old.memory a }
+    ensures { b.new ≡ cyc.rd b.old a }
+{
+    let value = read(&b.memory, a);
+    b.irq = irq_line(&b.memory);
+    touch(&mut b.memory, a);
+    advance(&mut b.memory, 3);
+    b.nmi = pending_of(&b.memory);
+    value
+}
+
+#[total]
+pub fn cycle_write(b: &mut Beat, a: u16, v: u8)
+    ensures { b.new ≡ cyc.wr b.old a v }
+{
+    b.irq = irq_line(&b.memory);
+    write(&mut b.memory, a, v);
+    advance(&mut b.memory, 3);
+    b.nmi = pending_of(&b.memory);
+}
+
+#[total]
+pub fn last_read(b: &mut Beat, a: u16) -> u8
+    ensures value { result ≡ hw.byte_at b.old.memory a }
+    ensures { b.new ≡ cyc.rd_last b.old a }
+{
+    let value = read(&b.memory, a);
+    touch(&mut b.memory, a);
+    advance(&mut b.memory, 3);
+    value
+}
+
+#[total]
+pub fn last_write(b: &mut Beat, a: u16, v: u8)
+    ensures { b.new ≡ cyc.wr_last b.old a v }
+{
+    write(&mut b.memory, a, v);
+    advance(&mut b.memory, 3);
+}
+
+#[total]
+pub fn cyc_lda_abx(cpu: &mut Cpu, b: &mut Beat)
+    requires { cpu.old.cycles < 2 ^ 62 }
+    ensures { cyc.core cpu.new b.new ≡ cyc.lda_abx cpu.old b.old }
+{
+    cycle_read(b, cpu.pc);
+    let lo = cycle_read(b, cpu.pc.wrapping_add(1));
+    let hi = cycle_read(b, cpu.pc.wrapping_add(2));
+    let address = word(lo, hi).wrapping_add(cpu.x as u16);
+    let crossed = lo as u16 + cpu.x as u16 >= 256;
+    if crossed {
+        cycle_read(b, address.wrapping_add(0xFF00));
+    }
+    let v = last_read(b, address);
+    load_a(cpu, v, 3, if crossed { 5 } else { 4 });
+}
+
+#[total]
+pub fn cyc_asl_abs(cpu: &mut Cpu, b: &mut Beat)
+    requires { cpu.old.cycles < 2 ^ 62 }
+    ensures { cyc.core cpu.new b.new ≡ cyc.asl_abs cpu.old b.old }
+{
+    cycle_read(b, cpu.pc);
+    let lo = cycle_read(b, cpu.pc.wrapping_add(1));
+    let hi = cycle_read(b, cpu.pc.wrapping_add(2));
+    let address = word(lo, hi);
+    let old = cycle_read(b, address);
+    cycle_write(b, address, old);
+    let new = ((old as u16) * 2 % 256) as u8;
+    last_write(b, address, new);
+    cpu.c = old >= 128;
+    set_zn(cpu, new);
+    finish(cpu, 3, 6);
+}
+
+#[total]
+pub fn cyc_jsr(cpu: &mut Cpu, b: &mut Beat)
+    requires { cpu.old.cycles < 2 ^ 62 }
+    ensures { cyc.core cpu.new b.new ≡ cyc.jsr cpu.old b.old }
+{
+    cycle_read(b, cpu.pc);
+    let lo = cycle_read(b, cpu.pc.wrapping_add(1));
+    let back = cpu.pc.wrapping_add(2);
+    let s = cpu.s;
+    cycle_read(b, 256 + s as u16);
+    cycle_write(b, 256 + s as u16, (back / 256) as u8);
+    cycle_write(b, 256 + s.wrapping_sub(1) as u16, (back % 256) as u8);
+    let hi = last_read(b, back);
+    cpu.s = s.wrapping_sub(2);
+    cpu.pc = word(lo, hi);
+    cpu.cycles = cpu.cycles + 6;
+}
+
+#[total]
+pub fn cyc_branch(cpu: &mut Cpu, b: &mut Beat, taken: bool)
+    requires { cpu.old.cycles < 2 ^ 62 }
+    ensures { cyc.core cpu.new b.new ≡ cyc.branch taken cpu.old b.old }
+{
+    cycle_read(b, cpu.pc);
+    let offset = last_read(b, cpu.pc.wrapping_add(1));
+    let next = cpu.pc.wrapping_add(2);
+    if !taken {
+        finish(cpu, 2, 2);
+        return;
+    }
+    let target = if offset >= 128 {
+        next.wrapping_add(offset as u16).wrapping_add(0xFF00)
+    } else {
+        next.wrapping_add(offset as u16)
+    };
+    if next / 256 != target / 256 {
+        cycle_read(b, next);
+        last_read(b, next / 256 * 256 + target % 256);
+        cpu.cycles = cpu.cycles + 4;
+    } else {
+        last_read(b, next);
+        cpu.cycles = cpu.cycles + 3;
+    }
+    cpu.pc = target;
+}

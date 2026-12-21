@@ -1,0 +1,89 @@
+-- PROTOTYPE: instructions as a sequence of bus cycles (NESdev 6502_cpu.txt's tables, one line per cycle).
+from RattleGenerated.Prelude use Bool, cond, false, leb, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
+from Rattle.hardware.specs.Cpu use Cpu, Memory, byte_at, finish, touch, with_zn, write
+from Rattle.hardware.specs.Modes use word
+from Rattle.hardware.specs.Flow use after_branch, other_page
+from Rattle.hardware.specs.Modify use shifted, carried, shift_left
+from Rattle.hardware.specs.Timing use advance, irq_line, pending_of
+
+-- The console between two CPU cycles, with the interrupt poll of the last polled cycle.
+pub record Beat : Type 0 where
+  pub memory : Memory
+  pub irq : Bool
+  pub nmi : Bool
+
+pub record Core : Type 0 where
+  pub cpu : Cpu
+  pub beat : Beat
+
+-- One cycle: the access at its start, then three dots. `cycle` polls the interrupts, `last` does not.
+unfoldable pub cycle : Beat → Memory → Beat
+cycle b after = record { memory = advance 3 after; irq = irq_line b.memory; nmi = pending_of (advance 3 after) }
+
+unfoldable pub last : Beat → Memory → Beat
+last b after = record b { memory = advance 3 after }
+
+abbrev pub rd : Beat → ℕ → Beat
+rd b a = cycle b (touch b.memory a)
+
+abbrev pub wr : Beat → ℕ → ℕ → Beat
+wr b a v = cycle b (write b.memory a v)
+
+abbrev pub rd_last : Beat → ℕ → Beat
+rd_last b a = last b (touch b.memory a)
+
+abbrev pub wr_last : Beat → ℕ → ℕ → Beat
+wr_last b a v = last b (write b.memory a v)
+
+abbrev pub at : Beat → ℕ → ℕ
+at b a = byte_at b.memory a
+
+abbrev pub core : Cpu → Beat → Core
+core cpu beat = record { cpu = cpu; beat = beat }
+
+-- Cycles 1-3 of an absolute instruction, then `rest` with the base address.
+abbrev pub absolute_then : Cpu → Beat → (ℕ → ℕ → Beat → Core) → Core
+absolute_then cpu b rest = rest (at (rd b cpu.pc) (cpu.pc + 1)) (at (rd (rd b cpu.pc) (cpu.pc + 1)) (cpu.pc + 2))
+  (rd (rd (rd b cpu.pc) (cpu.pc + 1)) (cpu.pc + 2))
+
+abbrev pub loaded : Cpu → ℕ → ℕ → Cpu
+loaded cpu v taken = finish (with_zn (record cpu { a = v }) v) 3 taken
+
+-- LDA abs,X: 4 the unfixed address, 5 again if the page was wrong.
+abbrev pub lda_abx : Cpu → Beat → Core
+lda_abx cpu b = absolute_then cpu b (λ lo hi b3.
+  cond (leb 256 (lo + cpu.x))
+    (core (loaded cpu (at (rd b3 (((word lo hi + cpu.x) % 65536 + 65280) % 65536)) ((word lo hi + cpu.x) % 65536)) 5)
+      (rd_last (rd b3 (((word lo hi + cpu.x) % 65536 + 65280) % 65536)) ((word lo hi + cpu.x) % 65536)))
+    (core (loaded cpu (at b3 ((word lo hi + cpu.x) % 65536)) 4) (rd_last b3 ((word lo hi + cpu.x) % 65536))))
+
+-- ASL abs: 4 read, 5 write the old value, 6 write the new one.
+abbrev pub asl_abs : Cpu → Beat → Core
+asl_abs cpu b = absolute_then cpu b (λ lo hi b3.
+  core (finish (with_zn (record cpu { c = carried shift_left (at b3 (word lo hi)) }) (shifted shift_left cpu.c (at b3 (word lo hi)))) 3 6)
+    (wr_last (wr (rd b3 (word lo hi)) (word lo hi) (at b3 (word lo hi))) (word lo hi) (shifted shift_left cpu.c (at b3 (word lo hi)))))
+
+-- JSR: 1 opcode, 2 low, 3 stack read, 4 push high, 5 push low, 6 high.
+abbrev pub jsr_pushed : Cpu → Beat → Beat
+jsr_pushed cpu b = wr (wr (rd (rd (rd b cpu.pc) (cpu.pc + 1)) (256 + cpu.s)) (256 + cpu.s) ((cpu.pc + 2) % 65536 / 256))
+  (256 + (cpu.s + 255) % 256) ((cpu.pc + 2) % 256)
+
+abbrev pub jsr : Cpu → Beat → Core
+jsr cpu b = core
+  (record cpu { s = (cpu.s + 254) % 256; pc = word (at (rd b cpu.pc) (cpu.pc + 1)) (at (jsr_pushed cpu b) (cpu.pc + 2)); cycles = cpu.cycles + 6 })
+  (rd_last (jsr_pushed cpu b) (cpu.pc + 2))
+
+-- A taken-or-not branch: 1 opcode (polled), 2 operand, 3 if taken a fetch at the next instruction, 4 a
+-- fetch at the unfixed address if the page changes, polled before it.
+abbrev pub branch_to : Cpu → ℕ → ℕ
+branch_to cpu offset = (after_branch cpu + offset + cond (leb 128 offset) 65280 0) % 65536
+
+abbrev pub branch : Bool → Cpu → Beat → Core
+branch taken cpu b = cond taken
+  (cond (other_page (after_branch cpu) (branch_to cpu (at (rd b cpu.pc) (cpu.pc + 1))))
+    (core (record cpu { pc = branch_to cpu (at (rd b cpu.pc) (cpu.pc + 1)); cycles = cpu.cycles + 4 })
+      (rd_last (rd (rd_last (rd b cpu.pc) (cpu.pc + 1)) (cpu.pc + 2))
+        (after_branch cpu / 256 * 256 + branch_to cpu (at (rd b cpu.pc) (cpu.pc + 1)) % 256)))
+    (core (record cpu { pc = branch_to cpu (at (rd b cpu.pc) (cpu.pc + 1)); cycles = cpu.cycles + 3 })
+      (rd_last (rd_last (rd b cpu.pc) (cpu.pc + 1)) (cpu.pc + 2))))
+  (core (finish cpu 2 2) (rd_last (rd b cpu.pc) (cpu.pc + 1)))
