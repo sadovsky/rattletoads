@@ -154,7 +154,7 @@ Summary.
 
 The classes above compare screens and RAM with another emulator. This table asks the direct question:
 does the movie reach its goal byte on our model? Main at the IH1 source (57e9b17), the documented
-hardware behaviour, zero power-on RAM, APU phase 0, no Resets, run to 10,000 frames past the movie's
+hardware behaviour, zero power-on RAM, APU phase 0, the console Resets the movie presses, run to 10,000 frames past the movie's
 end, with the retimed and with the original inputs. Bytes: `results/phase6/goals/goal-bytes.tsv`;
 raw results: `goal-results.tsv` (0-based frame records; here "main" is given as a certificate's
 `frames` count); script: `goalrun.py`.
@@ -162,12 +162,19 @@ raw results: `goal-results.tsv` (0-based frame records; here "main" is given as 
 - **63 movies surveyed; 54 have a labelled goal byte.** The other 9 can't be tested this way: Dynowarz,
   Motor City Patrol, Noah's Ark, Punisher, Robin Hood, Rollerblade Racer, Shingen, Space Shuttle
   Project, Terminator.
-- **24 of the 54 reach the goal on main**: 22 QuickNES-made, 2 NesHawk-made (Barbie, Trolls in Crazyland).
-- **22 of those 24 are certified.** Not certified: Trolls in Crazyland (PAL) and G.I. Joe 2 (doubtful byte).
-- **30 do not reach it**: 26 QuickNES-made, 4 NesHawk-made (Back to the Future, Addams Family, Roger
+- **23 of the 54 reach the goal on main**: 21 QuickNES-made, 2 NesHawk-made (Barbie, Trolls in Crazyland).
+- **22 of those 23 are certified.** Not certified: Trolls in Crazyland (PAL movie, NTSC model).
+- **31 do not reach it**: 27 QuickNES-made, 4 NesHawk-made (Back to the Future, Addams Family, Roger
   Rabbit any%, Bartman). None of the 54 was made on FCEUX.
 - "Reaches" means the byte takes its value. The ending picture was also checked by eye for the ten
-  games certified on 2026-12-21 and for Trolls in Crazyland.
+  games certified on 2026-12-21 and for Trolls in Crazyland. For those ten certificates the goal byte
+  does not hold after any earlier frame of the replay (`results/phase6/certs-goal/goal-byte-first.txt`).
+- **A byte that is true too early proves nothing.** That applies to Crystal Mines, Jekyll & Hyde, Metal
+  Fighter, Kid Niki, Little Ninja Brothers and G.I. Joe 2 (on QuickNES each fires before the ending).
+  None is certified. G.I. Joe 2's byte also fires on main, falsely: see its row.
+- **Mesen is left out on purpose.** The survey's Mesen recordings use the original inputs and mostly stop
+  about 120 frames after the movie, so they cannot show that a goal is "not reached". The raw file's
+  `mesen` column says `None` for that case too.
 
 | Movie | Core | Frames | QuickNES reaches it | Main reaches it (frames) | Certificate | Note |
 |---|---|---|---|---|---|---|
@@ -184,12 +191,12 @@ raw results: `goal-results.tsv` (0-based frame records; here "main" is given as 
 | flintstones-2 | quickerNES | 378 | 456 | **yes** (retimed 456, original 456) | `games/flintstones-2/` |  |
 | fun-house | quickerNES | 66,962 | 67,332 | **yes** (retimed 67,333) | `games/fun-house/` |  |
 | ghoul-school | quickerNES | 211 | 212 | no |  |  |
-| gi-joe-2 | quickerNES | 8,956 | 823 | **yes** (retimed 5,229, original 5,229) |  | doubtful: the byte also fires at 822 on QuickNES, so it may not mark the ending |
+| gi-joe-2 | quickerNES | 8,956 | not usable | no |  | $0073 = 1 also occurs at 5,229 on main and 823 on QuickNES, far from the ending: a scratch byte, about 200 changes on main. Main is on the mission map at the movie's end |
 | godzilla | quickerNES | 23,958 | 23,958 | no |  |  |
 | hollywood-squares | quickerNES | 3,047 | no | no |  | the surveyed movie; `games/hollywood-squares/` certifies the v3-full movie instead |
 | immortal | quickerNES | 5,671 | 13,307 | no |  |  |
 | jekyll-hyde | quickerNES | 1,136 | 1 | no |  | byte already set at frame 0 on QuickNES |
-| jungle-book | quickerNES | 1,139 | no | **yes** (from the certificate) | `games/jungle-book/` | the script does not replay Resets; from the certificate (`resets 291`) |
+| jungle-book | quickerNES | 1,139 | 3,324 | **yes** (retimed 3,325) | `games/jungle-book/` | one Reset, replayed: movie frame 290, 291 retimed |
 | kid-niki | QuickNes | 35,121 | 26,235 | no |  | on QuickNES the byte fires before the end of the movie |
 | king-neptunes-adventure | quickerNES | 15 | 16 | **yes** (retimed 17) | `games/king-neptunes-adventure/` |  |
 | last-ninja | quickerNES | 1,994 | 2,008 | **yes** (retimed 2,008, original 2,008) | `games/last-ninja/` |  |
@@ -224,7 +231,7 @@ raw results: `goal-results.tsv` (0-based frame records; here "main" is given as 
 | wacky-races | quickerNES | 5,427 | 5,436 | **yes** (retimed 5,437, original 5,436) | `games/wacky-races/` |  |
 | whomp-em | quickerNES | 2,577 | no | no |  | QuickNES does not hit it either: the byte is unproven as a goal |
 | wurm | quickerNES | 1,377 | 1,387 | no |  |  |
-| zombie-nation | QuickNes | 572 | no | no |  | run without its 25 Resets; known not to sync (press position inside the frame) |
+| zombie-nation | QuickNes | 572 | 639 | no |  | 25 Resets, replayed; the game counts 19 (retimed) or 20 (original) of them (press position inside the frame) |
 
 Corrections to the classes above:
 
@@ -233,8 +240,11 @@ Corrections to the classes above:
 - **Secret Scout**: the retimed inputs miss the goal although their screen matched; the original ones reach it.
 - **Flintstones 2 is class D by RAM** and still reaches its ending (certified). A RAM split alone does not mean the goal is missed.
 - **Ghoul School** was "rejected" for its four-screen header. It now runs and does not reach its goal byte.
+- **G.I. Joe 2 does not reach its ending on main**: at the movie's end it is on the mission map.
 - **The Jungle Book** is certified with its Reset stated; "can't be judged" is out of date.
-- **Bartman and Back to the Future** miss their goals on main and in a scratch build with SC3 added.
+- **Bartman and Back to the Future** miss their goals on main and in a scratch build with SC3 added
+  (on LC1, IP1 and IH1). In that build the first RAM difference from Mesen, stack page excluded, is at
+  frame 847 for Bartman and 1,158 for Back to the Future. Not traced.
 
 ## Causes of the early splits, from Mesen2 traces (2026-12-20)
 
@@ -358,7 +368,7 @@ class P game. It uses the user's v3-full movie, which wins the car, from QuickNE
 `games/hollywood-squares/`, `results/phase6/rp10/`.
 
 Ten more were made on 2026-12-21, from "Goal reached on main". Each ending was checked by eye on our
-model. Verdicts: `results/phase6/certs-goal/certs.txt`. Tampered variants: still running at this commit.
+model. Verdicts: `results/phase6/certs-goal/certs.txt`. Tampered variants: still running at this commit. The goal byte holds at no earlier frame: `goal-byte-first.txt`.
 
 | Certificate | Frames | Goal | Inputs |
 |---|---|---|---|

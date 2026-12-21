@@ -3,8 +3,10 @@ sys.path.append(site.getusersitepackages())
 import numpy as np
 R='/home/sadovsky/code/rattletoads'; BIG='/home/sadovsky/big/rattletoads/goals'
 QN='/home/sadovsky/code/rob-data/tools/libretro/nes/quicknes_libretro.so'
-NF='/tmp/claude-1000/s/766537731381/scratchpad/nes_frames-ih1'
+NF=R+'/bazel-bin/harness/frames/nes_frames'
 EXTRA=10000
+# Movie frames (0-based) that press the console Reset, from tools/bk2pads.py.
+RESETS={'jungle-book':[290],'zombie-nation':list(range(4,101,4))}
 C={'ghoul-school':lambda r:r[0x45E]==0xD0,'trolls-in-crazyland':lambda r:r[0x76]==0xFF,
 'addams-family':lambda r:r[0x45B]==9,'back-to-the-future':lambda r:r[0xD2]==0x11 and r[0xA9]==1,
 'barbie':lambda r:r[0x2E]==6,'bartman-radioactive-man':lambda r:r[0x30]==3,
@@ -50,8 +52,10 @@ frames,core,p2,resets=int(m.group(1)),m.group(2),int(m.group(3)),int(m.group(4))
 N=frames+EXTRA
 out={}
 def ours(tag,pads,pads2):
+    # Both retimed traces insert one frame at frame 0, so their Resets land one frame later (RS1).
+    rs=[str(f+(tag=='retimed')) for f in RESETS.get(slug,[])]
     p=f'{BIG}/{slug}-{tag}.ram'
-    cmd=[NF,fx+'/game.nes',str(N),p,pads]+(['ram2',pads2] if pads2 else ['ram'])
+    cmd=[NF,fx+'/game.nes',str(N),p,pads]+(['ram2',pads2] if pads2 else ['ram'])+(['resets',','.join(rs)] if rs else [])
     subprocess.run(cmd,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     out[tag]=first(p,2048,1,cond); os.remove(p) if os.path.exists(p) else None
 p2a=os.path.exists(fx+'/p2.pads') and p2>0
@@ -59,7 +63,7 @@ ours('retimed',fx+'/retimed.pads',fx+'/retimed.pads2' if p2a and os.path.exists(
 ours('orig',fx+'/p1.pads',fx+'/p2.pads' if p2a else None)
 if core.lower().startswith('quick'):
     p=f'{BIG}/{slug}-qn.bin'
-    cmd=['python3','-I',R+'/tools/coreram.py',QN,fx+'/game.nes',fx+'/p1.pads',str(N),p]+(['--pads2',fx+'/p2.pads'] if p2a else [])
+    cmd=['python3','-I',R+'/tools/coreram.py',QN,fx+'/game.nes',fx+'/p1.pads',str(N),p]+(['--pads2',fx+'/p2.pads'] if p2a else [])+(['--resets',','.join(map(str,RESETS[slug]))] if slug in RESETS else [])
     subprocess.run(cmd,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,cwd=R)
     out['qn']=first(p,2050,0,cond); os.remove(p) if os.path.exists(p) else None
 else: out['qn']='n/a'

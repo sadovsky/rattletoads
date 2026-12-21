@@ -90,7 +90,7 @@ identical. Hundreds of pixels usually means a moved sprite. Tens of thousands me
 | Kid Niki | no |
 | Little Ninja Brothers | no |
 | The Immortal | no: the byte is never set, so the "candidate" entry above is wrong |
-| G.I. Joe 2 | byte set, but doubtful as a goal |
+| G.I. Joe 2 | no (its goal byte fires falsely; still on the mission map at the end) |
 | Vice: Project Doom | no |
 | Addams Family | no |
 | Bartman | no, also not with SC3 in scratch |

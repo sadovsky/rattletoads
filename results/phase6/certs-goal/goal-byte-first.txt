@@ -1,0 +1,10 @@
+king-neptunes-adventure: records 17, $0501=$81 holds at frame counts [17]; before the certificate's 17: 0; value one frame earlier $80
+robodemons: records 57, $0501=$88 holds at frame counts [57]; before the certificate's 57: 0; value one frame earlier $87
+castle-of-deceit: records 58, $0501=$89 holds at frame counts [58]; before the certificate's 58: 0; value one frame earlier $88
+raid-2020: records 110, $0501=$87 holds at frame counts [110]; before the certificate's 110: 0; value one frame earlier $86
+secret-scout: records 189, $0001=$58 holds at frame counts [189]; before the certificate's 189: 0; value one frame earlier $57
+trolls-on-treasure-island: records 655, $0028=$0E holds at frame counts [655]; before the certificate's 655: 0; value one frame earlier $0C
+rocketeer: records 1540, $0618=$25 holds at frame counts [1540]; before the certificate's 1540: 0; value one frame earlier $24
+superman: records 3514, $00EF=$1A holds at frame counts [3514]; before the certificate's 3514: 0; value one frame earlier $0A
+destination-earthstar: records 6626, $0692=$80 holds at frame counts [6626]; before the certificate's 6626: 0; value one frame earlier $00
+championship-pool: records 17327, $00EF=$0A holds at frame counts [17327]; before the certificate's 17327: 0; value one frame earlier $09
