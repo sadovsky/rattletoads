@@ -157,10 +157,14 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
     first and stops if any fails. An edit of several commands applies only if each of them does something
     (`tools/mutant-commands.py`); no recorded refusal came from an edit that failed this.
 - **Main now: 573 mutants, and all 573 apply**, each refused when it was last run (not all on the
-  current code: only a full rerun shows that; one on a single commit comes next). The switch to bus
+  current code: only a full rerun shows that; the latest, below, was at ea625fb). The switch to bus
   cycles (CS1-CS4) retired the 138 aimed at the old step's code, which is gone, and added 78 for the
   code that replaced it (13 for `tick`, 59 for what each instruction computes, 6 more).
-- **Latest full rerun** (2026-12-20, all 24 lists at b6ca5b9, one worker): 444 of 454 refused; 10 edits
+- **Latest full rerun, on a single commit** (2026-12-21, all 40 lists at ea625fb, one worker): **560 of 561
+  refused by a proof, none accepted, all applied.** The other, `dmc-bus-status-missing`, did not compile (its edit
+  left a syntax error since LC1 reshaped the line), so nothing had tested it since. Rewritten, it is refused at
+  ea625fb and on the current code (`results/phase6/mutants-full2/`). The mutants added since are not in this figure.
+- **Earlier full rerun** (2026-12-20, all 24 lists at b6ca5b9, one worker): 444 of 454 refused; 10 edits
   did not apply. Those were rewritten and refused at a8ba615 (`results/phase6/mutants-full/`). Added since,
   each refused when added: AP1 4, Reset 25, MMC3 (MM1-MM3) 21, length counters (LC1) 27, IRQ sample point
   (IP1) 6, interrupt hijacking (IH1) 13, sprite overflow search (SO1) 7, frame

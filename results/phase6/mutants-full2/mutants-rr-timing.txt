@@ -1,0 +1,5 @@
+rr2-dma-writes-oam: refused with open goals
+rr3-never: refused with open goals
+rr3-from-256: refused with open goals
+rr3-to-321: refused with open goals
+core/mutants-rr-timing.txt: 4 mutants, 4 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

@@ -1,0 +1,7 @@
+anc-carry-bit6: refused with open goals
+alr-carry-from-operand: refused with open goals
+arr-v-bit6: refused with open goals
+arr-no-carry-in: refused with open goals
+axs-strict: refused with open goals
+axs-into-a: refused with open goals
+core/mutants-unofficial.txt: 6 mutants, 6 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

@@ -1,0 +1,51 @@
+vblank-line-240: refused with open goals
+clear-at-260: refused with open goals
+clear-keeps-sprite0: refused with open goals
+nmi-no-lag: refused with open goals
+nmi-level-not-edge: refused with open goals
+skip-ignores-odd: refused with open goals
+parity-stuck: refused with open goals
+suppress-ignored: refused with open goals
+frame-263-lines: refused with open goals
+dma-512: refused with open goals
+dma-no-parity: refused with open goals
+dma-ignores-oam-addr: refused with open goals
+dma-stays-pending: refused with open goals
+hit-not-set: refused with open goals
+scroll-when-off: refused with open goals
+line-not-drawn: refused with open goals
+hit-dot-zero-counts: refused with open goals
+overflow-not-set: refused with open goals
+overflow-wrong-bit: refused with open goals
+quiet-no-nmi-check: refused by a handwritten proof
+quiet-from-dot-2: refused by a handwritten proof
+quiet-cap-340: refused with open goals
+quiet-ignores-hit: refused by a handwritten proof
+quiet-overflow-strict: refused by a handwritten proof
+quiet-ceil-past-8: refused by a handwritten proof
+quiet-render-to-264: refused by a handwritten proof
+quiet-not-prerender: refused by a handwritten proof
+quiet-nmi-ignores-ctrl: refused by a handwritten proof
+jump-one-more: refused with open goals
+dots-counts-jump-short: refused with open goals
+frame-irq-one-late: refused with open goals
+frame-irq-two-cycles: refused with open goals
+frame-irq-period-29831: refused with open goals
+frame-irq-ignores-inhibit: refused with open goals
+frame-irq-in-5-step: refused with open goals
+apu-parity-frozen: refused with open goals
+advance-no-apu: refused with open goals
+dma-no-apu: refused with open goals
+a12-dot-261-missing: refused with open goals
+a12-dot-259: refused with open goals
+a12-dot-sprite-table-ignored: refused with open goals
+a12-dot-324-as-260: refused with open goals
+a12-dot-rendering-off: refused with open goals
+irq-clock-reload-ignored: refused by a handwritten proof
+irq-clock-reload-kept: refused by a handwritten proof
+irq-clock-enable-ignored: refused by a handwritten proof
+irq-clock-flag-replaced: refused by a handwritten proof
+irq-clock-after-step: refused by a handwritten proof
+irq-flag-not-written: refused with open goals
+irq-line-no-cart: refused with open goals
+core/mutants-timing.txt: 50 mutants, 50 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

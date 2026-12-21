@@ -1,0 +1,10 @@
+lda-as-ldx: refused with open goals
+bne-as-beq: refused with open goals
+wrong-mode: refused with open goals
+kil-runs: refused with open goals
+php-without-b: refused with open goals
+sax-stores-a: refused with open goals
+stx-stores-y: refused with open goals
+pha-pushes-x: refused with open goals
+undefined-claims-known: refused with open goals
+core/mutants-perform.txt: 9 mutants, 9 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

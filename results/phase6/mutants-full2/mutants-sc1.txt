@@ -1,0 +1,4 @@
+sc2-dma-old-parity: refused with open goals
+rp11-dma-alt-ignored: refused with open goals
+rp11-dma-alt-inverted: refused with open goals
+core/mutants-sc1.txt: 3 mutants, 3 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

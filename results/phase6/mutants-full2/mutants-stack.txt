@@ -1,0 +1,3 @@
+status-no-bit5: refused with open goals
+plp-takes-b: refused with open goals
+core/mutants-stack.txt: 2 mutants, 2 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

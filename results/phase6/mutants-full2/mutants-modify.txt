@@ -1,0 +1,5 @@
+asl-carry-bit0: refused by a handwritten proof
+lsr-is-asl: refused with open goals
+rol-ignores-carry: refused by a handwritten proof
+ror-carry-into-bit6: refused by a handwritten proof
+core/mutants-modify.txt: 4 mutants, 4 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

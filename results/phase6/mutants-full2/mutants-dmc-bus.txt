@@ -1,0 +1,27 @@
+dmc-bus-status-missing: the build failed for another reason
+Loading: 0 packages loaded
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: /home/sadovsky/.cache/rattletoads-mut/w0/core/BUILD.bazel:4:15: Running the bodies step of //core:nes failed: (Exit 1): rattle failed: error executing RattleBodies command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle bodies --crate-name nes --threads 1 --output bazel-out/k8-fastbuild/bin/core/nes.rtb --interface ... (remaining 14 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: expected an expression
+   --> core/src/bus.rt:110:44
+    |
+110 |         if nes.frame_irq { 64 } else { 0 } + length_status(&nes.lengths)
+    |                                            ^
+
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 0.920s, Critical Path: 0.13s
+INFO: 6 processes: 5 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully
+dmc-bus-4015-no-control: refused with open goals
+dmc-bus-4010-no-flags: refused with open goals
+dmc-bus-4011-no-level: refused with open goals
+dmc-bus-start-from-4013: refused with open goals
+dmc-bus-4015-not-stored: refused with open goals
+core/mutants-dmc-bus.txt: 6 mutants, 5 refused, 0 accepted, 0 DID NOT APPLY, 1 failed otherwise

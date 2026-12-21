@@ -1,0 +1,84 @@
+commit ea625fb0a660ad86e6868def4f5ab2cc4cb5338d, clean tree, one worker, 2026-12-21T11:07:28Z
+core/mutants-ap1.txt: 4 mutants, 4 apply, 0 DID NOT APPLY
+core/mutants-arith.txt: 4 mutants, 4 apply, 0 DID NOT APPLY
+core/mutants-bodies.txt: 27 mutants, 27 apply, 0 DID NOT APPLY
+core/mutants-bus.txt: 28 mutants, 28 apply, 0 DID NOT APPLY
+core/mutants-cartridge.txt: 80 mutants, 80 apply, 0 DID NOT APPLY
+core/mutants-compare.txt: 2 mutants, 2 apply, 0 DID NOT APPLY
+core/mutants-cycle.txt: 9 mutants, 9 apply, 0 DID NOT APPLY
+core/mutants-dmc-bus.txt: 6 mutants, 6 apply, 0 DID NOT APPLY
+core/mutants-dmc-timing.txt: 9 mutants, 9 apply, 0 DID NOT APPLY
+core/mutants-dmc.txt: 35 mutants, 35 apply, 0 DID NOT APPLY
+core/mutants-ih1.txt: 1 mutants, 1 apply, 0 DID NOT APPLY
+core/mutants-interrupts.txt: 2 mutants, 2 apply, 0 DID NOT APPLY
+core/mutants-lc1-bus.txt: 16 mutants, 16 apply, 0 DID NOT APPLY
+core/mutants-lc1-timing.txt: 11 mutants, 11 apply, 0 DID NOT APPLY
+core/mutants-logic.txt: 4 mutants, 4 apply, 0 DID NOT APPLY
+core/mutants-mm1.txt: 9 mutants, 9 apply, 0 DID NOT APPLY
+core/mutants-mm2.txt: 9 mutants, 9 apply, 0 DID NOT APPLY
+core/mutants-mm3.txt: 3 mutants, 3 apply, 0 DID NOT APPLY
+core/mutants-modify.txt: 4 mutants, 4 apply, 0 DID NOT APPLY
+core/mutants-of1-ppu.txt: 5 mutants, 5 apply, 0 DID NOT APPLY
+core/mutants-of1.txt: 5 mutants, 5 apply, 0 DID NOT APPLY
+core/mutants-operations.txt: 59 mutants, 59 apply, 0 DID NOT APPLY
+core/mutants-perform.txt: 9 mutants, 9 apply, 0 DID NOT APPLY
+core/mutants-ppu.txt: 28 mutants, 28 apply, 0 DID NOT APPLY
+core/mutants-pw1.txt: 9 mutants, 9 apply, 0 DID NOT APPLY
+core/mutants-render.txt: 37 mutants, 37 apply, 0 DID NOT APPLY
+core/mutants-replay.txt: 20 mutants, 20 apply, 0 DID NOT APPLY
+core/mutants-rr-timing.txt: 4 mutants, 4 apply, 0 DID NOT APPLY
+core/mutants-rr.txt: 12 mutants, 12 apply, 0 DID NOT APPLY
+core/mutants-rs-ppu.txt: 5 mutants, 5 apply, 0 DID NOT APPLY
+core/mutants-rs-replay.txt: 17 mutants, 17 apply, 0 DID NOT APPLY
+core/mutants-rs-timing.txt: 3 mutants, 3 apply, 0 DID NOT APPLY
+core/mutants-sc1.txt: 3 mutants, 3 apply, 0 DID NOT APPLY
+core/mutants-so1.txt: 7 mutants, 7 apply, 0 DID NOT APPLY
+core/mutants-stack.txt: 2 mutants, 2 apply, 0 DID NOT APPLY
+core/mutants-system.txt: 3 mutants, 3 apply, 0 DID NOT APPLY
+core/mutants-tick.txt: 13 mutants, 13 apply, 0 DID NOT APPLY
+core/mutants-timing.txt: 50 mutants, 50 apply, 0 DID NOT APPLY
+core/mutants-unofficial.txt: 6 mutants, 6 apply, 0 DID NOT APPLY
+core/mutants.txt: 1 mutants, 1 apply, 0 DID NOT APPLY
+worker 0: mutants-cartridge done (80 refused, 0 did not apply) at 11:32:37
+worker 0: mutants-operations done (59 refused, 0 did not apply) at 11:48:07
+worker 0: mutants-timing done (50 refused, 0 did not apply) at 12:00:37
+worker 0: mutants-render done (37 refused, 0 did not apply) at 12:14:16
+worker 0: mutants-dmc done (35 refused, 0 did not apply) at 12:24:00
+worker 0: mutants-ppu done (28 refused, 0 did not apply) at 12:33:48
+worker 0: mutants-bus done (28 refused, 0 did not apply) at 12:43:17
+worker 0: mutants-bodies done (27 refused, 0 did not apply) at 12:50:51
+worker 0: mutants-replay done (20 refused, 0 did not apply) at 12:56:23
+worker 0: mutants-rs-replay done (17 refused, 0 did not apply) at 13:02:07
+worker 0: mutants-lc1-bus done (16 refused, 0 did not apply) at 13:07:07
+worker 0: mutants-tick done (13 refused, 0 did not apply) at 13:13:45
+worker 0: mutants-rr done (12 refused, 0 did not apply) at 13:19:52
+worker 0: mutants-lc1-timing done (11 refused, 0 did not apply) at 13:25:16
+worker 0: mutants-pw1 done (9 refused, 0 did not apply) at 13:29:37
+worker 0: mutants-perform done (9 refused, 0 did not apply) at 13:34:22
+worker 0: mutants-mm2 done (9 refused, 0 did not apply) at 13:40:44
+worker 0: mutants-mm1 done (9 refused, 0 did not apply) at 13:45:01
+worker 0: mutants-dmc-timing done (9 refused, 0 did not apply) at 13:49:58
+worker 0: mutants-cycle done (9 refused, 0 did not apply) at 13:53:45
+worker 0: mutants-so1 done (7 refused, 0 did not apply) at 13:56:23
+worker 0: mutants-unofficial done (6 refused, 0 did not apply) at 13:58:19
+worker 0: mutants-dmc-bus done (5 refused, 0 did not apply) at 14:00:05
+worker 0: mutants-rs-ppu done (5 refused, 0 did not apply) at 14:01:49
+worker 0: mutants-of1 done (5 refused, 0 did not apply) at 14:03:21
+worker 0: mutants-of1-ppu done (5 refused, 0 did not apply) at 14:04:59
+worker 0: mutants-rr-timing done (4 refused, 0 did not apply) at 14:06:06
+worker 0: mutants-modify done (4 refused, 0 did not apply) at 14:07:11
+worker 0: mutants-logic done (4 refused, 0 did not apply) at 14:08:23
+worker 0: mutants-arith done (4 refused, 0 did not apply) at 14:09:44
+worker 0: mutants-ap1 done (4 refused, 0 did not apply) at 14:10:58
+worker 0: mutants-system done (3 refused, 0 did not apply) at 14:12:04
+worker 0: mutants-sc1 done (3 refused, 0 did not apply) at 14:13:03
+worker 0: mutants-rs-timing done (3 refused, 0 did not apply) at 14:13:51
+worker 0: mutants-mm3 done (3 refused, 0 did not apply) at 14:14:40
+worker 0: mutants-stack done (2 refused, 0 did not apply) at 14:15:18
+worker 0: mutants-interrupts done (2 refused, 0 did not apply) at 14:16:13
+worker 0: mutants-compare done (2 refused, 0 did not apply) at 14:17:07
+worker 0: mutants done (1 refused, 0 did not apply) at 14:17:33
+worker 0: mutants-ih1 done (1 refused, 0 did not apply) at 14:17:59
+all lists: 560 refused, 0 accepted, 0 did not apply, 1 failed otherwise, 11417 s with 1 workers
+exit 1
+2026-12-21T14:18:01Z

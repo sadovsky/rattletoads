@@ -1,0 +1,3 @@
+compare-carry-strict: refused with open goals
+compare-adds: refused with open goals
+core/mutants-compare.txt: 2 mutants, 2 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

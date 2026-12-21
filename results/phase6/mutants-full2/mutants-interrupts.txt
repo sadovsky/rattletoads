@@ -1,0 +1,3 @@
+reset-writes-nothing-but-s-by-2: refused with open goals
+reset-keeps-i: refused with open goals
+core/mutants-interrupts.txt: 2 mutants, 2 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

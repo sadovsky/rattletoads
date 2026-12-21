@@ -1,0 +1,14 @@
+dmc-tick-no-fetch: refused by a handwritten proof
+tick-no-oam-dma: refused by a handwritten proof
+tick-fetch-unpolled: refused by a handwritten proof
+tick-cycles-lost: refused with open goals
+nmi-sampled-late: refused by a handwritten proof
+irq-never-taken: refused by a handwritten proof
+irq-ignores-i: refused by a handwritten proof
+irq-cli-immediate: refused by a handwritten proof
+irq-sei-immediate: refused by a handwritten proof
+irq-plp-immediate: refused by a handwritten proof
+irq-before-nmi: refused by a handwritten proof
+nmi-not-cleared: refused by a handwritten proof
+entry-cycles-lost: refused by a handwritten proof
+core/mutants-tick.txt: 13 mutants, 13 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

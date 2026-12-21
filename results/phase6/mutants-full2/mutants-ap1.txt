@@ -1,0 +1,5 @@
+ap1-phase-ignored: refused with open goals
+ap1-drives-dma-only: refused with open goals
+ap1-drives-apu-only: refused with open goals
+ap1-phase-inverted: refused with open goals
+core/mutants-ap1.txt: 4 mutants, 4 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

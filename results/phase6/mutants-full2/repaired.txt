@@ -1,0 +1,4 @@
+dmc-bus-status-missing: refused with open goals
+/tmp/claude-1000/s/766537731381/scratchpad/fix1.txt: 1 mutants, 1 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+dmc-bus-status-missing: refused with open goals
+/tmp/claude-1000/s/766537731381/scratchpad/fix1.txt: 1 mutants, 1 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

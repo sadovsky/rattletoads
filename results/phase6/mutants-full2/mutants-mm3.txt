@@ -1,0 +1,4 @@
+mm3-mmc3-16k-rejected: refused with open goals
+mm3-mmc3-max-16: refused with open goals
+mm3-16k-for-all: refused with open goals
+core/mutants-mm3.txt: 3 mutants, 3 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

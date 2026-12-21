@@ -1,0 +1,6 @@
+rs-gate-ignored: refused with open goals
+rs-gate-misses-2000: refused with open goals
+rs-gate-misses-2006: refused with open goals
+rs-gate-blocks-2007: refused with open goals
+rs-gate-no-latch: refused with open goals
+core/mutants-rs-ppu.txt: 5 mutants, 5 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

@@ -1,0 +1,6 @@
+of1-write-late-any-dot: refused with open goals
+of1-write-late-338: refused with open goals
+of1-write-was-on-new: refused with open goals
+of1-write-was-on-bg-only: refused with open goals
+of1-power-on-late: refused with open goals
+core/mutants-of1-ppu.txt: 5 mutants, 5 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

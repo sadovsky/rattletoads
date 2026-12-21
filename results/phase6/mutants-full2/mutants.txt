@@ -1,0 +1,2 @@
+zn-negative-bound: refused with open goals
+core/mutants.txt: 1 mutants, 1 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

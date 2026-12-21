@@ -1,0 +1,8 @@
+so1-no-diagonal: refused by a handwritten proof
+so1-m-carries-past-3: refused by a handwritten proof
+so1-m-steps-two: refused by a handwritten proof
+so1-diagonal-always: refused by a handwritten proof
+so1-diagonal-from-seven: refused by a handwritten proof
+so1-starts-at-tile: refused with open goals
+so1-reads-y-only: refused with open goals
+core/mutants-so1.txt: 7 mutants, 7 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

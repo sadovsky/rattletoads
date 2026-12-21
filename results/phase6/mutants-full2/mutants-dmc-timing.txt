@@ -1,0 +1,10 @@
+dmc-advance-skipped: refused with open goals
+dmc-run-rate: refused with open goals
+dmc-irq-line-ignored: refused with open goals
+dmc-oam-dma-no-dmc: refused with open goals
+dmc-cost-load-4: refused with open goals
+dmc-cost-reload-3: refused with open goals
+dmc-due-ignores-buffer: refused with open goals
+dmc-stall-no-ppu: refused with open goals
+dmc-fetch-wrong-flags: refused with open goals
+core/mutants-dmc-timing.txt: 9 mutants, 9 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
