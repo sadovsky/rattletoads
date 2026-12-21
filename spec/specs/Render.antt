@@ -34,7 +34,7 @@ from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, lt
 from native.List use get_or, set
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Cartridge use Cartridge
-from Rattle.hardware.specs.Ppu use Ppu, pattern_byte, coarse_x, coarse_y, fine_y, nametable, palette_index, scroll, vram_read
+from Rattle.hardware.specs.Ppu use Ppu, pattern_byte, coarse_x, coarse_y, fine_y, increment_x, increment_y, nametable, palette_index, scroll, vram_read
 
 -- Mask bits.
 abbrev pub show_bg : Ppu → Bool
@@ -190,16 +190,7 @@ render_line ppu cart = record (draw 256 (record ppu { hit_dot = 0 }) cart ppu.sc
   overflow_dot = overflow_dot ppu ppu.scanline }
 
 -- The scroll updates of v while rendering (NESdev "PPU scrolling").
-abbrev pub increment_x : ℕ → ℕ
-increment_x v = cond (eqb (coarse_x v) 31)
-  (scroll (fine_y v) (nametable v / 2 * 2 + (1 - nametable v % 2)) (coarse_y v) 0) (v + 1)
-
-abbrev pub increment_y : ℕ → ℕ
-increment_y v = cond (ltb (fine_y v) 7) (v + 4096)
-  (cond (eqb (coarse_y v) 29) (scroll 0 ((nametable v + 2) % 4) 0 (coarse_x v))
-  (cond (eqb (coarse_y v) 31) (scroll 0 (nametable v) 0 (coarse_x v))
-  (scroll 0 (nametable v) (coarse_y v + 1) (coarse_x v))))
-
+-- `increment_x` and `increment_y` are in Ppu.antt, since a $2007 access uses them too (RR1).
 abbrev pub copy_x : ℕ → ℕ → ℕ
 copy_x v t = scroll (fine_y v) (nametable v / 2 * 2 + nametable t % 2) (coarse_y v) (coarse_x t)
 

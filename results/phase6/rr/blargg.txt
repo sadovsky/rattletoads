@@ -1,0 +1,57 @@
+instr_test-v5/rom_singles/01-basics.nes RESULT passed 
+instr_test-v5/rom_singles/02-implied.nes RESULT passed 
+instr_test-v5/rom_singles/03-immediate.nes RESULT unknown-opcode AB
+instr_test-v5/rom_singles/04-zero_page.nes RESULT passed 
+instr_test-v5/rom_singles/05-zp_xy.nes RESULT passed 
+instr_test-v5/rom_singles/06-absolute.nes RESULT passed 
+instr_test-v5/rom_singles/07-abs_xy.nes RESULT unknown-opcode 9C
+instr_test-v5/rom_singles/08-ind_x.nes RESULT passed 
+instr_test-v5/rom_singles/09-ind_y.nes RESULT passed 
+instr_test-v5/rom_singles/10-branches.nes RESULT passed 
+instr_test-v5/rom_singles/11-stack.nes RESULT passed 
+instr_test-v5/rom_singles/12-jmp_jsr.nes RESULT passed 
+instr_test-v5/rom_singles/13-rts.nes RESULT passed 
+instr_test-v5/rom_singles/14-rti.nes RESULT passed 
+instr_test-v5/rom_singles/15-brk.nes RESULT passed 
+instr_test-v5/rom_singles/16-special.nes RESULT passed 
+instr_test-v5/official_only.nes RESULT passed 
+instr_misc/rom_singles/01-abs_x_wrap.nes RESULT passed 
+instr_misc/rom_singles/02-branch_wrap.nes RESULT passed 
+instr_misc/rom_singles/03-dummy_reads.nes RESULT passed 
+instr_misc/rom_singles/04-dummy_reads_apu.nes RESULT unknown-opcode 9C
+instr_timing/rom_singles/1-instr_timing.nes RESULT unknown-opcode 8B
+instr_timing/rom_singles/2-branch_timing.nes RESULT passed 
+cpu_interrupts_v2/rom_singles/1-cli_latency.nes RESULT passed 
+cpu_interrupts_v2/rom_singles/2-nmi_and_brk.nes RESULT passed 
+cpu_interrupts_v2/rom_singles/3-nmi_and_irq.nes RESULT passed 
+cpu_interrupts_v2/rom_singles/4-irq_and_dma.nes RESULT passed 
+cpu_interrupts_v2/rom_singles/5-branch_delays_irq.nes RESULT passed 
+cpu_exec_space/test_cpu_exec_space_apu.nes RESULT failed 2
+cpu_exec_space/test_cpu_exec_space_ppuio.nes RESULT failed 5
+cpu_dummy_reads/cpu_dummy_reads.nes RESULT limit 
+cpu_dummy_writes/cpu_dummy_writes_oam.nes RESULT passed 
+cpu_dummy_writes/cpu_dummy_writes_ppumem.nes RESULT passed 
+cpu_reset/ram_after_reset.nes RESULT passed 
+cpu_reset/registers.nes RESULT passed 
+branch_timing_tests/1.Branch_Basics.nes RESULT limit 
+branch_timing_tests/2.Backward_Branch.nes RESULT limit 
+branch_timing_tests/3.Forward_Branch.nes RESULT limit 
+cpu_timing_test6/cpu_timing_test.nes RESULT limit 
+ppu_vbl_nmi/rom_singles/01-vbl_basics.nes RESULT passed 
+ppu_vbl_nmi/rom_singles/02-vbl_set_time.nes RESULT passed 
+ppu_vbl_nmi/rom_singles/03-vbl_clear_time.nes RESULT passed 
+ppu_vbl_nmi/rom_singles/04-nmi_control.nes RESULT passed 
+ppu_vbl_nmi/rom_singles/05-nmi_timing.nes RESULT passed 
+ppu_vbl_nmi/rom_singles/06-suppression.nes RESULT passed 
+ppu_vbl_nmi/rom_singles/07-nmi_on_timing.nes RESULT passed 
+ppu_vbl_nmi/rom_singles/08-nmi_off_timing.nes RESULT passed 
+ppu_vbl_nmi/rom_singles/09-even_odd_frames.nes RESULT passed 
+ppu_vbl_nmi/rom_singles/10-even_odd_timing.nes RESULT passed 
+apu_test/rom_singles/1-len_ctr.nes RESULT passed 
+apu_test/rom_singles/2-len_table.nes RESULT passed 
+apu_test/rom_singles/3-irq_flag.nes RESULT passed 
+apu_test/rom_singles/4-jitter.nes RESULT passed 
+apu_test/rom_singles/5-len_timing.nes RESULT passed 
+apu_test/rom_singles/6-irq_flag_timing.nes RESULT passed 
+apu_test/rom_singles/7-dmc_basics.nes RESULT passed 
+apu_test/rom_singles/8-dmc_rates.nes RESULT passed 

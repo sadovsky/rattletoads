@@ -1,0 +1,15 @@
+# RR1-RR5: PPU registers during rendering. Each must be refused by `bazel build //core:nes`.
+file: core/src/ppu.rt
+target: //core:nes
+rr1-linear-step|/^fn stepped/,/^}/ s/return increment_y(increment_x(ppu.v));/return (ppu.v + 1) % 32768;/
+rr1-x-only|/^fn stepped/,/^}/ s/increment_y(increment_x(ppu.v))/increment_x(ppu.v)/
+rr1-y-only|/^fn stepped/,/^}/ s/increment_y(increment_x(ppu.v))/increment_y(ppu.v)/
+rr-not-on-prerender|/^pub fn fetching/,/^}/ s/(ppu.scanline < 240 || ppu.scanline == 261)/ppu.scanline < 240/
+rr-line-240|/^pub fn fetching/,/^}/ s/ppu.scanline < 240/ppu.scanline < 241/
+rr-background-only|/^pub fn fetching/,/^}/ s/ppu.mask \/ 8 % 4 != 0/ppu.mask \/ 8 % 2 != 0/
+rr2-oam-written|/^pub fn register_write/,/^}/ s/        if fetching(ppu) {/        if false {/
+rr2-low-bits|/^pub fn register_write/,/^}/ s/ppu.oam_addr as u16 + 4/ppu.oam_addr as u16 + 1/
+rr4-no-grayscale|/^fn shown/,/^}/ s/if ppu.mask % 2 == 1 { c % 64 \/ 16 \* 16 } else { c % 64 }/c % 64/
+rr4-wrong-bits|/^fn shown/,/^}/ s/c % 64 \/ 16 \* 16/c % 16/
+rr5-dot-65|/^fn oam_read/,/^}/ s/ppu.dot < 65/ppu.dot < 66/
+rr5-on-prerender|/^fn oam_read/,/^}/ s/ && ppu.scanline != 261//

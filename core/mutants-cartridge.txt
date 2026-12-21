@@ -74,7 +74,7 @@ mmc1-cart-write-skipped|/pub fn cart_write/,/^}/ s/        mmc1_write(image, off
 
 # R9 MMC3 banking and registers.
 mmc3-rejected|/fn mapper_ok/,/^}/ s/ || m == 4$//
-mmc3-prg-16|/fn prg_size_ok/,/^}/ s/else if m == 4 { 32 }/else if m == 4 { 16 }/
+mmc3-prg-16|/fn prg_size_ok/,/^}/ s/pow2_upto(32, units)/pow2_upto(16, units)/
 mmc3-last-is-second-last|/fn mmc3_prg/,/^}/ s/        n - 1$/        n - 2/
 mmc3-r7-bits|/fn mmc3_prg/,/^}/ s/wrap(image.regs\[7\] % 64, n)/wrap(image.regs[7], n)/
 mmc3-mode-ignored|/fn mmc3_prg/,/^}/ s/w \/ 2 == (image.select \/ 64 % 2) as u16/w \/ 2 == 0/

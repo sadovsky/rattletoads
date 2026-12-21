@@ -1,0 +1,7 @@
+# RR2, RR3: OAM DMA and OAMADDR during rendering. Each must be refused by `bazel build //core:nes`.
+file: core/src/timing.rt
+target: //core:nes
+rr2-dma-writes-oam|/^fn dma_byte/,/^}/ s/if fetching(&nes.ppu) {/if false {/
+rr3-never|/^fn oam_addr_after/,/^}/ s/{ 0 } else/{ ppu.oam_addr } else/
+rr3-from-256|/^fn oam_addr_after/,/^}/ s/ppu.dot > 256/ppu.dot > 255/
+rr3-to-321|/^fn oam_addr_after/,/^}/ s/ppu.dot < 321/ppu.dot < 322/

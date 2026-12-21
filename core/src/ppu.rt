@@ -126,10 +126,29 @@ pub fn vram_write(ppu: &mut Ppu, image: &Cartridge, a: u16, value: u8)
     }
 }
 
+/// Whether the PPU is rendering: background or sprites on, on a visible or the pre-render line.
+#[total]
+pub fn fetching(ppu: &Ppu) -> bool
+    ensures { result ≡ video.fetching ppu.now }
+{
+    ppu.mask / 8 % 4 != 0 && (ppu.scanline < 240 || ppu.scanline == 261)
+}
+
+/// A palette entry as $2007 returns it (RR4).
+#[total]
+fn shown(ppu: &Ppu, c: u8) -> u8
+    ensures { result ≡ video.shown ppu.now c × result < 64 }
+{
+    if ppu.mask % 2 == 1 { c % 64 / 16 * 16 } else { c % 64 }
+}
+
 #[total]
 fn stepped(ppu: &Ppu) -> u16
     ensures { result ≡ video.stepped ppu.now }
 {
+    if fetching(ppu) {
+        return increment_y(increment_x(ppu.v));
+    }
     let step: u32 = if ppu.ctrl / 4 % 2 == 1 { 32 } else { 1 };
     ((ppu.v as u32 + step) % 32768) as u16
 }
@@ -138,6 +157,9 @@ fn stepped(ppu: &Ppu) -> u16
 fn oam_read(ppu: &Ppu) -> u8
     ensures { result ≡ video.oam_read ppu.now }
 {
+    if fetching(ppu) && ppu.scanline != 261 && ppu.dot > 0 && ppu.dot < 65 {
+        return 255;
+    }
     let b = ppu.oam[ppu.oam_addr as usize];
     if ppu.oam_addr % 4 == 2 { b - b / 4 % 8 * 4 } else { b }
 }
@@ -153,7 +175,7 @@ pub fn register_read(ppu: &Ppu, image: &Cartridge, r: u16) -> u8
         oam_read(ppu)
     } else if r == 7 {
         let a = ppu.v % 16384;
-        if a < 16128 { ppu.buffer } else { vram_read(ppu, image, a) % 64 + ppu.latch / 64 * 64 }
+        if a < 16128 { ppu.buffer } else { shown(ppu, vram_read(ppu, image, a)) + ppu.latch / 64 * 64 }
     } else {
         ppu.latch
     }
@@ -197,8 +219,12 @@ pub fn register_write(ppu: &mut Ppu, image: &Cartridge, r: u16, value: u8)
     } else if r == 3 {
         ppu.oam_addr = value;
     } else if r == 4 {
-        ppu.oam[ppu.oam_addr as usize] = value;
-        ppu.oam_addr = ((ppu.oam_addr as u16 + 1) % 256) as u8;
+        if fetching(ppu) {
+            ppu.oam_addr = ((ppu.oam_addr as u16 + 4) % 256) as u8;
+        } else {
+            ppu.oam[ppu.oam_addr as usize] = value;
+            ppu.oam_addr = ((ppu.oam_addr as u16 + 1) % 256) as u8;
+        }
     } else if r == 5 {
         if ppu.w {
             ppu.t = scroll((value % 8) as u16, ppu.t / 1024 % 4, (value / 8) as u16, ppu.t % 32);

@@ -5,6 +5,7 @@
 use super::*;
 
 ghost { use Rattle.hardware.specs.Render as render };
+ghost { use Rattle.hardware.specs.Ppu as video };
 
 #[total]
 fn pattern_bit(byte: u8, k: u16) -> u16
@@ -268,9 +269,9 @@ pub fn render_line(ppu: &mut Ppu, image: &Cartridge)
 }
 
 #[total]
-fn increment_x(v: u16) -> u16
+pub fn increment_x(v: u16) -> u16
     requires { v < 32768 }
-    ensures { result ≡ render.increment_x v × result < 32768 }
+    ensures { result ≡ video.increment_x v × result < 32768 }
 {
     if v % 32 == 31 {
         (v / 4096 % 8) * 4096 + (v / 1024 % 4 / 2 * 2 + (1 - v / 1024 % 4 % 2)) * 1024 + (v / 32 % 32) * 32
@@ -280,9 +281,9 @@ fn increment_x(v: u16) -> u16
 }
 
 #[total]
-fn increment_y(v: u16) -> u16
+pub fn increment_y(v: u16) -> u16
     requires { v < 32768 }
-    ensures { result ≡ render.increment_y v × result < 32768 }
+    ensures { result ≡ video.increment_y v × result < 32768 }
 {
     if v / 4096 % 8 < 7 {
         v + 4096

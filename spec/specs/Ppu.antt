@@ -112,20 +112,43 @@ vram_write ppu cart a value =
 abbrev pub data_address : Ppu → ℕ
 data_address ppu = ppu.v % 16384
 
+-- The scroll increments of v (NESdev "PPU scrolling").
+abbrev pub increment_x : ℕ → ℕ
+increment_x v = cond (eqb (coarse_x v) 31)
+  (scroll (fine_y v) (nametable v / 2 * 2 + (1 - nametable v % 2)) (coarse_y v) 0) (v + 1)
+
+abbrev pub increment_y : ℕ → ℕ
+increment_y v = cond (ltb (fine_y v) 7) (v + 4096)
+  (cond (eqb (coarse_y v) 29) (scroll 0 ((nametable v + 2) % 4) 0 (coarse_x v))
+  (cond (eqb (coarse_y v) 31) (scroll 0 (nametable v) 0 (coarse_x v))
+  (scroll 0 (nametable v) (coarse_y v + 1) (coarse_x v))))
+
+-- Whether the PPU is rendering: background or sprites on, on a visible line or the pre-render line.
+abbrev pub fetching : Ppu → Bool
+fetching ppu = not (eqb (ppu.mask / 8 % 4) 0) && (ltb ppu.scanline 240 || eqb ppu.scanline 261)
+
+-- RR1: during rendering a $2007 access steps v by a coarse X and a Y increment together, whatever the
+-- increment bit says (NESdev "PPU scrolling", $2007 reads and writes).
 abbrev pub stepped : Ppu → ℕ
-stepped ppu = (ppu.v + cond (eqb (ppu.ctrl / 4 % 2) 1) 32 1) % 32768
+stepped ppu = cond (fetching ppu) (increment_y (increment_x ppu.v))
+  ((ppu.v + cond (eqb (ppu.ctrl / 4 % 2) 1) 32 1) % 32768)
 
 -- A register read (register r = address mod 8), without side effects.
 --   $2002: status bits 7-5, the latch's bits 4-0.
 --   $2004: the OAM byte at oam_addr; bits 2-4 of each attribute byte (index mod 4 = 2) read as 0.
+--          While rendering, dots 1-64 of a visible line read $FF (RR5: secondary OAM is being cleared).
 --   $2007: below $3F00 the buffer; a palette address gives the palette byte's 6 bits at once, with
 --          the latch's bits 7-6.
 --   The write-only registers give the latch.
 abbrev pub oam_read : Ppu → ℕ
-oam_read ppu =
-  cond (eqb (ppu.oam_addr % 4) 2)
+oam_read ppu = cond (fetching ppu && not (eqb ppu.scanline 261) && ltb 0 ppu.dot && ltb ppu.dot 65) 255
+  (cond (eqb (ppu.oam_addr % 4) 2)
     (get_or ppu.oam ppu.oam_addr 0 - get_or ppu.oam ppu.oam_addr 0 / 4 % 8 * 4)
-    (get_or ppu.oam ppu.oam_addr 0)
+    (get_or ppu.oam ppu.oam_addr 0))
+
+-- RR4: a palette entry as $2007 returns it: grayscale ($2001 bit 0) keeps bits 4-5 only (AND $30).
+abbrev pub shown : Ppu → ℕ → ℕ
+shown ppu c = cond (eqb (ppu.mask % 2) 1) (c % 64 / 16 * 16) (c % 64)
 
 abbrev pub register_read : Ppu → Cartridge → ℕ → ℕ
 register_read ppu cart r =
@@ -133,7 +156,7 @@ register_read ppu cart r =
   (cond (eqb r 4) (oam_read ppu)
   (cond (eqb r 7)
     (cond (ltb (data_address ppu) 16128) ppu.buffer
-      (vram_read ppu cart (data_address ppu) % 64 + ppu.latch / 64 * 64))
+      (shown ppu (vram_read ppu cart (data_address ppu)) + ppu.latch / 64 * 64))
   ppu.latch))
 
 -- Where the PPU is relative to the dot (241, 1) that sets vblank.
@@ -162,7 +185,8 @@ register_touch ppu cart r =
 -- A register write. Every write sets the latch to the value written.
 --   $2000: ctrl; t's nametable bits take bits 0-1.
 --   $2001: mask.   $2002: nothing else.   $2003: oam_addr.
---   $2004: the OAM byte at oam_addr, then oam_addr + 1 (mod 256).
+--   $2004: the OAM byte at oam_addr, then oam_addr + 1 (mod 256). While rendering, OAM does not change
+--          and oam_addr goes up by 4 (its high 6 bits by 1), RR2.
 --   $2005: first write (w clear): t's coarse X = value / 8, x = value mod 8; second: t's fine Y =
 --          value mod 8, coarse Y = value / 8. Each write flips w.
 --   $2006: first write: t = (value mod 64) · 256 + t mod 256 (bit 14 cleared); second: t = t's high
@@ -186,8 +210,9 @@ register_write ppu cart r value =
                                 was_on = not (eqb (ppu.mask / 8 % 4) 0) })
   (cond (eqb r 3) (record ppu { oam_addr = value; latch = value })
   (cond (eqb r 4)
+    (cond (fetching ppu) (record ppu { oam_addr = (ppu.oam_addr + 4) % 256; latch = value })
     (record ppu { oam = set ppu.oam ppu.oam_addr value; oam_addr = (ppu.oam_addr + 1) % 256;
-                  latch = value })
+                  latch = value }))
   (cond (eqb r 5)
     (cond ppu.w
       (record ppu { t = scroll (value % 8) (nametable ppu.t) (value / 8) (coarse_x ppu.t); w = false;

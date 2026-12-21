@@ -45,7 +45,7 @@
 from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], ◌∷◌, cond, eqb, false, leb, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, set
 from Prim.Native.Nat use suc, zero
-from Rattle.hardware.specs.Ppu use Ppu
+from Rattle.hardware.specs.Ppu use Ppu, fetching
 from Rattle.hardware.specs.Cartridge use Cartridge, irq_clock
 from Rattle.hardware.specs.Render use render_line, scrolled
 from Rattle.hardware.specs.Bus use Bus, bus_read
@@ -101,10 +101,15 @@ rendered ppu cart = cond (ltb ppu.scanline 240 && eqb ppu.dot 1) (render_line pp
 abbrev pub v_after : Ppu → ℕ
 v_after ppu = cond (rendering ppu && (ltb ppu.scanline 240 || eqb ppu.scanline 261)) (scrolled ppu) ppu.v
 
+-- RR3: OAMADDR is 0 during dots 257-320 of each rendered line (NESdev "PPU registers", OAMADDR).
+abbrev pub oam_addr_after : Ppu → ℕ
+oam_addr_after ppu = cond (fetching ppu && ltb 256 ppu.dot && ltb ppu.dot 321) 0 ppu.oam_addr
+
 -- One PPU dot, after drawing: flags, the NMI edge, v, then the position moves on.
 abbrev pub dot_core : Ppu → Ppu
 dot_core ppu = record ppu {
   v = v_after ppu;
+  oam_addr = oam_addr_after ppu;
   status = status_after ppu;
   suppress = ppu.suppress && not (eqb ppu.scanline 241 && eqb ppu.dot 1);
   nmi_line = nmi_output ppu;
@@ -213,10 +218,11 @@ abbrev pub taken : Memory → Memory
 taken (flat bytes) = flat bytes
 taken (nes bus) = nes (record bus { ppu = record bus.ppu { nmi_pending = false } })
 
--- OAM DMA: the byte at page·256 + i goes to OAM[(oam_addr + i) mod 256], for i below n.
+-- OAM DMA: the byte at page·256 + i goes to OAM[(oam_addr + i) mod 256], for i below n. While rendering
+-- OAM does not change (RR2); the 256 writes then move oam_addr by 4 each, 1024 in all, which is 0 mod 256.
 abbrev pub dma_byte : Bus → ℕ → Bus
-dma_byte bus i = record bus { ppu = record bus.ppu {
-  oam = set bus.ppu.oam ((bus.ppu.oam_addr + i) % 256) (bus_read bus (bus.dma_page * 256 + i)) } }
+dma_byte bus i = cond (fetching bus.ppu) bus (record bus { ppu = record bus.ppu {
+  oam = set bus.ppu.oam ((bus.ppu.oam_addr + i) % 256) (bus_read bus (bus.dma_page * 256 + i)) } })
 
 unfoldable pub dma_copy : ℕ → Bus → Bus
 dma_copy zero bus = bus

@@ -1,0 +1,10 @@
+== repaired mutants, refused in the scratch tree with the same sources
+mmc3-prg-16: refused with open goals
+rp11-boot-with-alt-ignored: refused with open goals
+rp11-verify-with-boot-ram: refused with open goals
+ip1-two-cycles-early: refused with open goals
+ip1-one-dot-off: refused with open goals
+irq-entry-cycles: refused with open goals
+a12-dot-324-as-260: refused with open goals
+ip1-irq-at-access: refused with open goals
+ip1-nmi-early: refused with open goals

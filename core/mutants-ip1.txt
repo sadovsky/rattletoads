@@ -2,9 +2,9 @@
 # in core/src/timing.rt; each must be refused.
 file: core/src/timing.rt
 target: //core:nes
-ip1-irq-at-access|/pub fn tick/,/^}/ { /    let line = irq_line(memory);/d; s/    let pending = pending_of(memory);/    let pending = pending_of(memory);\n    let line = irq_line(memory);/ }
-ip1-nmi-early|/pub fn tick/,/^}/ { /    let pending = pending_of(memory);/d; s/    let line = irq_line(memory);/    let line = irq_line(memory);\n    let pending = pending_of(memory);/ }
-ip1-two-cycles-early|/fn advance_before/,/^}/ s/advance(memory, 3 \* (k - 1));/advance(memory, 3 * (k - 1) - 3);/
-ip1-one-dot-off|/fn advance_before/,/^}/ s/advance(memory, 3 \* (k - 1));/advance(memory, 3 * (k - 1) + 1);/
+ip1-irq-at-access|/pub fn tick/,/^}/ { /    let line = irq_line(memory);/d; s/^    let pending = .*;$/&\n    let line = irq_line(memory);/ }
+ip1-nmi-early|/pub fn tick/,/^}/ { /    let pending = pending_of(memory)/d; s/    let line = irq_line(memory);/&\n    let pending = pending_of(memory) \&\& opcode != 0;/ }
+ip1-two-cycles-early|/fn advance_before/,/^}/ s/advance(memory, 3 \* (k - 1 - h));/advance(memory, 3 * (k - 1 - h) - 3);/
+ip1-one-dot-off|/fn advance_before/,/^}/ s/advance(memory, 3 \* (k - 1 - h));/advance(memory, 3 * (k - 1 - h) + 1);/
 ip1-k0-advances|/fn advance_before/,/^}/ s/advance(memory, 0);/advance(memory, 3);/
 ip1-rest-short|/pub fn tick/,/^}/ s/    advance(memory, 3);/    advance(memory, 2);/

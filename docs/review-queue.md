@@ -310,10 +310,14 @@ sweep), "APU Triangle", "APU Noise", "APU Frame Counter", "CPU power up state" (
 Not stated by NESdev, chosen here: when a timer or sequencer clock and a frame-counter clock fall in the same CPU
 cycle, the frame-counter clock goes first.
 
-### PPU registers during rendering (RR1-RR5; proposed 2026-12-21 08:37 UTC; documented hardware; amends P-B and P-C; queue first, no code yet)
+### PPU registers during rendering (RR1-RR5; proposed 2026-12-21 08:37 UTC; documented hardware; amends P-B and P-C; queue first)
 
 "Rendering" below means the pre-render line or lines 0-239, with background or sprites enabled. All from NESdev
 "PPU registers" and "PPU scrolling" (fetched 2026-12-20 and 2026-12-21).
+
+**On main, proved 2026-12-21** (`results/phase6/rr/`): 16 mutants refused; every blargg verdict and picture, nestest,
+Dormann and the 27 certificates unchanged. **No test ROM or certificate here checks these rules:** the evidence is
+the NESdev text, the proof and the mutants.
 
 | # | File | Item | Claim | Source | Choice or doubt |
 |---|---|---|---|---|---|

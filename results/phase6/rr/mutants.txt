@@ -1,0 +1,20 @@
+rr1-linear-step: refused with open goals
+rr1-x-only: refused with open goals
+rr1-y-only: refused with open goals
+rr-not-on-prerender: refused with open goals
+rr-line-240: refused with open goals
+rr-background-only: refused with open goals
+rr2-oam-written: refused with open goals
+rr2-low-bits: refused with open goals
+rr4-no-grayscale: refused with open goals
+rr4-wrong-bits: refused with open goals
+rr5-dot-65: refused with open goals
+rr5-on-prerender: refused with open goals
+exit 0
+rr2-dma-writes-oam: refused with open goals
+rr3-never: refused with open goals
+rr3-from-256: refused with open goals
+rr3-to-321: refused with open goals
+exit 0
+scroll-when-off: refused with open goals
+exit 0

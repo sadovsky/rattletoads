@@ -82,6 +82,22 @@ fn status_after(ppu: &Ppu) -> u8
     }
 }
 
+/// v after the dot (spec `v_after`).
+#[total]
+fn v_after(ppu: &Ppu) -> u16
+    ensures { result ≡ timing.v_after ppu.now × result < 32768 }
+{
+    if ppu.mask / 8 % 4 != 0 && (ppu.scanline < 240 || ppu.scanline == 261) { scrolled(ppu) } else { ppu.v }
+}
+
+/// OAMADDR after the dot: 0 on dots 257-320 of a rendered line (RR3).
+#[total]
+fn oam_addr_after(ppu: &Ppu) -> u8
+    ensures { result ≡ timing.oam_addr_after ppu.now }
+{
+    if fetching(ppu) && ppu.dot > 256 && ppu.dot < 321 { 0 } else { ppu.oam_addr }
+}
+
 /// Flags, the NMI edge, v and the position.
 #[total]
 fn dot_core(ppu: &mut Ppu)
@@ -89,6 +105,8 @@ fn dot_core(ppu: &mut Ppu)
 {
     let vblank_dot = ppu.scanline == 241 && ppu.dot == 1;
     let status = status_after(ppu);
+    let oam_addr = oam_addr_after(ppu);
+    let v = v_after(ppu);
     let line = status / 128 == 1 && ppu.ctrl / 128 == 1 && !(ppu.scanline == 241 && ppu.dot < 3);
     let decides = ppu.scanline == 261 && ppu.dot == 339;
     let ends_reset = ppu.scanline == 261 && ppu.dot == 1;
@@ -100,9 +118,8 @@ fn dot_core(ppu: &mut Ppu)
     ppu.nmi_line = line;
     ppu.suppress = ppu.suppress && !vblank_dot;
     ppu.status = status;
-    if ppu.mask / 8 % 4 != 0 && (ppu.scanline < 240 || ppu.scanline == 261) {
-        ppu.v = scrolled(ppu);
-    }
+    ppu.oam_addr = oam_addr;
+    ppu.v = v;
     ppu.late = ppu.late && !decides;
     ppu.resetting = ppu.resetting && !ends_reset;
     if wrap {
@@ -351,6 +368,9 @@ fn dma_byte(nes: &mut Bus, i: u16)
     requires { i < 256 }
     ensures { nes.new ≡ timing.dma_byte nes.old i }
 {
+    if fetching(&nes.ppu) {
+        return;
+    }
     let value = bus_read(nes, nes.dma_page as u16 * 256 + i);
     nes.ppu.oam[((nes.ppu.oam_addr as u16 + i) % 256) as usize] = value;
 }
