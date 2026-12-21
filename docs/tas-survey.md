@@ -210,7 +210,7 @@ raw results: `goal-results.tsv` (0-based frame records; here "main" is given as 
 | pesterminator | quickerNES | 83 | 84 | no |  |  |
 | peter-pan-the-pirates | quickerNES | 19,479 | 19,534 | no |  |  |
 | predator | quickerNES | 5,397 | 4,720 | **yes** (retimed 4,721) | `games/predator/` |  |
-| raid-2020 | QuickNes | 103 | 107 | **yes** (retimed 110) | `games/raid-2020/` |  |
+| raid-2020 | QuickNes | 103 | 107 | **yes** (retimed 110) | `games/raid-2020/` | retimed inputs, 4 inserted frames, cause unexplained |
 | robo-warrior | quickerNES | 4,351 | 4,348 | no |  |  |
 | robodemons | quickerNES | 54 | 55 | **yes** (retimed 57) | `games/robodemons/` |  |
 | rocketeer | quickerNES | 1,540 | 1,540 | **yes** (retimed 1,540, original 1,540) | `games/rocketeer/` |  |
@@ -378,7 +378,7 @@ model. Verdicts: `results/phase6/certs-goal/certs.txt`. Tampered variants: INVAL
 | `games/rocketeer/rocketeer.cert` | 1,540 | `$0618` = `$25` | unmodified |
 | `games/trolls-on-treasure-island/trolls-on-treasure-island.cert` | 655 | `$0028` = `$0E` | unmodified (presses Up+Down together) |
 | `games/secret-scout/secret-scout.cert` | 189 | `$0001` = `$58` | unmodified, two controllers |
-| `games/raid-2020/raid-2020.cert` | 110 | `$0501` = `$87` | 4 frames inserted at 3 places, not explained; two controllers |
+| `games/raid-2020/raid-2020.cert` | 110 | `$0501` = `$87` | retimed inputs, 4 inserted frames, cause unexplained; two controllers. Not the original movie |
 | `games/castle-of-deceit/castle-of-deceit.cert` | 58 | `$0501` = `$89` | one-frame boot shift; two controllers |
 | `games/robodemons/robodemons.cert` | 57 | `$0501` = `$88` | 2 frames inserted at the start; two controllers |
 | `games/king-neptunes-adventure/king-neptunes-adventure.cert` | 17 | `$0501` = `$81` | one-frame boot shift; two controllers |

@@ -36,7 +36,8 @@
 > counter is now also clocked from $2006/$2007 (MM2), and blargg's MMC3 tests 1-5 pass. The user's
 > Flintstones 2 debug run (both controllers) is certified to its ending. A goal check over the survey
 > (2026-12-21, `docs/tas-survey.md`) then certified ten more, from King Neptune's Adventure (17 frames)
-> to Championship Pool (17,327). In all: **27 certificates
+> to Championship Pool (17,327); Raid 2020 is on retimed inputs, 4 inserted frames, cause unexplained.
+> A retimed certificate verifies the retimed inputs, not the original movie. In all: **27 certificates
 > verify** (Hollywood Squares from its stated RAM and APU phase). Glitch
 > detection has its first certificate: a planted out-of-range room index in an MIT homebrew,
 > `homebrew/warp/`. Proof of glitch absence for its fixed build is still open. So the tagline is still
