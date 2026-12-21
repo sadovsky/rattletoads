@@ -386,7 +386,7 @@ Pages: "Open bus behavior", "APU" ($4015), "Controller reading" (fetched 2026-12
 | LC3 | `Timing.antt` | A halt flag written in the same cycle as a half-frame clock | **Approved by the lead 2026-12-21, with LC2, as a test-pinned rule; built 2026-12-21.** A write of a halt flag takes effect one cycle later, so a clock in the write's own cycle still sees the old flag | the same readme, "Length Halt": "Write to halt flag is delayed by one clock" | Test-pinned, like LC2. Test: `10.len_halt_timing`, which fails (code 3) without this rule. The other nine ROMs of the set pass |
 | MM4 | `Timing.antt` | MMC3's A12 low-time filter | **Not built; moved to stage 5.** A rise of A12 counts only after the line "has remained low for three falling edges of M2" | "MMC3" | The rule is documented, but A12 during rendering is a fixed schedule until stage 5 puts the real fetches on the bus |
 
-### Rendering inside a line (RD1-RD9; proposed 2026-12-21; documented hardware; stage 5; **waits for the lead's review; not built**; replaces R-A, R-B's second part, R-D, SO1's and RR3's whole-line shortcuts, RN10's `hit_dot`, `a12_dot` and MM1, and builds MM4)
+### Rendering inside a line (RD1-RD9; proposed 2026-12-21; documented hardware; stage 5; **order and gates set by the lead 2026-12-21; not built; RD9 still waits for an answer**; replaces R-A, R-B's second part, R-D, SO1's and RR3's whole-line shortcuts, RN10's `hit_dot`, `a12_dot` and MM1, and builds MM4)
 
 Pages: "PPU rendering", "PPU sprite evaluation", "PPU scrolling", "PPU registers", "MMC3" (fetched 2026-12-21). Today a visible line is drawn
 whole at its dot 1; only v's updates, OAMADDR, sprite 0 hit and overflow happen on their dots.
@@ -403,11 +403,66 @@ whole at its dot 1; only v's updates, OAMADDR, sprite 0 hit and overflow happen 
 | RD8 (MM4) | same | MMC3 from A12 | The counter is clocked by a rise of A12 after it "has remained low for three falling edges of M2", whatever caused it | "MMC3" | Which dot of a CPU cycle M2 falls on is not on these pages; to be stated as a choice. If blargg's MMC3 tests still need MM1's extra clock, I report it instead of keeping it |
 | RD9 | - | Left out | OAM corruption (rendering switched off in mid-line; OAMADDR of 8 or more when rendering starts; $2003 writes on the 2C02G) and palette corruption | "The exact corruption isn't fully described"; "It's unclear exactly how or why this happens" | **For the lead:** the PPU is then a 2C02 without these faults, to be listed as a known difference |
 
-**Order proposed, each step fully proved, with a scratch report before main:** 5a RD1-RD4 (background), 5b RD5-RD6 (sprites), 5c RD7-RD8 (A12).
-**At risk:** any certificate of a game that polls sprite 0 or writes scroll or $2001 inside a line, and those of the MMC3 games. Pictures can change without a
-certificate moving.
-**Speed:** the dot fast-forward no longer covers rendered lines. Measured at 5a; if it is too slow, a proved whole-line shortcut for lines with no register access.
-**Gates:** as stage 4, all 43 on-screen ROMs, frames compared with Mesen as in Phase 3, and `nes_check` rechecked with AnTT alone at the end.
+**The gate: the pipeline equals `render_line` on a quiet line** (lead, point 1). `render_line` stays as a reference spec, as `execute` did; no code
+is proved against it after the switch. Three theorems, in `core/proofs/`:
+
+- *Line.* Take a state at dot 1 of visible line s with rendering on whose registers are **primed**: the shift registers hold the two
+  tiles before v, and the sprite units hold what line s shows. After 256 dots with nothing written, the frame buffer is the one
+  `draw 256` gives, v is the one `scrolled` gives, and sprite 0 hit and overflow are set on `render_line`'s dots.
+- *Priming.* From dot 1 of line s - 1, with rendering on, OAMADDR 0 at dot 65 and nothing written, the state at dot 1 of line s is primed.
+  For line 0 the line before is the pre-render line, and the units must show no sprite.
+- *Rendering off.* With rendering off and v outside the palette, a line is the backdrop, as `render_line` draws it.
+
+"Nothing written" must cover line s - 1 as well as line s: the hardware picks and fetches a line's sprites, and its first two tiles, on the line
+before, while `render_line` reads OAM at the line's own dot 1. **So an OAM, $2000 or bank change between dot 65 of line s - 1 and
+dot 1 of line s is a real difference, not covered by the gate.**
+*If the proof is too costly,* the fallback is the same theorems with the sprite half left out, and sprites checked only by pictures. I report that before using it.
+
+**Stages** (lead, point 2). Main stays green and behaves the same until 5.5.
+
+| Stage | Change | Proved with it |
+|---|---|---|
+| 5.1 | The pipeline's state and the fetch schedule (RD1, RD7), used by nothing | The addresses of a tile's four fetches are those `bg_tile`, `bg_attribute` and `bg_pixel` read |
+| 5.2 | Shift registers with the scroll increments (RD2) | Background half of *Priming* |
+| 5.3 | Background pixels (RD3, RD4) | Background half of *Line*; *Rendering off* |
+| 5.4 | Evaluation and sprite units (RD5, RD6) | The rest of *Line* and *Priming* |
+| 5.5 | The switch: the dots draw, `render_line` becomes a reference spec | Scratch report to the lead first |
+| 5.6 | MMC3 from the real A12 with its filter (RD8, MM4) | MM1's pre-render clock goes only if blargg's tests agree. Scratch report first |
+
+**Cost, measured on the scratch switch** (lead, point 3): replay time against main, and `nes_check` rechecked with AnTT alone, time and memory. If replay is
+more than about 3 times slower, a proved whole-line shortcut (the *Line* theorem used as code) comes before the switch.
+
+**Choices the pages leave, and what pins them** (lead, point 4). "Today" is main at 788c2ed. Which ROM really pins a choice is confirmed in
+scratch, by building each variant; the last column says where to look, not a result.
+
+| # | Choice | The pages say | Test ROMs to try each variant on |
+|---|---|---|---|
+| C1 | Shift registers reload at dot 8 or 9 | Both ("PPU rendering") | scanline, scanline-a1 |
+| C2 | The dot that makes pixel x, for sprite 0 hit | "the image starts at cycle 2", so pixel 0 at dot 2; today x + 1 | sprite_hit_tests 09, 10, 11 |
+| C3 | The dot that reads the palette and $2001 for pixel x | "the first pixel is output during cycle 4" | scanline (area 1), full_palette |
+| C4 | Whether a $2000, $2001, $2005 or $2006 write acts on its own dot or later | Nothing on these two pages | scanline (areas 1-3), nmi_sync |
+| C5 | Sprites on line 0 | Contradictory: fetches use "whatever data is currently in secondary OAM", but "no sprites will be rendered on the first scanline" | None found. Kept: no sprites |
+| C6 | Where the pre-render line's evaluation stands | "Sprite evaluation does not happen on the pre-render scanline"; the clear on dots 1-64 is not mentioned | None found |
+| C7 | The dot of the overflow flag inside a read-write pair | "On odd cycles, data is read", "on even cycles, data is written" | sprite_overflow_tests 3 (Timing) |
+| C8 | Rendering switched on or off inside a line | Only that it "will be halted immediately" and may corrupt OAM (RD9) | scanline (area 1); ppu_vbl_nmi 09, 10 for the skipped dot |
+| C9 | Dot 0's address | "appears to be" the next low pattern byte's | mmc3_test 4, mmc3_irq_tests 4 |
+| C10 | The dots on which M2 falls, for the A12 filter | Not stated | mmc3_test and mmc3_test_2 3, 4; mmc3_irq_tests 3, 4 |
+
+**Test ROMs outside the regular set, run on main today** (from the same repository, all but the last with source; read by eye from the final picture):
+
+| ROM | Today |
+|---|---|
+| scanline, scanline-a1 | **Fails:** its text says "Stars Below Denote Errors", and all three areas are full of stars. The areas toggle $2001 bit 3 and $2000 bit 4, and write $2005/$2006, inside a line |
+| full_palette | Whole-line stripes; it needs RD4 inside a line to show columns |
+| nmi_sync, window5 | Run; their pictures must be compared with the source's description after the switch |
+| oam_read | Passes |
+| ppu_open_bus | Fails #3: the latch's decay, a known gap outside this stage |
+| scrolltest | Not run: the parser rejects its header |
+| other/midscanline | Runs; no source, so usable only against Mesen |
+
+**At risk:** any certificate of a game that polls sprite 0 or writes scroll or $2001 inside a line, and those of the MMC3 games. The retire rule applies, with
+causes. Pictures can change without a certificate moving.
+**Other gates:** as stage 4, all 43 on-screen ROMs, and frames compared with Mesen as in Phase 3.
 
 ### DMA by cycle (DA1-DA9; proposed 2026-12-21; documented hardware; stage 4; **approved by the lead 2026-12-21, with the conditions below; all on main since 2026-12-21**; replaces T-E, DM5's timing, SC2's count parity, `dma_alt` (AP1) and part of DM7)
 
