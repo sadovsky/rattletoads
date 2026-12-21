@@ -4,9 +4,3 @@ target: //core:nes
 dmc-advance-skipped|/pub fn advance/,/^}/ s/            dmc_run(nes, n \/ 3);/            dmc_run(nes, 0);/
 dmc-run-rate|/pub fn dmc_run/,/^}/ s/let flags = nes.apu\[16\];/let flags = nes.apu[17];/
 dmc-irq-line-ignored|/fn irq_line/,/^}/ s/ || nes.dmc.irq,/,/
-dmc-oam-dma-no-dmc|/fn with_dma/,/^}/ s/                dmc_run(nes, 3 \* cost \/ 3);/                dmc_run(nes, 0);/
-dmc-cost-load-4|/fn with_dmc/,/^}/ s/if nes.dmc.load { 3 } else { 4 }/if nes.dmc.load { 4 } else { 4 }/
-dmc-cost-reload-3|/fn with_dmc/,/^}/ s/if nes.dmc.load { 3 } else { 4 }/if nes.dmc.load { 3 } else { 3 }/
-dmc-due-ignores-buffer|/fn with_dmc/,/^}/ s/if !nes.dmc.full \&\& nes.dmc.left > 0 {/if nes.dmc.left > 0 {/
-dmc-stall-no-ppu|/fn with_dmc/,/^}/ s/                dots_clocked(nes, 3 \* cost);/                dots_clocked(nes, 0);/
-dmc-fetch-wrong-flags|/fn with_dmc/,/^}/ s/let flags = nes.apu\[16\];/let flags = nes.apu[18];/

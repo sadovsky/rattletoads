@@ -5,8 +5,7 @@
 -- reload DMAs), "APU" ($4015), "CPU power up state". The registers $4010-$4013 are stored by the bus
 -- in `apu` (indices 16-19); the functions here take the values they need.
 --
--- The DMA that fills the sample buffer is done by the system step (Timing.antt `with_dmc`), at the
--- next instruction boundary after a fetch becomes due (DM5).
+-- The DMA that fills the sample buffer is in Dma.antt (DA2-DA5).
 
 from Prim.Native.Nat use suc, zero
 from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, leb, ltb, not, true, ◌&&◌, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌
@@ -14,7 +13,8 @@ from native.List use get_or
 
 -- DM1. `timer`: CPU cycles to the next output clock. `bits`: bits left in the output cycle (1-8).
 -- `buffer`/`full`: the sample buffer. `addr`/`left`: the memory reader. `load`: the next fetch is a
--- load DMA (started by $4015).
+-- load DMA (started by $4015). `wait`: CPU cycles before a load may try to halt the CPU. `tried`: the
+-- attempt was due in the last cycle, which was a write (DA4).
 pub record Dmc : Type 0 where
   pub timer : ℕ
   pub shift : ℕ
@@ -27,11 +27,13 @@ pub record Dmc : Type 0 where
   pub left : ℕ
   pub irq : Bool
   pub load : Bool
+  pub wait : ℕ
+  pub tried : Bool
 
 -- Power-on (choice DM-a): NESdev gives no timer value; rate 0's period is used.
 abbrev pub dmc_start : Dmc
 dmc_start = record { timer = 428; shift = 0; bits = 8; silent = true; level = 0; buffer = 0;
-  full = false; addr = 49152; left = 0; irq = false; load = false }
+  full = false; addr = 49152; left = 0; irq = false; load = false; wait = 0; tried = false }
 
 -- The NTSC pitch table, in CPU cycles.
 abbrev pub dmc_periods : List ℕ
@@ -58,20 +60,16 @@ dmc_clock flags d = cond (leb d.bits 1)
 
 -- One CPU cycle.
 abbrev pub dmc_cycle : ℕ → Dmc → Dmc
-dmc_cycle flags d = cond (leb d.timer 1) (dmc_clock flags d) (record d { timer = d.timer - 1 })
+dmc_cycle flags d = record (cond (leb d.timer 1) (dmc_clock flags d) (record d { timer = d.timer - 1 })) { wait = d.wait - 1 }
 
 -- m CPU cycles.
 unfoldable pub dmc_cycles : ℕ → ℕ → Dmc → Dmc
 dmc_cycles zero flags d = d
 dmc_cycles (suc m) flags d = dmc_cycle flags (dmc_cycles m flags d)
 
--- DM5. A fetch is due when the buffer is empty and bytes remain; it stalls the CPU 3 cycles (load
--- DMA) or 4 (reload DMA).
+-- DM5. A fetch is due when the buffer is empty and bytes remain.
 abbrev pub dmc_due : Dmc → Bool
 dmc_due d = not d.full && ltb 0 d.left
-
-abbrev pub dmc_cost : Dmc → ℕ
-dmc_cost d = cond d.load 3 4
 
 abbrev pub next_addr : ℕ → ℕ
 next_addr a = cond (eqb a 65535) 32768 (a + 1)
@@ -88,10 +86,10 @@ sample_length length = length * 16 + 1
 abbrev pub dmc_fetched : ℕ → ℕ → ℕ → ℕ → Dmc → Dmc
 dmc_fetched flags start length v d = cond (leb d.left 1)
   (cond (eqb (flags / 64 % 2) 1)
-    (record d { buffer = v; full = true; load = false; addr = sample_addr start; left = sample_length length })
-    (record d { buffer = v; full = true; load = false; addr = next_addr d.addr; left = 0;
+    (record d { buffer = v; full = true; load = false; tried = false; addr = sample_addr start; left = sample_length length })
+    (record d { buffer = v; full = true; load = false; tried = false; addr = next_addr d.addr; left = 0;
       irq = d.irq || eqb (flags / 128 % 2) 1 }))
-  (record d { buffer = v; full = true; load = false; addr = next_addr d.addr; left = d.left - 1 })
+  (record d { buffer = v; full = true; load = false; tried = false; addr = next_addr d.addr; left = d.left - 1 })
 
 -- DM2. A write of $4010: IRQ enable clear also clears the flag.
 abbrev pub flags_write : ℕ → Dmc → Dmc
@@ -103,10 +101,12 @@ level_write v d = record d { level = v % 128 }
 
 -- A write of $4015: the flag clears; bit 4 clear stops the sample after the bytes already fetched,
 -- bit 4 set restarts it when no bytes remain (a load DMA if the buffer is empty).
-abbrev pub control_write : ℕ → ℕ → ℕ → Dmc → Dmc
-control_write v start length d = cond (eqb (v / 16 % 2) 0) (record d { irq = false; left = 0; load = false })
+-- DA4: `get` says that the write is on a get cycle. The load tries to halt on the get cycle in the 2nd APU
+-- cycle after the write's: 4 cycles after a write on a get, 3 after one on a put.
+abbrev pub control_write : Bool → ℕ → ℕ → ℕ → Dmc → Dmc
+control_write get v start length d = cond (eqb (v / 16 % 2) 0) (record d { irq = false; left = 0; load = false })
   (cond (eqb d.left 0)
-    (record d { irq = false; addr = sample_addr start; left = sample_length length; load = not d.full })
+    (record d { irq = false; addr = sample_addr start; left = sample_length length; load = not d.full; wait = cond get 4 3 })
     (record d { irq = false }))
 
 -- DM3. The DMC's bits of a $4015 read: 128 for the flag, 16 while bytes remain.

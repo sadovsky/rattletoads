@@ -8,28 +8,33 @@
 -- are polled in the cycles that say so: the IRQ line before the cycle's access (IP1; the order inside
 -- the cycle is test-pinned, not documented) and the NMI edge after its three dots.
 --
--- Bodies read memory only through `at` and count nothing themselves: a DMA halt (stage 4) will come
--- before a read, changing both the byte and the number of cycles.
+-- A DMA halts the CPU before a read (`ready`), which changes both the byte read and the number of cycles, so
+-- bodies read memory only through `at` and count nothing themselves.
 
-from RattleGenerated.Prelude use Bool, ℕ, ◌+◌
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, cond, false, true, ℕ, ◌+◌
 from Rattle.hardware.specs.Cpu use Cpu, Memory, byte_at, touch, write
+from Rattle.hardware.specs.Dma use Units, accessed, halted, idle, missed, stepped
 from Rattle.hardware.specs.Timing use advance, irq_line, pending_of
 
--- The console between two CPU cycles: memory, the last poll, and the CPU cycles so far.
+-- The console between two CPU cycles: memory, the last poll, the CPU cycles so far, and whether the last
+-- cycle polled.
 pub record Beat : Type 0 where
   pub memory : Memory
   pub irq : Bool
   pub nmi : Bool
   pub count : ℕ
+  pub polled : Bool
 
 -- A beat less its memory, which the code keeps apart; `beat` puts them together.
 pub record Polls : Type 0 where
   pub irq : Bool
   pub nmi : Bool
   pub count : ℕ
+  pub polled : Bool
 
 unfoldable pub beat : Memory → Polls → Beat
-beat memory polls = record { memory = memory; irq = polls.irq; nmi = polls.nmi; count = polls.count }
+beat memory polls = record { memory = memory; irq = polls.irq; nmi = polls.nmi; count = polls.count; polled = polls.polled }
 
 -- The CPU with the console: what an instruction changes.
 pub record Core : Type 0 where
@@ -41,15 +46,34 @@ core cpu beat = record { cpu = cpu; beat = beat }
 
 -- The rest of a cycle whose access left memory as `after`: `cycle` polls, `last` does not.
 unfoldable pub cycle : Beat → Memory → Beat
-cycle b after = record { memory = advance 3 after; irq = irq_line b.memory; nmi = pending_of (advance 3 after); count = b.count + 1 }
+cycle b after = record { memory = advance 3 after; irq = irq_line b.memory; nmi = pending_of (advance 3 after); count = b.count + 1; polled = true }
 
 unfoldable pub last : Beat → Memory → Beat
-last b after = record b { memory = advance 3 after; count = b.count + 1 }
+last b after = record b { memory = advance 3 after; count = b.count + 1; polled = false }
 
--- What a read cycle at an address waits for before it reads. Nothing yet: DMA still runs between
--- instructions (Timing.antt, T5, DM5).
+-- DA6: a halted cycle polls exactly when the cycle before the halt did. NESdev does not give this case.
+unfoldable pub passed : Beat → Memory → Beat
+passed b after = cond b.polled (cycle b after) (last b after)
+
+-- One cycle of a halted CPU whose read is at `a`.
+pub record Halt : Type 0 where
+  pub units : Units
+  pub beat : Beat
+
+unfoldable pub halt : Units → Beat → Halt
+halt u b = record { units = u; beat = b }
+
+unfoldable pub halt_cycle : ℕ → Units → Beat → Halt
+halt_cycle a u b = halt (stepped u b.memory) (passed b (accessed u a b.memory))
+
+-- DA2: the cycles for which a DMA holds the CPU before its read at `a`. OAM DMA takes at most 514 cycles
+-- and the DMC's fetches, at least 432 cycles apart, at most a few more each, so 600 are never used up.
+unfoldable pub waited : ℕ → ℕ → Halt → Beat
+waited zero a h = h.beat
+waited (suc n) a h = cond (halted h.units h.beat.memory) (waited n a (halt_cycle a h.units h.beat)) h.beat
+
 unfoldable pub ready : Beat → ℕ → Beat
-ready b a = b
+ready b a = waited 600 a (halt idle b)
 
 -- The byte that a read cycle at `a` gets.
 unfoldable pub at : Beat → ℕ → ℕ
@@ -63,7 +87,7 @@ unfoldable pub rd_last : Beat → ℕ → Beat
 rd_last b a = last (ready b a) (touch (ready b a).memory a)
 
 unfoldable pub wr : Beat → ℕ → ℕ → Beat
-wr b a v = cycle b (write b.memory a v)
+wr b a v = cycle b (write (missed b.memory) a v)
 
 unfoldable pub wr_last : Beat → ℕ → ℕ → Beat
-wr_last b a v = last b (write b.memory a v)
+wr_last b a v = last b (write (missed b.memory) a v)

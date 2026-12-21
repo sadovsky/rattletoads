@@ -12,20 +12,44 @@ pub struct Polls {
     pub irq: bool,
     pub nmi: bool,
     pub count: u64,
+    pub polled: bool,
 }
 
 impl Model for Polls {
     ghost Value = { cyc.Polls };
-    ghost Polls = { λ irq nmi count. record { irq = irq; nmi = nmi; count = count } };
+    ghost Polls = { λ irq nmi count polled. record { irq = irq; nmi = nmi; count = count; polled = polled } };
 }
 
-/// What a read cycle waits for (spec `ready`): nothing yet; DMA by cycle will go here.
+/// One cycle of a CPU halted on a read at `a` (spec `halt_cycle`).
 #[total]
-fn ready(memory: &mut Memory, b: &mut Polls, _a: u16)
+fn halt_cycle(u: &mut Units, memory: &mut Memory, b: &mut Polls, a: u16)
+    requires { b.old.count < 2 ^ 63 - 1 }
+    ensures { cyc.halt u.new (cyc.beat memory.new b.new) ≡ cyc.halt_cycle a u.old (cyc.beat memory.old b.old) }
+    ensures count { b.new.count ≡ b.old.count + 1 }
+{
+    let line = irq_line(memory);
+    dma_access(u, memory, a);
+    advance(memory, 3);
+    if b.polled {
+        b.irq = line;
+        b.nmi = pending_of(memory);
+    }
+    b.count = b.count + 1;
+}
+
+/// What a read cycle waits for (spec `ready`): the DMAs that hold the CPU before it.
+#[total]
+fn ready(memory: &mut Memory, b: &mut Polls, a: u16)
     requires { b.old.count < 2 ^ 63 - 1024 }
-    ensures { (cyc.beat memory.new b.new) ≡ cyc.ready (cyc.beat memory.old b.old) _a }
+    ensures { (cyc.beat memory.new b.new) ≡ cyc.ready (cyc.beat memory.old b.old) a }
     ensures bounded { b.new.count ≤ b.old.count + 600 }
 {
+    let mut u = idle();
+    let mut done: u64 = 0;
+    while done < 600 && halted(&u, memory) {
+        halt_cycle(&mut u, memory, b, a);
+        done += 1;
+    }
 }
 
 /// A polled read cycle.
@@ -43,6 +67,7 @@ pub fn cycle_read(memory: &mut Memory, b: &mut Polls, a: u16) -> u8
     advance(memory, 3);
     b.nmi = pending_of(memory);
     b.count = b.count + 1;
+    b.polled = true;
     value
 }
 
@@ -59,6 +84,7 @@ pub fn last_read(memory: &mut Memory, b: &mut Polls, a: u16) -> u8
     touch(memory, a);
     advance(memory, 3);
     b.count = b.count + 1;
+    b.polled = false;
     value
 }
 
@@ -70,10 +96,12 @@ pub fn cycle_write(memory: &mut Memory, b: &mut Polls, a: u16, v: u8)
     ensures bounded { b.new.count ≤ b.old.count + 1 }
 {
     b.irq = irq_line(memory);
+    missed(memory);
     write(memory, a, v);
     advance(memory, 3);
     b.nmi = pending_of(memory);
     b.count = b.count + 1;
+    b.polled = true;
 }
 
 /// A write cycle that does not poll.
@@ -83,7 +111,9 @@ pub fn last_write(memory: &mut Memory, b: &mut Polls, a: u16, v: u8)
     ensures { (cyc.beat memory.new b.new) ≡ cyc.wr_last (cyc.beat memory.old b.old) a v }
     ensures bounded { b.new.count ≤ b.old.count + 1 }
 {
+    missed(memory);
     write(memory, a, v);
     advance(memory, 3);
     b.count = b.count + 1;
+    b.polled = false;
 }

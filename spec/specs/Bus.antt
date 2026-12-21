@@ -26,7 +26,7 @@
 --        this file too (`half_events`). Not modelled: envelopes, sweeps, the linear
 --        counter, sound.
 -- OAM DMA: a write to $4014 is stored and also requests DMA from that page (dma_pending, dma_page);
--- the system step (Timing.antt) performs it after the instruction.
+-- Dma.antt performs it from the next cycle on.
 --
 -- Open bus (OB1-OB5; NESdev "Open bus behavior", "APU" and "Controller reading"): `data_bus` is the last
 -- byte on the CPU's data bus.
@@ -41,7 +41,7 @@
 -- Controllers: `pad` holds the buttons pressed (bit 0 A, 1 B, 2 Select, 3 Start, 4 Up, 5 Down, 6 Left,
 -- 7 Right). Writing $4016 with bit 0 set holds the strobe high, which keeps loading both shift
 -- registers from the pads; the write that clears it leaves the last load. While the strobe is high a
--- read gives button A; otherwise it gives bit 0 of the shift register, and the read shifts it right,
+-- read gives button A; otherwise it gives bit 0 of the shift register, which then shifts right (DA7),
 -- filling with 1s (standard controllers read 1 after eight reads).
 
 from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, cond, eqb, false, leb, ltb, not, true, ◌&&◌, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌++◌
@@ -72,6 +72,7 @@ pub record Bus : Type 0 where
   pub dmc : Dmc
   pub lengths : List ℕ
   pub data_bus : ℕ
+  pub port : ℕ
   pub early : Bool
 
 -- LC1: $4015 bits 0-3, set when that length counter is not 0.
@@ -122,6 +123,17 @@ bus_read bus a =
 abbrev pub shifted_in : ℕ → ℕ
 shifted_in shift = shift / 2 + 128
 
+-- DA7 (NES-001): a controller sees one read for each unbroken run of read cycles at its port. `port` is
+-- the port read in the last cycle (1 or 2; 0 none), if that read counts (strobe low). The register shifts
+-- when the run ends: at the first cycle that does not read that port.
+abbrev pub released : Bus → Bus
+released bus = cond (eqb bus.port 1) (record bus { shift1 = shifted_in bus.shift1; port = 0 })
+  (cond (eqb bus.port 2) (record bus { shift2 = shifted_in bus.shift2; port = 0 }) bus)
+
+-- Before a read at `a`.
+abbrev pub held : Bus → ℕ → Bus
+held bus a = cond (eqb bus.port 0 || eqb a (16405 + bus.port)) bus (released bus)
+
 -- The access log (Phase 3 bus trace, review queue BL1). While `logging` is set, every touch (a data
 -- read with its side effect, dummy reads included) and every write appends one entry, before its
 -- effect: ((scanline * 341 + dot) * 2 + kind) * 2^24 + address * 256 + value, where the position is
@@ -149,8 +161,8 @@ abbrev pub touch_effect : Bus → ℕ → Bus
 touch_effect bus a =
   cond (ltb a 8192) bus
   (cond (ltb a 16384) (ppu_effect bus (register_touch bus.ppu bus.cart (a % 8)))
-  (cond (eqb a 16406) (cond bus.strobe bus (record bus { shift1 = shifted_in bus.shift1 }))
-  (cond (eqb a 16407) (cond bus.strobe bus (record bus { shift2 = shifted_in bus.shift2 }))
+  (cond (eqb a 16406) (cond bus.strobe bus (record bus { port = 1 }))
+  (cond (eqb a 16407) (cond bus.strobe bus (record bus { port = 2 }))
   (cond (eqb a 16405) (record bus { frame_irq = false })
   bus))))
 
@@ -159,7 +171,7 @@ abbrev pub bus_after_read : Bus → ℕ → ℕ
 bus_after_read bus a = cond (eqb a 16405) bus.data_bus (bus_read bus a)
 
 abbrev pub bus_touch : Bus → ℕ → Bus
-bus_touch bus a = touch_effect (record (logged bus 0 a (bus_read bus a)) { data_bus = bus_after_read bus a }) a
+bus_touch bus a = touch_effect (held (record (logged bus 0 a (bus_read bus a)) { data_bus = bus_after_read bus a }) a) a
 
 -- A write of $4016: the strobe takes bit 0; while it is or was high, the shift registers load.
 abbrev pub strobe_write : Bus → ℕ → Bus
@@ -233,7 +245,7 @@ apu_write bus a v =
   cond (eqb a 16400) (record bus { apu = set bus.apu 16 v; dmc = flags_write v bus.dmc })
   (cond (eqb a 16401) (record bus { apu = set bus.apu 17 v; dmc = level_write v bus.dmc })
   (cond (eqb a 16405) (record bus { apu = set bus.apu 21 v;
-    dmc = control_write v (get_or bus.apu 18 0) (get_or bus.apu 19 0) bus.dmc; lengths = lengths_enable bus.lengths v })
+    dmc = control_write bus.apu_odd v (get_or bus.apu 18 0) (get_or bus.apu 19 0) bus.dmc; lengths = lengths_enable bus.lengths v })
   (cond (eqb a 16387) (record (ahead bus) { apu = set bus.apu 3 v; lengths = loaded bus (ahead bus) 0 v })
   (cond (eqb a 16391) (record (ahead bus) { apu = set bus.apu 7 v; lengths = loaded bus (ahead bus) 1 v })
   (cond (eqb a 16395) (record (ahead bus) { apu = set bus.apu 11 v; lengths = loaded bus (ahead bus) 2 v })
@@ -254,4 +266,4 @@ write_effect bus a v =
   (record bus { cart = cart_write bus.cart (a - 32768) v }))))))))
 
 abbrev pub bus_write : Bus → ℕ → ℕ → Bus
-bus_write bus a v = write_effect (record (logged bus 1 a v) { data_bus = v }) a v
+bus_write bus a v = write_effect (released (record (logged bus 1 a v) { data_bus = v })) a v

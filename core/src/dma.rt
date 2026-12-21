@@ -1,0 +1,156 @@
+// DMA by cycle (spec/specs/Dma.antt): what each cycle does while a DMA has the CPU halted.
+
+use super::*;
+use core::marker::Model;
+
+ghost { use Rattle.hardware.specs.Dma as dma };
+ghost { use Rattle.hardware.specs.Timing as timing };
+
+/// The DMA units while the CPU is halted (spec `Units`).
+#[derive(Clone, Copy)]
+pub struct Units {
+    pub oam: bool,
+    pub index: u8,
+    pub full: bool,
+    pub byte: u8,
+    pub dmc: u8,
+}
+
+impl Model for Units {
+    ghost Value = { dma.Units };
+    ghost Units = { λ oam index full byte dmc. record { oam = oam; index = index; full = full; byte = byte; dmc = dmc } };
+}
+
+#[total]
+pub fn idle() -> Units
+    ensures { result ≡ dma.idle }
+{
+    Units { oam: false, index: 0, full: false, byte: 0, dmc: 0 }
+}
+
+/// Whether this CPU cycle is a get cycle.
+#[total]
+fn on_get(memory: &Memory) -> bool
+    ensures { result ≡ timing.on_get memory.now }
+{
+    match memory {
+        Memory::Flat(_) => false,
+        Memory::Nes(nes) => nes.apu_odd,
+    }
+}
+
+#[total]
+fn oam_wants(memory: &Memory) -> bool
+    ensures { result ≡ dma.oam_wants memory.now }
+{
+    match memory {
+        Memory::Flat(_) => false,
+        Memory::Nes(nes) => nes.dma_pending,
+    }
+}
+
+/// Whether the DMC's DMA tries to halt the CPU in this cycle.
+#[total]
+fn dmc_wants(memory: &Memory) -> bool
+    ensures { result ≡ dma.dmc_wants memory.now }
+{
+    match memory {
+        Memory::Flat(_) => false,
+        Memory::Nes(nes) => !nes.dmc.full && nes.dmc.left > 0
+            && (nes.dmc.tried || if nes.dmc.load { nes.dmc.wait == 0 } else { !nes.apu_odd }),
+    }
+}
+
+/// A write cycle: a DMC attempt to halt fails and is remembered.
+#[total]
+pub fn missed(memory: &mut Memory)
+    ensures { memory.new ≡ dma.missed memory.old }
+{
+    let wants = dmc_wants(memory);
+    match memory {
+        Memory::Flat(_) => {}
+        Memory::Nes(nes) => nes.dmc.tried = wants,
+    }
+}
+
+#[total]
+pub fn halted(u: &Units, memory: &Memory) -> bool
+    ensures { result ≡ dma.halted u.now memory.now }
+{
+    u.oam || oam_wants(memory) || u.dmc > 0 || dmc_wants(memory)
+}
+
+#[total]
+fn page_of(memory: &Memory) -> u8
+    ensures { result ≡ dma.page_of memory.now }
+{
+    match memory {
+        Memory::Flat(_) => 0,
+        Memory::Nes(nes) => nes.dma_page,
+    }
+}
+
+/// The DMC's fetch.
+#[total]
+fn dmc_done(memory: &mut Memory)
+    ensures { memory.new ≡ dma.dmc_done memory.old }
+{
+    match memory {
+        Memory::Flat(_) => {}
+        Memory::Nes(nes) => {
+            let v = bus_read(nes, nes.dmc.addr);
+            let flags = nes.apu[16];
+            let start = nes.apu[18];
+            let length = nes.apu[19];
+            release(nes);
+            dmc_fetched(&mut nes.dmc, flags, start, length, v);
+            nes.data_bus = v;
+        }
+    }
+}
+
+#[total]
+fn oam_begun(memory: &mut Memory)
+    ensures { memory.new ≡ dma.oam_begun memory.old }
+{
+    match memory {
+        Memory::Flat(_) => {}
+        Memory::Nes(nes) => nes.dma_pending = false,
+    }
+}
+
+/// One halted cycle's bus access, the CPU's read being at `a`, and the units after it.
+#[total]
+pub fn dma_access(u: &mut Units, memory: &mut Memory, a: u16)
+    ensures { memory.new ≡ dma.accessed u.old a memory.old }
+    ensures units { u.new ≡ dma.stepped u.old memory.old }
+{
+    let get = on_get(memory);
+    let starts = oam_wants(memory);
+    let fetch = u.dmc == 2 && get;
+    let next = if fetch { 0 } else if u.dmc == 0 { if dmc_wants(memory) { 1 } else { 0 } } else { 2 };
+    if u.oam && get && !fetch {
+        let from = page_of(memory) as u16 * 256 + u.index as u16;
+        u.byte = read(memory, from);
+        u.full = true;
+        touch(memory, from);
+    } else if u.oam && !get && u.full {
+        write(memory, 0x2004, u.byte);
+        u.full = false;
+        if u.index < 255 {
+            u.index += 1;
+        } else {
+            u.index = 0;
+            u.oam = false;
+        }
+    } else {
+        u.oam = u.oam || starts;
+        if fetch {
+            dmc_done(memory);
+        } else {
+            oam_begun(memory);
+            touch(memory, a);
+        }
+    }
+    u.dmc = next;
+}

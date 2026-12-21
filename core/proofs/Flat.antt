@@ -5,7 +5,7 @@ from Prim.Native.Nat use suc, zero
 from native.List use get_or, set
 from RattleGenerated.Prelude use [], ◌∷◌, bit_and, not, ◌-◌, ◌/◌, Bool, List, None, Option, Some, cond, false, leb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌<◌, ◌≡◌, refl, ⊤
 from Rattle.hardware.specs.Cpu use finish, Cpu, Machine, Memory, byte_at, flat, machine, write
-from Rattle.hardware.specs.Cycle use Beat, Core, at, cycle, last, rd, rd_last, ready, wr, wr_last
+from Rattle.hardware.specs.Cycle use Beat, Core, waited, halt, at, cycle, last, rd, rd_last, ready, wr, wr_last
 from Rattle.hardware.specs.Modes use before_read, dummied, fetch, modify_cycles, read_taken, size, write_cycles, Mode, absolute, absolute_x, absolute_y, address, crosses, immediate, indirect_x, indirect_y, word, zero_page, zero_page_x, zero_page_y
 from Rattle.hardware.specs.Stack use brk, ended, entered, irq_entry, jsr, jsr_pushed, nmi, pla, plp, push, push_address, rti, rts, status
 from Rattle.hardware.specs.Flow use after_branch, branch, jmp_absolute, jmp_indirect, same_page_next
@@ -14,18 +14,22 @@ from Rattle.hardware.specs.Decode use Instruction, decode, execute, run, table, 
 from Rattle.hardware.specs.Perform use body_of, perform, performed
 from Rattle.hardware.specs.Bodies use above, below, entry_from, hijackable, irq_body, nmi_body, pushed_pc, branch_body, brk_body, jmp_body, jmp_ind_body, jsr_body, pla_body, plp_body, push_body, rti_body, rts_body, pulling, jsr_pushes, branch_to, ModifyOp, ReadOp, ImpliedOp, change, moved, implied_body, modify_body, new_byte, new_flags, operate, read_body, store_body, r_lda, r_ldx, r_ldy, r_adc, r_sbc, r_cmp, r_cpx, r_cpy, r_and, r_ora, r_eor, r_bit, r_lax, r_ign, r_anc, r_alr, r_arr, r_axs, m_asl, m_lsr, m_rol, m_ror, m_inc, m_dec, m_slo, m_rla, m_sre, m_rra, m_dcp, m_isb, i_tax, i_tay, i_txa, i_tya, i_tsx, i_txs, i_inx, i_iny, i_dex, i_dey, i_clc, i_sec, i_cli, i_sei, i_clv, i_cld, i_sed, i_asl_a, i_lsr_a, i_rol_a, i_ror_a, i_nop, Aim, aim, absolute_to, aim_at, indexed_to, next, pointer_read, pointer_word, zero_page_to
 
--- The cycle primitives on flat memory.
+-- The cycle primitives on flat memory, which has no DMA.
+ready-flat : (b : Beat) → (l : List ℕ) → (a : ℕ) → b.memory ≡ flat l → ready b a ≡ b
+unfolding ready waited halt
+ready-flat b l a h = grind_qf (h)
+
 pub at-flat : (b : Beat) → (l : List ℕ) → (a : ℕ) → b.memory ≡ flat l → at b a ≡ byte_at (flat l) a
-unfolding at ready
-at-flat b l a h = grind_qf (h)
+unfolding at
+at-flat b l a h = grind_qf (h, ready-flat b l a h)
 
 pub rd-flat : (b : Beat) → (l : List ℕ) → (a : ℕ) → b.memory ≡ flat l → (rd b a).memory ≡ flat l × (rd b a).count ≡ b.count + 1
-unfolding rd ready cycle
-rd-flat b l a h = grind_qf (h)
+unfolding rd cycle
+rd-flat b l a h = grind_qf (h, ready-flat b l a h)
 
 pub rd_last-flat : (b : Beat) → (l : List ℕ) → (a : ℕ) → b.memory ≡ flat l → (rd_last b a).memory ≡ flat l × (rd_last b a).count ≡ b.count + 1
-unfolding rd_last ready last
-rd_last-flat b l a h = grind_qf (h)
+unfolding rd_last last
+rd_last-flat b l a h = grind_qf (h, ready-flat b l a h)
 
 pub wr-flat : (b : Beat) → (l : List ℕ) → (a v : ℕ) → b.memory ≡ flat l → (wr b a v).memory ≡ write (flat l) a v × (wr b a v).count ≡ b.count + 1
 unfolding wr cycle

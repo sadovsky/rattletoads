@@ -7,7 +7,7 @@ ppu-register-unmirrored|/pub fn bus_read/,/^}/ s/register_read(\&nes.ppu, \&nes.
 pad-no-open-bus|/pub fn bus_read/,/^}/ s/nes.data_bus \/ 32 \* 32 + pad_bit(nes.strobe, nes.pad1, nes.shift1)/pad_bit(nes.strobe, nes.pad1, nes.shift1)/
 port2-reads-pad1|/pub fn bus_read/,/^}/ s/pad_bit(nes.strobe, nes.pad2, nes.shift2)/pad_bit(nes.strobe, nes.pad1, nes.shift1)/
 touch-shifts-with-strobe|/pub fn bus_touch/,/^}/ s/if a == 0x4016 \&\& !nes.strobe {/if a == 0x4016 {/
-touch-fills-zeros|/pub fn bus_touch/,/^}/ s/nes.shift1 = nes.shift1 \/ 2 + 128;/nes.shift1 = nes.shift1 \/ 2;/
+touch-fills-zeros|/^pub fn release/,/^}/ s/nes.shift1 \/ 2 + 128/nes.shift1 \/ 2/
 rom-writable|/pub fn bus_write/,/^}/ s/} else if a < 0x4018 {/} else if a < 0xFFFF {/
 strobe-no-reload|/pub fn bus_write/,/^}/ s/if nes.strobe || high {/if high {/
 ram-write-unmirrored|/pub fn bus_write/,/^}/ s/nes.ram\[(a % 2048) as usize\] = v;/nes.ram[(a % 2047) as usize] = v;/

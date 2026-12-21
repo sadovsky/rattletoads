@@ -29,12 +29,13 @@ pub struct Bus {
     pub dmc: Dmc,
     pub lengths: [u8; 4],
     pub data_bus: u8,
+    pub port: u8,
     pub early: bool,
 }
 
 impl Model for Bus {
     ghost Value = { bus.Bus };
-    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dmc lengths data_bus early. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dmc = dmc; lengths = lengths; data_bus = data_bus; early = early } };
+    ghost Bus = { λ ram prg_ram cart ppu apu pad1 pad2 shift1 shift2 strobe dma_pending dma_page logging log frame_count frame_delay frame_irq apu_odd dmc lengths data_bus port early. record { ram = ram; prg_ram = prg_ram; cart = cart; ppu = ppu; apu = apu; pad1 = pad1; pad2 = pad2; shift1 = shift1; shift2 = shift2; strobe = strobe; dma_pending = dma_pending; dma_page = dma_page; logging = logging; log = log; frame_count = frame_count; frame_delay = frame_delay; frame_irq = frame_irq; apu_odd = apu_odd; dmc = dmc; lengths = lengths; data_bus = data_bus; port = port; early = early } };
 }
 
 /// LC1: $4015 bits 0-3 (spec `length_status`).
@@ -139,8 +140,32 @@ fn logged(nes: &mut Bus, kind: u64, a: u16, v: u8)
     }
 }
 
-/// A read's access: logged (with the byte read), then its side effect: a controller port shifts
-/// unless the strobe is high.
+/// The end of a run of reads at a controller port (DA7): the register shifts.
+#[total]
+pub fn release(nes: &mut Bus)
+    ensures { nes.new ≡ bus.released nes.old }
+{
+    if nes.port == 1 {
+        nes.shift1 = nes.shift1 / 2 + 128;
+        nes.port = 0;
+    } else if nes.port == 2 {
+        nes.shift2 = nes.shift2 / 2 + 128;
+        nes.port = 0;
+    }
+}
+
+/// Before a read at `a` (spec `held`).
+#[total]
+fn hold(nes: &mut Bus, a: u16)
+    ensures { nes.new ≡ bus.held nes.old a }
+{
+    if !(nes.port == 0 || a as u32 == 0x4015 + nes.port as u32) {
+        release(nes);
+    }
+}
+
+/// A read's access: logged (with the byte read), then its side effect. At a controller port, unless the
+/// strobe is high, the read holds the port; the register shifts when the run of reads ends.
 #[total]
 pub fn bus_touch(nes: &mut Bus, a: u16)
     ensures { nes.new ≡ bus.bus_touch nes.old a }
@@ -150,6 +175,7 @@ pub fn bus_touch(nes: &mut Bus, a: u16)
     if a != 0x4015 {
         nes.data_bus = v;
     }
+    hold(nes, a);
     if a >= 0x2000 && a < 0x4000 {
         let before = nes.ppu.v / 4096 % 2;
         let idle = !(nes.ppu.mask / 8 % 4 != 0 && (nes.ppu.scanline < 240 || nes.ppu.scanline == 261));
@@ -158,9 +184,9 @@ pub fn bus_touch(nes: &mut Bus, a: u16)
             irq_clock(&mut nes.cart);
         }
     } else if a == 0x4016 && !nes.strobe {
-        nes.shift1 = nes.shift1 / 2 + 128;
+        nes.port = 1;
     } else if a == 0x4017 && !nes.strobe {
-        nes.shift2 = nes.shift2 / 2 + 128;
+        nes.port = 2;
     } else if a == 0x4015 {
         nes.frame_irq = false;
     }
@@ -207,7 +233,7 @@ pub fn apu_write(nes: &mut Bus, a: u16, v: u8)
         let start = nes.apu[18];
         let length = nes.apu[19];
         nes.apu[21] = v;
-        control_write(&mut nes.dmc, v, start, length);
+        control_write(&mut nes.dmc, nes.apu_odd, v, start, length);
         lengths_enable(&mut nes.lengths, v);
     } else if a == 0x4003 {
         let before = nes.lengths[0];
@@ -248,6 +274,7 @@ pub fn bus_write(nes: &mut Bus, a: u16, v: u8)
 {
     logged(nes, 1, a, v);
     nes.data_bus = v;
+    release(nes);
     if a < 0x2000 {
         nes.ram[(a % 2048) as usize] = v;
     } else if a < 0x4000 {

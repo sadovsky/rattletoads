@@ -1,6 +1,0 @@
-# OB5: DMA drives the data bus.
-file: core/src/timing.rt
-target: //core:nes
-ob-oam-dma-keeps|/^fn dma_byte/,/^}/ s/    nes.data_bus = value;//
-ob-oam-dma-only-when-stored|/^fn dma_byte/,/^}/ s/    nes.data_bus = value;/    if !fetching(\&nes.ppu) { nes.data_bus = value; }/
-ob-dmc-keeps|/^pub fn with_dmc/,/^}/ s/                nes.data_bus = v;//

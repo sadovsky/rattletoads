@@ -3,12 +3,14 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌^◌, ◌<◌, ◌≤◌
 from std.Path use ◌≡◌
-from Rattle.nes.crate.given use timing-dots-given, timing-dots_clocked-given, timing-dma_copy-given, render-sprite_scan-given,
+from Rattle.nes.crate.given use timing-dots-given, timing-dots_clocked-given, render-sprite_scan-given,
   render-draw-given, render-ninth-given, render-first_in_range-given, replay-frame-given, replay-replay-given,
-  replay-replay_pads2-given, dmc-dmc_cycles-given
+  replay-replay_pads2-given, dmc-dmc_cycles-given, cycle-ready-given
 from Rattle.hardware.specs.Cpu use machine
-from Rattle.hardware.specs.Timing use clocked, dots, dma_copy
+from Rattle.hardware.specs.Timing use clocked, dots
 from Rattle.hardware.specs.Dmc use dmc_cycles
+from Rattle.hardware.specs.Dma use idle
+from Rattle.hardware.specs.Cycle use beat, halt, waited
 from Rattle.hardware.specs.Render use draw, ninth, sprite_scan
 from Rattle.hardware.specs.Replay use frame, frame_from, replay
 from RattleGenerated.Prelude use Some
@@ -40,11 +42,14 @@ dmc-dmc_cycles = record {
   loop-done-measure = λ now. now.m - now.done;
 }
 
--- `dma_copy`'s loop: the bus so far is the spec's `dma_copy` of the bytes copied.
-abbrev pub timing-dma_copy {𝓁} : timing-dma_copy-given {𝓁, _}
-timing-dma_copy = record {
-  loop-i = λ now. (now.nes.old ≡ dma_copy now.i now.args.nes.old) × (now.i ≤ now.n);
-  loop-i-measure = λ now. now.n - now.i;
+-- `ready`'s loop (DA2): the whole halt is the halt that is left from the units and the console so far.
+abbrev pub cycle-ready {𝓁} : cycle-ready-given {𝓁, _}
+cycle-ready = record {
+  loop-done = λ now.
+    (waited 600 now.a (halt idle (beat now.args.memory.old now.args.b.old))
+       ≡ waited (600 - now.done) now.a (halt now.u (beat now.memory.old now.b.old)))
+    × (now.done ≤ 600) × (now.b.old.count ≤ now.args.b.old.count + now.done);
+  loop-done-measure = λ now. 600 - now.done;
 }
 
 -- The OAM scan: the whole scan is the scan of what is left from sprite i, `seen` in range so far.

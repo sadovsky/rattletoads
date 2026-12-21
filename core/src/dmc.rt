@@ -1,5 +1,5 @@
 // The APU's DMC channel (spec/specs/Dmc.antt, DM1-DM7): the output unit, the memory reader's
-// state and the interrupt flag. The DMA that fills the sample buffer is timing.rt `with_dmc`.
+// state and the interrupt flag. The DMA that fills the sample buffer is in dma.rt.
 
 use super::*;
 
@@ -18,11 +18,13 @@ pub struct Dmc {
     pub left: u16,
     pub irq: bool,
     pub load: bool,
+    pub wait: u8,
+    pub tried: bool,
 }
 
 impl Model for Dmc {
     ghost Value = { dmc.Dmc };
-    ghost Dmc = { λ timer shift bits silent level buffer full addr left irq load. record { timer = timer; shift = shift; bits = bits; silent = silent; level = level; buffer = buffer; full = full; addr = addr; left = left; irq = irq; load = load } };
+    ghost Dmc = { λ timer shift bits silent level buffer full addr left irq load wait tried. record { timer = timer; shift = shift; bits = bits; silent = silent; level = level; buffer = buffer; full = full; addr = addr; left = left; irq = irq; load = load; wait = wait; tried = tried } };
 }
 
 /// The DMC at power-on (choice DM-a).
@@ -32,7 +34,7 @@ pub fn dmc_power_on() -> Dmc
 {
     Dmc {
         timer: 428, shift: 0, bits: 8, silent: true, level: 0, buffer: 0, full: false, addr: 0xC000,
-        left: 0, irq: false, load: false,
+        left: 0, irq: false, load: false, wait: 0, tried: false,
     }
 }
 
@@ -104,6 +106,9 @@ fn dmc_cycle(d: &mut Dmc, flags: u8)
     } else {
         d.timer = d.timer - 1;
     }
+    if d.wait > 0 {
+        d.wait = d.wait - 1;
+    }
 }
 
 /// `m` CPU cycles (spec `dmc_cycles`).
@@ -126,6 +131,7 @@ pub fn dmc_fetched(d: &mut Dmc, flags: u8, start: u8, length: u8, v: u8)
     d.buffer = v;
     d.full = true;
     d.load = false;
+    d.tried = false;
     if d.left <= 1 {
         if flags / 64 % 2 == 1 {
             d.addr = 0xC000 + start as u16 * 64;
@@ -159,10 +165,10 @@ pub fn level_write(d: &mut Dmc, v: u8)
     d.level = v % 128;
 }
 
-/// A write of $4015 (the DMC's part).
+/// A write of $4015 (the DMC's part), on a get cycle or a put cycle.
 #[total]
-pub fn control_write(d: &mut Dmc, v: u8, start: u8, length: u8)
-    ensures { d.new ≡ dmc.control_write v start length d.old }
+pub fn control_write(d: &mut Dmc, get: bool, v: u8, start: u8, length: u8)
+    ensures { d.new ≡ dmc.control_write get v start length d.old }
 {
     d.irq = false;
     if v / 16 % 2 == 0 {
@@ -172,6 +178,7 @@ pub fn control_write(d: &mut Dmc, v: u8, start: u8, length: u8)
         d.addr = 0xC000 + start as u16 * 64;
         d.left = length as u16 * 16 + 1;
         d.load = !d.full;
+        d.wait = if get { 4 } else { 3 };
     }
 }
 

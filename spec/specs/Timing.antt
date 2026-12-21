@@ -6,11 +6,8 @@
 -- (3 PPU dots per CPU cycle on NTSC).
 --
 -- One system step is `tick` (Tick.antt): an instruction as bus cycles, each running 3 dots here
--- (`advance`, which also runs the APU's frame counter and the DMC), then:
---   - OAM DMA, if the instruction wrote $4014: the 256 bytes of that page go to OAM, starting at oam_addr,
---     in 513 cycles, or 514 when the cycle after the write is a get (DA1);
---   - the DMC's fetch, if its sample buffer is empty and bytes remain (DM5): 3 cycles (load) or 4 (reload);
---   - the interrupt entry that the instruction's last poll asked for.
+-- (`advance`, which also runs the APU's frame counter and the DMC), with any DMA inside it (Dma.antt),
+-- then the interrupt entry that the instruction's last poll asked for.
 --
 -- A PPU frame is 262 scanlines of 341 dots. Vblank is set at dot 1 of scanline 241 and cleared,
 -- with sprite 0 hit and overflow, at dot 1 of scanline 261 (the pre-render line). With rendering on
@@ -29,7 +26,7 @@ from Rattle.hardware.specs.Ppu use Ppu, fetching
 from Rattle.hardware.specs.Cartridge use Cartridge, irq_clock
 from Rattle.hardware.specs.Render use render_line, scrolled
 from Rattle.hardware.specs.Bus use Bus, frame_period, half_events, lengths_run, bus_read
-from Rattle.hardware.specs.Dmc use dmc_cost, dmc_cycles, dmc_due, dmc_fetched
+from Rattle.hardware.specs.Dmc use dmc_cycles
 from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, flat, machine, nes
 
 abbrev pub vblank_of : ℕ → Bool
@@ -165,72 +162,16 @@ abbrev pub taken : Memory → Memory
 taken (flat bytes) = flat bytes
 taken (nes bus) = nes (record bus { ppu = record bus.ppu { nmi_pending = false } })
 
--- OAM DMA: the byte at page·256 + i goes to OAM[(oam_addr + i) mod 256], for i below n. While rendering
--- OAM does not change (RR2); the 256 writes then move oam_addr by 4 each, 1024 in all, which is 0 mod 256.
--- Each byte is on the data bus (OB5).
-abbrev pub dma_read : Bus → ℕ → ℕ
-dma_read bus i = bus_read bus (bus.dma_page * 256 + i)
-
-abbrev pub dma_byte : Bus → ℕ → Bus
-dma_byte bus i = record bus { data_bus = dma_read bus i; ppu = cond (fetching bus.ppu) bus.ppu
-  (record bus.ppu { oam = set bus.ppu.oam ((bus.ppu.oam_addr + i) % 256) (dma_read bus i) }) }
-
-unfoldable pub dma_copy : ℕ → Bus → Bus
-dma_copy zero bus = bus
-dma_copy (suc n) bus = dma_byte (dma_copy n bus) n
-
 -- DA1 (NESdev "DMA"): CPU cycles alternate between get cycles, when DMA can read, and put cycles, when it
--- can write: the first and second halves of an APU cycle, so `apu_odd` tells them apart. The first cycle
--- after the $4014 write halts the CPU. When it is a get, the next is a put and one alignment cycle passes
--- before the first read: 514 cycles, else 513.
+-- can write: the first and second halves of an APU cycle, so `apu_odd` tells them apart (Dma.antt).
 abbrev pub on_get : Memory → Bool
 on_get (flat bytes) = false
 on_get (nes bus) = bus.apu_odd
-
-abbrev pub dma_cycles : Memory → ℕ
-dma_cycles memory = 513 + cond (on_get memory) 1 0
-
-abbrev pub dma_requested : Memory → Bool
-dma_requested (flat bytes) = false
-dma_requested (nes bus) = bus.dma_pending
-
-abbrev pub dma_done : Memory → Memory
-dma_done (flat bytes) = flat bytes
-dma_done (nes bus) = nes (record (dma_copy 256 bus) { dma_pending = false })
 
 -- The IRQ line (the frame flag, MMC3's IRQ flag, R9, or the DMC flag, DM6), sampled with the NMI edge.
 abbrev pub irq_line : Memory → Bool
 irq_line (flat bytes) = false
 irq_line (nes bus) = bus.frame_irq || bus.cart.irq_flag || bus.dmc.irq
-
--- DM5: the DMC's sample fetch, due when its buffer is empty and bytes remain. The CPU is stalled
--- `dmc_cost` cycles (the PPU and APU run them), then the byte at the reader's address is read without
--- side effects into the buffer.
-abbrev pub dmc_requested : Memory → Bool
-dmc_requested (flat bytes) = false
-dmc_requested (nes bus) = dmc_due bus.dmc
-
-abbrev pub dmc_cost_of : Memory → ℕ
-dmc_cost_of (flat bytes) = 0
-dmc_cost_of (nes bus) = dmc_cost bus.dmc
-
-abbrev pub dmc_done : Memory → Memory
-dmc_done (flat bytes) = flat bytes
-dmc_done (nes bus) = nes (record bus { dmc = dmc_fetched (get_or bus.apu 16 0) (get_or bus.apu 18 0)
-  (get_or bus.apu 19 0) (bus_read bus bus.dmc.addr) bus.dmc;
-  data_bus = bus_read bus bus.dmc.addr })
-
-abbrev pub with_dmc : Machine → Machine
-with_dmc m = cond (dmc_requested m.memory)
-  (machine (record m.cpu { cycles = m.cpu.cycles + dmc_cost_of m.memory })
-    (dmc_done (advance (3 * dmc_cost_of m.memory) m.memory)))
-  m
-
-abbrev pub with_dma : Machine → Machine
-with_dma m = cond (dma_requested m.memory)
-  (machine (record m.cpu { cycles = m.cpu.cycles + dma_cycles m.memory })
-    (advance (3 * dma_cycles m.memory) (dma_done m.memory)))
-  m
 
 -- The I flag the IRQ poll sees (AF5): CLI ($58), SEI ($78) and PLP ($28) change I after the poll, so
 -- for them it is I before the instruction; otherwise I after it.

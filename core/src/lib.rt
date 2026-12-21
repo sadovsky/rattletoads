@@ -27,6 +27,8 @@ mod render;
 pub use render::*;
 mod timing;
 pub use timing::*;
+mod dma;
+pub use dma::*;
 mod cycle;
 pub use cycle::*;
 mod bodies;

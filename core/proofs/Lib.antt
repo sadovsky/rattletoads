@@ -10,15 +10,16 @@ from native.Bits use
     test_bit-bit_xor, test_bit_def
 from Rattle.nes.crate.needs use tick-interrupted-returns-goal, tick-instruction-returns-clause-known-goal, tick-instruction-returns-clause-unknown-goal, tick-tick-returns-then-not-instruction-clause-unknown-goal, tick-tick-returns-clause-known-goal
 from Rattle.nes.crate.needs use bodies-unpoll-returns-goal, bodies-settle-returns-clause-vector-goal, bodies-settle-returns-clause-unnamed-2-goal
-from Rattle.nes.crate.needs use cycle-ready-returns-goal, cycle-cycle_read-returns-goal, cycle-cycle_read-returns-clause-unnamed-2-goal, cycle-last_read-returns-goal, cycle-last_read-returns-clause-unnamed-2-goal, cycle-cycle_write-returns-goal, cycle-last_write-returns-goal
-from Rattle.hardware.specs.Cycle use beat, at, cycle, last, rd, rd_last, ready, wr, wr_last
+from Rattle.nes.crate.needs use cycle-ready-returns-goal, cycle-ready-loop-done-init-goal, cycle-ready-loop-done-preserved-goal, cycle-halt_cycle-returns-goal, cycle-cycle_read-returns-goal, cycle-cycle_read-returns-clause-unnamed-2-goal, cycle-last_read-returns-goal, cycle-last_read-returns-clause-unnamed-2-goal, cycle-cycle_write-returns-goal, cycle-last_write-returns-goal
+from Rattle.hardware.specs.Dma use Units, halted
+from Rattle.hardware.specs.Cycle use Beat, Polls, halt, halt_cycle, passed, waited, beat, at, cycle, last, rd, rd_last, ready, wr, wr_last
 from Rattle.nes.crate.needs use
     timing-dots_clocked-returns-then-mapper-ne4-goal, timing-dots_clocked-loop-done-init-goal,
     timing-dots_clocked-loop-done-preserved-goal, cartridge-chr_index-returns-goal, arith-overflow-returns-goal, logic-test_bits-returns-goal, modify-asl_value-returns-clause-out-goal,
     modify-lsr_value-returns-clause-out-goal, modify-rol_value-returns-clause-byte-goal,
     modify-ror_value-returns-clause-byte-goal, modify-rol_value-returns-clause-out-goal,
     modify-ror_value-returns-clause-out-goal, timing-dots-loop-done-init-goal,
-    timing-dots-loop-done-preserved-goal, timing-dma_copy-loop-i-init-goal, timing-dma_copy-loop-i-preserved-goal,
+    timing-dots-loop-done-preserved-goal,
     render-draw-loop-x-init-goal, render-draw-loop-x-preserved-goal, render-ninth-returns-then-seen-eq8-goal,
     render-ninth-loop-i-preserved-goal, render-ninth-returns-goal, render-sprite_scan-returns-then-not-seen-lt8-goal,
     render-sprite_scan-returns-then-sprite_pixel-ne0-goal, render-sprite_scan-loop-i-preserved-goal,
@@ -34,10 +35,10 @@ from Rattle.hardware.specs.Dmc use Dmc, dmc_cycle, dmc_cycles
 from Rattle.hardware.specs.Cartridge use Cartridge, chr_index
 from Rattle.hardware.specs.Render use draw, evaluated, in_range, next_byte, ninth, put, sprite_found, sprite_pixel, sprite_scan
 from Rattle.hardware.specs.Cartridge use irq_clock
-from Rattle.hardware.specs.Timing use a12_dot, clocked, dot_core, dot_step, dots, dma_byte, dma_copy, nmi_output, rendered, rendering, status_after, v_after
+from Rattle.hardware.specs.Timing use a12_dot, clocked, dot_core, dot_step, dots, nmi_output, rendered, rendering, status_after, v_after
 from Rattle.hardware.specs.Tick use instruction, tick
 from Rattle.hardware.specs.Render use scrolled
-from Rattle.hardware.specs.Cpu use Machine, machine
+from Rattle.hardware.specs.Cpu use Machine, Memory, machine
 from Rattle.hardware.specs.Replay use frame, frame_from, replay, scanline_of
 from RattleGenerated.Prelude use Bool, List, Option, Some, true, ◌&&◌, ◌||◌
 from Prim.Native.Nat use ◌≤◌
@@ -124,7 +125,7 @@ pub cartridge-chr_index-returns {𝓁} : cartridge-chr_index-returns-goal {𝓁}
 unfolding chr_index
 cartridge-chr_index-returns known = grind (default_tactic)
 
--- `dots` and `dma_copy` are unfoldable (so that a tactic never unrolls them over a concrete count);
+-- `dots` is unfoldable (so that a tactic never unrolls them over a concrete count);
 -- their two defining equations, for the loops that compute them.
 pub dots-zero : (p : Ppu) → (c : Cartridge) → dots 0 p c ≡ p
 unfolding dots
@@ -141,14 +142,6 @@ dmc_cycles-zero f d = refl
 pub dmc_cycles-suc : (m : ℕ) → (f : ℕ) → (d : Dmc) → dmc_cycles (suc m) f d ≡ dmc_cycle f (dmc_cycles m f d)
 unfolding dmc_cycles
 dmc_cycles-suc m f d = refl
-
-pub dma_copy-zero : (b : Bus) → dma_copy 0 b ≡ b
-unfolding dma_copy
-dma_copy-zero b = refl
-
-pub dma_copy-suc : (n : ℕ) → (b : Bus) → dma_copy (suc n) b ≡ dma_byte (dma_copy n b) n
-unfolding dma_copy
-dma_copy-suc n b = refl
 
 -- The dot fast-forward (Phase 5 step 3). `quiet_ok p e`: every dot from p.dot up to e (exclusive)
 -- only moves the dot on: no drawing or flag change (dot ≥ 3), no wrap or skip (e ≤ 339), the NMI
@@ -301,12 +294,6 @@ dmc-dmc_cycles-loop-done-init known = grind_qf (dmc_cycles-zero known.args.flags
 pub dmc-dmc_cycles-loop-done-preserved {𝓁} : dmc-dmc_cycles-loop-done-preserved-goal {𝓁}
 dmc-dmc_cycles-loop-done-preserved known = grind_qf (dmc_cycles-suc known.loop-done.done known.args.flags known.args.d.old)
 
-pub timing-dma_copy-loop-i-init {𝓁} : timing-dma_copy-loop-i-init-goal {𝓁}
-timing-dma_copy-loop-i-init known = grind_qf (dma_copy-zero known.args.nes.old)
-
-pub timing-dma_copy-loop-i-preserved {𝓁} : timing-dma_copy-loop-i-preserved-goal {𝓁}
-timing-dma_copy-loop-i-preserved known = grind_qf (dma_copy-suc known.loop-i.i known.args.nes.old)
-
 -- The rendering loops' recursions, likewise unfoldable.
 pub draw-zero : (p : Ppu) → (c : Cartridge) → (s : ℕ) → draw 0 p c s ≡ p
 unfolding draw
@@ -448,9 +435,37 @@ render-draw-put-requires known = grind_qf (known.requires.3 known.loop-x.x,
     known.args.s known.loop-x.x known.args.s)
 
 -- The cycle primitives are unfoldable, so that the bodies never open them; their functions do.
+pub waited-zero : (a : ℕ) → (u : Units) → (b : Beat) → waited 0 a (halt u b) ≡ b
+unfolding waited halt
+waited-zero a u b = refl
+
+pub waited-suc : (n a : ℕ) → (u : Units) → (b : Beat) →
+  waited (suc n) a (halt u b) ≡ cond (halted u b.memory) (waited n a (halt_cycle a u b)) b
+unfolding waited halt
+waited-suc n a u b = refl
+
+pub beat-memory : (m : Memory) → (p : Polls) → (beat m p).memory ≡ m
+unfolding beat
+beat-memory m p = refl
+
+pub cycle-halt_cycle-returns {𝓁} : cycle-halt_cycle-returns-goal {𝓁}
+unfolding beat halt halt_cycle passed cycle last
+cycle-halt_cycle-returns known = grind_qf
+
+pub cycle-ready-loop-done-init {𝓁} : cycle-ready-loop-done-init-goal {𝓁}
+cycle-ready-loop-done-init known = grind_qf
+
+pub cycle-ready-loop-done-preserved {𝓁} : cycle-ready-loop-done-preserved-goal {𝓁}
+cycle-ready-loop-done-preserved known = grind_qf (
+  waited-suc (599 - known.loop-done.done) known.args.a known.loop-done.u (beat known.loop-done.memory known.loop-done.b),
+  beat-memory known.loop-done.memory known.loop-done.b)
+
 pub cycle-ready-returns {𝓁} : cycle-ready-returns-goal {𝓁}
-unfolding beat ready
-cycle-ready-returns known = grind_qf
+unfolding ready
+cycle-ready-returns known = grind_qf (
+  waited-zero known.args.a known.loop-done.u (beat known.loop-done.memory known.loop-done.b),
+  waited-suc (599 - known.loop-done.done) known.args.a known.loop-done.u (beat known.loop-done.memory known.loop-done.b),
+  beat-memory known.loop-done.memory known.loop-done.b)
 
 pub cycle-cycle_read-returns {𝓁} : cycle-cycle_read-returns-goal {𝓁}
 unfolding beat at

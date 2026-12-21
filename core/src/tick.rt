@@ -15,7 +15,7 @@ fn interrupted(cpu: &mut Cpu, memory: &mut Memory, pending: bool, irq: bool)
     ensures bounded { cpu.new.cycles ≤ cpu.old.cycles + 8192 }
 {
     let from = cpu.cycles;
-    let mut b = Polls { irq: false, nmi: false, count: 0 };
+    let mut b = Polls { irq: false, nmi: false, count: 0, polled: false };
     if pending {
         take_nmi(memory);
         nmi_body(cpu, memory, &mut b);
@@ -49,15 +49,13 @@ pub fn tick(cpu: &mut Cpu, memory: &mut Memory) -> bool
 {
     let from = cpu.cycles;
     let before = cpu.i;
-    let mut b = Polls { irq: false, nmi: false, count: 0 };
+    let mut b = Polls { irq: false, nmi: false, count: 0, polled: false };
     let opcode = cycle_read(memory, &mut b, cpu.pc);
     if !instruction(cpu, memory, &mut b, opcode) {
         return false;
     }
     cpu.cycles = from + b.count;
     let polled = if opcode == 0x58 || opcode == 0x78 || opcode == 0x28 { before } else { cpu.i };
-    with_dma(cpu, memory);
-    with_dmc(cpu, memory);
     interrupted(cpu, memory, b.nmi, b.irq && !polled);
     true
 }

@@ -1,0 +1,7 @@
+# DA4: when a load DMA first tries to halt the CPU.
+file: core/src/dmc.rt
+target: //core:nes
+da-wait-same-for-both|/^pub fn control_write/,/^}/ s/if get { 4 } else { 3 }/if get { 4 } else { 4 }/
+da-wait-swapped|/^pub fn control_write/,/^}/ s/if get { 4 } else { 3 }/if get { 3 } else { 4 }/
+da-wait-stuck|/^fn dmc_cycle/,/^}/ s/        d.wait = d.wait - 1;//
+da-tried-stays|/^pub fn dmc_fetched/,/^}/ s/    d.tried = false;//

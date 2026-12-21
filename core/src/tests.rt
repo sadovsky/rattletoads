@@ -279,11 +279,11 @@ fn interrupts_and_reset() {
     cpu.pc = 0x1234;
     cpu.n = true;
     cpu.i = false;
-    let mut b = Polls { irq: false, nmi: false, count: 0 };
+    let mut b = Polls { irq: false, nmi: false, count: 0, polled: false };
     irq_body(&mut cpu, &mut memory, &mut b);
     check(cpu.pc == 0xA000 && cpu.i && cpu.s == 0xFA && b.count == 7);
     check(read(&memory, 0x1FD) == 0x12 && read(&memory, 0x1FC) == 0x34 && read(&memory, 0x1FB) == 0xA0); // N, bit 5, B clear
-    let mut b = Polls { irq: false, nmi: false, count: 0 };
+    let mut b = Polls { irq: false, nmi: false, count: 0, polled: false };
     nmi_body(&mut cpu, &mut memory, &mut b);
     check(b.count == 7);
     check(cpu.pc == 0x9000 && cpu.s == 0xF7 && read(&memory, 0x1F8) == 0xA4);
@@ -668,7 +668,7 @@ fn chr_ram() {
     let (mut memory, ok) = match parse(image(1, 0, 0, 0, 16 + 16384)) {
         Ok(cart) => (Memory::Nes(Bus {
             ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
-            pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dmc: dmc_power_on(), lengths: [0; 4], data_bus: 0, early: false,
+            pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dmc: dmc_power_on(), lengths: [0; 4], data_bus: 0, port: 0, early: false,
         }), true),
         Err(_) => (Memory::Flat([0u8; 65536]), false),
     };
@@ -706,7 +706,7 @@ fn nes_bus() -> Memory {
             pad2: 0,
             shift1: 0,
             shift2: 0,
-            strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dmc: dmc_power_on(), lengths: [0; 4], data_bus: 0, early: false,
+            strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dmc: dmc_power_on(), lengths: [0; 4], data_bus: 0, port: 0, early: false,
         }),
         Err(_) => Memory::Flat([0u8; 65536]),
     }
@@ -846,7 +846,7 @@ fn nes_program(code: [u8; 24]) -> Memory {
     let mut memory = match parse(rom) {
         Ok(cart) => Memory::Nes(Bus {
             ram: [0u8; 2048], prg_ram: [0u8; 8192], cart, ppu: ppu_power_on(), apu: [0u8; 24],
-            pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dmc: dmc_power_on(), lengths: [0; 4], data_bus: 0, early: false,
+            pad1: 0, pad2: 0, shift1: 0, shift2: 0, strobe: false, dma_pending: false, dma_page: 0, logging: false, log: Vec::new(), frame_count: 0, frame_delay: 0, frame_irq: false, apu_odd: false, dmc: dmc_power_on(), lengths: [0; 4], data_bus: 0, port: 0, early: false,
         }),
         Err(_) => Memory::Flat([0u8; 65536]),
     };
@@ -945,9 +945,9 @@ fn nmi_each_frame() {
 
 #[test]
 fn oam_dma() {
-    // $0200: LDA #$03; STA $4014; then $02 stops (DMA from page 3).
+    // $0200: LDA #$03; STA $4014; NOP, whose fetch waits for the DMA from page 3; then $02 stops.
     let mut code = [0u8; 24];
-    code[0] = 0xA9; code[1] = 0x03; code[2] = 0x8D; code[3] = 0x14; code[4] = 0x40; code[5] = 0x02;
+    code[0] = 0xA9; code[1] = 0x03; code[2] = 0x8D; code[3] = 0x14; code[4] = 0x40; code[5] = 0xEA; code[6] = 0x02;
     let (mut cpu, mut memory) = power_on(nes_program(code));
     let mut a: u16 = 0;
     while a < 256 {
@@ -955,8 +955,8 @@ fn oam_dma() {
         a += 1;
     }
     check(ticks(&mut cpu, &mut memory, 10_000));
-    // 7 (reset) + 2 (LDA) + 4 (STA) = 13, odd, so the DMA takes 513 cycles (SC2: 514 when even).
-    check(cpu.cycles == 13 + 513 && cpu.pc == 0x0205);
+    // 7 (reset) + 2 (LDA) + 4 (STA), then a halt on a put cycle: 513 cycles (DA3), and NOP's 2.
+    check(cpu.cycles == 13 + 513 + 2 && cpu.pc == 0x0206);
     match &memory {
         Memory::Nes(bus) => check(bus.ppu.oam[0] == 255 && bus.ppu.oam[255] == 0 && !bus.dma_pending),
         Memory::Flat(_) => check(false),
@@ -1124,4 +1124,24 @@ fn open_bus() {
     write(&mut memory, 0x10, 0x00);
     touch(&mut memory, 0x10);
     check(read(&memory, 0x5000) == 0 && read(&memory, 0x4016) / 32 == 0 && read(&memory, 0x4015) / 32 % 2 == 0);
+}
+
+#[test]
+fn port_runs() {
+    // DA7: reads of $4016 on adjacent cycles count once; a cycle elsewhere, or a write, ends the run.
+    let mut memory = nes_bus();
+    match &mut memory {
+        Memory::Nes(bus) => bus.pad1 = 0x05, // A and Select
+        Memory::Flat(_) => {}
+    }
+    write(&mut memory, 0x4016, 1);
+    write(&mut memory, 0x4016, 0);
+    check(load(&mut memory, 0x4016) % 2 == 1); // A
+    check(load(&mut memory, 0x4016) % 2 == 1); // still A
+    touch(&mut memory, 0);
+    check(load(&mut memory, 0x4016) % 2 == 0); // B
+    touch(&mut memory, 0x4017); // the other port ends the run too
+    check(load(&mut memory, 0x4016) % 2 == 1); // Select
+    write(&mut memory, 0, 0);
+    check(load(&mut memory, 0x4016) % 2 == 0); // Start
 }

@@ -1,0 +1,91 @@
+-- DMA by cycle. AWAITING HUMAN REVIEW (docs/review-queue.md, DA-lines).
+--
+-- Source: NESdev "DMA" (NTSC, an RP2A03 from before the 1990 change), "APU DMC". A DMA halts the CPU on a
+-- read cycle. While it is halted the CPU repeats that read, side effects included, on every cycle in which
+-- neither DMA unit uses the bus. The two units run side by side:
+--   OAM DMA   its halt cycle, then a read on each get cycle and a write to $2004 on each put cycle, 256 times.
+--   DMC DMA   its halt cycle, a dummy cycle, then one read on the next get cycle.
+-- When both want the bus on a get cycle, the DMC has it and OAM DMA reads on the next get cycle. Alignment
+-- cycles are not stated: they are the cycles in which a unit waits for a get.
+
+from Prim.Native.Nat use suc, zero
+from native.List use get_or
+from RattleGenerated.Prelude use Bool, cond, eqb, false, leb, ltb, not, true, ℕ, ◌+◌, ◌*◌, ◌&&◌, ◌||◌
+from Rattle.hardware.specs.Cpu use Memory, byte_at, flat, nes, touch, write
+from Rattle.hardware.specs.Bus use Bus, bus_read, released
+from Rattle.hardware.specs.Dmc use dmc_due, dmc_fetched
+from Rattle.hardware.specs.Timing use on_get
+
+-- The DMA units while the CPU is halted. `oam`: OAM DMA is under way, with byte `index` next; `full`: it has
+-- read `byte` and not yet written it. `dmc`: cycles the DMC's DMA has had, up to 2 (halt and dummy).
+pub record Units : Type 0 where
+  pub oam : Bool
+  pub index : ℕ
+  pub full : Bool
+  pub byte : ℕ
+  pub dmc : ℕ
+
+abbrev pub idle : Units
+idle = record { oam = false; index = 0; full = false; byte = 0; dmc = 0 }
+
+-- OAM DMA tries to halt the CPU from the first cycle after the $4014 write.
+abbrev pub oam_wants : Memory → Bool
+oam_wants (flat bytes) = false
+oam_wants (nes bus) = bus.dma_pending
+
+-- DA4: the DMC's DMA is due when the buffer is empty and bytes remain. A load tries first when `wait` has
+-- run out (the get cycle in the 2nd APU cycle after the $4015 write), a reload on the first put cycle. An
+-- attempt that fell on a write (`tried`) is repeated on the next cycle, whichever it is.
+abbrev pub dmc_wants : Memory → Bool
+dmc_wants (flat bytes) = false
+dmc_wants (nes bus) = dmc_due bus.dmc && (bus.dmc.tried || cond bus.dmc.load (eqb bus.dmc.wait 0) (not bus.apu_odd))
+
+-- A write cycle: attempts to halt fail, and are remembered.
+abbrev pub missed : Memory → Memory
+missed (flat bytes) = flat bytes
+missed (nes bus) = nes (record bus { dmc = record bus.dmc { tried = dmc_wants (nes bus) } })
+
+abbrev pub halted : Units → Memory → Bool
+halted u m = u.oam || oam_wants m || ltb 0 u.dmc || dmc_wants m
+
+-- What this cycle's bus access is.
+abbrev pub fetches : Units → Memory → Bool
+fetches u m = eqb u.dmc 2 && on_get m
+
+abbrev pub reads : Units → Memory → Bool
+reads u m = u.oam && on_get m && not (fetches u m)
+
+abbrev pub writes : Units → Memory → Bool
+writes u m = u.oam && not (on_get m) && u.full
+
+abbrev pub page_of : Memory → ℕ
+page_of (flat bytes) = 0
+page_of (nes bus) = bus.dma_page
+
+abbrev pub dmc_done : Memory → Memory
+dmc_done (flat bytes) = flat bytes
+dmc_done (nes bus) = nes (record (released bus) { dmc = dmc_fetched (get_or bus.apu 16 0) (get_or bus.apu 18 0)
+  (get_or bus.apu 19 0) (bus_read bus bus.dmc.addr) bus.dmc;
+  data_bus = bus_read bus bus.dmc.addr })
+
+abbrev pub oam_begun : Memory → Memory
+oam_begun (flat bytes) = flat bytes
+oam_begun (nes bus) = nes (record bus { dma_pending = false })
+
+-- The memory after the cycle's access, with the CPU halted on a read of `a`.
+abbrev pub accessed : Units → ℕ → Memory → Memory
+accessed u a m = cond (fetches u m) (dmc_done m)
+  (cond (reads u m) (touch m (page_of m * 256 + u.index))
+  (cond (writes u m) (write m 8196 u.byte)
+  (touch (oam_begun m) a)))
+
+abbrev pub next_dmc : Units → Memory → ℕ
+next_dmc u m = cond (fetches u m) 0 (cond (eqb u.dmc 0) (cond (dmc_wants m) 1 0) 2)
+
+-- The units after the cycle: OAM DMA's halt cycle starts it.
+abbrev pub stepped : Units → Memory → Units
+stepped u m = cond (reads u m)
+  (record u { full = true; byte = byte_at m (page_of m * 256 + u.index); dmc = next_dmc u m })
+  (cond (writes u m)
+    (record u { oam = ltb u.index 255; index = cond (ltb u.index 255) (u.index + 1) 0; full = false; dmc = next_dmc u m })
+    (record u { oam = u.oam || oam_wants m; dmc = next_dmc u m }))

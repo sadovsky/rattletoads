@@ -11,12 +11,6 @@ skip-ignores-odd|/fn dot_core/,/^}/ s/let skip = decides \&\& ppu.odd \&\& on;/l
 parity-stuck|/fn dot_core/,/^}/ s/{ !ppu.odd }/{ ppu.odd }/
 suppress-ignored|/fn status_after/,/^}/ s/if ppu.scanline == 241 \&\& ppu.dot == 1 \&\& !ppu.suppress {/if ppu.scanline == 241 \&\& ppu.dot == 1 {/
 frame-263-lines|/fn dot_core/,/^}/ s/% 262/% 263/
-dma-512|/fn with_dma/,/^}/ s/{ 514 } else { 513 }/{ 513 } else { 512 }/
-dma-no-parity|/fn with_dma/,/^}/ s/{ 514 } else { 513 }/{ 513 } else { 513 }/
-da1-parity-inverted|/fn with_dma/,/^}/ s/{ 514 } else { 513 }/{ 513 } else { 514 }/
-da1-count-parity|/fn with_dma/,/^}/ s/if nes.apu_odd { 514 }/if cpu.cycles % 2 == 0 { 514 }/
-dma-ignores-oam-addr|/fn dma_byte/,/^}/ s/((nes.ppu.oam_addr as u16 + i) % 256)/(i % 256)/
-dma-stays-pending|/fn with_dma/,/^}/ s/nes.dma_pending = false;//
 hit-not-set|/fn status_after/,/^}/ s/let status = if ppu.scanline < 240 \&\& ppu.hit_dot != 0 \&\& ppu.dot == ppu.hit_dot {/let status = if false {/
 scroll-when-off|/^fn v_after/,/^}/ s/if ppu.mask \/ 8 % 4 != 0 \&\& (ppu.scanline < 240/if (ppu.scanline < 240/
 line-not-drawn|/fn rendered/,/^}/ s/render_line(ppu, image);//
@@ -41,7 +35,6 @@ frame-irq-ignores-inhibit|/pub fn apu_run/,/^}/ s/if nes.apu\[23\] \/ 64 % 4 == 
 frame-irq-in-5-step|/pub fn apu_run/,/^}/ s/if nes.apu\[23\] \/ 64 % 4 == 0 \&\& next <= end {/if nes.apu[23] \/ 64 % 2 == 0 \&\& next <= end {/
 apu-parity-frozen|/pub fn apu_run/,/^}/ s/nes.apu_odd = ((if nes.apu_odd { 1 } else { 0 }) + m) % 2 == 1;//
 advance-no-apu|/pub fn advance/,/^}/ s/apu_run(nes, n \/ 3);//
-dma-no-apu|/fn with_dma/,/^}/ s/apu_run(nes, 3 \* cost \/ 3);//
 
 # R9 MMC3 IRQ clocking.
 a12-dot-261-missing|/fn a12_dot/,/^}/ s/ppu.scanline < 240 || ppu.scanline == 261/ppu.scanline < 240/

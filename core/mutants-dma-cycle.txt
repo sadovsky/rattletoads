@@ -1,0 +1,14 @@
+# DA2, DA6: the halt in a read cycle, and its polls.
+file: core/src/cycle.rt
+target: //core:nes
+da-no-halt|/^fn ready/,/^}/ s/while done < 600/while done < 0/
+da-halt-too-short|/^fn ready/,/^}/ s/done < 600/done < 599/
+da-halt-never-polls|/^fn halt_cycle/,/^}/ s/if b.polled {/if false {/
+da-halt-always-polls|/^fn halt_cycle/,/^}/ s/if b.polled {/if true {/
+da-halt-no-time|/^fn halt_cycle/,/^}/ s/advance(memory, 3)/advance(memory, 0)/
+da-halt-uncounted|/^fn halt_cycle/,/^}/ s/b.count + 1/b.count/
+da-read-not-marked|/^pub fn cycle_read/,/^}/ s/b.polled = true/b.polled = false/
+da-last-read-marked|/^pub fn last_read/,/^}/ s/b.polled = false/b.polled = true/
+da-write-not-marked|/^pub fn cycle_write/,/^}/ s/b.polled = true/b.polled = false/
+da-write-no-miss|/^pub fn cycle_write/,/^}/ s/    missed(memory);//
+da-last-write-no-miss|/^pub fn last_write/,/^}/ s/    missed(memory);//

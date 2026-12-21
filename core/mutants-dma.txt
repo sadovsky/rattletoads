@@ -1,0 +1,28 @@
+# DA2-DA6: DMA by cycle (NESdev "DMA").
+file: core/src/dma.rt
+target: //core:nes
+da-get-put-swapped|/^fn on_get/,/^}/ s/nes.apu_odd/!nes.apu_odd/
+da-reload-on-get|/^fn dmc_wants/,/^}/ s/{ !nes.apu_odd }/{ nes.apu_odd }/
+da-reload-any-cycle|/^fn dmc_wants/,/^}/ s/{ !nes.apu_odd }/{ true }/
+da-load-at-once|/^fn dmc_wants/,/^}/ s/nes.dmc.wait == 0/true/
+da-no-retry|/^fn dmc_wants/,/^}/ s/nes.dmc.tried ||/false ||/
+da-due-with-full-buffer|/^fn dmc_wants/,/^}/ s/!nes.dmc.full \&\& //
+da-miss-forgotten|/^pub fn missed/,/^}/ s/nes.dmc.tried = wants/nes.dmc.tried = false/
+da-halt-ignores-dmc|/^pub fn halted/,/^}/ s/ || dmc_wants(memory)//
+da-halt-ignores-oam|/^pub fn halted/,/^}/ s/oam_wants(memory) || //
+da-ends-after-dummy|/^pub fn halted/,/^}/ s/u.dmc > 0/u.dmc == 1/
+da-page-fixed|/^fn page_of/,/^}/ s/nes.dma_page/2/
+da-fetch-wrong-address|/^fn dmc_done/,/^}/ s/bus_read(nes, nes.dmc.addr)/bus_read(nes, 0xC000)/
+da-fetch-wrong-flags|/^fn dmc_done/,/^}/ s/nes.apu\[16\]/nes.apu[18]/
+da-fetch-keeps-bus|/^fn dmc_done/,/^}/ s/            nes.data_bus = v;//
+da-fetch-holds-port|/^fn dmc_done/,/^}/ s/            release(nes);//
+da-oam-stays-pending|/^fn oam_begun/,/^}/ s/dma_pending = false/dma_pending = nes.dma_pending/
+da-fetch-on-put|/^pub fn dma_access/,/^}/ s/u.dmc == 2 \&\& get/u.dmc == 2 \&\& !get/
+da-no-dummy|/^pub fn dma_access/,/^}/ s/u.dmc == 2 \&\& get/u.dmc >= 1 \&\& get/
+da-oam-over-dmc|/^pub fn dma_access/,/^}/ s/if u.oam \&\& get \&\& !fetch {/if u.oam \&\& get {/
+da-write-without-byte|/^pub fn dma_access/,/^}/ s/u.oam \&\& !get \&\& u.full/u.oam \&\& !get/
+da-write-wrong-register|/^pub fn dma_access/,/^}/ s/0x2004/0x2003/
+da-oam-255-bytes|/^pub fn dma_access/,/^}/ s/u.index < 255/u.index < 254/
+da-oam-read-no-effect|/^pub fn dma_access/,/^}/ s/        touch(memory, from);//
+da-cpu-read-not-repeated|/^pub fn dma_access/,/^}/ s/            touch(memory, a);//
+da-dmc-halt-skipped|/^pub fn dma_access/,/^}/ s/if dmc_wants(memory) { 1 } else { 0 }/if dmc_wants(memory) { 2 } else { 0 }/

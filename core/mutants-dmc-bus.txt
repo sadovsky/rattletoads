@@ -2,7 +2,7 @@
 file: core/src/bus.rt
 target: //core:nes
 dmc-bus-status-missing|/pub fn bus_read/,/^}/ s/dmc_status(\&nes.dmc) + /0 + /
-dmc-bus-4015-no-control|/fn apu_write/,/^}/ s/        control_write(\&mut nes.dmc, v, start, length);/        let _ = 0;/
+dmc-bus-4015-no-control|/^pub fn apu_write/,/^}/ s/        control_write(&mut nes.dmc, nes.apu_odd, v, start, length);//
 dmc-bus-4010-no-flags|/fn apu_write/,/^}/ s/        flags_write(\&mut nes.dmc, v);/        let _ = 0;/
 dmc-bus-4011-no-level|/fn apu_write/,/^}/ s/        level_write(\&mut nes.dmc, v);/        let _ = 0;/
 dmc-bus-start-from-4013|/fn apu_write/,/^}/ s/let start = nes.apu\[18\];/let start = nes.apu[19];/

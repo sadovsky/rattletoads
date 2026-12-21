@@ -22,6 +22,7 @@ pub mod Stack
 pub mod Unofficial
 pub mod Decode
 pub mod Timing
+pub mod Dma
 pub mod Cycle
 pub mod Bodies
 pub mod Perform
