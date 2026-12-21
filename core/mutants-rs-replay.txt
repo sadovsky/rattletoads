@@ -16,6 +16,6 @@ rs-buffer-kept|/pub fn console_reset/,/^}/ s/            nes.ppu.buffer = 0;//
 rs-odd-kept|/pub fn console_reset/,/^}/ s/            nes.ppu.odd = false;//
 rs-not-resetting|/pub fn console_reset/,/^}/ s/            nes.ppu.resetting = true;/            nes.ppu.resetting = false;/
 rs-frame-irq-kept|/pub fn console_reset/,/^}/ s/            nes.frame_irq = false;//
-rs-frame-counter-kept|/pub fn console_reset/,/^}/ s/            nes.frame_count = 0;//
-rs-delay-ignores-phase|/pub fn console_reset/,/^}/ s/            nes.frame_delay = if nes.apu_odd { 3 } else { 2 };/            nes.frame_delay = 2;/
+rs-frame-counter-kept|/pub fn console_reset/,/^}/ s/            nes.frame_count = 3;//
+rs-delay-ignores-phase|/pub fn console_reset/,/^}/ s/            nes.frame_delay = if nes.apu_odd { 2 } else { 3 };/            nes.frame_delay = 3;/
 rs-oam-cleared|/pub fn console_reset/,/^}/ s/            nes.ppu.odd = false;/            nes.ppu.odd = false; nes.ppu.oam_addr = 0;/

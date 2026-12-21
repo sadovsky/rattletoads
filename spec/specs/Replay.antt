@@ -29,7 +29,7 @@
 --   at address i; the certificate file names a 2,048-byte image). Everything else in the start state is
 --   as above. `valid` keeps zero RAM.
 
-from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, None, Option, Some, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌/◌, ◌&&◌
+from RattleGenerated.Prelude use Bool, List, [], ◌∷◌, None, Option, Some, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌/◌, ◌&&◌, ◌-◌
 from native.List use get_or, replicate
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Cpu use Machine, Memory, flat, machine, nes
@@ -53,11 +53,23 @@ ppu_start = record {
   scanline = 0; dot = 28; odd = false; nmi_line = false; nmi_pending = false; suppress = false;
   frame = replicate 61440 0; hit_dot = 0; overflow_dot = 0; late = false; was_on = false; resetting = false }
 
+-- PW1: where the APU frame counter stands at the first instruction. NESdev "PPU power up state": "after
+-- power and reset, it is as if the APU's $4017 were written 10 clocks before the first code starts
+-- executing", with $00 at power-on and the last value written at Reset. So its count is 10 there. The
+-- write's own delay is AF4's (Bus.antt `frame_write`), by the APU cycle parity at that write: at
+-- power-on that is the parity at the first instruction, ten cycles later, which `apu_phase` gives.
+-- Hardware varies (blargg apu_reset: 9 to 12 clocks, usually 9); only the phase's two cases are modelled.
+abbrev pub start_count : ℕ
+start_count = 10
+
+abbrev pub start_delay : Bool → ℕ
+start_delay odd = cond odd 3 2
+
 abbrev pub bus_start : Cartridge → Bus
 bus_start cart = record {
   ram = replicate 2048 0; prg_ram = replicate 8192 0; cart = cart; ppu = ppu_start; apu = replicate 24 0;
   pad1 = 0; pad2 = 0; shift1 = 0; shift2 = 0; strobe = false; dma_pending = false; dma_page = 0;
-  logging = false; log = []; frame_count = 0; frame_delay = 0; frame_irq = false; apu_odd = false; dma_alt = false;
+  logging = false; log = []; frame_count = start_count; frame_delay = start_delay false; frame_irq = false; apu_odd = false; dma_alt = false;
   dmc = dmc_start; lengths = replicate 4 0 }
 
 abbrev pub boot : Cartridge → Machine
@@ -76,16 +88,17 @@ with_pad p m = machine m.cpu (padded p m.memory)
 
 -- RS1-RS5: the console Reset. The APU: $4015 = 0 (the DMC stops and its IRQ flag is cleared, choice
 -- RS-b), the frame IRQ flag is cleared (RS4b, blargg apu_reset/irq_flag_cleared), the DMC level keeps bit 0, and the frame counter restarts as if $4017 were written with its
--- stored value (choice RS-c: at the reset). The PPU: `ppu_reset` (RS3). RAM, the cartridge (no
+-- stored value ten cycles before the first instruction (PW1): three cycles before the seven of the
+-- reset entry, so at the entry its count is 3 and the write fell on the other APU cycle parity. The PPU: `ppu_reset` (RS3). RAM, the cartridge (no
 -- mapper sees Reset, RS5), the controllers and the APU phase are unchanged. Then the CPU's reset entry
 -- (`reset`: S - 3, I set, PC from $FFFC, 7 cycles), during which the rest of the console runs 7
 -- cycles (21 dots).
 abbrev pub reset_bus : Bus → Bus
-reset_bus bus = frame_write (record (apu_write bus 16405 0) {
+reset_bus bus = record (frame_write (record (apu_write bus 16405 0) {
     dmc = record (apu_write bus 16405 0).dmc { level = bus.dmc.level % 2 };
     ppu = ppu_reset bus.ppu;
     frame_irq = false })
-  (get_or bus.apu 23 0)
+  (get_or bus.apu 23 0)) { frame_count = start_count - 7; frame_delay = start_delay (not bus.apu_odd) }
 
 abbrev pub reset_memory : Memory → Memory
 reset_memory (flat bytes) = flat bytes
@@ -161,7 +174,7 @@ valid_ram ram rom trace n address value = checked_ram ram (parse rom) trace n ad
 -- DMA alignment (`dma_alt`, Timing.antt `dma_cycles`) and the APU's odd cycle (`apu_odd`, the $4017
 -- delay, AF4). With phase 0 it is `valid_ram`.
 abbrev pub bus_start_with : List ℕ → Bool → Cartridge → Bus
-bus_start_with ram phase cart = record (bus_start cart) { ram = ram; dma_alt = phase; apu_odd = phase }
+bus_start_with ram phase cart = record (bus_start cart) { ram = ram; dma_alt = phase; apu_odd = phase; frame_delay = start_delay phase }
 
 abbrev pub boot_with : List ℕ → Bool → Cartridge → Machine
 boot_with ram phase cart = power_on (nes (bus_start_with ram phase cart))

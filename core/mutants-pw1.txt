@@ -1,0 +1,12 @@
+# PW1: the frame counter's start at power-on and Reset. Each must be refused by `bazel build //core:nes`.
+file: core/src/replay.rt
+target: //core:nes
+pw1-boot-count-0|/^pub fn boot(/,/^}/ s/frame_count: 10,/frame_count: 0,/
+pw1-boot-count-9|/^pub fn boot(/,/^}/ s/frame_count: 10,/frame_count: 9,/
+pw1-boot-delay-3|/^pub fn boot(/,/^}/ s/frame_delay: 2,/frame_delay: 3,/
+pw1-boot-ram-count-0|/^pub fn boot_ram(/,/^}/ s/frame_count: 10,/frame_count: 0,/
+pw1-phase-ignored|/^pub fn boot_with(/,/^}/ s/frame_delay: if phase { 3 } else { 2 }/frame_delay: 2/
+pw1-phase-inverted|/^pub fn boot_with(/,/^}/ s/frame_delay: if phase { 3 } else { 2 }/frame_delay: if phase { 2 } else { 3 }/
+pw1-reset-count-0|/^pub fn console_reset/,/^}/ s/nes.frame_count = 3;/nes.frame_count = 0;/
+pw1-reset-count-10|/^pub fn console_reset/,/^}/ s/nes.frame_count = 3;/nes.frame_count = 10;/
+pw1-reset-delay-parity|/^pub fn console_reset/,/^}/ s/if nes.apu_odd { 2 } else { 3 }/if nes.apu_odd { 3 } else { 2 }/
