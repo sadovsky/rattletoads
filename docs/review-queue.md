@@ -386,6 +386,29 @@ Pages: "Open bus behavior", "APU" ($4015), "Controller reading" (fetched 2026-12
 | LC3 | `Timing.antt` | A halt flag written in the same cycle as a half-frame clock | **Approved by the lead 2026-12-21, with LC2, as a test-pinned rule; built 2026-12-21.** A write of a halt flag takes effect one cycle later, so a clock in the write's own cycle still sees the old flag | the same readme, "Length Halt": "Write to halt flag is delayed by one clock" | Test-pinned, like LC2. Test: `10.len_halt_timing`, which fails (code 3) without this rule. The other nine ROMs of the set pass |
 | MM4 | `Timing.antt` | MMC3's A12 low-time filter | **Not built; moved to stage 5.** A rise of A12 counts only after the line "has remained low for three falling edges of M2" | "MMC3" | The rule is documented, but A12 during rendering is a fixed schedule until stage 5 puts the real fetches on the bus |
 
+### Rendering inside a line (RD1-RD9; proposed 2026-12-21; documented hardware; stage 5; **waits for the lead's review; not built**; replaces R-A, R-B's second part, R-D, SO1's and RR3's whole-line shortcuts, RN10's `hit_dot`, `a12_dot` and MM1, and builds MM4)
+
+Pages: "PPU rendering", "PPU sprite evaluation", "PPU scrolling", "PPU registers", "MMC3" (fetched 2026-12-21). Today a visible line is drawn
+whole at its dot 1; only v's updates, OAMADDR, sprite 0 hit and overflow happen on their dots.
+
+| # | File | Item | Claim | Source | Choice or doubt |
+|---|---|---|---|---|---|
+| RD1 | `Ppu.antt`, `Render.antt` | Background fetches | On dots 1-256 and 321-336 of lines 0-239 and 261, each 8 dots fetch a tile number, an attribute byte and two pattern bytes, 2 dots each, at addresses made from v as it is then | "on the 1st, the full address is placed onto the PPU's address bus [...] and on the 2nd, the read is performed" | The hybrid address after rendering is toggled between the two dots is not modelled |
+| RD2 | same | Shift registers | Two 16-bit pattern registers and two 8-bit attribute registers shift every dot of those ranges, and take the fetched tile every 8 dots; fine X picks the bit. They shift in 1 (high plane) and 0 (low plane) | "a 4-bit pixel is selected by the fine x register [...] which are then shifted" | **The page gives two reload dots:** "on every 8th dot [...] the same dot on which the coarse x component of v is incremented", and "during ticks 9, 17, 25, ..., 257". For a register write in between they could differ; to be tried in scratch. The registers' decay in about 2 frames is not modelled |
+| RD3 | `Render.antt` | Pixels | Pixel x is made on its own dot from the registers, $2001 and the palette as they are then | "Sprite 0 hit acts as if the image starts at cycle 2"; "the first pixel is output during cycle 4" | The page gives a hit at the earliest at dot 2, and output later. Today the hit for pixel x is set at dot x + 1, which blargg's sprite_hit_tests accept. Which dot reads the palette and $2001 is to be stated and tried |
+| RD4 | same | Rendering off | The pixel is $3F00's colour, or, when v points into $3F00-$3FFF, the colour at v | "the PPU will continuously draw the color at that address instead of the EXT input" | None. Replaces the rest of R-B |
+| RD5 | same | Sprite evaluation | Secondary OAM: cleared on dots 1-64, filled on dots 65-256, read on odd dots and written on even ones, with the overflow bug on its own dots. Starts at OAMADDR as it is at dot 65; the sprite there counts as sprite 0 | "PPU sprite evaluation", steps 1-4; "The value of OAMADDR at this tick determines the starting address" | RR's $2004 reads on dots 65-320 then follow from the state |
+| RD6 | same | Sprite units | Dots 257-320 load eight units: pattern bytes, attributes and X counters; an empty slot fetches tile $FF and is transparent. They count and shift during the next line | "dummy fetches to tile $FF occur for the left-over sprites" | - |
+| RD7 | `Timing.antt`, `Cartridge.antt` | The PPU's address bus | The address on the bus on each dot: the fetches above, the two unused nametable fetches (dots 337-340), the garbage ones (257-320), and v when not rendering | "PPU address bus contents" | Dot 0's address "appears to be" the next pattern address; the page is not sure |
+| RD8 (MM4) | same | MMC3 from A12 | The counter is clocked by a rise of A12 after it "has remained low for three falling edges of M2", whatever caused it | "MMC3" | Which dot of a CPU cycle M2 falls on is not on these pages; to be stated as a choice. If blargg's MMC3 tests still need MM1's extra clock, I report it instead of keeping it |
+| RD9 | - | Left out | OAM corruption (rendering switched off in mid-line; OAMADDR of 8 or more when rendering starts; $2003 writes on the 2C02G) and palette corruption | "The exact corruption isn't fully described"; "It's unclear exactly how or why this happens" | **For the lead:** the PPU is then a 2C02 without these faults, to be listed as a known difference |
+
+**Order proposed, each step fully proved, with a scratch report before main:** 5a RD1-RD4 (background), 5b RD5-RD6 (sprites), 5c RD7-RD8 (A12).
+**At risk:** any certificate of a game that polls sprite 0 or writes scroll or $2001 inside a line, and those of the MMC3 games. Pictures can change without a
+certificate moving.
+**Speed:** the dot fast-forward no longer covers rendered lines. Measured at 5a; if it is too slow, a proved whole-line shortcut for lines with no register access.
+**Gates:** as stage 4, all 43 on-screen ROMs, frames compared with Mesen as in Phase 3, and `nes_check` rechecked with AnTT alone at the end.
+
 ### DMA by cycle (DA1-DA9; proposed 2026-12-21; documented hardware; stage 4; **approved by the lead 2026-12-21, with the conditions below; all on main since 2026-12-21**; replaces T-E, DM5's timing, SC2's count parity, `dma_alt` (AP1) and part of DM7)
 
 Pages: "DMA", "APU DMC", "CPU interrupts" (fetched 2026-12-20 and 2026-12-21). Today both DMAs run between instructions, as one
