@@ -424,7 +424,20 @@ only if both sources drive 1; NESdev says only that the read is corrupted).
 page, "Timer": "the pulse, noise, and DMC timers are clocked only on every second CPU cycle". So the DMC's output clocks
 fall on one half of the APU cycle, whichever way the CPU and APU powered up. Ours counts CPU cycles from a fixed start
 (`dmc_start`, 428, choice DM-a), so with `apu_phase 1` they fall on the other half. The periods are all even, so only
-the start is wrong. Which half it is, the page does not say. It would change when samples are fetched for one phase, so certificates can move.
+the start is wrong. It would change when samples are fetched for one phase, so certificates can move.
+
+*Which half.* No page states it outright; these passages together point to the get half (the clock at the end of a get
+cycle). "DMA": "Reload DMAs occur in response to the sample buffer being emptied. Unlike load DMAs, they are scheduled
+to halt the CPU on a put cycle"; "Get and put cycles are aligned to the first and second halves of the APU clock". "APU
+DMC": "Emptying the sample buffer essentially means the memory reader will immediately fill the sample buffer back". A
+clock at the end of a get is followed at once by the put on which the reload halts; a clock at the end of a put would
+leave a whole get cycle unused. **Recommended: the get half, in both phases.** With `apu_phase 0` that is where the clocks fall
+now (the 428th cycle after a start on a put), so only phase 1's start changes, from 428 to 429.
+*What stays open:* the start value itself (DM-a), which NESdev does not give. Moving the clocks to the put half shifts
+every reload by one APU cycle, as a start value two higher would, so certificates can depend on it.
+*Scratch, on 4b and 4c:* get half: only a phase 1 certificate can change; Hollywood Squares, the one there is, stays
+VALID. Put half: of the 26 phase 0 certificates 25 are VALID, Championship Pool is not. No test ROM tried tells the halves apart
+(apu_test 7 and 8, cpu_interrupts_v2, sprdma_and_dmc_dma, dmc_dma_during_read4, dmc_tests).
 
 **Certificates at risk:** 4b changes when every DMC fetch and OAM DMA happens, so any certificate can move, above all those of games that play samples.
 
