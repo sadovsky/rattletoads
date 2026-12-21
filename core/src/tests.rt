@@ -1145,3 +1145,47 @@ fn port_runs() {
     write(&mut memory, 0, 0);
     check(load(&mut memory, 0x4016) % 2 == 0); // Start
 }
+
+/// Buttons left in controller 1's and 2's registers after a DMC fetch at `d` during a read of $4016:
+/// halt and dummy cycles, the fetch, then the CPU's own read. Also the sample byte.
+fn fetch_during_pad_read(d: u16) -> (u8, u8, u8) {
+    let mut memory = nes_bus();
+    match &mut memory {
+        Memory::Nes(bus) => {
+            bus.shift1 = 0x55;
+            bus.shift2 = 0x55;
+            bus.strobe = false;
+            bus.apu_odd = true;
+            bus.dmc.addr = d;
+            bus.dmc.left = 1;
+        }
+        Memory::Flat(_) => {}
+    }
+    let mut u = idle();
+    u.dmc = 2;
+    touch(&mut memory, 0x4016);
+    touch(&mut memory, 0x4016);
+    dma_access(&mut u, &mut memory, 0x4016);
+    check(u.dmc == 0);
+    touch(&mut memory, 0x4016);
+    touch(&mut memory, 0);
+    match &memory {
+        Memory::Nes(bus) => (bus.shift1, bus.shift2, bus.dmc.buffer),
+        Memory::Flat(_) => (0, 0, 0),
+    }
+}
+
+#[test]
+fn register_conflicts() {
+    // DA8: NESdev "DMA", "Examples - Register conflicts", for the NES-001. 0x55 loses one bit (0xAA) for
+    // each run of reads at the port, two bits (0xD5) for two.
+    let (one, two, _) = fetch_during_pad_read(0xC000);
+    check(one == 0xD5 && two == 0x55); // the fetch splits the run: 1 extra read
+    let (one, two, _) = fetch_during_pad_read(0xC016);
+    check(one == 0xAA && two == 0x55); // $4016 is read all along: 0 extra
+    let (one, two, _) = fetch_during_pad_read(0xC017);
+    check(one == 0xD5 && two == 0xAA); // 1 extra read of each port
+    let (one, two, byte) = fetch_during_pad_read(0xC015);
+    check(one == 0xD5 && two == 0x55); // 1 extra; the sample is $4015's status
+    check(byte % 32 == 16); // bit 4: a byte of the sample is left
+}

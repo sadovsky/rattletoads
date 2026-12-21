@@ -271,6 +271,10 @@ fn trace_frames(cart: nes::Cartridge, words: &Vec<String>, image: &Vec<u8>) -> E
                     break;
                 }
                 fuel -= 1;
+                if out.len() > 100_000_000 {
+                    fail("error: the trace is over 100 MB; ask for fewer frames");
+                    return ExitCode::FAILURE;
+                }
             }
         }
         k += 1;

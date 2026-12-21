@@ -54,7 +54,7 @@ against frame k. Frame counts are to the movie's last input.
 | Commando (debug code) | 2 | 8,014 | quickerNES | yes | boot +1 | 0 | 8,133 / none | 29,243 | S | `games/commando/` (pads 1 and 2) |
 | Trolls on Treasure Island | 79 | 655 | quickerNES | | none | 0 (original inputs) | 647 / 648 (Mesen drops Up+Down) | 3,473 | S | `games/trolls-on-treasure-island/` |
 | Destination Earthstar | 3 | 6,213 | quickerNES | yes | boot +1 | 0 | 5,404 / 5,432 | 5,911 | S | `games/destination-earthstar/` |
-| Championship Pool | 2 | 18,042 | quickerNES | | boot +1 | 0 | 18,161 / none | 8,046 | S (RAM differs for a while from 554, then agrees again) | `games/championship-pool/` |
+| Championship Pool | 2 | 18,042 | quickerNES | | boot +1 | 0 | 18,161 / none | 8,046 | S (RAM differs for a while from 554, then agrees again) | `games/retired/championship-pool/` (retired) |
 | Castle of Deceit | 11 | 56 | quickerNES | yes | boot +1 | 0 | 175 / none | 12,851 | S | `games/castle-of-deceit/` |
 | King Neptune's Adventure | 11 | 15 | quickerNES | yes | boot +1 | 0 | 134 / none | 1,529 | S | `games/king-neptunes-adventure/` |
 | Secret Scout | 11 | 188 | quickerNES | yes | +1 at 139, -1 at 189 | 0 | 109 / 110 | 10,160 | S, edits not yet explained | `games/secret-scout/` |
@@ -90,7 +90,7 @@ the split.
 | Shingen the Ruler (debug) | 1 | 220 | quickerNES | yes | boot +1 | end / none | end / none | S | eligible, no goal byte chosen yet |
 | Predator (debug) | 1 | 5,397 | quickerNES | | boot +1 | end / none | end / none | S (opposite directions in 3,224 frames) | `games/predator/` |
 | Motor City Patrol | 1 | 11,329 | quickerNES | | boot +1 | end / none | end / none | S | eligible, no goal byte chosen yet |
-| Palamedes (Tournament) | 1 | 19,537 | QuickNes | | boot +1 | end / none | end / none | S | `games/palamedes/` |
+| Palamedes (Tournament) | 1 | 19,537 | QuickNes | | boot +1 | end / none | end / none | S | `games/retired/palamedes/` (retired) |
 | Rocketeer (debug) | 1 | 1,540 | quickerNES | | break at 6, no fix | end / none (equal 1,344 of 1,657 frames) | end / none | S (RAM differs for a while, then agrees) | `games/rocketeer/` |
 | Superman (password) | 1 | 3,163 | quickerNES | | boot +1, a break at 805 | end / none (1,979 of 3,280) | 3,063 / none | S (RAM differs for a while) | `games/superman/` |
 | Barbie | 1 | 43,207 | NesHawk (FCEUmm as ref) | | (not needed) | FCEUmm splits at 16 | end / none | S against Mesen (NesHawk boots as ours and Mesen do) | `games/barbie/` (inputs unmodified) |
@@ -132,7 +132,7 @@ Summary.
   - 5 MMC3: Rocky and Bullwinkle, Wacky Races, Terminator, Last Ninja, Whomp 'Em.
   - The scanline IRQ is exercised: Rocky and Bullwinkle, Wacky Races and Terminator are MMC3 games
     with status bars.
-- **Certified: Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races, Last Ninja.**
+- **Certified: Predator, Palamedes (since retired), Barbie, Rocky and Bullwinkle, Wacky Races, Last Ninja.**
   - Shingen, Motor City Patrol and Terminator are eligible. They wait only for a RAM byte
     whose meaning is checked in the game's notes.
   - Zombie Nation and The Jungle Book can't be judged: they press the console Reset, which no replay
@@ -163,7 +163,7 @@ raw results: `goal-results.tsv` (0-based frame records; here "main" is given as 
   Motor City Patrol, Noah's Ark, Punisher, Robin Hood, Rollerblade Racer, Shingen, Space Shuttle
   Project, Terminator.
 - **23 of the 54 reach the goal on main**: 21 QuickNES-made, 2 NesHawk-made (Barbie, Trolls in Crazyland).
-- **22 of those 23 are certified.** Not certified: Trolls in Crazyland (PAL movie, NTSC model).
+- **22 of those 23 were certified, and 20 still are** (see "Retired certificates"). Not certified: Trolls in Crazyland (PAL movie, NTSC model).
 - **31 do not reach it**: 27 QuickNES-made, 4 NesHawk-made (Back to the Future, Addams Family, Roger
   Rabbit any%, Bartman). None of the 54 was made on FCEUX.
 - "Reaches" means the byte takes its value. The ending picture was also checked by eye for the ten
@@ -183,7 +183,7 @@ raw results: `goal-results.tsv` (0-based frame records; here "main" is given as 
 | barbie | NesHawk | 43,207 | not run | **yes** (retimed 44,128, original 44,128) | `games/barbie/` |  |
 | bartman-radioactive-man | NesHawk | 6,667 | not run | no |  |  |
 | castle-of-deceit | quickerNES | 56 | 57 | **yes** (retimed 58) | `games/castle-of-deceit/` |  |
-| championship-pool | quickerNES | 18,042 | 17,326 | **yes** (retimed 17,327) | `games/championship-pool/` |  |
+| championship-pool | quickerNES | 18,042 | 17,326 | **yes** (retimed 17,327) | `games/retired/championship-pool/` (retired) |  |
 | commando | quickerNES | 8,014 | 8,621 | **yes** (retimed 8,622) | `games/commando/` |  |
 | crystal-mines | quickerNES | 4,151 | 1 | no |  | byte already set at frame 0 on QuickNES |
 | destination-earthstar | quickerNES | 6,213 | 6,625 | **yes** (retimed 6,626) | `games/destination-earthstar/` |  |
@@ -206,7 +206,7 @@ raw results: `goal-results.tsv` (0-based frame records; here "main" is given as 
 | metal-fighter | quickerNES | 684 | 1 | no |  | byte already set at frame 0 on QuickNES |
 | moon-ranger | quickerNES | 1,212 | 1,213 | no |  |  |
 | muppet-adventure | quickerNES | 83,468 | 83,469 | no |  |  |
-| palamedes | QuickNes | 19,537 | 20,000 | **yes** (retimed 20,001) | `games/palamedes/` |  |
+| palamedes | QuickNes | 19,537 | 20,000 | **yes** (retimed 20,001) | `games/retired/palamedes/` (retired) |  |
 | pesterminator | quickerNES | 83 | 84 | no |  |  |
 | peter-pan-the-pirates | quickerNES | 19,479 | 19,534 | no |  |  |
 | predator | quickerNES | 5,397 | 4,720 | **yes** (retimed 4,721) | `games/predator/` |  |
@@ -372,7 +372,7 @@ model. Verdicts: `results/phase6/certs-goal/certs.txt`. Tampered variants: INVAL
 
 | Certificate | Frames | Goal | Inputs |
 |---|---|---|---|
-| `games/championship-pool/championship-pool.cert` | 17,327 | `$00EF` = `$0A` | one-frame boot shift |
+| `games/retired/championship-pool/championship-pool.cert` (**retired**, see below) | 17,327 | `$00EF` = `$0A` | one-frame boot shift |
 | `games/destination-earthstar/destination-earthstar.cert` | 6,626 | `$0692` = `$80` | one-frame boot shift; two controllers |
 | `games/superman/superman.cert` | 3,514 | `$00EF` = `$1A` | one-frame boot shift |
 | `games/rocketeer/rocketeer.cert` | 1,540 | `$0618` = `$25` | unmodified |
@@ -382,6 +382,25 @@ model. Verdicts: `results/phase6/certs-goal/certs.txt`. Tampered variants: INVAL
 | `games/castle-of-deceit/castle-of-deceit.cert` | 58 | `$0501` = `$89` | one-frame boot shift; two controllers |
 | `games/robodemons/robodemons.cert` | 57 | `$0501` = `$88` | 2 frames inserted at the start; two controllers |
 | `games/king-neptunes-adventure/king-neptunes-adventure.cert` | 17 | `$0501` = `$81` | one-frame boot shift; two controllers |
+
+### Retired certificates
+
+Championship Pool (17,327 frames) and Palamedes (20,001) verified until 2026-12-21. They are INVALID since DMA is
+modelled cycle by cycle (DA2-DA8), under either `apu_phase`, with the same inputs and zero RAM. Nothing else was tried.
+Their files are in `games/retired/`. The tables above, and the count of movies that reach the goal, are from before this change;
+the other surveyed movies have not been rerun.
+
+**Cause: the DMC's conflict with controller reads, documented by NESdev ("DMA", "APU DMC").** The game plays a sample. A sample
+fetch halts the CPU on its read of $4016 or $4017; the halted CPU repeats the read; the controller shifts once too often
+and a button bit is lost. Both movies were made on QuickNES, and their inputs lose a button here.
+
+| Game | `apu_phase 0` | `apu_phase 1` |
+|---|---|---|
+| Championship Pool | Frame 319, `LDA $4016` at $DFA6 | The same conflict, first in frame 710. In frame 1,565, at $DFA6, the buttons read are $A0 instead of $40; a game counter ($0307) differs from frame 1,568 on, and the game's memory differs widely from 1,709 on. $0200-$07FF never agree again |
+| Palamedes | Frame 1,475, which mends itself, and for good in frame 1,777, `LDA $4016,X` at $C226 | The same conflict on 42 reads, the first in frame 605, frame 1,777 at $C226 among them. Which one loses the run was not traced |
+
+How it was found: phase 0 by comparing traces with the build before the change; phase 1 by logging only the port reads that a
+fetch lands on (`results/phase6/dma/port-conflicts.txt`).
 
 ## What blocks more games, ranked
 

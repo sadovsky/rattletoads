@@ -1,0 +1,36 @@
+INFO: Checking for file changes...
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 27 targets (2 packages loaded, 0 targets configured)
+Analyzing: 27 targets (2 packages loaded, 0 targets configured)
+[0 / 1] checking cached actions
+INFO: Analyzed 27 targets (2 packages loaded, 86 targets configured).
+[26 / 76] Checking the contracts of //spec:hardware; 0s linux-sandbox ... (3 actions, 2 running)
+INFO: From Running the build step of //harness/replay:nes_replay_o3:
+note: this build checks no proof, so no theorem covers it
+[82 / 110] Checking the contracts of //spec:hardware; 1s linux-sandbox ... (3 actions, 2 running)
+INFO: From Running the build step of //harness/frames:nes_frames_o3:
+note: this build checks no proof, so no theorem covers it
+[93 / 118] Checking the contracts of //spec:hardware; 2s linux-sandbox
+[94 / 118] [Prepa] Checking the theorem of //spec:hardware
+[94 / 118] Checking the theorem of //spec:hardware; 1s linux-sandbox ... (3 actions running)
+[95 / 118] Checking the theorem of //spec:hardware; 2s linux-sandbox ... (3 actions running)
+[96 / 118] Checking the theorem of //core:nes.tests; 3s linux-sandbox ... (3 actions, 2 running)
+[99 / 118] Checking the theorem of //core:nes.tests; 5s linux-sandbox ... (3 actions running)
+[100 / 118] Checking the theorem of //core:nes.tests; 10s linux-sandbox ... (3 actions, 2 running)
+[100 / 118] Checking the theorem of //core:nes.tests; 12s linux-sandbox ... (3 actions running)
+[101 / 118] Checking the theorem of //core:nes.tests; 15s linux-sandbox ... (3 actions, 2 running)
+[102 / 118] Checking the theorem of //core:nes; 12s linux-sandbox ... (3 actions, 2 running)
+[102 / 118] Checking the theorem of //core:nes; 14s linux-sandbox ... (3 actions running)
+[104 / 118] Checking the theorem of //core:nes.tests; 2s linux-sandbox ... (3 actions running)
+[106 / 118] Checking the theorem of //core:nes.tests; 4s linux-sandbox ... (3 actions, 2 running)
+[107 / 118] Checking the theorem of //core:nes.tests; 5s linux-sandbox ... (2 actions running)
+[108 / 118] Checking the verdict of //harness/check:nes_check; 7s linux-sandbox ... (2 actions, 1 running)
+[108 / 118] Checking the verdict of //harness/check:nes_check; 9s linux-sandbox ... (3 actions running)
+[114 / 118] Checking the verdict of //core:nes_test_harness; 3s linux-sandbox
+[115 / 118] RattlePublish core/nes_test_harness; 0s linux-sandbox
+INFO: Found 27 targets...
+INFO: Elapsed time: 43.796s, Critical Path: 33.42s
+INFO: 75 processes: 43 action cache hit, 12 internal, 63 linux-sandbox.
+INFO: Build completed successfully, 75 total actions

@@ -1,0 +1,173 @@
+da-get-put-swapped: refused with open goals
+da-reload-on-get: refused with open goals
+da-reload-any-cycle: refused with open goals
+da-load-at-once: refused with open goals
+da-no-retry: refused with open goals
+da-due-with-full-buffer: refused with open goals
+da-miss-forgotten: refused with open goals
+da-halt-ignores-dmc: refused with open goals
+da-halt-ignores-oam: refused with open goals
+da-ends-after-dummy: refused with open goals
+da-page-fixed: refused with open goals
+da-fetch-wrong-flags: refused with open goals
+da-oam-stays-pending: refused with open goals
+da-fetch-on-put: refused with open goals
+da-no-dummy: refused with open goals
+da-oam-over-dmc: refused with open goals
+da-write-without-byte: refused with open goals
+da-write-wrong-register: refused with open goals
+da-oam-255-bytes: refused with open goals
+da-cpu-read-not-repeated: refused with open goals
+da-dmc-halt-skipped: refused with open goals
+core/mutants-dma.txt: 21 mutants, 21 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+da-no-halt: refused by a handwritten proof
+da-halt-too-short: refused by a handwritten proof
+da-halt-never-polls: refused by a handwritten proof
+da-halt-always-polls: refused by a handwritten proof
+da-halt-no-time: refused by a handwritten proof
+da-halt-uncounted: refused with open goals
+da-read-not-marked: refused by a handwritten proof
+da-last-read-marked: refused by a handwritten proof
+da-write-not-marked: refused by a handwritten proof
+da-write-no-miss: refused by a handwritten proof
+da-last-write-no-miss: refused by a handwritten proof
+core/mutants-dma-cycle.txt: 11 mutants, 11 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+da-wait-same-for-both: refused with open goals
+da-wait-swapped: refused with open goals
+da-wait-stuck: refused with open goals
+da-tried-stays: refused with open goals
+core/mutants-dma-dmc.txt: 4 mutants, 4 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+port-every-read-counts: refused with open goals
+port-any-port-holds: refused with open goals
+port-write-holds: refused with open goals
+port-release-keeps: refused with open goals
+port2-shifts-1: refused with open goals
+core/mutants-port.txt: 5 mutants, 5 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+da8-never-inside: refused with open goals
+da8-always-inside: refused with open goals
+da8-wrong-bits: refused with open goals
+da8-outside-registers: refused with open goals
+da8-status-from-outside: refused with open goals
+da8-conflict-port-wins: refused with open goals
+da8-conflict-none: refused with open goals
+da8-status-on-bus: refused with open goals
+da8-run-always-ends: refused with open goals
+da8-run-never-ends: refused with open goals
+da8-no-register-effect: refused with open goals
+da8-no-outside-effect: refused with open goals
+da8-oam-not-logged: refused with open goals
+da8-fetch-ignores-cpu: refused with open goals
+da8-fetch-wrong-address: refused with open goals
+core/mutants-dma-registers.txt: 15 mutants, 15 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+ram-mirror-4k: refused with open goals
+ppu-register-unmirrored: refused with open goals
+pad-no-open-bus: refused with open goals
+port2-reads-pad1: refused with open goals
+touch-shifts-with-strobe: refused with open goals
+touch-fills-zeros: refused with open goals
+rom-writable: refused with open goals
+strobe-no-reload: refused with open goals
+ram-write-unmirrored: refused with open goals
+prg-ram-read-offset: refused with open goals
+prg-ram-read-only: refused with open goals
+prg-ram-from-5000: refused with open goals
+ppu-read-no-side-effect: refused with open goals
+dma-not-requested: refused with open goals
+dma-wrong-page: refused with open goals
+cnrom-write-dropped: refused with open goals
+cnrom-write-offset: refused with open goals
+frame-flag-not-read: refused with open goals
+frame-flag-bit7: refused with open goals
+frame-flag-not-cleared-by-read: refused with open goals
+frame-inhibit-keeps-flag: refused with open goals
+frame-inhibit-bit7: refused with open goals
+frame-write-no-restart: refused with open goals
+frame-delay-parity-swapped: refused with open goals
+frame-delay-no-jitter: refused with open goals
+frame-write-not-stored: refused with open goals
+nina-register-dropped: refused with open goals
+nina-register-in-prg-ram: refused with open goals
+core/mutants-bus.txt: 28 mutants, 28 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+dmc-bus-status-missing: refused with open goals
+dmc-bus-4015-no-control: refused with open goals
+dmc-bus-4010-no-flags: refused with open goals
+dmc-bus-4011-no-level: refused with open goals
+dmc-bus-start-from-4013: refused with open goals
+dmc-bus-4015-not-stored: refused with open goals
+core/mutants-dmc-bus.txt: 6 mutants, 6 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+dmc-advance-skipped: refused with open goals
+dmc-run-rate: refused with open goals
+dmc-irq-line-ignored: refused with open goals
+core/mutants-dmc-timing.txt: 3 mutants, 3 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+rr3-never: refused with open goals
+rr3-from-256: refused with open goals
+rr3-to-321: refused with open goals
+core/mutants-rr-timing.txt: 3 mutants, 3 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+tick-fetch-unpolled: refused by a handwritten proof
+tick-cycles-lost: refused with open goals
+nmi-sampled-late: refused by a handwritten proof
+irq-never-taken: refused by a handwritten proof
+irq-ignores-i: refused by a handwritten proof
+irq-cli-immediate: refused by a handwritten proof
+irq-sei-immediate: refused by a handwritten proof
+irq-plp-immediate: refused by a handwritten proof
+irq-before-nmi: refused by a handwritten proof
+nmi-not-cleared: refused by a handwritten proof
+entry-cycles-lost: refused by a handwritten proof
+core/mutants-tick.txt: 11 mutants, 11 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+vblank-line-240: refused with open goals
+clear-at-260: refused with open goals
+clear-keeps-sprite0: refused with open goals
+nmi-no-lag: refused with open goals
+nmi-level-not-edge: refused with open goals
+skip-ignores-odd: refused with open goals
+parity-stuck: refused with open goals
+suppress-ignored: refused with open goals
+frame-263-lines: refused with open goals
+hit-not-set: refused with open goals
+scroll-when-off: refused with open goals
+line-not-drawn: refused with open goals
+hit-dot-zero-counts: refused with open goals
+overflow-not-set: refused with open goals
+overflow-wrong-bit: refused with open goals
+quiet-no-nmi-check: refused by a handwritten proof
+quiet-from-dot-2: refused by a handwritten proof
+quiet-cap-340: refused with open goals
+quiet-ignores-hit: refused by a handwritten proof
+quiet-overflow-strict: refused by a handwritten proof
+quiet-ceil-past-8: refused by a handwritten proof
+quiet-render-to-264: refused by a handwritten proof
+quiet-not-prerender: refused by a handwritten proof
+quiet-nmi-ignores-ctrl: refused by a handwritten proof
+jump-one-more: refused with open goals
+dots-counts-jump-short: refused with open goals
+frame-irq-one-late: refused with open goals
+frame-irq-two-cycles: refused with open goals
+frame-irq-period-29831: refused with open goals
+frame-irq-ignores-inhibit: refused with open goals
+frame-irq-in-5-step: refused with open goals
+apu-parity-frozen: refused with open goals
+advance-no-apu: refused with open goals
+a12-dot-261-missing: refused with open goals
+a12-dot-259: refused with open goals
+a12-dot-sprite-table-ignored: refused with open goals
+a12-dot-324-as-260: refused with open goals
+a12-dot-rendering-off: refused with open goals
+irq-clock-reload-ignored: refused by a handwritten proof
+irq-clock-reload-kept: refused by a handwritten proof
+irq-clock-enable-ignored: refused by a handwritten proof
+irq-clock-flag-replaced: refused by a handwritten proof
+irq-clock-after-step: refused by a handwritten proof
+irq-flag-not-written: refused with open goals
+irq-line-no-cart: refused with open goals
+core/mutants-timing.txt: 45 mutants, 45 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
+mm2-write-never: refused with open goals
+mm2-touch-never: refused with open goals
+mm2-write-on-fall: refused with open goals
+mm2-write-any-high: refused with open goals
+mm2-write-during-rendering: refused with open goals
+mm2-touch-during-rendering: refused with open goals
+mm2-any-mapper: refused with open goals
+mm2-wrong-bit: refused with open goals
+mm2-vblank-is-rendering: refused with open goals
+core/mutants-mm2.txt: 9 mutants, 9 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

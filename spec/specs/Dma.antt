@@ -10,11 +10,46 @@
 
 from Prim.Native.Nat use suc, zero
 from native.List use get_or
-from RattleGenerated.Prelude use Bool, cond, eqb, false, leb, ltb, not, true, ℕ, ◌+◌, ◌*◌, ◌&&◌, ◌||◌
+from RattleGenerated.Prelude use Bool, cond, eqb, false, leb, ltb, not, true, ℕ, ◌+◌, ◌*◌, ◌&&◌, ◌||◌, ◌/◌, ◌%◌
 from Rattle.hardware.specs.Cpu use Memory, byte_at, flat, nes, touch, write
-from Rattle.hardware.specs.Bus use Bus, bus_read, released
+from Rattle.hardware.specs.Bus use Bus, bus_read, held, logged, touch_effect
 from Rattle.hardware.specs.Dmc use dmc_due, dmc_fetched
 from Rattle.hardware.specs.Timing use on_get
+
+-- DA8: which of the 2A03's registers a DMA read at `d` reaches: "it checks bits 4-0 from the 2A03 address
+-- bus and bits 15-5 from the 6502 core", whose address stays at the halted read `a`. So a register answers
+-- only while the CPU is halted in $4000-$401F, and the low five bits of `d` pick it. $4000 stands for none
+-- (write-only registers do nothing on a read).
+abbrev pub inside : ℕ → Bool
+inside a = eqb (a / 32) 512
+
+abbrev pub selected : ℕ → ℕ → ℕ
+selected a d = cond (inside a) (16384 + d % 32) 16384
+
+-- What the rest of the machine puts on the data bus: open bus at $4000-$401F.
+abbrev pub outside : Bus → ℕ → ℕ
+outside bus d = cond (inside d) bus.data_bus (bus_read bus d)
+
+-- $4016 or $4017 selected while something else drives the bus: a "bus conflict, corrupting the DMA read".
+-- NESdev does not give the byte. A CHOICE: a bit driven by both is 1 only if both drive 1; the port drives
+-- bits 4-0 (its bit 0, the others 0) and leaves bits 7-5 alone (OB3).
+abbrev pub conflict : ℕ → ℕ → ℕ
+conflict v p = v / 32 * 32 + v % 2 * (p % 2)
+
+-- The byte the DMA unit gets. $4015 is inside the 2A03, which then "ignore[s] the DMA value on the
+-- external data bus".
+abbrev pub dma_byte : Bus → ℕ → ℕ → ℕ
+dma_byte bus a d = cond (eqb (selected a d) 16405) (bus_read bus 16405)
+  (cond (eqb (selected a d) 16406 || eqb (selected a d) 16407)
+    (cond (inside d) (bus_read bus d) (conflict (outside bus d) (bus_read bus (selected a d))))
+  (outside bus d))
+
+-- The side effects: those of the address outside the 2A03, and those of the selected register. A selected
+-- port continues or starts a run of reads at that port (DA7); any other DMA read ends a run.
+abbrev pub dma_touched : Bus → ℕ → ℕ → Bus
+dma_touched bus a d = touch_effect (touch_effect (held (record bus {
+  data_bus = cond (eqb (selected a d) 16405) (outside bus d) (dma_byte bus a d) }) (selected a d)) (selected a d))
+  (cond (inside d) 16384 d)
 
 -- The DMA units while the CPU is halted. `oam`: OAM DMA is under way, with byte `index` next; `full`: it has
 -- read `byte` and not yet written it. `dmc`: cycles the DMC's DMA has had, up to 2 (halt and dummy).
@@ -62,11 +97,19 @@ abbrev pub page_of : Memory → ℕ
 page_of (flat bytes) = 0
 page_of (nes bus) = bus.dma_page
 
-abbrev pub dmc_done : Memory → Memory
-dmc_done (flat bytes) = flat bytes
-dmc_done (nes bus) = nes (record (released bus) { dmc = dmc_fetched (get_or bus.apu 16 0) (get_or bus.apu 18 0)
-  (get_or bus.apu 19 0) (bus_read bus bus.dmc.addr) bus.dmc;
-  data_bus = bus_read bus bus.dmc.addr })
+abbrev pub dmc_done : ℕ → Memory → Memory
+dmc_done a (flat bytes) = flat bytes
+dmc_done a (nes bus) = nes (record (dma_touched bus a bus.dmc.addr) { dmc = dmc_fetched (get_or bus.apu 16 0)
+  (get_or bus.apu 18 0) (get_or bus.apu 19 0) (dma_byte bus a bus.dmc.addr) (dma_touched bus a bus.dmc.addr).dmc })
+
+-- OAM DMA's read at `d`: the byte, and the memory after it.
+abbrev pub oam_byte : ℕ → Memory → ℕ → ℕ
+oam_byte a (flat bytes) d = byte_at (flat bytes) d
+oam_byte a (nes bus) d = dma_byte bus a d
+
+abbrev pub oam_done : ℕ → Memory → ℕ → Memory
+oam_done a (flat bytes) d = flat bytes
+oam_done a (nes bus) d = nes (dma_touched (logged bus 0 d (dma_byte bus a d)) a d)
 
 abbrev pub oam_begun : Memory → Memory
 oam_begun (flat bytes) = flat bytes
@@ -74,8 +117,8 @@ oam_begun (nes bus) = nes (record bus { dma_pending = false })
 
 -- The memory after the cycle's access, with the CPU halted on a read of `a`.
 abbrev pub accessed : Units → ℕ → Memory → Memory
-accessed u a m = cond (fetches u m) (dmc_done m)
-  (cond (reads u m) (touch m (page_of m * 256 + u.index))
+accessed u a m = cond (fetches u m) (dmc_done a m)
+  (cond (reads u m) (oam_done a m (page_of m * 256 + u.index))
   (cond (writes u m) (write m 8196 u.byte)
   (touch (oam_begun m) a)))
 
@@ -83,9 +126,9 @@ abbrev pub next_dmc : Units → Memory → ℕ
 next_dmc u m = cond (fetches u m) 0 (cond (eqb u.dmc 0) (cond (dmc_wants m) 1 0) 2)
 
 -- The units after the cycle: OAM DMA's halt cycle starts it.
-abbrev pub stepped : Units → Memory → Units
-stepped u m = cond (reads u m)
-  (record u { full = true; byte = byte_at m (page_of m * 256 + u.index); dmc = next_dmc u m })
+abbrev pub stepped : Units → ℕ → Memory → Units
+stepped u a m = cond (reads u m)
+  (record u { full = true; byte = oam_byte a m (page_of m * 256 + u.index); dmc = next_dmc u m })
   (cond (writes u m)
     (record u { oam = ltb u.index 255; index = cond (ltb u.index 255) (u.index + 1) 0; full = false; dmc = next_dmc u m })
     (record u { oam = u.oam || oam_wants m; dmc = next_dmc u m }))

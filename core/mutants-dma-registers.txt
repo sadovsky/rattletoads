@@ -1,0 +1,18 @@
+# DA8: the 2A03's registers during DMA reads.
+file: core/src/dma.rt
+target: //core:nes
+da8-never-inside|/^fn selected/,/^}/ s/if a \/ 32 == 512 {/if false {/
+da8-always-inside|/^fn selected/,/^}/ s/if a \/ 32 == 512 {/if true {/
+da8-wrong-bits|/^fn selected/,/^}/ s/d % 32/d % 16/
+da8-outside-registers|/^fn outside/,/^}/ s/d \/ 32 == 512/false/
+da8-status-from-outside|/^fn dma_byte/,/^}/ s/        bus_read(nes, 0x4015)/        outside(nes, d)/
+da8-conflict-port-wins|/^fn dma_byte/,/^}/ s/v % 2 \* (p % 2)/p % 2/
+da8-conflict-none|/^fn dma_byte/,/^}/ s/v % 2 \* (p % 2)/v % 32/
+da8-status-on-bus|/^fn dma_touched/,/^}/ s/if r == 0x4015 { outside(nes, d) } else { dma_byte(nes, a, d) }/dma_byte(nes, a, d)/
+da8-run-always-ends|/^fn dma_touched/,/^}/ s/hold(nes, r)/release(nes)/
+da8-run-never-ends|/^fn dma_touched/,/^}/ s/    hold(nes, r);//
+da8-no-register-effect|/^fn dma_touched/,/^}/ s/    touch_effect(nes, r);//
+da8-no-outside-effect|/^fn dma_touched/,/^}/ s/        touch_effect(nes, d);//
+da8-oam-not-logged|/^fn oam_done/,/^}/ s/            logged(nes, 0, d, v);//
+da8-fetch-ignores-cpu|/^fn dmc_done/,/^}/ s/dma_byte(nes, a, d)/dma_byte(nes, 0, d)/
+da8-fetch-wrong-address|/^fn dmc_done/,/^}/ s/let d = nes.dmc.addr;/let d = 0xC000;/

@@ -1,8 +1,8 @@
 # DA7: one controller clock for each run of reads at a port (NES-001).
 file: core/src/bus.rt
 target: //core:nes
-port-every-read-counts|/^fn hold/,/^}/ s/if !(nes.port == 0 || a as u32 == 0x4015 + nes.port as u32) {/if nes.port != 0 {/
-port-any-port-holds|/^fn hold/,/^}/ s/a as u32 == 0x4015 + nes.port as u32/a == 0x4016 || a == 0x4017/
+port-every-read-counts|/^pub fn hold/,/^}/ s/if !(nes.port == 0 || a as u32 == 0x4015 + nes.port as u32) {/if nes.port != 0 {/
+port-any-port-holds|/^pub fn hold/,/^}/ s/a as u32 == 0x4015 + nes.port as u32/a == 0x4016 || a == 0x4017/
 port-write-holds|/^pub fn bus_write/,/^}/ s/    release(nes);//
 port-release-keeps|/^pub fn release/,/^}/ s/        nes.port = 0;//
 port2-shifts-1|/^pub fn release/,/^}/ s/nes.shift2 = nes.shift2/nes.shift1 = nes.shift1/

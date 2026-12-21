@@ -5,6 +5,7 @@ use core::marker::Model;
 
 ghost { use Rattle.hardware.specs.Dma as dma };
 ghost { use Rattle.hardware.specs.Timing as timing };
+ghost { use Rattle.hardware.specs.Bus as bus };
 
 /// The DMA units while the CPU is halted (spec `Units`).
 #[derive(Clone, Copy)]
@@ -90,21 +91,88 @@ fn page_of(memory: &Memory) -> u8
     }
 }
 
-/// The DMC's fetch.
+/// The 2A03 register a DMA read at `d` reaches while the CPU is halted on `a` (DA8); $4000 for none.
 #[total]
-fn dmc_done(memory: &mut Memory)
-    ensures { memory.new ≡ dma.dmc_done memory.old }
+fn selected(a: u16, d: u16) -> u16
+    ensures { result ≡ dma.selected a d }
+{
+    if a / 32 == 512 { 0x4000 + d % 32 } else { 0x4000 }
+}
+
+#[total]
+fn outside(nes: &Bus, d: u16) -> u8
+    ensures { result ≡ dma.outside nes.now d }
+{
+    if d / 32 == 512 { nes.data_bus } else { bus_read(nes, d) }
+}
+
+/// The byte a DMA read gets (spec `dma_byte`).
+#[total]
+fn dma_byte(nes: &Bus, a: u16, d: u16) -> u8
+    ensures { result ≡ dma.dma_byte nes.now a d }
+{
+    let r = selected(a, d);
+    if r == 0x4015 {
+        bus_read(nes, 0x4015)
+    } else if r == 0x4016 || r == 0x4017 {
+        if d / 32 == 512 {
+            bus_read(nes, d)
+        } else {
+            let v = outside(nes, d);
+            let p = bus_read(nes, r);
+            v / 32 * 32 + v % 2 * (p % 2)
+        }
+    } else {
+        outside(nes, d)
+    }
+}
+
+/// The side effects of a DMA read (spec `dma_touched`).
+#[total]
+fn dma_touched(nes: &mut Bus, a: u16, d: u16)
+    ensures { nes.new ≡ dma.dma_touched nes.old a d }
+{
+    let r = selected(a, d);
+    nes.data_bus = if r == 0x4015 { outside(nes, d) } else { dma_byte(nes, a, d) };
+    hold(nes, r);
+    touch_effect(nes, r);
+    if d / 32 != 512 {
+        touch_effect(nes, d);
+    }
+}
+
+/// OAM DMA's read at `d`: returns the byte.
+#[total]
+fn oam_done(memory: &mut Memory, a: u16, d: u16) -> u8
+    ensures { result ≡ dma.oam_byte a memory.old d }
+    ensures after { memory.new ≡ dma.oam_done a memory.old d }
+{
+    match memory {
+        Memory::Flat(_) => read(memory, d),
+        Memory::Nes(nes) => {
+            let v = dma_byte(nes, a, d);
+            logged(nes, 0, d, v);
+            dma_touched(nes, a, d);
+            v
+        }
+    }
+}
+
+/// The DMC's fetch, the CPU being halted on a read of `a`.
+#[total]
+fn dmc_done(memory: &mut Memory, a: u16)
+    ensures { memory.new ≡ dma.dmc_done a memory.old }
 {
     match memory {
         Memory::Flat(_) => {}
         Memory::Nes(nes) => {
-            let v = bus_read(nes, nes.dmc.addr);
+            let d = nes.dmc.addr;
+            let v = dma_byte(nes, a, d);
             let flags = nes.apu[16];
             let start = nes.apu[18];
             let length = nes.apu[19];
-            release(nes);
+            dma_touched(nes, a, d);
             dmc_fetched(&mut nes.dmc, flags, start, length, v);
-            nes.data_bus = v;
         }
     }
 }
@@ -123,7 +191,7 @@ fn oam_begun(memory: &mut Memory)
 #[total]
 pub fn dma_access(u: &mut Units, memory: &mut Memory, a: u16)
     ensures { memory.new ≡ dma.accessed u.old a memory.old }
-    ensures units { u.new ≡ dma.stepped u.old memory.old }
+    ensures units { u.new ≡ dma.stepped u.old a memory.old }
 {
     let get = on_get(memory);
     let starts = oam_wants(memory);
@@ -131,9 +199,8 @@ pub fn dma_access(u: &mut Units, memory: &mut Memory, a: u16)
     let next = if fetch { 0 } else if u.dmc == 0 { if dmc_wants(memory) { 1 } else { 0 } } else { 2 };
     if u.oam && get && !fetch {
         let from = page_of(memory) as u16 * 256 + u.index as u16;
-        u.byte = read(memory, from);
+        u.byte = oam_done(memory, a, from);
         u.full = true;
-        touch(memory, from);
     } else if u.oam && !get && u.full {
         write(memory, 0x2004, u.byte);
         u.full = false;
@@ -146,7 +213,7 @@ pub fn dma_access(u: &mut Units, memory: &mut Memory, a: u16)
     } else {
         u.oam = u.oam || starts;
         if fetch {
-            dmc_done(memory);
+            dmc_done(memory, a);
         } else {
             oam_begun(memory);
             touch(memory, a);

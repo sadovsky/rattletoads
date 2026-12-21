@@ -1,0 +1,2 @@
+games/retired/championship-pool/championship-pool.cert INVALID
+games/retired/palamedes/palamedes.cert INVALID

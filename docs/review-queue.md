@@ -386,7 +386,7 @@ Pages: "Open bus behavior", "APU" ($4015), "Controller reading" (fetched 2026-12
 | LC3 | `Timing.antt` | A halt flag written in the same cycle as a half-frame clock | **Approved by the lead 2026-12-21, with LC2, as a test-pinned rule; built 2026-12-21.** A write of a halt flag takes effect one cycle later, so a clock in the write's own cycle still sees the old flag | the same readme, "Length Halt": "Write to halt flag is delayed by one clock" | Test-pinned, like LC2. Test: `10.len_halt_timing`, which fails (code 3) without this rule. The other nine ROMs of the set pass |
 | MM4 | `Timing.antt` | MMC3's A12 low-time filter | **Not built; moved to stage 5.** A rise of A12 counts only after the line "has remained low for three falling edges of M2" | "MMC3" | The rule is documented, but A12 during rendering is a fixed schedule until stage 5 puts the real fetches on the bus |
 
-### DMA by cycle (DA1-DA9; proposed 2026-12-21; documented hardware; stage 4; **approved by the lead 2026-12-21, with the conditions below; DA1 is on main, the rest is not**; replaces T-E, DM5's timing, SC2's count parity, `dma_alt` (AP1) and part of DM7)
+### DMA by cycle (DA1-DA9; proposed 2026-12-21; documented hardware; stage 4; **approved by the lead 2026-12-21, with the conditions below; DA1-DA8 are on main; DA9 is not**; replaces T-E, DM5's timing, SC2's count parity, `dma_alt` (AP1) and part of DM7)
 
 Pages: "DMA", "APU DMC", "CPU interrupts" (fetched 2026-12-20 and 2026-12-21). Today both DMAs run between instructions, as one
 block, reading without side effects.
@@ -402,6 +402,7 @@ block, reading without side effects.
 | DA7 | `Bus.antt` | Controller ports | $4016 and $4017 see one read for each unbroken run of read cycles at the same port, in ordinary instructions too | "controllers only see a single read for each contiguous set of reads of a joypad register"; "The AV Famicom and NES-001 are confirmed" | Follows the NES-001 chosen in OB3. Needs one new field: the port read in the last cycle |
 | DA8 | `Bus.antt` | Register activation | The 2A03's registers answer to bits 15-5 of the halted CPU's address and bits 4-0 of the DMA's. So DMA from page $40 reads open bus unless the CPU is halted in $4000-$401F, and a DMC fetch during a port read can hit $4015-$4017 | "it checks bits 4-0 from the 2A03 address bus and bits 15-5 from the 6502 core"; the page's register conflict examples | A bus conflict "corrupts" the DMC's byte; the page gives no value for it |
 | DA9 | `Dmc.antt` | The two stop bugs | Aborted DMA (playback stopped 2 or 3 cycles before a reload's halt attempt: one halted cycle and no fetch, or nothing if a write delays the halt): modelled. Unexpected DMA (stopped 1 cycle before): not modelled | "DMC DMA suffers from two bugs"; the second only "On RP2A03H and late RP2A03G CPUs"; "earlier chips are unaffected" | **Choice of CPU revision (approved by the lead):** an RP2A03 from before the 1990 change (an early RP2A03G), named in the spec and the matrix beside the NES-001 |
+| DA9, in detail (written 2026-12-21, before the code) | `Dmc.antt` `aborts`, `ended`, `abort`; `Dma.antt` `dmc_aborts` | When it happens | Playback stops when $4015 bit 4 is cleared with bytes left, or when the last byte is fetched without loop. If a full buffer then empties at the end of the 1st or 2nd cycle after that (so the stop was on the 3rd or 2nd cycle before the reload's put), the CPU is held for that one put cycle and repeats its read; if that cycle is a write, nothing happens | "on the 2nd or 3rd CPU cycle before the halt attempt"; "aborted after a single cycle"; "If the halt is delayed due to a write cycle, the aborted DMA doesn't occur at all"; the two aborted-DMA examples, both unit tests | NESdev does not say what an aborted DMA does while OAM DMA already holds the CPU (here: nothing), nor what clearing $4015 on the very cycle of a failed halt attempt does (here: no DMA) |
 
 **Order (approved).** 4a: DA1 alone (no behaviour change expected). 4b: DA2-DA7 in one commit, since repeated port reads without DA7 would be
 wrong on the NES-001. 4c: DA8. 4d: DA9. Each has the gates of stage 2, with 4b's scratch run of all ROMs and the 27 certificates reported to the lead before it goes on main.
@@ -420,7 +421,7 @@ belongs to which alignment. **Open gap, no rule queued.** Second lines accepted:
 carried out after it; NESdev is silent); the byte a DMA read gets when it also selects $4016 or $4017 (DA8: a bit is 1
 only if both sources drive 1; NESdev says only that the read is corrupted).
 
-**DM8, proposed 2026-12-21, not built, waits for the lead: the DMC timer and the power-on alignment.** NESdev's APU
+**DM8, proposed 2026-12-21; the get half approved by the lead the same day, as an inference from two NESdev pages, not a quoted rule; not built yet: the DMC timer and the power-on alignment.** NESdev's APU
 page, "Timer": "the pulse, noise, and DMC timers are clocked only on every second CPU cycle". So the DMC's output clocks
 fall on one half of the APU cycle, whichever way the CPU and APU powered up. Ours counts CPU cycles from a fixed start
 (`dmc_start`, 428, choice DM-a), so with `apu_phase 1` they fall on the other half. The periods are all even, so only
@@ -429,9 +430,11 @@ the start is wrong. It would change when samples are fetched for one phase, so c
 *Which half.* No page states it outright; these passages together point to the get half (the clock at the end of a get
 cycle). "DMA": "Reload DMAs occur in response to the sample buffer being emptied. Unlike load DMAs, they are scheduled
 to halt the CPU on a put cycle"; "Get and put cycles are aligned to the first and second halves of the APU clock". "APU
-DMC": "Emptying the sample buffer essentially means the memory reader will immediately fill the sample buffer back". A
+DMC": "Emptying the sample buffer essentially means the memory reader will immediately fill the sample buffer back". The
+bugs section places the cycle just before the halt attempt "on the same APU cycle that a reload DMA would schedule (that
+is, the 1st CPU cycle before the halt attempt)"; with the halt on a put, that cycle is a get. A
 clock at the end of a get is followed at once by the put on which the reload halts; a clock at the end of a put would
-leave a whole get cycle unused. **Recommended: the get half, in both phases.** With `apu_phase 0` that is where the clocks fall
+leave a whole get cycle unused. **The rule: the get half, in both phases.** With `apu_phase 0` that is where the clocks fall
 now (the 428th cycle after a start on a put), so only phase 1's start changes, from 428 to 429.
 *What stays open:* the start value itself (DM-a), which NESdev does not give. Moving the clocks to the put half shifts
 every reload by one APU cycle, as a start value two higher would, so certificates can depend on it.
@@ -445,7 +448,8 @@ VALID. Put half: of the 26 phase 0 certificates 25 are VALID, Championship Pool 
 and Palamedes. The other 25 stay VALID. Championship Pool: in frame 319 a DMC fetch halts the CPU on the game's read of
 $4016 ($DFA6), the repeated read shifts the controller twice, and a button bit is lost (DA2, DA7: NESdev's documented
 conflict). Palamedes: the same, on `LDA $4016,X` at $C226; first in frame 1,475, which mends itself, and for good in
-frame 1,777. 4c changes what a DMC fetch does during such a read, so both are judged after it. The only variation allowed
+frame 1,777. **Decided by the lead 2026-12-21: both retired** (`games/retired/`), after one run each with `apu_phase 1` on 4b and 4c,
+also INVALID. *What was asked before that:* 4c changes what a DMC fetch does during such a read, so both are judged after it. The only variation allowed
 then is one run each with the other `apu_phase`, same inputs and RAM; if neither phase verifies, the certificate is
 retired with its cause in the survey. If 4b goes on main first, both are marked suspended in the same commit and are not
 counted as VALID.

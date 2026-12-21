@@ -64,7 +64,7 @@ unfoldable pub halt : Units → Beat → Halt
 halt u b = record { units = u; beat = b }
 
 unfoldable pub halt_cycle : ℕ → Units → Beat → Halt
-halt_cycle a u b = halt (stepped u b.memory) (passed b (accessed u a b.memory))
+halt_cycle a u b = halt (stepped u a b.memory) (passed b (accessed u a b.memory))
 
 -- DA2: the cycles for which a DMA holds the CPU before its read at `a`. OAM DMA takes at most 514 cycles
 -- and the DMC's fetches, at least 432 cycles apart, at most a few more each, so 600 are never used up.

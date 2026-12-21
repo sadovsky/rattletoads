@@ -1,3 +1,6 @@
+# RETIRED 2026-12-21: INVALID since DMA is modelled cycle by cycle (DA2-DA8), under either apu_phase.
+# A sample fetch lands on the game's controller read and a button bit is lost, as NESdev documents.
+# Details: docs/tas-survey.md, "Retired certificates". The text below is from when it verified.
 # Replay certificate (spec/specs/Replay.antt, valid): Championship Pool (NES, mapper 2), the user's
 # Tournament TAS by the game's own Speed Pool warp (18,042 frames to the last input, BizHawk
 # quickerNES/QuickNes), retimed by the known one-frame boot shift (retimed.map: one frame inserted at
@@ -6,7 +9,7 @@
 # model (docs/tas-survey.md). The ROM is commercial and not committed: place the user's dump at the
 # path below (sha256 checked).
 # Check with: tools/verify-cert.sh games/championship-pool/championship-pool.cert
-rom ../../fixtures/tas/championship-pool/game.nes
+rom ../../../fixtures/tas/championship-pool/game.nes
 sha256 2707303df6c360f64c8e56a558e32ca074c5148bfba6964799f8eb8811ae1c3e
 pads retimed.pads
 pads_sha256 dc8c428efd77630cf064366c345823c7c4f37bb3a47146331e3df8165785008c

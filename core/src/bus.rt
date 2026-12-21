@@ -130,7 +130,7 @@ fn entry(nes: &Bus, kind: u64, a: u16, v: u8) -> u64
 
 /// Appends an access to the log while logging is on.
 #[total]
-fn logged(nes: &mut Bus, kind: u64, a: u16, v: u8)
+pub fn logged(nes: &mut Bus, kind: u64, a: u16, v: u8)
     requires { kind < 2 }
     ensures { nes.new ≡ bus.logged nes.old kind a v }
 {
@@ -156,7 +156,7 @@ pub fn release(nes: &mut Bus)
 
 /// Before a read at `a` (spec `held`).
 #[total]
-fn hold(nes: &mut Bus, a: u16)
+pub fn hold(nes: &mut Bus, a: u16)
     ensures { nes.new ≡ bus.held nes.old a }
 {
     if !(nes.port == 0 || a as u32 == 0x4015 + nes.port as u32) {
@@ -176,6 +176,14 @@ pub fn bus_touch(nes: &mut Bus, a: u16)
         nes.data_bus = v;
     }
     hold(nes, a);
+    touch_effect(nes, a);
+}
+
+/// The side effect of a read at `a` (spec `touch_effect`).
+#[total]
+pub fn touch_effect(nes: &mut Bus, a: u16)
+    ensures { nes.new ≡ bus.touch_effect nes.old a }
+{
     if a >= 0x2000 && a < 0x4000 {
         let before = nes.ppu.v / 4096 % 2;
         let idle = !(nes.ppu.mask / 8 % 4 != 0 && (nes.ppu.scanline < 240 || nes.ppu.scanline == 261));

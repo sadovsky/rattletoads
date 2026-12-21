@@ -16,13 +16,14 @@ during Phases 0-5. Every number links to the file it comes from.
   proved against an AnTT specification. Also proved:
   - a replay verifier;
   - a bus access log.
-- **Certificates.** 27 certificates verify: ten from the goal check of 2026-12-21 (in
-  the survey, `docs/tas-survey.md`, "Goal reached on main") and the 17 of 2026-12-20:
+- **Certificates.** 25 certificates verify. Two more, Championship Pool and Palamedes, were retired on
+  2026-12-21, when DMA cycle by cycle came in (cause: `docs/tas-survey.md`, "Retired certificates"). The 25: nine from the goal check of 2026-12-21 (in
+  the survey, `docs/tas-survey.md`, "Goal reached on main") and 16 of 2026-12-20:
   - Maze, our own homebrew game: won;
   - Thwaite, a third-party GPL game built from source: level 1 survived;
   - the warp homebrew's planted glitch (G1);
-  - 11 of the user's TAS movies (Dash Galaxy, Shockwave, Dudes With Attitude, Fun House, Commando,
-    Predator, Palamedes, Barbie, Rocky and Bullwinkle, Wacky Races, The Last Ninja);
+  - 10 of the user's TAS movies (Dash Galaxy, Shockwave, Dudes With Attitude, Fun House, Commando,
+    Predator, Barbie, Rocky and Bullwinkle, Wacky Races, The Last Ninja);
   - Jungle Book, the user's debug-code run, which presses the console Reset once (RS1-RS5);
   - Flintstones 2, the user's debug-code run (both controllers), to Scene $039B = 6, the ending;
   - Hollywood Squares, which states two power-on conditions: a RAM image (RP10, QuickNES's pattern) and
@@ -31,7 +32,7 @@ during Phases 0-5. Every number links to the file it comes from.
 - **Independent checks the proved code passes:**
   - nestest;
   - Klaus Dormann's functional test (binary part);
-  - 47 blargg test ROMs;
+  - blargg's test ROMs: 50 of the 59 that report in memory, and 42 of the 43 that report on screen;
   - frame-by-frame agreement with Mesen. Exact at equal frame numbers on six ROMs; on Thwaite, RAM
     outside the stack page agrees in 5,299 of 5,300 frames.
 - **What found the spec's defects.** Every spec defect was found by test ROMs, emulator comparison or a
@@ -156,7 +157,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
     3; `mutants.sh --check` tries a list's edits without building, and the parallel runner does that
     first and stops if any fails. An edit of several commands applies only if each of them does something
     (`tools/mutant-commands.py`); no recorded refusal came from an edit that failed this.
-- **Main now: 583 mutants, and all 583 apply**, each refused when it was last run (not all on the
+- **Main now: 620 mutants, and all 620 apply**, each refused when it was last run (not all on the
   current code: only a full rerun shows that; the latest, below, was at ea625fb). The switch to bus
   cycles (CS1-CS4) retired the 138 aimed at the old step's code, which is gone, and added 78 for the
   code that replaced it (13 for `tick`, 59 for what each instruction computes, 6 more).
@@ -210,8 +211,8 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 |---|---|---|
 | nestest (CPU state before each instruction) | the whole log: 8,991 of 8,991 states agree, flat and NES memory (5,004 official, then the unofficial part); size and cycles agree for 149 official and 76 unofficial opcodes | `results/phase6/unofficial/nestest.txt` (official part before: `results/phase4/rp8/nestest-dormann.txt`) |
 | Klaus Dormann 6502 functional test | all binary-mode tests pass; decimal mode traps as expected (no BCD on the 2A03) | same |
-| blargg ROMs that report at $6000 | 48 of 57 pass (30 after the unofficial opcodes; since then the DMC, length counters, IP1 and IH1 added apu_test 1, 2, 5, 7, 8, instr_timing 2, cpu_interrupts_v2 2-5 and others). Four stop at an unstable opcode left undefined (instr_test 03 at $AB, 07 and instr_misc 04 at $9C, instr_timing 1 at $8B); five report on screen instead (listed below); every other one passes | `results/phase6/ob/blargg.txt` |
-| blargg ROMs that report on screen | all 27 pass (25 before SO1); plus cpu_dummy_reads (CNROM), passes since CNROM, pictures identical to Mesen and Nestopia | `results/phase3/blargg-screen.md`, `results/phase6/cnrom/cpu_dummy_reads.txt` |
+| blargg ROMs that report at $6000 | 50 of 59 pass (48 of 57 before the two sprdma_and_dmc_dma ROMs were added; 30 after the unofficial opcodes; since then the DMC, length counters, IP1 and IH1 added apu_test 1, 2, 5, 7, 8, instr_timing 2, cpu_interrupts_v2 2-5 and others). Four stop at an unstable opcode left undefined (instr_test 03 at $AB, 07 and instr_misc 04 at $9C, instr_timing 1 at $8B); five report on screen instead (listed below); every other one passes | `results/phase6/ob/blargg.txt` |
+| blargg ROMs that report on screen | 42 of 43 pass (double_2007_read fails); the first 27 all pass (25 before SO1); plus cpu_dummy_reads (CNROM), passes since CNROM, pictures identical to Mesen and Nestopia | `results/phase3/blargg-screen.md`, `results/phase6/cnrom/cpu_dummy_reads.txt` |
 | blargg: known failures | instr_misc 04 stops at $9C (cpu_exec_space ppuio passes since the switch to bus cycles and apu since open bus; apu_reset 4017_timing and 4017_written since PW1) | `results/phase6/ih1/`, `results/phase3/blargg-screen.md` |
 | Mesen, frame by frame from frame 0, at equal frame numbers (after RP8) | RAM exact in every frame on 01-basics, ppu_vbl_nmi 01/02, sprite_hit 01, instr_misc 01, Maze; cpu_timing_test 566/600 | `results/phase4/power-on-fit.md` |
 | Mesen and Nestopia, every blargg ROM (refcompare) | pictures identical on every passing ROM | `results/phase4/rp8/refcompare.txt` |
@@ -235,6 +236,7 @@ Each mutant is a deliberately wrong edit to the implementation (`core/mutants*.t
 | Frame counter at power-on and Reset (PW1) | Proved, 9 new and 2 rewritten mutants refused; blargg apu_reset 4017_timing and 4017_written now pass, so all six apu_reset ROMs pass; everything else and the 27 certificates unchanged | `results/phase6/pw1/` |
 | PPU registers during rendering (RR1-RR5) | Proved, 16 mutants refused; every earlier check and the 27 certificates unchanged. No test ROM here checks these rules | `results/phase6/rr/` |
 | Instructions as bus cycles, stages 0 and 1 (CY1-CY6) | Proved, 39 mutants refused; on flat memory equal to the old step for all 256 opcodes, cycle counts included. `tick` does not use them yet: the replay binary is unchanged | `results/phase6/cy1/` |
+| DMA cycle by cycle (DA2-DA7) and the 2A03's registers during DMA (DA8) | Proved; 47 and 22 mutants refused. **Four more ROMs pass:** dma_2007_read, dma_4016_read, sprdma_and_dmc_dma and its _512 version. double_2007_read still fails, as before. Every other blargg verdict, the earlier on-screen pictures, nestest and Dormann unchanged. **Two certificates became INVALID and are retired:** Championship Pool and Palamedes; the other 25 are VALID | `results/phase6/dma/` |
 | Length counter writes in a half-frame clock's own cycle (LC2, LC3; test-pinned) | Proved, 10 new and 4 rewritten mutants refused. blargg_apu_2005.07.30, new to the regular set: all 11 pass, 10.len_halt_timing and 11.len_reload_timing failed before, and each fails again without its own rule. Every other verdict, the 27 earlier on-screen pictures, nestest, Dormann and the 27 certificates unchanged | `results/phase6/lc2/` |
 | One power-on alignment for the APU and DMA (DA1) | Proved, 10 mutants refused. **The certificate claim changes shape, for human review:** the start state has one alignment bit where it had two that could disagree. `apu_phase 0/1` means what it did. Every blargg verdict, the 27 on-screen pictures, nestest, Dormann and the 27 certificates unchanged | `results/phase6/da1/` |
 | Grayscale and emphasis on the picture (GE1) | Proved; 4 new and 2 rewritten mutants refused. The frame buffer's entries now carry the colour and the three emphasis bits. No test ROM here checks them; every blargg verdict, the 27 on-screen pictures, nestest, Dormann and the 27 certificates unchanged | `results/phase6/ge/` |
