@@ -1,0 +1,7 @@
+# DM8: the DMC timer's clocks fall on the get half of the APU cycle for either power-on alignment. Broken
+# variants of its start; each must be refused by `bazel build //core:nes`.
+file: core/src/dmc.rt
+target: //core:nes
+dm8-phase-ignored|/pub fn dmc_power_on_with/,/^}/ s/if phase { 429 } else { 428 }/428/
+dm8-put-half|/pub fn dmc_power_on_with/,/^}/ s/if phase { 429 } else { 428 }/if phase { 428 } else { 429 }/
+dm8-early|/pub fn dmc_power_on_with/,/^}/ s/if phase { 429 } else { 428 }/if phase { 427 } else { 428 }/

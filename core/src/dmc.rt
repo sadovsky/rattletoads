@@ -38,6 +38,17 @@ pub fn dmc_power_on() -> Dmc
     }
 }
 
+/// The DMC at power-on when the first CPU cycle is a get (`phase`) or a put (DM8).
+#[total]
+pub fn dmc_power_on_with(phase: bool) -> Dmc
+    ensures { result ≡ dmc.dmc_start_with phase }
+{
+    Dmc {
+        timer: if phase { 429 } else { 428 }, shift: 0, bits: 8, silent: true, level: 0, buffer: 0, full: false,
+        addr: 0xC000, left: 0, irq: false, load: false, wait: 0, tried: false,
+    }
+}
+
 /// The NTSC period of the rate in $4010 bits 0-3, in CPU cycles.
 #[total]
 fn dmc_period(flags: u8) -> u16

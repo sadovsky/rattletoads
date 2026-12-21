@@ -35,6 +35,13 @@ abbrev pub dmc_start : Dmc
 dmc_start = record { timer = 428; shift = 0; bits = 8; silent = true; level = 0; buffer = 0;
   full = false; addr = 49152; left = 0; irq = false; load = false; wait = 0; tried = false }
 
+-- DM8: the timer is clocked "only on every second CPU cycle" (NESdev "APU"), so its output clocks fall on one
+-- half of the APU cycle for either power-on alignment. Here they end a get cycle, so the put on which a
+-- reload DMA halts comes next. AN INFERENCE from "DMA" and "APU DMC" (docs/review-queue.md, DM8), not a quoted
+-- rule. `phase` is `apu_odd` at the first instruction. Every period is even, so the half never changes.
+abbrev pub dmc_start_with : Bool → Dmc
+dmc_start_with phase = record dmc_start { timer = cond phase 429 428 }
+
 -- The NTSC pitch table, in CPU cycles.
 abbrev pub dmc_periods : List ℕ
 dmc_periods = [ 428, 380, 340, 320, 286, 254, 226, 214, 190, 160, 142, 128, 106, 84, 72, 54 ]

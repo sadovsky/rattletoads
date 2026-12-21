@@ -1189,3 +1189,26 @@ fn register_conflicts() {
     check(one == 0xD5 && two == 0x55); // 1 extra; the sample is $4015's status
     check(byte % 32 == 16); // bit 4: a byte of the sample is left
 }
+
+/// Whether the DMC's first output clock ends the get cycle that is `wait` cycles after the start.
+fn clock_ends_get(phase: bool, wait: u16) -> bool {
+    let (_, mut memory) = boot_with(chr_cart(), [0u8; 2048], phase);
+    match &mut memory {
+        Memory::Nes(bus) => {
+            dmc_run(bus, wait as u64);
+            apu_run(bus, wait as u64);
+            let before = bus.dmc.bits;
+            let get = bus.apu_odd;
+            dmc_run(bus, 1);
+            get && before == 8 && bus.dmc.bits == 7
+        }
+        Memory::Flat(_) => false,
+    }
+}
+
+#[test]
+fn dmc_clock_half() {
+    // DM8: whichever way the CPU and APU powered up, the DMC's output clocks end a get cycle.
+    check(clock_ends_get(false, 427));
+    check(clock_ends_get(true, 428));
+}

@@ -421,7 +421,7 @@ belongs to which alignment. **Open gap, no rule queued.** Second lines accepted:
 carried out after it; NESdev is silent); the byte a DMA read gets when it also selects $4016 or $4017 (DA8: a bit is 1
 only if both sources drive 1; NESdev says only that the read is corrupted).
 
-**DM8, proposed 2026-12-21; the get half approved by the lead the same day, as an inference from two NESdev pages, not a quoted rule; not built yet: the DMC timer and the power-on alignment.** NESdev's APU
+**DM8, proposed 2026-12-21; the get half approved by the lead the same day, as an inference from two NESdev pages, not a quoted rule; **built and on main 2026-12-21**; it changes the start state of an `apu_phase 1` certificate, for human review: the DMC timer and the power-on alignment.** NESdev's APU
 page, "Timer": "the pulse, noise, and DMC timers are clocked only on every second CPU cycle". So the DMC's output clocks
 fall on one half of the APU cycle, whichever way the CPU and APU powered up. Ours counts CPU cycles from a fixed start
 (`dmc_start`, 428, choice DM-a), so with `apu_phase 1` they fall on the other half. The periods are all even, so only

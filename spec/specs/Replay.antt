@@ -35,7 +35,7 @@ from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Cpu use Machine, Memory, flat, machine, nes
 from Rattle.hardware.specs.Ppu use Ppu, ppu_reset
 from Rattle.hardware.specs.Bus use Bus, apu_write, frame_write
-from Rattle.hardware.specs.Dmc use dmc_start
+from Rattle.hardware.specs.Dmc use dmc_start, dmc_start_with
 from Rattle.hardware.specs.Cartridge use Cartridge, Parsed, accepted, parse, rejected
 from Rattle.hardware.specs.System use power_on
 from Rattle.hardware.specs.Timing use advance
@@ -172,10 +172,11 @@ valid_ram ram rom trace n address value = checked_ram ram (parse rom) trace n ad
 
 -- AP1 (supersedes RP11): the same with the APU phase stated too. The CPU and APU power into one of
 -- two alignments, and get and put cycles follow the APU's (NESdev "DMA"), so one bit, `apu_odd`, gives
--- both the $4017 delay (AF4) and OAM DMA's alignment (DA1). `phase` is that bit at the first
+-- the $4017 delay (AF4), the DMA units' alignment (DA1) and the DMC timer's start (DM8). `phase` is that bit at the first
 -- instruction. With phase 0 it is `valid_ram`.
 abbrev pub bus_start_with : List ℕ → Bool → Cartridge → Bus
-bus_start_with ram phase cart = record (bus_start cart) { ram = ram; apu_odd = phase; frame_delay = start_delay phase }
+bus_start_with ram phase cart = record (bus_start cart) { ram = ram; apu_odd = phase; frame_delay = start_delay phase;
+  dmc = dmc_start_with phase }
 
 abbrev pub boot_with : List ℕ → Bool → Cartridge → Machine
 boot_with ram phase cart = power_on (nes (bus_start_with ram phase cart))
