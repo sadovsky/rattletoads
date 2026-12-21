@@ -1,0 +1,16 @@
+# Replay certificate (spec/specs/Replay.antt, valid, with controller 2 per RP9): Raid 2020 (NES,
+# mapper 11), the user's debug-code TAS (level skip; 103 frames to the last input, BizHawk
+# quickerNES/QuickNes), retimed (retimed.map: 1, 2 and 1 frames inserted before frames 4, 36 and 99,
+# on both controllers). Level ($0501) = $87 is the ending text (CONGRATULATIONS SHADOW!). The ending
+# was checked by eye on this model (docs/tas-survey.md). The ROM is commercial and not committed:
+# place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/raid-2020/raid-2020.cert
+rom ../../fixtures/tas/raid-2020/game.nes
+sha256 6dc6778f2490468fe18b431f05d46658064e7d4d3dd99d81ff9f34603034d239
+pads retimed.pads
+pads_sha256 bfba6c7616bfd1c963203f0cabbeab6f3b700c08014947505d5cec6106dace57
+pads2 retimed.pads2
+pads2_sha256 ae3a6c742fc78bb01a20518aa5bd92c5db9530e799e9fba0d3dfda627a50a60a
+frames 110
+address 0501
+value 87

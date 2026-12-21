@@ -1,0 +1,15 @@
+# Replay certificate (spec/specs/Replay.antt, valid): Superman (NES, mapper 1), the user's password
+# TAS (3,163 frames to the last input, BizHawk quickerNES/QuickNes), retimed by the known one-frame
+# boot shift (retimed.map: one frame inserted at frame 0). GameFlags ($00EF) gets bit 4 (chapter won)
+# when Zod is beaten. The password starts in the last chapter ($05B4 = 4 from frame 154 on), so the
+# byte is never $1A earlier, and the ending follows. The certificate states only the byte $00EF. The
+# ending was checked by eye on this model (docs/tas-survey.md). The ROM is commercial and not
+# committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/superman/superman.cert
+rom ../../fixtures/tas/superman/game.nes
+sha256 70a5fd4daea08f463ef772a5d63fe537d5242077120f1c302972c86c73eea2e5
+pads retimed.pads
+pads_sha256 d2c0a13744835ac313020a06ea3abd0e4695d6e2e41e31502bbe071162d62aba
+frames 3514
+address 00EF
+value 1A

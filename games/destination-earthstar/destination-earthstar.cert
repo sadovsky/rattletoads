@@ -1,0 +1,16 @@
+# Replay certificate (spec/specs/Replay.antt, valid, with controller 2 per RP9): Destination Earthstar
+# (NES, mapper 3), the user's debug-code TAS (pad-2 code; 6,213 frames to the last input, BizHawk
+# quickerNES/QuickNes), retimed by the known one-frame boot shift (retimed.map: one frame inserted at
+# frame 0), on both controllers. $0692 = $80 is set by the game's final branch ($BFC5); the ending
+# text HOME AGAIN follows. The ending was checked by eye on this model (docs/tas-survey.md). The ROM
+# is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/destination-earthstar/destination-earthstar.cert
+rom ../../fixtures/tas/destination-earthstar/game.nes
+sha256 21c81dcad4b4d9339042fcc6998cef5216f611dbfc84dda1e9b358e265d5d7bc
+pads retimed.pads
+pads_sha256 2e615554cf318c25eccdae1918e6faf261e0a6f7ec5822f46cdd21c5bc8b5615
+pads2 retimed.pads2
+pads2_sha256 09bb6299089c5ad38c7572358d88fce5d9a83b5c7ebb714e26d677bad948b974
+frames 6626
+address 0692
+value 80

@@ -1,0 +1,16 @@
+# Replay certificate (spec/specs/Replay.antt, valid, with controller 2 per RP9): Castle of Deceit
+# (NES, mapper 11), the user's debug-code TAS (level skip; 56 frames to the last input, BizHawk
+# quickerNES/QuickNes), retimed by the known one-frame boot shift (retimed.map: one frame inserted at
+# frame 0), on both controllers. Level ($0501) = $89 is the ending text (WELL DONE! WELL PLAYED!
+# CONGRATULATIONS). The ending was checked by eye on this model (docs/tas-survey.md). The ROM is
+# commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/castle-of-deceit/castle-of-deceit.cert
+rom ../../fixtures/tas/castle-of-deceit/game.nes
+sha256 21566d97b454acf5a3f19537b8f986614596a060cf08811f49b737573ff24f56
+pads retimed.pads
+pads_sha256 f9095ff9e612dfe725a1ea1623ae080b063bbd8c9c43c9384fd263939bb63b25
+pads2 retimed.pads2
+pads2_sha256 d7ab8e73f6b8d95de4f54a2a4a38706033ca652353b96009c85fe71ab719f487
+frames 58
+address 0501
+value 89

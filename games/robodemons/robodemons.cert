@@ -1,0 +1,16 @@
+# Replay certificate (spec/specs/Replay.antt, valid, with controller 2 per RP9): Robodemons (NES,
+# mapper 11), the user's debug-code TAS (level skip; 54 frames to the last input, BizHawk
+# quickerNES/QuickNes), retimed (retimed.map: two frames inserted at frame 0, on both controllers).
+# Level ($0501) = $88 is the ending text (AND THUS THE DEMON KULL WAS DESTROYED...). The ending was
+# checked by eye on this model (docs/tas-survey.md). The ROM is commercial and not committed: place
+# the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/robodemons/robodemons.cert
+rom ../../fixtures/tas/robodemons/game.nes
+sha256 fa51b9c9623f3e5b3780fe34e863b971872a198f224cf8ee24a81ce9f58efa46
+pads retimed.pads
+pads_sha256 1647dd1230d8317cd9921419f8563a45f1dc4d1a09881384a32cdab22e79ebfd
+pads2 retimed.pads2
+pads2_sha256 093db3d686c3da2de8ee25441f74e43f5b6d6410a172fea8bb54b465e9f0b2d3
+frames 57
+address 0501
+value 88

@@ -1,0 +1,15 @@
+# Replay certificate (spec/specs/Replay.antt, valid): Trolls on Treasure Island (NES, mapper 79), the
+# user's debug-code TAS (password and round skip; 655 frames to the last input, BizHawk
+# quickerNES/QuickNes), with its inputs unmodified. GameMode ($0028) = $0E is the certificate box,
+# "You are a Treasure", the game's top certificate. Note on input: the run presses Up and Down
+# together (frame index 648), which a standard pad cannot do. The ending was checked by eye on this
+# model (docs/tas-survey.md). The ROM is commercial and not committed: place the user's dump at the
+# path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/trolls-on-treasure-island/trolls-on-treasure-island.cert
+rom ../../fixtures/tas/trolls-on-treasure-island/game.nes
+sha256 e1ed4b9fe2928829f7952ea78379324e9f1d2b18f3c87f4f2b89d4627c56dacb
+pads retimed.pads
+pads_sha256 438b4570bf276b881c01372eea4b4fd6b2145b892300991b25cf7dd4d2d9e8dc
+frames 655
+address 0028
+value 0E

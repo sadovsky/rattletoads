@@ -1,0 +1,13 @@
+# Replay certificate (spec/specs/Replay.antt, valid): The Rocketeer (NES, mapper 1), the user's
+# debug-code TAS (1,540 frames to the last input, BizHawk quickerNES/QuickNes), with its inputs
+# unmodified. GameSequence_Pos ($0618) = $25 is the ending scene (Sinclair falling from the zeppelin,
+# then the credits). The ending was checked by eye on this model (docs/tas-survey.md). The ROM is
+# commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/rocketeer/rocketeer.cert
+rom ../../fixtures/tas/rocketeer/game.nes
+sha256 2f04a8bea2f50ce29acfc57513008c70081bc4ce4edd666d98a815f0f02c0661
+pads retimed.pads
+pads_sha256 e9832b7f56e636bbbe2627c99d141bcacf6901163b16f7c878dbbf0a26ba8702
+frames 1540
+address 0618
+value 25

@@ -52,20 +52,20 @@ against frame k. Frame counts are to the movie's last input.
 | Dudes With Attitude | 79 | 1,267 | quickerNES | | boot +1 | 0 | 1,386 / none | 3,496 | S | `games/dudes-with-attitude/` |
 | Fun House (any% v3) | 2 | 66,962 | quickerNES | | boot +1 (at frame 4) | 0 | 67,081 / none | 9,840 | S | `games/fun-house/` |
 | Commando (debug code) | 2 | 8,014 | quickerNES | yes | boot +1 | 0 | 8,133 / none | 29,243 | S | `games/commando/` (pads 1 and 2) |
-| Trolls on Treasure Island | 79 | 655 | quickerNES | | none | 0 (original inputs) | 647 / 648 (Mesen drops Up+Down) | 3,473 | S | eligible, not made (limit) |
-| Destination Earthstar | 3 | 6,213 | quickerNES | yes | boot +1 | 0 | 5,404 / 5,432 | 5,911 | S | eligible, not made (limit) |
-| Championship Pool | 2 | 18,042 | quickerNES | | boot +1 | 0 | 18,161 / none | 8,046 | S (RAM differs for a while from 554, then agrees again) | eligible, not made (limit) |
-| Castle of Deceit | 11 | 56 | quickerNES | yes | boot +1 | 0 | 175 / none | 12,851 | S | eligible, not made (limit) |
-| King Neptune's Adventure | 11 | 15 | quickerNES | yes | boot +1 | 0 | 134 / none | 1,529 | S | eligible, not made (limit) |
-| Secret Scout | 11 | 188 | quickerNES | yes | +1 at 139, -1 at 189 | 0 | 109 / 110 | 10,160 | S, edits not yet explained | not made |
-| Raid 2020 | 11 | 103 | QuickNes | yes | +1 at 4, +2 at 36, +1 at 99 | 0 | 222 / none | 6,246 | S, edits not yet explained | not made |
+| Trolls on Treasure Island | 79 | 655 | quickerNES | | none | 0 (original inputs) | 647 / 648 (Mesen drops Up+Down) | 3,473 | S | `games/trolls-on-treasure-island/` |
+| Destination Earthstar | 3 | 6,213 | quickerNES | yes | boot +1 | 0 | 5,404 / 5,432 | 5,911 | S | `games/destination-earthstar/` |
+| Championship Pool | 2 | 18,042 | quickerNES | | boot +1 | 0 | 18,161 / none | 8,046 | S (RAM differs for a while from 554, then agrees again) | `games/championship-pool/` |
+| Castle of Deceit | 11 | 56 | quickerNES | yes | boot +1 | 0 | 175 / none | 12,851 | S | `games/castle-of-deceit/` |
+| King Neptune's Adventure | 11 | 15 | quickerNES | yes | boot +1 | 0 | 134 / none | 1,529 | S | `games/king-neptunes-adventure/` |
+| Secret Scout | 11 | 188 | quickerNES | yes | +1 at 139, -1 at 189 | 0 | 109 / 110 | 10,160 | S, edits not yet explained | `games/secret-scout/` |
+| Raid 2020 | 11 | 103 | QuickNes | yes | +1 at 4, +2 at 36, +1 at 99 | 0 | 222 / none | 6,246 | S, edits not yet explained | `games/raid-2020/` |
 | Crystal Mines | 11 | 4,151 | quickerNES | | boot +1, then a break at 781 that no shift fixes | 7,584 | 4,270 / none (equal in every frame) | 7,589 | Q | |
 | Linus Spacehead | 71 | 618 | quickerNES | | break at 36, no fix | 11,327 | 737 / none | 11,327 | Q | |
 | Ultimate League Soccer | 79 | 20 | QuickNes | | break at 4, no fix | 16,588 | 34 / none, same end screen | 16,607 | Q (the code is not taken; title screen) | |
 | Star Trek TNG (Borg) | 2 | 1,606 | quickerNES | | break at 3, no fix | 18,787 | 1,725 / none | 18,787 | Q | |
 | Star Trek TNG (Vash) | 2 | 4,907 | quickerNES | | break at 3, no fix | 21,704 | 5,026 / none | 21,704 | Q | |
 | Star Trek TNG (any%) | 2 | 33,011 | quickerNES | | break at 3, no fix | 21,611 | 33,130 / none | 21,611 | Q | |
-| Robodemons | 11 | 54 | quickerNES | yes | +2 at 3, break at 50 | 5,762 | 173 / none | 7,027 | Q | |
+| Robodemons | 11 | 54 | quickerNES | yes | +2 at 3, break at 50 | 5,762 | 173 / none | 7,027 | S by its goal (was Q; see "Goal reached on main") | `games/robodemons/` |
 | Hollywood Squares | 7 | 3,047 | quickerNES | | boot +1, -1 at 1199 | 3,108 (0 against zeroed QuickNES) | 2,734 / none | 3,108 | P | |
 | Pesterminator | 11 | 83 | quickerNES | yes | boot +1 | 20,963 (0 against zeroed QuickNES) | 202 / none | 13,152 | P | |
 | Moon Ranger | 11 | 1,212 | quickerNES | yes | break at 3, no fix | 34,400 | 1,331 / none | 34,400 | P and Q (zeroed QuickNES ends 30,368 px away from native) | |
@@ -91,8 +91,8 @@ the split.
 | Predator (debug) | 1 | 5,397 | quickerNES | | boot +1 | end / none | end / none | S (opposite directions in 3,224 frames) | `games/predator/` |
 | Motor City Patrol | 1 | 11,329 | quickerNES | | boot +1 | end / none | end / none | S | eligible, no goal byte chosen yet |
 | Palamedes (Tournament) | 1 | 19,537 | QuickNes | | boot +1 | end / none | end / none | S | `games/palamedes/` |
-| Rocketeer (debug) | 1 | 1,540 | quickerNES | | break at 6, no fix | end / none (equal 1,344 of 1,657 frames) | end / none | S (RAM differs for a while, then agrees) | |
-| Superman (password) | 1 | 3,163 | quickerNES | | boot +1, a break at 805 | end / none (1,979 of 3,280) | 3,063 / none | S (RAM differs for a while) | |
+| Rocketeer (debug) | 1 | 1,540 | quickerNES | | break at 6, no fix | end / none (equal 1,344 of 1,657 frames) | end / none | S (RAM differs for a while, then agrees) | `games/rocketeer/` |
+| Superman (password) | 1 | 3,163 | quickerNES | | boot +1, a break at 805 | end / none (1,979 of 3,280) | 3,063 / none | S (RAM differs for a while) | `games/superman/` |
 | Barbie | 1 | 43,207 | NesHawk (FCEUmm as ref) | | (not needed) | FCEUmm splits at 16 | end / none | S against Mesen (NesHawk boots as ours and Mesen do) | `games/barbie/` (inputs unmodified) |
 | Dynowarz (debug) | 1 | 31 | quickerNES | | break at 4, no fix | 3 / 6 | end / none | Q | |
 | Jekyll & Hyde (debug) | 1 | 1,136 | quickerNES | yes | break at 3, no fix | none / 66 (end screen 0 px) | 1,248 / none | Q | |
@@ -149,6 +149,92 @@ Summary.
     the approved sub-cycle work.
   - None was investigated in this pass. The next fidelity work (sub-cycle timing, the open bus, the
     DMC) is where they point.
+
+## Goal reached on main (2026-12-21)
+
+The classes above compare screens and RAM with another emulator. This table asks the direct question:
+does the movie reach its goal byte on our model? Main at the IH1 source (57e9b17), the documented
+hardware behaviour, zero power-on RAM, APU phase 0, no Resets, run to 10,000 frames past the movie's
+end, with the retimed and with the original inputs. Bytes: `results/phase6/goals/goal-bytes.tsv`;
+raw results: `goal-results.tsv` (0-based frame records; here "main" is given as a certificate's
+`frames` count); script: `goalrun.py`.
+
+- **63 movies surveyed; 54 have a labelled goal byte.** The other 9 can't be tested this way: Dynowarz,
+  Motor City Patrol, Noah's Ark, Punisher, Robin Hood, Rollerblade Racer, Shingen, Space Shuttle
+  Project, Terminator.
+- **24 of the 54 reach the goal on main**: 22 QuickNES-made, 2 NesHawk-made (Barbie, Trolls in Crazyland).
+- **22 of those 24 are certified.** Not certified: Trolls in Crazyland (PAL) and G.I. Joe 2 (doubtful byte).
+- **30 do not reach it**: 26 QuickNES-made, 4 NesHawk-made (Back to the Future, Addams Family, Roger
+  Rabbit any%, Bartman). None of the 54 was made on FCEUX.
+- "Reaches" means the byte takes its value. The ending picture was also checked by eye for the ten
+  games certified on 2026-12-21 and for Trolls in Crazyland.
+
+| Movie | Core | Frames | QuickNES reaches it | Main reaches it (frames) | Certificate | Note |
+|---|---|---|---|---|---|---|
+| addams-family | NesHawk | 32,567 | not run | no |  |  |
+| back-to-the-future | NesHawk | 61,807 | not run | no |  |  |
+| barbie | NesHawk | 43,207 | not run | **yes** (retimed 44,128, original 44,128) | `games/barbie/` |  |
+| bartman-radioactive-man | NesHawk | 6,667 | not run | no |  |  |
+| castle-of-deceit | quickerNES | 56 | 57 | **yes** (retimed 58) | `games/castle-of-deceit/` |  |
+| championship-pool | quickerNES | 18,042 | 17,326 | **yes** (retimed 17,327) | `games/championship-pool/` |  |
+| commando | quickerNES | 8,014 | 8,621 | **yes** (retimed 8,622) | `games/commando/` |  |
+| crystal-mines | quickerNES | 4,151 | 1 | no |  | byte already set at frame 0 on QuickNES |
+| destination-earthstar | quickerNES | 6,213 | 6,625 | **yes** (retimed 6,626) | `games/destination-earthstar/` |  |
+| dudes-with-attitude | quickerNES | 1,267 | 1,267 | **yes** (retimed 1,268) | `games/dudes-with-attitude/` |  |
+| flintstones-2 | quickerNES | 378 | 456 | **yes** (retimed 456, original 456) | `games/flintstones-2/` |  |
+| fun-house | quickerNES | 66,962 | 67,332 | **yes** (retimed 67,333) | `games/fun-house/` |  |
+| ghoul-school | quickerNES | 211 | 212 | no |  |  |
+| gi-joe-2 | quickerNES | 8,956 | 823 | **yes** (retimed 5,229, original 5,229) |  | doubtful: the byte also fires at 822 on QuickNES, so it may not mark the ending |
+| godzilla | quickerNES | 23,958 | 23,958 | no |  |  |
+| hollywood-squares | quickerNES | 3,047 | no | no |  | the surveyed movie; `games/hollywood-squares/` certifies the v3-full movie instead |
+| immortal | quickerNES | 5,671 | 13,307 | no |  |  |
+| jekyll-hyde | quickerNES | 1,136 | 1 | no |  | byte already set at frame 0 on QuickNES |
+| jungle-book | quickerNES | 1,139 | no | **yes** (from the certificate) | `games/jungle-book/` | the script does not replay Resets; from the certificate (`resets 291`) |
+| kid-niki | QuickNes | 35,121 | 26,235 | no |  | on QuickNES the byte fires before the end of the movie |
+| king-neptunes-adventure | quickerNES | 15 | 16 | **yes** (retimed 17) | `games/king-neptunes-adventure/` |  |
+| last-ninja | quickerNES | 1,994 | 2,008 | **yes** (retimed 2,008, original 2,008) | `games/last-ninja/` |  |
+| linus-spacehead | quickerNES | 618 | 1,204 | no |  |  |
+| little-ninja-brothers | quickerNES | 2,410 | 458 | no |  | on QuickNES the byte fires before the ending |
+| menace-beach | quickerNES | 188 | 189 | no |  |  |
+| metal-fighter | quickerNES | 684 | 1 | no |  | byte already set at frame 0 on QuickNES |
+| moon-ranger | quickerNES | 1,212 | 1,213 | no |  |  |
+| muppet-adventure | quickerNES | 83,468 | 83,469 | no |  |  |
+| palamedes | QuickNes | 19,537 | 20,000 | **yes** (retimed 20,001) | `games/palamedes/` |  |
+| pesterminator | quickerNES | 83 | 84 | no |  |  |
+| peter-pan-the-pirates | quickerNES | 19,479 | 19,534 | no |  |  |
+| predator | quickerNES | 5,397 | 4,720 | **yes** (retimed 4,721) | `games/predator/` |  |
+| raid-2020 | QuickNes | 103 | 107 | **yes** (retimed 110) | `games/raid-2020/` |  |
+| robo-warrior | quickerNES | 4,351 | 4,348 | no |  |  |
+| robodemons | quickerNES | 54 | 55 | **yes** (retimed 57) | `games/robodemons/` |  |
+| rocketeer | quickerNES | 1,540 | 1,540 | **yes** (retimed 1,540, original 1,540) | `games/rocketeer/` |  |
+| rocky-bullwinkle | quickerNES | 1,712 | 1 | **yes** (retimed 1,863) | `games/rocky-bullwinkle/` | byte already set at frame 0 on QuickNES, so that column proves nothing |
+| roger-rabbit-anypercent | NesHawk | 13,515 | not run | no |  |  |
+| roger-rabbit-password | quickerNES | 7,365 | 7,495 | no |  |  |
+| secret-scout | quickerNES | 188 | 189 | **yes** (original 189) | `games/secret-scout/` | original inputs only; the retimed ones miss it |
+| shockwave | quickerNES | 160 | 160 | **yes** (retimed 160, original 160) | `games/shockwave/` |  |
+| star-trek-tng-anypercent | quickerNES | 33,011 | 33,472 | no |  |  |
+| star-trek-tng-borg | quickerNES | 1,606 | 1,670 | no |  |  |
+| star-trek-tng-vash | quickerNES | 4,907 | 5,390 | no |  |  |
+| superman | quickerNES | 3,163 | 3,513 | **yes** (retimed 3,514) | `games/superman/` |  |
+| superman-anypercent | quickerNES | 74,538 | 74,887 | no |  |  |
+| trolls-in-crazyland | NesHawk | 3,634 | not run | **yes** (retimed 3,634, original 3,634) |  | PAL cartridge and movie on our NTSC model; ending seen; not certified |
+| trolls-on-treasure-island | quickerNES | 655 | 655 | **yes** (retimed 655, original 655) | `games/trolls-on-treasure-island/` |  |
+| ultimate-league-soccer | QuickNes | 20 | 22 | no |  |  |
+| vice-project-doom | quickerNES | 19 | 19 | no |  |  |
+| wacky-races | quickerNES | 5,427 | 5,436 | **yes** (retimed 5,437, original 5,436) | `games/wacky-races/` |  |
+| whomp-em | quickerNES | 2,577 | no | no |  | QuickNES does not hit it either: the byte is unproven as a goal |
+| wurm | quickerNES | 1,377 | 1,387 | no |  |  |
+| zombie-nation | QuickNes | 572 | no | no |  | run without its 25 Resets; known not to sync (press position inside the frame) |
+
+Corrections to the classes above:
+
+- **Robodemons is not class Q.** Its retimed inputs (two frames inserted at the start) reach the ending text on main.
+- **Rocketeer needs no retiming**: the original inputs reach the ending.
+- **Secret Scout**: the retimed inputs miss the goal although their screen matched; the original ones reach it.
+- **Flintstones 2 is class D by RAM** and still reaches its ending (certified). A RAM split alone does not mean the goal is missed.
+- **Ghoul School** was "rejected" for its four-screen header. It now runs and does not reach its goal byte.
+- **The Jungle Book** is certified with its Reset stated; "can't be judged" is out of date.
+- **Bartman and Back to the Future** miss their goals on main and in a scratch build with SC3 added.
 
 ## Causes of the early splits, from Mesen2 traces (2026-12-20)
 
@@ -270,6 +356,22 @@ Bullwinkle, Wacky Races and The Last Ninja (MMC3). Each has its tamper checks in
 After the survey, RP10 (power-on RAM as a stated certificate parameter) certified Hollywood Squares, a
 class P game. It uses the user's v3-full movie, which wins the car, from QuickNES's power-on RAM image:
 `games/hollywood-squares/`, `results/phase6/rp10/`.
+
+Ten more were made on 2026-12-21, from "Goal reached on main". Each ending was checked by eye on our
+model. Verdicts: `results/phase6/certs-goal/certs.txt`. Tampered variants: still running at this commit.
+
+| Certificate | Frames | Goal | Inputs |
+|---|---|---|---|
+| `games/championship-pool/championship-pool.cert` | 17,327 | `$00EF` = `$0A` | one-frame boot shift |
+| `games/destination-earthstar/destination-earthstar.cert` | 6,626 | `$0692` = `$80` | one-frame boot shift; two controllers |
+| `games/superman/superman.cert` | 3,514 | `$00EF` = `$1A` | one-frame boot shift |
+| `games/rocketeer/rocketeer.cert` | 1,540 | `$0618` = `$25` | unmodified |
+| `games/trolls-on-treasure-island/trolls-on-treasure-island.cert` | 655 | `$0028` = `$0E` | unmodified (presses Up+Down together) |
+| `games/secret-scout/secret-scout.cert` | 189 | `$0001` = `$58` | unmodified, two controllers |
+| `games/raid-2020/raid-2020.cert` | 110 | `$0501` = `$87` | 4 frames inserted at 3 places, not explained; two controllers |
+| `games/castle-of-deceit/castle-of-deceit.cert` | 58 | `$0501` = `$89` | one-frame boot shift; two controllers |
+| `games/robodemons/robodemons.cert` | 57 | `$0501` = `$88` | 2 frames inserted at the start; two controllers |
+| `games/king-neptunes-adventure/king-neptunes-adventure.cert` | 17 | `$0501` = `$81` | one-frame boot shift; two controllers |
 
 ## What blocks more games, ranked
 

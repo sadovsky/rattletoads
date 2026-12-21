@@ -77,6 +77,27 @@ identical. Hundreds of pixels usually means a moved sprite. Tens of thousands me
 | Peter Pan (update 2026-12-20, main at f356ebc, after DMC and OF1) | RP12 | RAM matches Mesen2 to frame 265 (was 51; the DMC moved it, OF1 did not). The first bus difference is at frame 58, scanline 240, dot about 250: the game reads controller 1 between scanlines 240 and 241, so ours holds pad byte 58 ($08) and Mesen2 still holds byte 57 ($01) (`InputScanline = 241`). Its remaining split is RP12's convention, not a defect. | depends on RP12 | depends on RP12 |
 | Muppet Adventure (update 2026-12-20) | ? | after the DMC, median 5 bytes a frame differ (was 21); lasting split at 18,171; not traced | - | - |
 
+**Goal reached on main (2026-12-21).** The question that matters for a certificate, from the goal table in
+`docs/tas-survey.md` (main, documented behaviour, no profile):
+
+| Movie | Goal reached on main |
+|---|---|
+| Fun House | yes, certified |
+| Hollywood Squares | surveyed movie no; v3-full movie yes, certified with its RAM image and APU phase |
+| Flintstones 2 | yes, certified |
+| Godzilla | no |
+| Superman any% | no |
+| Kid Niki | no |
+| Little Ninja Brothers | no |
+| The Immortal | no: the byte is never set, so the "candidate" entry above is wrong |
+| G.I. Joe 2 | byte set, but doubtful as a goal |
+| Vice: Project Doom | no |
+| Addams Family | no |
+| Bartman | no, also not with SC3 in scratch |
+| Peter Pan | no |
+| Muppet Adventure | no |
+| Robin Hood, Punisher | not testable: no labelled goal byte |
+
 The exp3/rp12/sc4 RAM runs behind the "Needs" column are the previous agent's scratch runs. Their
 configuration comes from the queue entries, and the current agent has not rerun them.
 

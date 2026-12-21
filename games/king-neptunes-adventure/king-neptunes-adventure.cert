@@ -1,0 +1,16 @@
+# Replay certificate (spec/specs/Replay.antt, valid, with controller 2 per RP9): King Neptune's
+# Adventure (NES, mapper 11), the user's debug-code TAS (level skip; 15 frames to the last input,
+# BizHawk quickerNES/QuickNes), retimed by the known one-frame boot shift (retimed.map: one frame
+# inserted at frame 0), on both controllers. Level ($0501) = $81 is the ending text (AND KING NEPTUNE
+# FOUND THE ORB OF GOODNESS...). The ending was checked by eye on this model (docs/tas-survey.md). The
+# ROM is commercial and not committed: place the user's dump at the path below (sha256 checked).
+# Check with: tools/verify-cert.sh games/king-neptunes-adventure/king-neptunes-adventure.cert
+rom ../../fixtures/tas/king-neptunes-adventure/game.nes
+sha256 3caf0d439e71fee9a5e1a575ecb9534fba5fef186a5bb558fe3146b6fbf3bba6
+pads retimed.pads
+pads_sha256 d748b8476e954e97ae1e908c487641f24b76abf91e97d3d54c511bab7a467d1d
+pads2 retimed.pads2
+pads2_sha256 e408702c0e342b7628839176f3d447341be2ee5755d3ce5ad7172df942082952
+frames 17
+address 0501
+value 81
