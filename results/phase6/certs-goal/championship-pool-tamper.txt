@@ -1,0 +1,19 @@
+$ tools/verify-cert.sh games/championship-pool/championship-pool.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 17326 00EF 0A   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 17327
+$ nes_replay game.nes retimed.pads 17327 00EF 0B   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 17327 00EF 0A   (first press cleared, frames 278-278)
+INVALID
+$ nes_replay game.nes short.pads 17327 00EF 0A   (trace cut at 9021 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 17327 00EF 0A   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-9dvhl_58/game.nes is 0e6250c56087f4c696fe11a95e678314a5a44e5dc991394962f9b33ac0ccd5f7, the certificate says 2707303df6c360f64c8e56a558e32ca074c5148bfba6964799f8eb8811ae1c3e
+exit 1
+$ nes_replay game.nes retimed.pads 17327 00EF 0A   (same ROM copy, verifier only)
+VALID

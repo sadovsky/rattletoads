@@ -10,4 +10,4 @@
     that bit. `verify-cert.sh` refuses the copy by its SHA-256.
   - Destination Earthstar with controller 1 cut at half length: controller 1 only presses Start, at
     frame 547, so the cut removes no press. With controller 2 blanked it is INVALID.
-- Championship Pool's tamper run (17,327 frames) was still going when this was written.
+- Championship Pool: every variant INVALID except the unused PRG bit, earliest frame 17,327.

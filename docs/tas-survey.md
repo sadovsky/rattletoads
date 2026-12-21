@@ -368,7 +368,7 @@ class P game. It uses the user's v3-full movie, which wins the car, from QuickNE
 `games/hollywood-squares/`, `results/phase6/rp10/`.
 
 Ten more were made on 2026-12-21, from "Goal reached on main". Each ending was checked by eye on our
-model. Verdicts: `results/phase6/certs-goal/certs.txt`. Tampered variants: INVALID, with the exceptions explained in that folder's README (Championship Pool's run is not finished). The goal byte holds at no earlier frame: `goal-byte-first.txt`.
+model. Verdicts: `results/phase6/certs-goal/certs.txt`. Tampered variants: INVALID, with the exceptions explained in that folder's README. The goal byte holds at no earlier frame: `goal-byte-first.txt`.
 
 | Certificate | Frames | Goal | Inputs |
 |---|---|---|---|
