@@ -1,0 +1,21 @@
+$ tools/verify-cert.sh games/destination-earthstar/destination-earthstar.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 6625 0692 80 retimed.pads2   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 6626
+$ nes_replay game.nes retimed.pads 6626 0692 81 retimed.pads2   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 6626 0692 80 retimed.pads2   (first press cleared, frames 547-6213)
+INVALID
+$ nes_replay game.nes retimed.pads 6626 0692 80 blank2.pads   (controller 2 trace all zero)
+INVALID
+$ nes_replay game.nes short.pads 6626 0692 80 retimed.pads2   (trace cut at 3107 frames)
+VALID
+$ nes_replay mapper5.nes retimed.pads 6626 0692 80 retimed.pads2   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-7noskikx/game.nes is ae3e0186f0151820aa6740f96d2c41f788736c41ad501e9987c653ca12f6060e, the certificate says 21c81dcad4b4d9339042fcc6998cef5216f611dbfc84dda1e9b358e265d5d7bc
+exit 1
+$ nes_replay game.nes retimed.pads 6626 0692 80 retimed.pads2   (same ROM copy, verifier only)
+VALID

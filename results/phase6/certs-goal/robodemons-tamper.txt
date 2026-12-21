@@ -1,0 +1,21 @@
+$ tools/verify-cert.sh games/robodemons/robodemons.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 56 0501 88 retimed.pads2   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 57
+$ nes_replay game.nes retimed.pads 57 0501 89 retimed.pads2   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 57 0501 88 retimed.pads2   (first press cleared, frames 9-17)
+INVALID
+$ nes_replay game.nes retimed.pads 57 0501 88 blank2.pads   (controller 2 trace all zero)
+INVALID
+$ nes_replay game.nes short.pads 57 0501 88 retimed.pads2   (trace cut at 28 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 57 0501 88 retimed.pads2   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-2_3qwgr_/game.nes is a0f8255925473be0ff051fb2532e87140ce18ab2986872965a8bed36689ab236, the certificate says fa51b9c9623f3e5b3780fe34e863b971872a198f224cf8ee24a81ce9f58efa46
+exit 1
+$ nes_replay game.nes retimed.pads 57 0501 88 retimed.pads2   (same ROM copy, verifier only)
+VALID

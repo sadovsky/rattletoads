@@ -1,0 +1,21 @@
+$ tools/verify-cert.sh games/raid-2020/raid-2020.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 109 0501 87 retimed.pads2   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 110
+$ nes_replay game.nes retimed.pads 110 0501 88 retimed.pads2   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 110 0501 87 retimed.pads2   (first press cleared, frames 10-19)
+INVALID
+$ nes_replay game.nes retimed.pads 110 0501 87 blank2.pads   (controller 2 trace all zero)
+INVALID
+$ nes_replay game.nes short.pads 110 0501 87 retimed.pads2   (trace cut at 53 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 110 0501 87 retimed.pads2   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-y5dw7v0l/game.nes is 70f933364aefc78689a259ee8ce54dc64c42fa7d138736f5cab4e4115dfba464, the certificate says 6dc6778f2490468fe18b431f05d46658064e7d4d3dd99d81ff9f34603034d239
+exit 1
+$ nes_replay game.nes retimed.pads 110 0501 87 retimed.pads2   (same ROM copy, verifier only)
+VALID

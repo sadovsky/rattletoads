@@ -1,0 +1,19 @@
+$ tools/verify-cert.sh games/superman/superman.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 3513 00EF 1A   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 3514
+$ nes_replay game.nes retimed.pads 3514 00EF 1B   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 3514 00EF 1A   (first press cleared, frames 62-62)
+INVALID
+$ nes_replay game.nes short.pads 3514 00EF 1A   (trace cut at 1582 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 3514 00EF 1A   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-y_672tl6/game.nes is ceaf27b33504d2f1e99bce54d603f8c599f4aa8cd537b6af3b3d8d48dfaad170, the certificate says 70a5fd4daea08f463ef772a5d63fe537d5242077120f1c302972c86c73eea2e5
+exit 1
+$ nes_replay game.nes retimed.pads 3514 00EF 1A   (same ROM copy, verifier only)
+VALID

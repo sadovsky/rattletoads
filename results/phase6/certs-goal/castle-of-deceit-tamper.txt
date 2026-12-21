@@ -1,0 +1,21 @@
+$ tools/verify-cert.sh games/castle-of-deceit/castle-of-deceit.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 57 0501 89 retimed.pads2   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 58
+$ nes_replay game.nes retimed.pads 58 0501 8A retimed.pads2   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 58 0501 89 retimed.pads2   (first press cleared, frames 8-14)
+INVALID
+$ nes_replay game.nes retimed.pads 58 0501 89 blank2.pads   (controller 2 trace all zero)
+INVALID
+$ nes_replay game.nes short.pads 58 0501 89 retimed.pads2   (trace cut at 28 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 58 0501 89 retimed.pads2   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-bnabqus2/game.nes is 2f20d7a81d0b9acedf57f79c3f0055afcd11cc733eaf0daa1e73a2d349ecd3bd, the certificate says 21566d97b454acf5a3f19537b8f986614596a060cf08811f49b737573ff24f56
+exit 1
+$ nes_replay game.nes retimed.pads 58 0501 89 retimed.pads2   (same ROM copy, verifier only)
+VALID

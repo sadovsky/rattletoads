@@ -1,0 +1,19 @@
+$ tools/verify-cert.sh games/rocketeer/rocketeer.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 1539 0618 25   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 1540
+$ nes_replay game.nes retimed.pads 1540 0618 26   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 1540 0618 25   (first press cleared, frames 766-808)
+INVALID
+$ nes_replay game.nes short.pads 1540 0618 25   (trace cut at 770 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 1540 0618 25   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-w48p97i1/game.nes is ff3931f175d3727f17befd773d028413816eab819833331fdc8be96587a29b9c, the certificate says 2f04a8bea2f50ce29acfc57513008c70081bc4ce4edd666d98a815f0f02c0661
+exit 1
+$ nes_replay game.nes retimed.pads 1540 0618 25   (same ROM copy, verifier only)
+VALID

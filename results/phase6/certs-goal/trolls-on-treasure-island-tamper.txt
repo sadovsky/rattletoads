@@ -1,0 +1,19 @@
+$ tools/verify-cert.sh games/trolls-on-treasure-island/trolls-on-treasure-island.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 654 0028 0E   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 655
+$ nes_replay game.nes retimed.pads 655 0028 0F   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 655 0028 0E   (first press cleared, frames 488-493)
+INVALID
+$ nes_replay game.nes short.pads 655 0028 0E   (trace cut at 327 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 655 0028 0E   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-0drjh5gm/game.nes is 234ec68976fc8740421eeb7b5ef18046fa6935a4934767705b37747f1916c605, the certificate says e1ed4b9fe2928829f7952ea78379324e9f1d2b18f3c87f4f2b89d4627c56dacb
+exit 1
+$ nes_replay game.nes retimed.pads 655 0028 0E   (same ROM copy, verifier only)
+VALID

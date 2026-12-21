@@ -1,0 +1,21 @@
+$ tools/verify-cert.sh games/king-neptunes-adventure/king-neptunes-adventure.cert
+VALID
+exit 0
+$ nes_replay game.nes retimed.pads 16 0501 81 retimed.pads2   (one frame fewer)
+INVALID
+earliest frame count found by bisection (assumes the predicate stays true once true): 17
+$ nes_replay game.nes retimed.pads 17 0501 82 retimed.pads2   (wrong value)
+INVALID
+$ nes_replay game.nes drop.pads 17 0501 81 retimed.pads2   (first press cleared, frames 8-13)
+INVALID
+$ nes_replay game.nes retimed.pads 17 0501 81 blank2.pads   (controller 2 trace all zero)
+INVALID
+$ nes_replay game.nes short.pads 17 0501 81 retimed.pads2   (trace cut at 8 frames)
+INVALID
+$ nes_replay mapper5.nes retimed.pads 17 0501 81 retimed.pads2   (header says mapper 5: rejected by parse)
+INVALID
+$ tools/verify-cert.sh (copy with one PRG bit changed)
+INVALID: SHA-256 of /tmp/tamper-699meodq/game.nes is 17b24e9b89f36e573c27a9530180272c3764ba5651f2c53151b0fa4e28049075, the certificate says 3caf0d439e71fee9a5e1a575ecb9534fba5fef186a5bb558fe3146b6fbf3bba6
+exit 1
+$ nes_replay game.nes retimed.pads 17 0501 81 retimed.pads2   (same ROM copy, verifier only)
+INVALID
