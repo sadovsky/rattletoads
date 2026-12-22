@@ -36,12 +36,13 @@ fn plot(ppu: &mut Ppu)
     ppu.hit_dot = hit;
 }
 
-/// The pipeline after the dot.
+/// The pipeline after the dot. On the evaluation's dots OAMADDR is where the evaluation left it (EV1).
 #[total]
 fn run(ppu: &mut Ppu, image: &Cartridge)
     requires { video.fetching ppu.old ≡ true }
     ensures { ppu.new ≡ drawing.ran ppu.old image.now }
 {
+    let moves = evaluating(ppu);
     let mut l = ppu.tiles;
     latch(&mut l, ppu, image);
     let mut s = ppu.shifters;
@@ -54,6 +55,9 @@ fn run(ppu: &mut Ppu, image: &Cartridge)
     ppu.shifters = s;
     ppu.search = e;
     ppu.units = u;
+    if moves {
+        ppu.oam_addr = e.addr;
+    }
 }
 
 #[total]

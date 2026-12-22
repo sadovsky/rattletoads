@@ -1,0 +1,10 @@
+# Batch B step 3, OR1 on dots 65-256 (a $2004 read while the evaluation runs returns the OAM buffer) and start value
+# SB3 (the buffer is 0 at power-on). Must be refused by `bazel build //core:nes`.
+file: core/src/ppu.rt
+target: //core:nes
+or1-reads-oam|/^fn oam_read/,/^}/ s/        return ppu.search.value;/        return ppu.oam[ppu.oam_addr as usize];/
+or1-dot-256-oam|/^fn oam_read/,/^}/ s/ppu.dot > 64 \&\& ppu.dot < 257/ppu.dot > 64 \&\& ppu.dot < 256/
+or1-dot-65-buffer|/^fn oam_read/,/^}/ s/ppu.dot > 64 \&\& ppu.dot < 257/ppu.dot > 65 \&\& ppu.dot < 257/
+or1-prerender-buffer|/^fn oam_read/,/^}/ s/ppu.scanline != 261 \&\& ppu.dot > 64/ppu.dot > 64/
+or1-rendering-off-buffer|/^fn oam_read/,/^}/ s/if fetching(ppu) \&\& ppu.scanline != 261 \&\& ppu.dot > 64/if ppu.scanline < 240 \&\& ppu.dot > 64/
+sb3-buffer-ff|/^pub fn ppu_power_on/,/^}/ s/value: 0, over: true/value: 255, over: true/

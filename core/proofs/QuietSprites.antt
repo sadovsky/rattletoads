@@ -8,7 +8,7 @@ from RattleGenerated.Prelude use Bool, List, false, true, cond, eqb, inl, inr, l
 from Rattle.hardware.specs.Ppu use Ppu, fetching
 from Rattle.hardware.specs.Cartridge use Cartridge
 from Rattle.hardware.specs.Render use height, in_range, ninth, oam_byte, overflow_dot, sprite_found, sprite_pixel, sprite_scan
-from Rattle.hardware.specs.Evaluate use Search, copy, covers, evaluate, look, next_sprite, search_on, start_search
+from Rattle.hardware.specs.Evaluate use Search, copy, covers, evaluate, look, search_on, start_search
 
 abbrev pub at_dot : Ppu → ℕ → Ppu
 at_dot ppu d = record ppu { dot = d }
@@ -22,7 +22,7 @@ abbrev pub byte_of : Ppu → ℕ → ℕ → ℕ
 byte_of ppu i k = get_or ppu.oam (4 * i + k) 0
 
 odd-look : (ppu : Ppu) → (e : Search) → ppu.dot % 2 ≡ 1 → e.over ≡ false → evaluate ppu e ≡ look ppu e
-odd-look ppu e h ho = grind_qf only (h, ho)
+odd-look ppu e h ho = grind_qf only (h)
 
 even-copy : (ppu : Ppu) → (e : Search) → ppu.dot % 2 ≡ 0 → e.over ≡ false → e.found < 8 → evaluate ppu e ≡ copy ppu e
 even-copy ppu e h ho hf = grind_qf only (h, ho, hf)
@@ -34,9 +34,41 @@ pub evals-step : (n : ℕ) → (ppu : Ppu) → (e : Search) → evals (suc n) pp
 unfolding evals
 evals-step n ppu e = refl
 
--- A sprite about to be looked at, `i` with `f` found before it.
+-- OAMADDR on aligned objects (EV1-EV4 with OAMADDR a multiple of 4 at dot 65): the moves are those of NESdev's n.
+mod-small : (n : ℕ) → n < 64 → n % 64 ≡ n
+mod-small n h = omega
+
+pub next-aligned : (i : ℕ) → i < 64 → (4 * i + 0 + 4) % 256 / 4 * 4 ≡ 4 * ((i + 1) % 64) + 0
+next-aligned i h = omega
+
+pub miss-wraps : (i : ℕ) → i < 64 → ltb 251 (4 * i + 0) ≡ eqb i 63
+miss-wraps i h = grind_qf only (h)
+
+pub x-in : (i : ℕ) → i < 64 → (4 * i + 3 + 1) % 256 ≡ 4 * ((i + 1) % 64) + 0
+x-in i h = omega
+
+pub x-out : (i : ℕ) → i < 64 → (4 * i + 3 + 1) % 256 / 4 * 4 ≡ 4 * ((i + 1) % 64) + 0
+x-out i h = omega
+
+pub last-wraps : (i : ℕ) → i < 64 → eqb (4 * i + 3) 255 ≡ eqb i 63
+last-wraps i h = grind_qf only (h)
+
+pub step-in : (i k : ℕ) → i < 64 → k < 3 → (4 * i + k + 1) % 256 ≡ 4 * i + (k + 1) × eqb (4 * i + k) 255 ≡ false
+step-in i k h hk = (omega, grind_qf only (h, hk))
+
+pub diag-parts : (i m : ℕ) → m < 4 → (4 * i + m) / 4 ≡ i × (4 * i + m) % 4 ≡ m
+diag-parts i m h = (omega, omega)
+
+pub next-in : (i : ℕ) → i + 1 < 64 → 4 * ((i + 1) % 64) + 0 ≡ 4 * (i + 1) + 0
+next-in i h = omega
+
+pub diag-in : (i m : ℕ) → i + 1 < 64 → (i + 1) % 64 * 4 + (m + 1) % 4 ≡ 4 * (i + 1) + (m + 1) % 4
+diag-in i m h = omega
+
+-- A sprite about to be looked at, `i` with `f` found before it: OAMADDR at its Y.
 pub record Turn (e : Search) (i f : ℕ) : Type 0 where
-  pub at-sprite : e.sprite ≡ i
+  pub at-addr : e.addr ≡ 4 * i + 0
+  pub inside : i < 64
   pub at-byte : e.byte ≡ 0
   pub fresh : e.copying ≡ false
   pub going : e.over ≡ false
@@ -50,25 +82,28 @@ pair ppu e h ho hf = grind_qf only (odd-look ppu e h ho, even-copy (at_dot ppu (
 
 -- Not in range: 2 dots, and its Y is left in the next free place.
 pub miss : (ppu : Ppu) → (e : Search) → (i f : ℕ) → ppu.dot % 2 ≡ 1 → Turn e i f → f < 8 → covers ppu (byte_of ppu i 0) ≡ false
-  → evals 2 ppu e ≡ record e { value = byte_of ppu i 0; overflow = false; secondary = set e.secondary (4 * f) (byte_of ppu i 0);
-      sprite = (i + 1) % 64; over = eqb i 63 }
-miss ppu e i f h t hf hc = grind_qf only (hf, hc, t.at-sprite, t.at-byte, t.fresh, t.going, t.so-far, pair ppu e h t.going (grind_qf only (hf, t.so-far)))
+  → evals 2 ppu e ≡ record e { value = byte_of ppu i 0; secondary = set e.secondary (4 * f) (byte_of ppu i 0);
+      addr = 4 * ((i + 1) % 64) + 0; over = eqb i 63 }
+miss ppu e i f h t hf hc = grind_qf only (hf, hc, t.at-addr, t.at-byte, t.fresh, t.going, t.so-far, next-aligned i t.inside, miss-wraps i t.inside,
+  pair ppu e h t.going (grind_qf only (hf, t.so-far)))
 
 two-more : (n : ℕ) → (ppu : Ppu) → (e : Search) → evals (suc (suc n)) ppu e ≡ evals 2 (at_dot ppu (ppu.dot + n)) (evals n ppu e)
 unfolding evals
 two-more n ppu e = grind_qf
 
 -- A byte of a sprite in range, and its last one.
-byte-copied : (ppu : Ppu) → (e : Search) → (k : ℕ) → ppu.dot % 2 ≡ 1 → e.over ≡ false → e.found < 8 → e.byte ≡ k → k < 3
-  → (e.copying || covers ppu (byte_of ppu e.sprite k)) ≡ true
-  → evals 2 ppu e ≡ record e { value = byte_of ppu e.sprite k; overflow = false; secondary = set e.secondary (4 * e.found + k) (byte_of ppu e.sprite k);
-      byte = k + 1; copying = true; zero = e.zero || eqb (ppu.dot + 1) 66 }
-byte-copied ppu e k h ho hf hb hk hc = grind_qf only (hf, hb, hk, hc, pair ppu e h ho hf)
+byte-copied : (ppu : Ppu) → (e : Search) → (i k : ℕ) → ppu.dot % 2 ≡ 1 → e.over ≡ false → e.found < 8 → e.byte ≡ k → k < 3
+  → e.addr ≡ 4 * i + k → i < 64
+  → (e.copying || covers ppu (byte_of ppu i k)) ≡ true
+  → evals 2 ppu e ≡ record e { value = byte_of ppu i k; secondary = set e.secondary (4 * e.found + k) (byte_of ppu i k);
+      byte = k + 1; copying = true; zero = e.zero || eqb (ppu.dot + 1) 66; addr = 4 * i + (k + 1); over = false }
+byte-copied ppu e i k h ho hf hb hk ha hi hc = grind_qf only (hf, hb, hk, ha, hc, step-in i k hi hk, pair ppu e h ho hf)
 
-last-copied : (ppu : Ppu) → (e : Search) → ppu.dot % 2 ≡ 1 → e.over ≡ false → e.found < 8 → e.byte ≡ 3 → e.copying ≡ true
-  → evals 2 ppu e ≡ record e { value = byte_of ppu e.sprite 3; overflow = false; secondary = set e.secondary (4 * e.found + 3) (byte_of ppu e.sprite 3);
-      found = e.found + 1; sprite = (e.sprite + 1) % 64; byte = 0; copying = false; over = eqb e.sprite 63 }
-last-copied ppu e h ho hf hb hc = grind_qf only (hf, hb, hc, pair ppu e h ho hf)
+last-copied : (ppu : Ppu) → (e : Search) → (i : ℕ) → ppu.dot % 2 ≡ 1 → e.over ≡ false → e.found < 8 → e.byte ≡ 3 → e.copying ≡ true
+  → e.addr ≡ 4 * i + 3 → i < 64
+  → evals 2 ppu e ≡ record e { value = byte_of ppu i 3; secondary = set e.secondary (4 * e.found + 3) (byte_of ppu i 3);
+      found = e.found + 1; addr = 4 * ((i + 1) % 64) + 0; byte = 0; copying = false; over = eqb i 63 }
+last-copied ppu e i h ho hf hb hc ha hi = grind_qf only (hf, hb, hc, ha, x-in i hi, x-out i hi, last-wraps i hi, pair ppu e h ho hf)
 
 -- Secondary OAM with sprite i's four bytes in place f.
 abbrev pub placed : Ppu → ℕ → ℕ → List ℕ → List ℕ
@@ -76,52 +111,71 @@ placed ppu i f l = set (set (set (set l (4 * f) (byte_of ppu i 0)) (4 * f + 1) (
 
 -- In range, with fewer than eight found: 8 dots, and the four bytes are copied.
 abbrev one_in : Ppu → Search → ℕ → ℕ → Search
-one_in ppu e i f = record e { value = byte_of ppu i 0; overflow = false; secondary = set e.secondary (4 * f) (byte_of ppu i 0);
-  byte = 1; copying = true; zero = e.zero || eqb (ppu.dot + 1) 66 }
+one_in ppu e i f = record e { value = byte_of ppu i 0; secondary = set e.secondary (4 * f) (byte_of ppu i 0);
+  byte = 1; copying = true; zero = e.zero || eqb (ppu.dot + 1) 66; addr = 4 * i + 1; over = false }
 
 hit-1 : (ppu : Ppu) → (e : Search) → (i f : ℕ) → ppu.dot % 2 ≡ 1 → Turn e i f → f < 8 → covers ppu (byte_of ppu i 0) ≡ true
   → evals 2 ppu e ≡ one_in ppu e i f
-hit-1 ppu e i f h t hf hc = grind_qf only (hf, hc, t.at-sprite, t.at-byte, t.so-far, byte-copied ppu e 0 h t.going (grind_qf only (hf, t.so-far)) t.at-byte (grind_qf))
-
-hit-2 : (ppu : Ppu) → (e : Search) → (i f : ℕ) → ppu.dot % 2 ≡ 1 → 65 ≤ ppu.dot → Turn e i f → f < 8 → covers ppu (byte_of ppu i 0) ≡ true
-  → evals 4 ppu e ≡ record (one_in ppu e i f) { value = byte_of ppu i 1; secondary = set (one_in ppu e i f).secondary (4 * f + 1) (byte_of ppu i 1); byte = 2 }
-hit-2 ppu e i f h hd t hf hc = grind_qf only (h, hd, hf, t.at-sprite, t.going, t.so-far, two-more 2 ppu e, hit-1 ppu e i f h t hf hc,
-  byte-copied (at_dot ppu (ppu.dot + 2)) (one_in ppu e i f) 1 (grind_qf only (h)) t.going (grind_qf only (hf, t.so-far)) refl (grind_qf) refl)
+hit-1 ppu e i f h t hf hc = grind_qf only (hf, hc, t.at-addr, t.at-byte, t.so-far,
+  byte-copied ppu e i 0 h t.going (grind_qf only (hf, t.so-far)) t.at-byte (grind_qf) t.at-addr t.inside (grind_qf only (hc)))
 
 abbrev two_in : Ppu → Search → ℕ → ℕ → Search
-two_in ppu e i f = record (one_in ppu e i f) { value = byte_of ppu i 1; secondary = set (one_in ppu e i f).secondary (4 * f + 1) (byte_of ppu i 1); byte = 2 }
+two_in ppu e i f = record (one_in ppu e i f) { value = byte_of ppu i 1; secondary = set (one_in ppu e i f).secondary (4 * f + 1) (byte_of ppu i 1); byte = 2; addr = 4 * i + 2 }
 
 abbrev three_in : Ppu → Search → ℕ → ℕ → Search
-three_in ppu e i f = record (two_in ppu e i f) { value = byte_of ppu i 2; secondary = set (two_in ppu e i f).secondary (4 * f + 2) (byte_of ppu i 2); byte = 3 }
+three_in ppu e i f = record (two_in ppu e i f) { value = byte_of ppu i 2; secondary = set (two_in ppu e i f).secondary (4 * f + 2) (byte_of ppu i 2); byte = 3; addr = 4 * i + 3 }
+
+hit-2 : (ppu : Ppu) → (e : Search) → (i f : ℕ) → ppu.dot % 2 ≡ 1 → 65 ≤ ppu.dot → Turn e i f → f < 8 → covers ppu (byte_of ppu i 0) ≡ true
+  → evals 4 ppu e ≡ two_in ppu e i f
+hit-2 ppu e i f h hd t hf hc = grind_qf only (h, hd, hf, t.going, t.so-far, two-more 2 ppu e, hit-1 ppu e i f h t hf hc,
+  byte-copied (at_dot ppu (ppu.dot + 2)) (one_in ppu e i f) i 1 (grind_qf only (h)) refl (grind_qf only (hf, t.so-far)) refl (grind_qf) refl t.inside refl)
 
 hit-3 : (ppu : Ppu) → (e : Search) → (i f : ℕ) → ppu.dot % 2 ≡ 1 → 65 ≤ ppu.dot → Turn e i f → f < 8 → covers ppu (byte_of ppu i 0) ≡ true
   → evals 6 ppu e ≡ three_in ppu e i f
-hit-3 ppu e i f h hd t hf hc = grind_qf only (h, hd, hf, t.at-sprite, t.going, t.so-far, two-more 4 ppu e, hit-2 ppu e i f h hd t hf hc,
-  byte-copied (at_dot ppu (ppu.dot + 4)) (two_in ppu e i f) 2 (grind_qf only (h)) t.going (grind_qf only (hf, t.so-far)) refl (grind_qf) refl)
+hit-3 ppu e i f h hd t hf hc = grind_qf only (h, hd, hf, t.going, t.so-far, two-more 4 ppu e, hit-2 ppu e i f h hd t hf hc,
+  byte-copied (at_dot ppu (ppu.dot + 4)) (two_in ppu e i f) i 2 (grind_qf only (h)) refl (grind_qf only (hf, t.so-far)) refl (grind_qf) refl t.inside refl)
 
 pub hit : (ppu : Ppu) → (e : Search) → (i f : ℕ) → ppu.dot % 2 ≡ 1 → 65 ≤ ppu.dot → Turn e i f → f < 8 → covers ppu (byte_of ppu i 0) ≡ true
-  → evals 8 ppu e ≡ record e { value = byte_of ppu i 3; overflow = false; secondary = placed ppu i f e.secondary; found = f + 1;
-      sprite = (i + 1) % 64; byte = 0; copying = false; over = eqb i 63; zero = e.zero || eqb (ppu.dot + 1) 66 }
-hit ppu e i f h hd t hf hc = grind_qf only (h, hd, hf, t.at-sprite, t.going, t.so-far, two-more 6 ppu e, hit-3 ppu e i f h hd t hf hc,
-  last-copied (at_dot ppu (ppu.dot + 6)) (three_in ppu e i f) (grind_qf only (h)) t.going (grind_qf only (hf, t.so-far)) refl refl)
+  → evals 8 ppu e ≡ record e { value = byte_of ppu i 3; secondary = placed ppu i f e.secondary; found = f + 1;
+      addr = 4 * ((i + 1) % 64) + 0; byte = 0; copying = false; over = eqb i 63; zero = e.zero || eqb (ppu.dot + 1) 66 }
+hit ppu e i f h hd t hf hc = grind_qf only (h, hd, hf, t.going, t.so-far, two-more 6 ppu e, hit-3 ppu e i f h hd t hf hc,
+  last-copied (at_dot ppu (ppu.dot + 6)) (three_in ppu e i f) i (grind_qf only (h)) refl (grind_qf only (hf, t.so-far)) refl refl refl t.inside)
 
--- With eight found, byte m of sprite i is compared: the flag goes up on the read's own dot, or the search moves on.
-pub ninth-hit : (ppu : Ppu) → (e : Search) → (i m : ℕ) → ppu.dot % 2 ≡ 1 → e.over ≡ false → e.found ≡ 8 → e.sprite ≡ i → e.byte ≡ m
-  → covers ppu (byte_of ppu i m) ≡ true → (evals 1 ppu e).overflow ≡ true × evals 2 ppu e ≡ record e { value = byte_of ppu i m; overflow = true; over = true }
+-- With eight found, byte m of sprite i is compared: the flag goes up on the read's own dot, or the search moves on
+-- (n + 1 and m + 1 without carry), and the even dot reads secondary OAM's place 0 (EV7).
+pub ninth-hit : (ppu : Ppu) → (e : Search) → (i m : ℕ) → ppu.dot % 2 ≡ 1 → e.over ≡ false → e.found ≡ 8 → e.addr ≡ 4 * i + m
+  → covers ppu (byte_of ppu i m) ≡ true → (evals 1 ppu e).overflow ≡ true
 unfolding evals
-ninth-hit ppu e i m h ho hf hi hm hc = grind_qf only (hf, hi, hm, hc, odd-look ppu e h ho, even-search (at_dot ppu (ppu.dot + 1)) (look ppu e) (grind_qf only (h)) ho hf)
+ninth-hit ppu e i m h ho hf ha hc = grind_qf only (ho, hf, ha, hc, odd-look ppu e h ho)
 
-pub ninth-miss : (ppu : Ppu) → (e : Search) → (i m : ℕ) → ppu.dot % 2 ≡ 1 → e.over ≡ false → e.found ≡ 8 → e.sprite ≡ i → e.byte ≡ m
-  → covers ppu (byte_of ppu i m) ≡ false
-  → evals 2 ppu e ≡ record e { value = byte_of ppu i m; overflow = false; sprite = (i + 1) % 64; byte = (m + 1) % 4; copying = false; over = eqb i 63 }
+pub ninth-miss : (ppu : Ppu) → (e : Search) → (i m : ℕ) → ppu.dot % 2 ≡ 1 → e.over ≡ false → e.found ≡ 8 → e.addr ≡ 4 * i + m → m < 4
+  → e.overflow ≡ false → covers ppu (byte_of ppu i m) ≡ false
+  → evals 2 ppu e ≡ record e { value = get_or e.secondary 0 0; addr = (i + 1) % 64 * 4 + (m + 1) % 4; over = eqb i 63 }
 unfolding evals
-ninth-miss ppu e i m h ho hf hi hm hc = grind_qf only (hf, hi, hm, hc, odd-look ppu e h ho, even-search (at_dot ppu (ppu.dot + 1)) (look ppu e) (grind_qf only (h)) ho hf)
+ninth-miss ppu e i m h ho hf ha hm hv hc = let d = diag-parts i m hm in
+  grind_qf only (ho, hf, ha, hv, hc, d.0, d.1, odd-look ppu e h ho, even-search (at_dot ppu (ppu.dot + 1)) (look ppu e) (grind_qf only (h)) ho hf)
 
--- Once it is over, nothing changes.
-pub at-rest : (n : ℕ) → (ppu : Ppu) → (e : Search) → e.over ≡ true → evals n ppu e ≡ e
+-- Once comparisons are over (EV5, EV6), only OAMADDR, the OAM buffer and `byte` move.
+one-rest : (ppu : Ppu) → (e : Search) → e.over ≡ true
+  → (evaluate ppu e).over ≡ true × (evaluate ppu e).found ≡ e.found × (evaluate ppu e).secondary ≡ e.secondary × (evaluate ppu e).zero ≡ e.zero
+    × (evaluate ppu e).overflow ≡ e.overflow
+one-rest ppu e h = grind_qf only (h)
+
+pub rest-stays : (n : ℕ) → (ppu : Ppu) → (e : Search) → e.over ≡ true
+  → (evals n ppu e).over ≡ true × (evals n ppu e).found ≡ e.found × (evals n ppu e).secondary ≡ e.secondary × (evals n ppu e).zero ≡ e.zero
+    × (evals n ppu e).overflow ≡ e.overflow
 unfolding evals
-at-rest zero ppu e h = refl
-at-rest (suc n) ppu e h = grind_qf only (h, at-rest n ppu e h)
+rest-stays zero ppu e h = grind_qf only (h)
+rest-stays (suc n) ppu e h = let r = rest-stays n ppu e h in let o = one-rest (at_dot ppu (ppu.dot + n)) (evals n ppu e) r.0 in grind_qf only (r, o)
+
+-- Once up, the flag stays up.
+one-up : (ppu : Ppu) → (e : Search) → e.overflow ≡ true → (evaluate ppu e).overflow ≡ true
+one-up ppu e h = grind_qf only (h)
+
+pub up-stays : (n : ℕ) → (ppu : Ppu) → (e : Search) → e.overflow ≡ true → (evals n ppu e).overflow ≡ true
+unfolding evals
+up-stays zero ppu e h = h
+up-stays (suc n) ppu e h = one-up (at_dot ppu (ppu.dot + n)) (evals n ppu e) (up-stays n ppu e h)
 
 dots-add : (ppu : Ppu) → (n m : ℕ) → at_dot (at_dot ppu (ppu.dot + n)) (ppu.dot + n + m) ≡ at_dot ppu (ppu.dot + (m + n))
 dots-add ppu n m = grind_qf
@@ -295,13 +349,13 @@ absurd-between : {A : Type 0} → (j f : ℕ) → f ≤ j → j < f + 0 → A
 absurd-between j f a b = grind_qf only (a, b)
 
 ends-over : (n i f : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (e : Search) → Stands ppu e 0 i f → Ends ppu cart e (evals n ppu e) 0 i f
-ends-over n i f ppu cart e h = let r = at-rest n ppu e (h.done refl) in let c = h.count in let b = h.places-free in let z = h.no-zero in record {
+ends-over n i f ppu cart e h = let r = rest-stays n ppu e (h.done refl) in let c = h.count in let b = h.places-free in let z = h.no-zero in record {
   more = 0;
-  total = grind_qf only (r, c);
+  total = grind_qf only (r.1, c);
   at-most = omega;
-  kept = λ a q. grind_qf only (r);
-  zero-kept = λ p q. grind_qf only (r);
-  no-first = λ p q. grind_qf only (r, z q);
+  kept = λ a q. grind_qf only (r.2);
+  zero-kept = λ p q. grind_qf only (r.3);
+  no-first = λ p q. grind_qf only (r.3, z q);
   real = λ j a b. absurd-between j f a b;
   same-scan = λ x. scan-none i f ppu cart (evals n ppu e).secondary (evals n ppu e).zero (ppu.scanline + 1) x }
 
@@ -318,12 +372,12 @@ ends-full n fuel i ppu cart e h = let r = full-stays n ppu e h.count in record {
 
 -- One sprite further.
 abbrev missed : Ppu → Search → ℕ → ℕ → Search
-missed ppu e i f = record e { value = byte_of ppu i 0; overflow = false; secondary = set e.secondary (4 * f) (byte_of ppu i 0);
-  sprite = (i + 1) % 64; over = eqb i 63 }
+missed ppu e i f = record e { value = byte_of ppu i 0; secondary = set e.secondary (4 * f) (byte_of ppu i 0);
+  addr = 4 * ((i + 1) % 64) + 0; over = eqb i 63 }
 
 abbrev taken : Ppu → Search → ℕ → ℕ → Search
-taken ppu e i f = record e { value = byte_of ppu i 3; overflow = false; secondary = placed ppu i f e.secondary; found = f + 1;
-  sprite = (i + 1) % 64; byte = 0; copying = false; over = eqb i 63; zero = e.zero || eqb (ppu.dot + 1) 66 }
+taken ppu e i f = record e { value = byte_of ppu i 3; secondary = placed ppu i f e.secondary; found = f + 1;
+  addr = 4 * ((i + 1) % 64) + 0; byte = 0; copying = false; over = eqb i 63; zero = e.zero || eqb (ppu.dot + 1) 66 }
 
 stands-missed : (fuel i f : ℕ) → (ppu : Ppu) → (e : Search) → Stands ppu e (suc fuel) i f → f < 8
   → Stands (at_dot ppu (ppu.dot + 2)) (missed ppu e i f) fuel (i + 1) f
@@ -338,7 +392,8 @@ stands-missed fuel i f ppu e h hf = let a = h.all in let o = h.odd in let b = h.
   room = grind_qf only (h.room, length-set e.secondary (4 * f) (byte_of ppu i 0));
   done = λ q. grind_qf only (a, q);
   turn = λ q. record {
-    at-sprite = grind_qf only (a, q);
+    at-addr = next-in i (grind_qf only (a, q));
+    inside = grind_qf only (a, q);
     at-byte = t.at-byte;
     fresh = t.fresh;
     going = grind_qf only (a, q);
@@ -358,7 +413,8 @@ stands-taken fuel i f ppu e h hf = let a = h.all in let o = h.odd in let b = h.b
   room = grind_qf only (h.room, placed-length ppu i f e.secondary);
   done = λ q. grind_qf only (a, q);
   turn = λ q. record {
-    at-sprite = grind_qf only (a, q);
+    at-addr = next-in i (grind_qf only (a, q));
+    inside = grind_qf only (a, q);
     at-byte = refl;
     fresh = refl;
     going = grind_qf only (a, q);
@@ -467,7 +523,7 @@ starts : (ppu : Ppu) → (e : Search) → length e.secondary ≡ 32 → Stands (
 starts ppu e hl = record {
   all = refl; odd = refl; begun = omega; first = λ q. refl; later = λ q. omega; places-free = omega; count = refl; room = hl;
   done = λ q. grind_qf only (q);
-  turn = λ q. record { at-sprite = refl; at-byte = refl; fresh = refl; going = refl; so-far = refl };
+  turn = λ q. record { at-addr = refl; inside = omega; at-byte = refl; fresh = refl; going = refl; so-far = refl };
   no-zero = λ q. refl }
 
 -- The induction hypothesis: the claim with `fuel` sprites left. (Enough dots: 2 for each sprite left, and 6 more
@@ -527,9 +583,10 @@ pub record Looks (d : ℕ) (e : Search) (fuel i f m : ℕ) : Type 0 where
   pub have : e.found ≡ f
   pub limit : f ≤ 8
   pub byte-y : f < 8 → m ≡ 0
+  pub low-m : m < 4
   pub down : e.overflow ≡ false
   pub ended : fuel ≡ 0 → e.over ≡ true
-  pub on-sprite : 0 < fuel → e.sprite ≡ i × e.byte ≡ m × e.over ≡ false × (f < 8 → e.copying ≡ false)
+  pub on-sprite : 0 < fuel → e.addr ≡ 4 * i + m × e.byte ≡ 0 × e.over ≡ false × (f < 8 → e.copying ≡ false)
 
 -- `ninth` answers no sprite before the one it starts from.
 ninth-from : (fuel i f m : ℕ) → (ppu : Ppu) → (s : ℕ) → i + fuel ≡ 64 → i ≤ ninth fuel i f m ppu s
@@ -559,8 +616,8 @@ evals-one : (ppu : Ppu) → (e : Search) → evals 1 ppu e ≡ evaluate ppu e
 unfolding evals
 evals-one ppu e = grind_qf
 
-look-few : (ppu : Ppu) → (e : Search) → ppu.dot % 2 ≡ 1 → e.over ≡ false → e.found < 8 → (evaluate ppu e).overflow ≡ false
-look-few ppu e h ho hf = grind_qf only (hf, odd-look ppu e h ho)
+look-few : (ppu : Ppu) → (e : Search) → ppu.dot % 2 ≡ 1 → e.over ≡ false → e.found < 8 → e.overflow ≡ false → (evaluate ppu e).overflow ≡ false
+look-few ppu e h ho hf hv = grind_qf only (hf, hv, odd-look ppu e h ho)
 
 absurd-8 : {A : Type 0} → (n : ℕ) → suc (suc (suc (suc (suc (suc (suc (suc n))))))) < 8 → A
 absurd-8 n q = grind_qf only (q)
@@ -572,53 +629,54 @@ absurd-2 n q = grind_qf only (q)
 down-7 : (n : ℕ) → n < 8 → (ppu : Ppu) → (e : Search) → (i f : ℕ) → ppu.dot % 2 ≡ 1 → 65 ≤ ppu.dot → Turn e i f → f < 8 → e.overflow ≡ false
   → covers ppu (byte_of ppu i 0) ≡ true → (evals n ppu e).overflow ≡ false
 down-7 zero q ppu e i f h hd t hf hv hc = grind_qf only (hv, evals-none ppu e)
-down-7 (suc zero) q ppu e i f h hd t hf hv hc = grind_qf only (evals-one ppu e, look-few ppu e h t.going (grind_qf only (hf, t.so-far)))
-down-7 (suc (suc zero)) q ppu e i f h hd t hf hv hc = grind_qf only (hit-1 ppu e i f h t hf hc)
+down-7 (suc zero) q ppu e i f h hd t hf hv hc = grind_qf only (evals-one ppu e, look-few ppu e h t.going (grind_qf only (hf, t.so-far)) hv)
+down-7 (suc (suc zero)) q ppu e i f h hd t hf hv hc = grind_qf only (hv, hit-1 ppu e i f h t hf hc)
 down-7 (suc (suc (suc zero))) q ppu e i f h hd t hf hv hc = grind_qf only (evals-step 2 ppu e, hit-1 ppu e i f h t hf hc,
-  look-few (at_dot ppu (ppu.dot + 2)) (one_in ppu e i f) (grind_qf only (h)) t.going (grind_qf only (hf, t.so-far)))
-down-7 (suc (suc (suc (suc zero)))) q ppu e i f h hd t hf hv hc = grind_qf only (hit-2 ppu e i f h hd t hf hc)
+  look-few (at_dot ppu (ppu.dot + 2)) (one_in ppu e i f) (grind_qf only (h)) refl (grind_qf only (hf, t.so-far)) hv)
+down-7 (suc (suc (suc (suc zero)))) q ppu e i f h hd t hf hv hc = grind_qf only (hv, hit-2 ppu e i f h hd t hf hc)
 down-7 (suc (suc (suc (suc (suc zero))))) q ppu e i f h hd t hf hv hc = grind_qf only (evals-step 4 ppu e, hit-2 ppu e i f h hd t hf hc,
-  look-few (at_dot ppu (ppu.dot + 4)) (two_in ppu e i f) (grind_qf only (h)) t.going (grind_qf only (hf, t.so-far)))
-down-7 (suc (suc (suc (suc (suc (suc zero)))))) q ppu e i f h hd t hf hv hc = grind_qf only (hit-3 ppu e i f h hd t hf hc)
+  look-few (at_dot ppu (ppu.dot + 4)) (two_in ppu e i f) (grind_qf only (h)) refl (grind_qf only (hf, t.so-far)) hv)
+down-7 (suc (suc (suc (suc (suc (suc zero)))))) q ppu e i f h hd t hf hv hc = grind_qf only (hv, hit-3 ppu e i f h hd t hf hc)
 down-7 (suc (suc (suc (suc (suc (suc (suc zero))))))) q ppu e i f h hd t hf hv hc = grind_qf only (evals-step 6 ppu e, hit-3 ppu e i f h hd t hf hc,
-  look-few (at_dot ppu (ppu.dot + 6)) (three_in ppu e i f) (grind_qf only (h)) t.going (grind_qf only (hf, t.so-far)))
+  look-few (at_dot ppu (ppu.dot + 6)) (three_in ppu e i f) (grind_qf only (h)) refl (grind_qf only (hf, t.so-far)) hv)
 down-7 (suc (suc (suc (suc (suc (suc (suc (suc n)))))))) q ppu e i f h hd t hf hv hc = absurd-8 n q
 
 -- And during the 2 dots of one that is not.
 down-1 : (n : ℕ) → n < 2 → (ppu : Ppu) → (e : Search) → ppu.dot % 2 ≡ 1 → e.over ≡ false → e.overflow ≡ false
-  → covers ppu (byte_of ppu e.sprite e.byte) ≡ false → (evals n ppu e).overflow ≡ false
+  → covers ppu (get_or ppu.oam e.addr 0) ≡ false → (evals n ppu e).overflow ≡ false
 down-1 zero q ppu e h ho hv hc = grind_qf only (hv, evals-none ppu e)
-down-1 (suc zero) q ppu e h ho hv hc = grind_qf only (hc, evals-one ppu e, odd-look ppu e h ho)
+down-1 (suc zero) q ppu e h ho hv hc = grind_qf only (hc, hv, evals-one ppu e, odd-look ppu e h ho)
 down-1 (suc (suc n)) q ppu e h ho hv hc = absurd-2 n q
 
 looks-next : (fuel i f m d : ℕ) → (ppu : Ppu) → (e : Search) → Looks d e (suc fuel) i f m → f < 8
   → Looks (d + 2) (missed (at_dot ppu d) e i f) fuel (i + 1) f 0
 looks-next fuel i f m d ppu e h hf = let a = h.every in let w = h.when in record {
-  every = omega; when = omega; have = h.have; limit = h.limit; byte-y = λ q. refl; down = refl;
+  every = omega; when = omega; have = h.have; limit = h.limit; byte-y = λ q. refl; low-m = omega; down = h.down;
   ended = λ q. grind_qf only (a, q);
-  on-sprite = λ q. grind_qf only (a, q, h.on-sprite omega, h.byte-y hf, hf) }
+  on-sprite = λ q. grind_qf only (a, q, h.on-sprite omega, h.byte-y hf, hf, next-in i (grind_qf only (a, q))) }
 
 looks-taken : (fuel i f m d : ℕ) → (ppu : Ppu) → (e : Search) → Looks d e (suc fuel) i f m → f < 8
   → Looks (d + 8) (taken (at_dot ppu d) e i f) fuel (i + 1) (f + 1) 0
 looks-taken fuel i f m d ppu e h hf = let a = h.every in let w = h.when in record {
-  every = omega; when = omega; have = refl; limit = omega; byte-y = λ q. refl; down = refl;
+  every = omega; when = omega; have = refl; limit = omega; byte-y = λ q. refl; low-m = omega; down = h.down;
   ended = λ q. grind_qf only (a, q);
-  on-sprite = λ q. grind_qf only (a, q) }
+  on-sprite = λ q. grind_qf only (a, q, next-in i (grind_qf only (a, q))) }
 
 abbrev passed_by : Ppu → Search → ℕ → ℕ → Search
-passed_by ppu e i m = record e { value = byte_of ppu i m; overflow = false; sprite = (i + 1) % 64; byte = (m + 1) % 4; copying = false; over = eqb i 63 }
+passed_by ppu e i m = record e { value = get_or e.secondary 0 0; addr = (i + 1) % 64 * 4 + (m + 1) % 4; over = eqb i 63 }
 
 looks-ninth : (fuel i m d : ℕ) → (ppu : Ppu) → (e : Search) → Looks d e (suc fuel) i 8 m
   → Looks (d + 2) (passed_by (at_dot ppu d) e i m) fuel (i + 1) 8 ((m + 1) % 4)
-looks-ninth fuel i m d ppu e h = let a = h.every in let w = h.when in record {
-  every = omega; when = omega; have = h.have; limit = omega; byte-y = λ q. grind_qf only (q); down = refl;
+looks-ninth fuel i m d ppu e h = let a = h.every in let w = h.when in let u = h.on-sprite omega in record {
+  every = omega; when = omega; have = h.have; limit = omega; byte-y = λ q. grind_qf only (q); low-m = omega; down = h.down;
   ended = λ q. grind_qf only (a, q);
-  on-sprite = λ q. grind_qf only (a, q) }
+  on-sprite = λ q. grind_qf only (a, q, u, diag-in i m (grind_qf only (a, q))) }
 
 looks-turn : (fuel i f m d : ℕ) → (e : Search) → Looks d e (suc fuel) i f m → f < 8 → Turn e i f
-looks-turn fuel i f m d e h hf = let o = h.on-sprite omega in record {
-  at-sprite = grind_qf only (o);
-  at-byte = grind_qf only (o, h.byte-y hf);
+looks-turn fuel i f m d e h hf = let o = h.on-sprite omega in let a = h.every in record {
+  at-addr = grind_qf only (o, h.byte-y hf);
+  inside = omega;
+  at-byte = grind_qf only (o);
   fresh = grind_qf only (o, hf);
   going = grind_qf only (o);
   so-far = h.have }
@@ -675,7 +733,7 @@ ninth-late : (ppu : Ppu) → 8 ≤ ninth 64 0 0 0 ppu ppu.scanline
 ninth-late ppu = ninth-eight 64 0 0 0 ppu ppu.scanline refl omega omega
 
 looks-start : (e : Search) → Looks 65 (start_search 0 e) 64 0 0 0
-looks-start e = record { every = refl; when = refl; have = refl; limit = omega; byte-y = λ q. refl; down = refl;
+looks-start e = record { every = refl; when = refl; have = refl; limit = omega; byte-y = λ q. refl; low-m = omega; down = refl;
   ended = λ q. grind_qf only (q); on-sprite = λ q. grind_qf only (q) }
 
 -- A sprite not in range, whether or not eight are found.
@@ -694,12 +752,9 @@ raise-missed fuel i f m b n d ppu e a ih h hc ha la false ht =
 raise-ninth : (fuel i m n d : ℕ) → (ppu : Ppu) → (e : Search) → Looks d e (suc fuel) i 8 m → covers ppu (byte_of ppu i m) ≡ true
   → (evals n (at_dot ppu d) e).overflow ≡ due i (d + n)
 raise-ninth fuel i m zero d ppu e h hc = grind_qf only (h.when, h.down, evals-none (at_dot ppu d) e)
-raise-ninth fuel i m (suc zero) d ppu e h hc = let o = odd-dot (suc fuel) i 8 m d e h in let u = h.on-sprite omega in
-  grind_qf only (h.when, h.every, (ninth-hit (at_dot ppu d) e i m o.0 (grind_qf only (u)) h.have (grind_qf only (u)) (grind_qf only (u)) hc).0)
-raise-ninth fuel i m (suc (suc n)) d ppu e h hc = let o = odd-dot (suc fuel) i 8 m d e h in let u = h.on-sprite omega in
-  grind_qf only (h.when, h.every, evals-plus 2 n (at_dot ppu d) e,
-    (ninth-hit (at_dot ppu d) e i m o.0 (grind_qf only (u)) h.have (grind_qf only (u)) (grind_qf only (u)) hc).1,
-    at-rest n (at_dot ppu (d + 2)) (record e { value = byte_of ppu i m; overflow = true; over = true }) refl)
+raise-ninth fuel i m (suc n) d ppu e h hc = let o = odd-dot (suc fuel) i 8 m d e h in let u = h.on-sprite omega in
+  let up = ninth-hit (at_dot ppu d) e i m o.0 (grind_qf only (u)) h.have (grind_qf only (u)) hc in
+  grind_qf only (h.when, h.every, evals-plus 1 n (at_dot ppu d) e, up-stays n (at_dot ppu (d + 1)) (evals 1 (at_dot ppu d) e) up)
 
 raise-by : (t c : Bool) → (fuel i f m n d : ℕ) → (ppu : Ppu) → (e : Search) → Raised ppu fuel → Looks d e (suc fuel) i f m
   → ltb f 8 ≡ t → covers ppu (byte_of ppu i m) ≡ c
@@ -715,10 +770,10 @@ raise-by false true fuel i f m n d ppu e ih h ht hc = let q = full f ht h.limit 
 raise-by false false fuel i f m n d ppu e ih h ht hc = let q = full f ht h.limit in let k = subst (λ b. Looks d e (suc fuel) i b m) q h in
   let o = odd-dot (suc fuel) i 8 m d e k in let u = k.on-sprite omega in
   grind_qf only (q, ninth-not fuel i 8 m ppu hc, raise-missed fuel i 8 m ((m + 1) % 4) n d ppu e (passed_by (at_dot ppu d) e i m) ih k hc
-    (ninth-miss (at_dot ppu d) e i m o.0 (grind_qf only (u)) k.have (grind_qf only (u)) (grind_qf only (u)) hc) (looks-ninth fuel i m d ppu e k) (ltb n 2) refl)
+    (ninth-miss (at_dot ppu d) e i m o.0 (grind_qf only (u)) k.have (grind_qf only (u)) k.low-m k.down hc) (looks-ninth fuel i m d ppu e k) (ltb n 2) refl)
 
 pub raised : (fuel : ℕ) → (ppu : Ppu) → Raised ppu fuel
-raised zero ppu i f m n d e h = grind_qf only (h.down, at-rest n (at_dot ppu d) e (h.ended refl), ninth-none i f m ppu)
+raised zero ppu i f m n d e h = grind_qf only (h.down, (rest-stays n (at_dot ppu d) e (h.ended refl)).4, ninth-none i f m ppu)
 raised (suc fuel) ppu i f m n d e h = raise-by (ltb f 8) (covers ppu (byte_of ppu i m)) fuel i f m n d ppu e (raised fuel ppu) h refl refl
 
 -- THE GATE, overflow: with rendering on, after the evaluation dots up to 64 + n the flag is up exactly when

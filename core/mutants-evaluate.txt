@@ -5,13 +5,13 @@ target: //core:nes
 ev-line-below|/^fn covers/,/^}/ s/ppu.scanline >= y as u16/ppu.scanline > y as u16/
 ev-always-8-high|/^fn covers/,/^}/ s/{ 16 } else { 8 }/{ 8 } else { 8 }/
 ev-overflow-any-time|/^fn look/,/^}/ s/e.found == 8 \&\& //
-ev-last-sprite|/^fn next_sprite/,/^}/ s/e.sprite == 63/e.sprite == 62/
+ev-last-sprite|/^fn copy/,/^}/ s/e.over = e.addr > 251;/e.over = e.addr > 247;/
 ev-place|/^fn copy/,/^}/ s/4 \* e.found + e.byte/4 * e.found/
 ev-miss-not-written|/^fn copy/,/^}/ s/^    e.secondary\[.*$//
 ev-y-only|/^fn copy/,/^}/ s/if e.byte == 3 {/if e.byte == 0 {/
 ev-zero-any|/^fn copy/,/^}/ s/e.zero || ppu.dot == 66/true/
 ev-clear-late|/^pub fn search/,/^}/ s/ppu.dot % 2 == 0 {/ppu.dot % 2 == 1 {/
-ev-start-zero|/^pub fn search/,/^}/ s|e.sprite = ppu.oam_addr / 4;|e.sprite = 0;|
-ev-no-diagonal|/^pub fn search/,/^}/ s/let byte = (e.byte + 1) % 4;/let byte = 0;/
+ev-start-zero|/^pub fn search/,/^}/ s|    e.addr = ppu.oam_addr;|    e.addr = if ppu.dot == 65 { 0 } else { ppu.oam_addr };|
+ev-no-diagonal|/^fn search_on/,/^}/ s/((n + 1) % 64 \* 4 + (m + 1) % 4) as u8/((n + 1) % 64 * 4) as u8/
 ev-swap-dots|/^pub fn search/,/^}/ s/    if ppu.dot % 2 == 1 {/    if ppu.dot % 2 == 0 {/
 ev-prerender|/^pub fn search/,/^}/ s/ppu.scanline >= 240/ppu.scanline >= 262/

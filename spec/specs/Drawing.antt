@@ -13,7 +13,7 @@ from Rattle.hardware.specs.Line use Latches, Search, SpriteUnits
 from Rattle.hardware.specs.Ppu use Ppu, fetching
 from Rattle.hardware.specs.Render use colour
 from Rattle.hardware.specs.Pipeline use background, idle_index, latched, moved
-from Rattle.hardware.specs.Evaluate use searched
+from Rattle.hardware.specs.Evaluate use evaluating, searched
 from Rattle.hardware.specs.Units use mixed, sprites, struck, units_after
 
 abbrev pub plots : Ppu → Bool
@@ -35,12 +35,14 @@ plotted ppu = cond (plots ppu) (record ppu {
   frame = set ppu.frame (ppu.scanline * 256 + (ppu.dot - 1)) (colour ppu (dot_index ppu (ppu.dot - 1)));
   hit_dot = cond (eqb (line_hit ppu) 0 && hits ppu (ppu.dot - 1)) (ppu.dot + 1) (line_hit ppu) }) ppu
 
--- The pipeline after the dot.
+-- The pipeline after the dot. On the evaluation's dots OAMADDR is where the evaluation left it (EV1); so after a
+-- line whose rendering went off between dots 65 and 256 it stays where the evaluation stopped (EV8).
 abbrev pub ran : Ppu → Cartridge → Ppu
 ran ppu cart = record ppu {
   tiles = latched ppu cart ppu.tiles;
   shifters = moved ppu (latched ppu cart ppu.tiles) ppu.shifters;
   search = searched ppu ppu.search;
+  oam_addr = cond (evaluating ppu) (searched ppu ppu.search).addr ppu.oam_addr;
   units = units_after ppu cart (searched ppu ppu.search) ppu.units }
 
 unfoldable pub drawn : Ppu → Cartridge → Ppu

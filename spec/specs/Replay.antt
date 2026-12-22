@@ -59,7 +59,7 @@ ppu_start = record {
   frame = replicate 61440 0; hit_dot = 0; late = false; was_on = false; resetting = false;
   tiles = record { tile = 0; palette = 0; low = 0; high = 0 };
   shifters = record { low = 0; high = 0; palette_low = 0; palette_high = 0; next_low = 0; next_high = 0 };
-  search = record { secondary = replicate 32 255; sprite = 0; byte = 0; found = 0; copying = false; value = 0; over = true; zero = false; overflow = false };
+  search = record { secondary = replicate 32 255; addr = 0; byte = 0; found = 0; copying = false; value = 0; over = true; zero = false; overflow = false };
   units = record { u0 = no_unit; u1 = no_unit; u2 = no_unit; u3 = no_unit; u4 = no_unit; u5 = no_unit; u6 = no_unit; u7 = no_unit; first = false } }
 
 -- PW1: where the APU frame counter stands at the first instruction. NESdev "PPU power up state": "after

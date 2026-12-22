@@ -20,13 +20,17 @@ pub record Shifters : Type 0 where
   pub next_low : ℕ
   pub next_high : ℕ
 
--- `sprite` (0-63) and `byte` (0-3): the OAM byte being looked at. `found`: sprites copied, up to 8. `copying`:
--- the sprite under way is in range. `value`: the byte read on the odd dot. `over`: all 64 sprites are done, or
--- the overflow flag is set, and nothing more happens. `zero`: the first sprite looked at was in range (the
--- "sprite 0" of the next line).
+-- `addr`: OAMADDR as the evaluation leaves it after the dot (EV1: the evaluation walks OAM with OAMADDR itself;
+-- each dot starts from the register, so a CPU write to $2003 or $2004 counts, and `ran` writes it back). `byte`
+-- (0-3): the bytes of the object under way copied so far, or after the overflow flag the bytes read past its Y
+-- (EV5). `found`: objects copied, up to 8. `copying`: the object under way is in range. `value`: the OAM buffer
+-- (OR1), the byte the last odd dot read from OAM, or an even dot from secondary OAM (EV7), $FF on dots 1-64.
+-- `over`: no more comparisons (all 64 objects seen, EV6, or the three bytes after the overflow flag read, EV5);
+-- the reads go on. `zero`: the first object looked at was in range (the "sprite 0" of the next line).
+-- `overflow`: with eight found, a byte read as a Y was in range (the flag of $2002).
 pub record Search : Type 0 where
   pub secondary : List ℕ
-  pub sprite : ℕ
+  pub addr : ℕ
   pub byte : ℕ
   pub found : ℕ
   pub copying : Bool

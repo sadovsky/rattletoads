@@ -1,11 +1,19 @@
--- Sprite evaluation, dot by dot. AWAITING HUMAN REVIEW (docs/review-queue.md, RD5). Used by Drawing.antt.
+-- Sprite evaluation, dot by dot. AWAITING HUMAN REVIEW (docs/review-queue.md, RD5, SO1, EV1-EV8). Used by
+-- Drawing.antt.
 --
--- Source: NESdev "PPU sprite evaluation". On each visible line, for the sprites of the next one:
---   dots 1-64    secondary OAM (32 bytes) is set to $FF;
+-- Source: NESdev "PPU sprite evaluation", "PPU registers" (OAMADDR). On each visible line, for the sprites of the
+-- next one:
+--   dots 1-64    secondary OAM (32 bytes) is set to $FF, and the OAM buffer reads $FF;
 --   dots 65-256  "On odd cycles, data is read from (primary) OAM. On even cycles, data is written to secondary
---                OAM". A sprite in range takes 8 dots (its 4 bytes), any other 2.
--- After eight sprites the search goes on with the hardware's bug (SO1): a miss moves on both the sprite and the
--- byte compared.
+--                OAM". The address is OAMADDR itself (EV1): the evaluation starts at OAMADDR as dot 65 finds it,
+--                aligned or not, and moves it (n = OAMADDR / 4, m = OAMADDR mod 4). An object in range takes 8
+--                dots (its 4 bytes, OAMADDR + 1 each), any other 2.
+-- After eight objects the search goes on with the hardware's bug (SO1, EV4): a miss moves on both n and m. The
+-- moves of OAMADDR that NESdev does not give for a misaligned address are AccuracyCoin's (EV2, EV3, EV4's m).
+--
+-- Secondary OAM's address (OAM2ADDR, OS1) is not modelled yet (batch B step 4): here it is 4 · found + byte, the
+-- place of the next write, and 0 once eight are found (it has wrapped), which is what OS1 gives with rendering on
+-- throughout.
 
 from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or, set
@@ -13,46 +21,77 @@ pub from Rattle.hardware.specs.Line use Search
 from Rattle.hardware.specs.Ppu use Ppu, fetching
 from Rattle.hardware.specs.Render use height
 
+-- Dot 65: the evaluation starts at OAMADDR, with nothing found.
 abbrev pub start_search : ℕ → Search → Search
-start_search oam_addr e = record e { sprite = oam_addr / 4; byte = oam_addr % 4; found = 0; copying = false;
+start_search oam_addr e = record e { addr = oam_addr; byte = 0; found = 0; copying = false;
   over = false; zero = false; overflow = false }
 
 -- Whether `y`, read as a Y coordinate, puts a sprite on the line after `s`.
 abbrev pub covers : Ppu → ℕ → Bool
 covers ppu y = not (ltb ppu.scanline y) && ltb ppu.scanline (y + height ppu)
 
--- An odd dot: the byte is read. With eight sprites found, a byte in range sets the overflow flag.
+-- The place in secondary OAM that an even dot writes or reads (OAM2ADDR, see the header).
+abbrev pub slot : Search → ℕ
+slot e = cond (eqb e.found 8) 0 (4 * e.found + e.byte)
+
+-- OAMADDR + 4, AND $FC: byte 0 of the next object (EV2, and EV5's and EV6's steps).
+abbrev pub next_object : ℕ → ℕ
+next_object a = (a + 4) % 256 / 4 * 4
+
+-- An odd dot: OAM[OAMADDR] is read into the OAM buffer. With eight found, while comparisons go on and the flag is
+-- down, a byte in range sets the overflow flag (C7: on this dot); once up it stays up (EV5: no more comparing).
 abbrev pub look : Ppu → Search → Search
 look ppu e = record e {
-  value = get_or ppu.oam (4 * e.sprite + e.byte) 0;
-  overflow = eqb e.found 8 && covers ppu (get_or ppu.oam (4 * e.sprite + e.byte) 0) }
+  value = get_or ppu.oam e.addr 0;
+  overflow = e.overflow || (eqb e.found 8 && not e.over && covers ppu (get_or ppu.oam e.addr 0)) }
 
--- On to the next sprite; the search is over after the 64th.
-abbrev pub next_sprite : ℕ → Search → Search
-next_sprite byte e = record e { sprite = (e.sprite + 1) % 64; byte = byte; copying = false; over = eqb e.sprite 63 }
+-- EV7: an even dot with writes disabled reads secondary OAM into the OAM buffer instead of writing.
+abbrev pub peek : Search → Search
+peek e = record e { value = get_or e.secondary (slot e) 0 }
 
--- An even dot, with fewer than eight sprites found: the byte is written to the next free place, and the
--- sprite's other bytes follow if its Y is in range.
+-- An even dot, with fewer than eight found: the byte is written to the next free place. A Y in range starts a
+-- copy, OAMADDR + 1 per byte (EV1); a Y out of range moves to the next object, (OAMADDR + 4) AND $FC (EV2). The
+-- fourth byte copied (X) is compared like a Y: in range OAMADDR + 1, out of range (OAMADDR + 1) AND $FC (EV3).
+-- When OAMADDR carries out of bit 7 (n wraps past 63: all 64 seen), comparisons stop (EV6).
 abbrev pub copy : Ppu → Search → Search
 copy ppu e = cond (e.copying || covers ppu e.value)
   (cond (eqb e.byte 3)
-    (next_sprite 0 (record e { secondary = set e.secondary (4 * e.found + e.byte) e.value; found = e.found + 1 }))
+    (record e { secondary = set e.secondary (4 * e.found + 3) e.value; found = e.found + 1; byte = 0; copying = false;
+      addr = cond (covers ppu e.value) ((e.addr + 1) % 256) ((e.addr + 1) % 256 / 4 * 4); over = eqb e.addr 255 })
     (record e { secondary = set e.secondary (4 * e.found + e.byte) e.value; byte = e.byte + 1; copying = true;
-      zero = e.zero || eqb ppu.dot 66 }))
-  (next_sprite 0 (record e { secondary = set e.secondary (4 * e.found + e.byte) e.value }))
+      zero = e.zero || eqb ppu.dot 66; addr = (e.addr + 1) % 256; over = eqb e.addr 255 }))
+  (record e { secondary = set e.secondary (4 * e.found + e.byte) e.value; addr = next_object e.addr; over = ltb 251 e.addr })
 
--- An even dot with eight found: nothing is written. A hit ends what the flag can show; a miss moves on
--- diagonally.
+-- EV5: after the overflow flag, the next three bytes are read (OAMADDR + 1, carrying into n), then OAMADDR =
+-- (OAMADDR + 1) AND $FC and comparisons stop.
+abbrev pub after_hit : Search → Search
+after_hit e = cond (ltb e.byte 3) (record e { addr = (e.addr + 1) % 256; byte = e.byte + 1 })
+  (record e { addr = (e.addr + 1) % 256 / 4 * 4; byte = 0; over = true })
+
+-- An even dot with eight found and comparisons going on: nothing is written (EV7). After the flag, EV5; a miss
+-- moves on diagonally, n + 1 and m + 1 without carry, from the m that OAMADDR has (SO1, EV4); n past 63 stops the
+-- comparisons (EV6).
 abbrev pub search_on : Search → Search
-search_on e = cond e.overflow (record e { over = true }) (next_sprite ((e.byte + 1) % 4) e)
+search_on e = peek (cond e.overflow (after_hit e)
+  (record e { addr = (e.addr / 4 + 1) % 64 * 4 + (e.addr % 4 + 1) % 4; over = eqb (e.addr / 4) 63 }))
 
+-- One dot of the evaluation, from OAMADDR = e.addr. Once comparisons have stopped (EV5, EV6), odd dots still read
+-- OAM and even dots read secondary OAM, with OAMADDR + 4 AND $FC per two dots until dot 256.
 abbrev pub evaluate : Ppu → Search → Search
-evaluate ppu e = cond (e.over) e
-  (cond (eqb (ppu.dot % 2) 1) (look ppu e) (cond (eqb e.found 8) (search_on e) (copy ppu e)))
+evaluate ppu e = cond (eqb (ppu.dot % 2) 1) (look ppu e)
+  (cond e.over (peek (record e { addr = next_object e.addr }))
+  (cond (eqb e.found 8) (search_on e) (copy ppu e)))
 
--- The search after the dot (scanline, dot).
+-- The dots on which the evaluation runs and moves OAMADDR: 65-256 of a visible line, with rendering on.
+abbrev pub evaluating : Ppu → Bool
+evaluating ppu = fetching ppu && ltb ppu.scanline 240 && ltb 64 ppu.dot && ltb ppu.dot 257
+
+-- The search after the dot (scanline, dot). On dots 1-64 the odd dots read $FF into the OAM buffer ("the clear
+-- operation is implemented by reading from the OAM and writing into the secondary OAM as usual, only a signal is
+-- active that makes the read always return $FF") and the even dots write it. From dot 65 each dot starts from
+-- OAMADDR as it stands (EV1); Drawing.antt's `ran` writes `addr` back to OAMADDR.
 abbrev pub searched : Ppu → Search → Search
 searched ppu e = cond (not (fetching ppu) || not (ltb ppu.scanline 240) || eqb ppu.dot 0 || ltb 256 ppu.dot) e
   (cond (ltb ppu.dot 65)
-    (cond (eqb (ppu.dot % 2) 0) (record e { secondary = set e.secondary (ppu.dot / 2 - 1) 255 }) e)
-    (evaluate ppu (cond (eqb ppu.dot 65) (start_search ppu.oam_addr e) e)))
+    (cond (eqb (ppu.dot % 2) 0) (record e { secondary = set e.secondary (ppu.dot / 2 - 1) 255 }) (record e { value = 255 }))
+    (evaluate ppu (cond (eqb ppu.dot 65) (start_search ppu.oam_addr e) (record e { addr = ppu.oam_addr }))))

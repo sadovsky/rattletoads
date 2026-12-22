@@ -73,7 +73,9 @@ skip_now ppu = eqb ppu.scanline 261 && eqb ppu.dot 339 && ppu.odd && cond ppu.la
 abbrev pub v_after : Ppu → ℕ
 v_after ppu = cond (rendering ppu && (ltb ppu.scanline 240 || eqb ppu.scanline 261)) (scrolled ppu) ppu.v
 
--- RR3: OAMADDR is 0 during dots 257-320 of each rendered line (NESdev "PPU registers", OAMADDR).
+-- RR3: OAMADDR is 0 during dots 257-320 of each rendered line (NESdev "PPU registers", OAMADDR). On dots
+-- 65-256 of visible lines the evaluation moves it (EV1, Drawing.antt's `ran`); if rendering goes off there, it
+-- stays where the evaluation left it (EV8).
 abbrev pub oam_addr_after : Ppu → ℕ
 oam_addr_after ppu = cond (fetching ppu && ltb 256 ppu.dot && ltb ppu.dot 321) 0 ppu.oam_addr
 

@@ -1,0 +1,9 @@
+# Batch B step 3, EV1 and EV8: on dots 65-256 of a visible line with rendering on, OAMADDR is where the evaluation
+# left it; on other dots, and with rendering off (EV8), the evaluation does not touch it. Must be refused by
+# `bazel build //core:nes`.
+file: core/src/drawing.rt
+target: //core:nes
+ev1-not-written-back|/^fn run(/,/^}/ { /        ppu.oam_addr = e.addr;/d }
+ev1-written-every-dot|/^fn run(/,/^}/ s/    if moves {/    if true {/
+ev8-reset-when-off|/^fn idle/,/^}/ s/    ppu.units = u;/    ppu.units = u; ppu.oam_addr = 0;/
+ev8-written-when-off|/^fn idle/,/^}/ s/    ppu.units = u;/    ppu.units = u; ppu.oam_addr = e.addr;/

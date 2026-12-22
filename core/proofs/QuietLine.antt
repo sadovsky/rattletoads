@@ -21,7 +21,7 @@ from Rattle.hardware.specs.Pipeline use pattern_address, tile_address, backgroun
 from Rattle.nes.crate.proofs.QuietUnits use Fetched, draws, fills, fills-none, fills-step, mixed-line, sprite-line, sprite-line-0
 from Rattle.hardware.specs.Units use fill
 from Rattle.nes.crate.proofs.QuietSprites use at_dot, evals, evals-step, evals-none, overflow-line, Chosen, chosen-line
-from Rattle.hardware.specs.Evaluate use evaluate, start_search
+from Rattle.hardware.specs.Evaluate use evaluate, evaluating, start_search
 from Rattle.hardware.specs.Line use Search
 from Rattle.hardware.specs.Render use overflow_dot
 from Rattle.hardware.specs.Timing use status_base
@@ -292,22 +292,38 @@ line-drawn (suc n) p c h hn =
   let d = h.at-start in let e = dot-is n (dots n p c).dot p.dot m.0 d in
   line-next n p c (draw n (record p { hit_dot = 0 }) c p.scanline).hit_dot (grind_qf only (hn)) (line-stays n p c) h.visible e m.1 k w
 
--- The search on the line, with OAMADDR 0: cleared on dots 1-64, then one step of `evaluate` a dot.
+-- The search on the line, from OAMADDR 0 at dot 1: cleared on dots 1-64, then one step of `evaluate` a dot, which
+-- moves OAMADDR (EV1); dots 257-320 clear it again (RR3), so the next line starts from 0 too.
 step-search : (q : Ppu) → (c : Cartridge) → (dot_step q c).search ≡ searched q q.search
 step-search q c = grind_qf only (drawn-def q c)
 
-step-oam : (q : Ppu) → (c : Cartridge) → q.oam_addr ≡ 0 → (dot_step q c).oam_addr ≡ 0
-step-oam q c h = grind_qf only (h, drawn-def q c)
+step-oam : (q : Ppu) → (c : Cartridge) → q.oam_addr ≡ 0 → evaluating q ≡ false → (dot_step q c).oam_addr ≡ 0
+step-oam q c h he = grind_qf only (h, he, drawn-def q c)
 
-pub line-oam : (n : ℕ) → (p : Ppu) → (c : Cartridge) → p.oam_addr ≡ 0 → (dots n p c).oam_addr ≡ 0
-line-oam zero p c h = grind_qf only (h, dots-none p c)
-line-oam (suc n) p c h = grind_qf only (dots-next n p c, step-oam (dots n p c) c (line-oam n p c h))
+step-oam-eval : (q : Ppu) → (c : Cartridge) → evaluating q ≡ true → (dot_step q c).oam_addr ≡ (searched q q.search).addr
+step-oam-eval q c he = grind_qf only (he, drawn-def q c)
+
+step-clear : (q : Ppu) → (c : Cartridge) → fetching q ≡ true → 256 < q.dot → q.dot < 321 → (dot_step q c).oam_addr ≡ 0
+step-clear q c hf h1 h2 = grind_qf only (hf, h1, h2, drawn-def q c)
+
+-- Dots 1-64: OAMADDR stays 0.
+pub early-oam : (n : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot ≡ 1 → p.oam_addr ≡ 0 → n ≤ 64 → (dots n p c).oam_addr ≡ 0
+early-oam zero p c hs hd h hn = grind_qf only (h, dots-none p c)
+early-oam (suc n) p c hs hd h hn = let k = line-moves n p c hs omega in
+  grind_qf only (dots-next n p c, step-oam (dots n p c) c (early-oam n p c hs hd h omega) (grind_qf only (k, hd, hn)))
+
+-- Dots 257-340: 0 from dot 257 on.
+late-oam : (m : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → m ≤ 83 → (dots (m + 257) p c).oam_addr ≡ 0
+late-oam zero p c hf hs hd hm = let k = line-moves 256 p c hs omega in let z = line-stays 256 p c in
+  grind_qf only (dots-next 256 p c, step-clear (dots 256 p c) c (grind_qf only (hf, still-fetching p (dots 256 p c) z k.1)) (grind_qf only (k, hd)) (grind_qf only (k, hd)))
+late-oam (suc m) p c hf hs hd hm = let k = line-moves (m + 257) p c hs omega in
+  grind_qf only (dots-next (m + 257) p c, step-oam (dots (m + 257) p c) c (late-oam m p c hf hs hd omega) (grind_qf only (k, hd)))
 
 evaluate-room : (q : Ppu) → (e : Search) → length (evaluate q e).secondary ≡ length e.secondary
-evaluate-room q e = grind_qf only (length-set e.secondary (4 * e.found + e.byte) e.value)
+evaluate-room q e = grind_qf only (length-set e.secondary (4 * e.found + e.byte) e.value, length-set e.secondary (4 * e.found + 3) e.value)
 
 searched-room : (q : Ppu) → (e : Search) → length (searched q e).secondary ≡ length e.secondary
-searched-room q e = grind_qf only (evaluate-room q e, evaluate-room q (start_search q.oam_addr e), length-set e.secondary (q.dot / 2 - 1) 255)
+searched-room q e = grind_qf only (evaluate-room q (record e { addr = q.oam_addr }), evaluate-room q (start_search q.oam_addr e), length-set e.secondary (q.dot / 2 - 1) 255)
 
 pub line-room : (n : ℕ) → (p : Ppu) → (c : Cartridge) → length (dots n p c).search.secondary ≡ length p.search.secondary
 line-room zero p c = grind_qf only (dots-none p c)
@@ -316,8 +332,8 @@ line-room (suc n) p c = grind_qf only (dots-next n p c, step-search (dots n p c)
 first-look : (q : Ppu) → (e : Search) → fetching q ≡ true → q.scanline < 240 → q.dot ≡ 65 → q.oam_addr ≡ 0 → searched q e ≡ evaluate q (start_search 0 e)
 first-look q e hf hs hd ho = grind_qf only (hf, hs, hd, ho)
 
-next-look : (q : Ppu) → (e : Search) → fetching q ≡ true → q.scanline < 240 → 65 < q.dot → q.dot < 257 → searched q e ≡ evaluate q e
-next-look q e hf hs h1 h2 = grind_qf only (hf, hs, h1, h2)
+next-look : (q : Ppu) → (e : Search) → fetching q ≡ true → q.scanline < 240 → 65 < q.dot → q.dot < 257 → q.oam_addr ≡ e.addr → searched q e ≡ evaluate q e
+next-look q e hf hs h1 h2 ha = grind_qf only (hf, hs, h1, h2, ha)
 
 evaluate-same : (p q : Ppu) → (d : ℕ) → (e : Search) → Stays p q → q.scanline ≡ p.scanline → q.dot ≡ d → evaluate q e ≡ evaluate (at_dot p d) e
 evaluate-same p q d e h hs hd = grind_qf only (h.ctrl-same, h.oam-same, hs, hd)
@@ -325,25 +341,33 @@ evaluate-same p q d e h hs hd = grind_qf only (h.ctrl-same, h.oam-same, hs, hd)
 dot-late : (n d e : ℕ) → d ≡ e + (suc n + 64) → e ≡ 1 → d ≡ 65 + suc n
 dot-late n d e h k = omega
 
--- n + 1 dots of evaluation.
+-- n + 1 dots of evaluation, and OAMADDR where they left it.
 pub line-search : (n : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.oam_addr ≡ 0 → n < 192
   → (dots (suc n + 64) p c).search ≡ evals (suc n) (at_dot p 65) (start_search 0 (dots 64 p c).search)
+    × (dots (suc n + 64) p c).oam_addr ≡ (evals (suc n) (at_dot p 65) (start_search 0 (dots 64 p c).search)).addr
 line-search zero p c hf hs hd ho hn = let m = line-moves 64 p c hs omega in let z = line-stays 64 p c in
-  grind_qf only (dots-next 64 p c, step-search (dots 64 p c) c, evals-step 0 (at_dot p 65) (start_search 0 (dots 64 p c).search), evals-none (at_dot p 65) (start_search 0 (dots 64 p c).search),
-    first-look (dots 64 p c) (dots 64 p c).search (grind_qf only (hf, still-fetching p (dots 64 p c) z m.1)) (grind_qf only (m, hs)) (grind_qf only (m, hd)) (line-oam 64 p c ho),
-    evaluate-same p (dots 64 p c) 65 (start_search 0 (dots 64 p c).search) z m.1 (grind_qf only (m, hd)))
+  let on : fetching (dots 64 p c) ≡ true = grind_qf only (hf, still-fetching p (dots 64 p c) z m.1) in
+  let a : (dots (suc zero + 64) p c).search ≡ evals (suc zero) (at_dot p 65) (start_search 0 (dots 64 p c).search) =
+    grind_qf only (dots-next 64 p c, step-search (dots 64 p c) c, evals-step 0 (at_dot p 65) (start_search 0 (dots 64 p c).search), evals-none (at_dot p 65) (start_search 0 (dots 64 p c).search),
+      first-look (dots 64 p c) (dots 64 p c).search on (grind_qf only (m, hs)) (grind_qf only (m, hd)) (early-oam 64 p c hs hd ho omega),
+      evaluate-same p (dots 64 p c) 65 (start_search 0 (dots 64 p c).search) z m.1 (grind_qf only (m, hd))) in
+  (a, grind_qf only (a, dots-next 64 p c, step-search (dots 64 p c) c, step-oam-eval (dots 64 p c) c (grind_qf only (on, m, hs, hd))))
 line-search (suc n) p c hf hs hd ho hn = let j = suc n + 64 in let m = line-moves (suc n + 64) p c hs omega in let z = line-stays (suc n + 64) p c in
   let e = evals (suc n) (at_dot p 65) (start_search 0 (dots 64 p c).search) in
   let w = dot-late n (dots (suc n + 64) p c).dot p.dot m.0 hd in
-  grind_qf only (dots-next (suc n + 64) p c, step-search (dots (suc n + 64) p c) c, line-search n p c hf hs hd ho omega, evals-step (suc n) (at_dot p 65) (start_search 0 (dots 64 p c).search),
-    next-look (dots (suc n + 64) p c) e (grind_qf only (hf, still-fetching p (dots (suc n + 64) p c) z m.1)) (grind_qf only (m, hs)) (grind_qf only (w)) (grind_qf only (w, hn)),
-    evaluate-same p (dots (suc n + 64) p c) (65 + suc n) e z m.1 w)
+  let ih = line-search n p c hf hs hd ho omega in
+  let on : fetching (dots (suc n + 64) p c) ≡ true = grind_qf only (hf, still-fetching p (dots (suc n + 64) p c) z m.1) in
+  let a : (dots (suc (suc n) + 64) p c).search ≡ evals (suc (suc n)) (at_dot p 65) (start_search 0 (dots 64 p c).search) =
+    grind_qf only (dots-next (suc n + 64) p c, step-search (dots (suc n + 64) p c) c, ih.0, evals-step (suc n) (at_dot p 65) (start_search 0 (dots 64 p c).search),
+      next-look (dots (suc n + 64) p c) e on (grind_qf only (m, hs)) (grind_qf only (w)) (grind_qf only (w, hn)) (grind_qf only (ih.0, ih.1)),
+      evaluate-same p (dots (suc n + 64) p c) (65 + suc n) e z m.1 w) in
+  (a, grind_qf only (a, dots-next (suc n + 64) p c, step-search (dots (suc n + 64) p c) c, step-oam-eval (dots (suc n + 64) p c) c (grind_qf only (on, m, hs, w, hn))))
 
 -- After the evaluation dots up to 65 + n, the ninth sprite's mark stands exactly when `render_line`'s overflow
 -- dot has come.
 pub line-overflow : (n : ℕ) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.oam_addr ≡ 0 → n < 192
   → (dots (suc n + 64) p c).search.overflow ≡ (ltb 0 (overflow_dot p p.scanline) && ltb (overflow_dot p p.scanline) (65 + suc n))
-line-overflow n p c hf hs hd ho hn = grind_qf only (line-search n p c hf hs hd ho hn, overflow-line p (dots 64 p c).search (suc n) hf)
+line-overflow n p c hf hs hd ho hn = grind_qf only ((line-search n p c hf hs hd ho hn).0, overflow-line p (dots 64 p c).search (suc n) hf)
 
 -- After dot 256 the search rests.
 late-search : (q : Ppu) → (c : Cartridge) → 256 < q.dot → (dot_step q c).search ≡ q.search
@@ -401,7 +425,7 @@ pub next-units : (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.sca
   → (x : ℕ) → sprites p (draws x (all_counting (dots 320 p c).units)) x ≡ sprite_at p c (p.scanline + 1) x
 next-units p c hf hs hd ho hl hb x =
   let e = start_search 0 (dots 64 p c).search in
-  grind_qf only (line-fills 64 p c hf hs hd omega, line-search 191 p c hf hs hd ho omega,
+  grind_qf only (line-fills 64 p c hf hs hd omega, (line-search 191 p c hf hs hd ho omega).0,
     sprite-line p c (evals 192 (at_dot p 65) e) (dots 256 p c).units x hb (chosen-line p c (dots 64 p c).search (grind_qf only (hl, line-room 64 p c))) hs)
 
 -- v on dots 321-340: two steps to the right, on dots 328 and 336.
@@ -579,6 +603,13 @@ fetched-same p q c z h = record {
   oam-bytes = λ a. subst (λ l. get_or l a 0 < 256) (sym z.oam-same) (h.oam-bytes a);
   video-bytes = λ a. subst (λ m. m < 256) (sym (read-same p q c a z)) (h.video-bytes a) }
 
+-- OAMADDR is 0 again at dot 1 of the next line (RR3 on dots 257-320).
+line-end-oam : (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 239 → p.dot ≡ 1 → (dots 341 p c).oam_addr ≡ 0
+line-end-oam p c hf hs hd = let k = line-moves 339 p c (less p.scanline hs) omega in
+  let a = end-dot (dots 339 p c) c (grind_qf only (k, hd)) (grind_qf only (k, hs)) in
+  let l = late-oam 83 p c hf (less p.scanline hs) hd omega in
+  grind_qf only (dots-next 340 p c, dots-next 339 p c, step-oam (dots 340 p c) c l (grind_qf only (dots-next 339 p c, a)))
+
 -- And the next line can be followed in the same way.
 pub quiet-next : (p : Ppu) → (c : Cartridge) → Quiet p c → p.scanline < 239 → Quiet (dots 341 p c) c
 quiet-next p c h hs = let z = line-stays 341 p c in let q = priming p c h hs in record {
@@ -587,7 +618,7 @@ quiet-next p c h hs = let z = line-stays 341 p c in let q = priming p c h hs in 
   v-fits = q.v-fits;
   t-fits = subst (λ m. m < 32768) (sym z.t-same) h.t-fits;
   fine-fits = q.fine-fits;
-  from-0 = line-oam 341 p c h.from-0;
+  from-0 = line-end-oam p c h.on hs h.at-start;
   room = grind_qf only (line-room 341 p c, h.room);
   memory = fetched-same p (dots 341 p c) c z h.memory }
 
@@ -860,6 +891,25 @@ pre-crossed-by false p c hf hs hd hk = let k = pre-line-moves 338 p c hs omega i
   let b = zero-dot (dots 340 p c) c (grind_qf only (dots-next 339 p c, w)) (grind_qf only (dots-next 339 p c, w)) in
   grind_qf only (dots-next 338 p c, dots-next 339 p c, dots-next 340 p c, a, w, b)
 
+-- On the pre-render line nothing moves OAMADDR but RR3, so it is 0 at dot 1 of line 0 if it was at (261, 1).
+pre-oam : (n : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline ≡ 261 → p.dot ≡ 1 → p.oam_addr ≡ 0 → n ≤ 338 → (dots n p c).oam_addr ≡ 0
+pre-oam zero p c hs hd h hn = grind_qf only (h, dots-none p c)
+pre-oam (suc n) p c hs hd h hn = let k = pre-line-moves n p c hs omega in
+  grind_qf only (dots-next n p c, step-oam (dots n p c) c (pre-oam n p c hs hd h omega) (grind_qf only (k, hs)))
+
+pre-end-oam : (t : Bool) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline ≡ 261 → p.dot ≡ 1 → p.oam_addr ≡ 0 → skip_now (dots 338 p c) ≡ t
+  → (dots (cond t 340 341) p c).oam_addr ≡ 0
+pre-end-oam true p c hf hs hd h hk = let k = pre-line-moves 338 p c hs omega in let o = pre-oam 338 p c hs hd h omega in
+  let a = skip-dot (dots 338 p c) c (grind_qf only (hf, still-fetching p (dots 338 p c) (line-stays 338 p c) k.1)) (grind_qf only (k, hd)) (grind_qf only (k, hs)) hk in
+  let o1 = step-oam (dots 338 p c) c o (grind_qf only (k, hs)) in
+  grind_qf only (dots-next 338 p c, dots-next 339 p c, step-oam (dots 339 p c) c (grind_qf only (dots-next 338 p c, o1)) (grind_qf only (dots-next 338 p c, a)))
+pre-end-oam false p c hf hs hd h hk = let k = pre-line-moves 338 p c hs omega in let o = pre-oam 338 p c hs hd h omega in
+  let a = stay-dot (dots 338 p c) c (grind_qf only (hf, still-fetching p (dots 338 p c) (line-stays 338 p c) k.1)) (grind_qf only (k, hd)) (grind_qf only (k, hs)) hk in
+  let w = wrap-dot (dots 339 p c) c (grind_qf only (dots-next 338 p c, a)) (grind_qf only (dots-next 338 p c, a)) in
+  let o1 = step-oam (dots 338 p c) c o (grind_qf only (k, hs)) in
+  let o2 = step-oam (dots 339 p c) c (grind_qf only (dots-next 338 p c, o1)) (grind_qf only (dots-next 338 p c, a)) in
+  grind_qf only (dots-next 338 p c, dots-next 339 p c, dots-next 340 p c, step-oam (dots 340 p c) c (grind_qf only (dots-next 339 p c, o2)) (grind_qf only (dots-next 339 p c, w)))
+
 -- THE GATE, *Priming* of line 0.
 pub pre-priming : (p : Ppu) → (c : Cartridge) → Quiet p c → p.scanline ≡ 261 → Primed (dots (pre_length p c) p c) c
 pre-priming p c h hs =
@@ -893,7 +943,7 @@ pre-quiet-next p c h hs = let z = line-stays (pre_length p c) p c in let q = pre
   v-fits = q.v-fits;
   t-fits = subst (λ m. m < 32768) (sym z.t-same) h.t-fits;
   fine-fits = q.fine-fits;
-  from-0 = line-oam (pre_length p c) p c h.from-0;
+  from-0 = pre-end-oam (skip_now (dots 338 p c)) p c h.on hs h.at-start h.from-0 refl;
   room = grind_qf only (line-room (pre_length p c) p c, h.room);
   memory = fetched-same p (dots (pre_length p c) p c) c z h.memory }
 

@@ -140,13 +140,16 @@ stepped ppu = cond (fetching ppu) (increment_y (increment_x ppu.v))
 --   $2002: status bits 7-5, the latch's bits 4-0.
 --   $2004: the OAM byte at oam_addr (bits 2-4 of each attribute byte read as 0 because they are never
 --          stored, OM1: see `oam_stored`). While rendering, dots 1-64 of a visible line read $FF (RR5:
---          secondary OAM is being cleared).
+--          secondary OAM is being cleared), and dots 65-256 the OAM buffer (OR1): the byte the evaluation's last
+--          odd dot read from OAM, or an even dot from secondary OAM (Evaluate.antt, `value`). Dots 257-340 and 0,
+--          and the pre-render line, read OAM[oam_addr] as before (OR1's other dots come with batch B step 4).
 --   $2007: below $3F00 the buffer; a palette address gives the palette byte's 6 bits at once, with
 --          the latch's bits 7-6.
 --   The write-only registers give the latch.
 abbrev pub oam_read : Ppu → ℕ
 oam_read ppu = cond (fetching ppu && not (eqb ppu.scanline 261) && ltb 0 ppu.dot && ltb ppu.dot 65) 255
-  (get_or ppu.oam ppu.oam_addr 0)
+  (cond (fetching ppu && not (eqb ppu.scanline 261) && ltb 64 ppu.dot && ltb ppu.dot 257) ppu.search.value
+  (get_or ppu.oam ppu.oam_addr 0))
 
 -- RR4: a palette entry as $2007 returns it: grayscale ($2001 bit 0) keeps bits 4-5 only (AND $30).
 abbrev pub shown : Ppu → ℕ → ℕ

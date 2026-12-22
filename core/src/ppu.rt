@@ -37,7 +37,7 @@ pub struct Ppu {
     pub shifters: Shifters,
     pub search: Search,
     pub units: SpriteUnits,
-    ghost placed: { scanline < 262 × dot < 341 × v < 32768 × t < 32768 × x < 8 × shifters.next_low < 2 × shifters.next_high < 2 × search.sprite < 64 × search.byte < 4 × search.found ≤ 8 },
+    ghost placed: { scanline < 262 × dot < 341 × v < 32768 × t < 32768 × x < 8 × shifters.next_low < 2 × shifters.next_high < 2 × search.byte < 4 × search.found ≤ 8 },
 }
 
 impl Model for Ppu {
@@ -65,7 +65,7 @@ pub fn ppu_power_on() -> Ppu
         frame: [0u16; 61440], hit_dot: 0, late: false, was_on: false, resetting: false,
         tiles: Latches { tile: 0, palette: 0, low: 0, high: 0 },
         shifters: Shifters { low: 0, high: 0, palette_low: 0, palette_high: 0, next_low: 0, next_high: 0 },
-        search: Search { secondary: [255u8; 32], sprite: 0, byte: 0, found: 0, copying: false, value: 0, over: true, zero: false, overflow: false },
+        search: Search { secondary: [255u8; 32], addr: 0, byte: 0, found: 0, copying: false, value: 0, over: true, zero: false, overflow: false },
         units: SpriteUnits { u0: no_unit(), u1: no_unit(), u2: no_unit(), u3: no_unit(), u4: no_unit(), u5: no_unit(), u6: no_unit(), u7: no_unit(), first: false },
     }
 }
@@ -173,6 +173,9 @@ fn oam_read(ppu: &Ppu) -> u8
 {
     if fetching(ppu) && ppu.scanline != 261 && ppu.dot > 0 && ppu.dot < 65 {
         return 255;
+    }
+    if fetching(ppu) && ppu.scanline != 261 && ppu.dot > 64 && ppu.dot < 257 {
+        return ppu.search.value;
     }
     ppu.oam[ppu.oam_addr as usize]
 }

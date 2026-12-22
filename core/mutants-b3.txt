@@ -1,0 +1,37 @@
+# Batch B step 3: EV1-EV7 (the evaluation walks OAM with OAMADDR itself; a misaligned start reads the next bytes as Y,
+# tile, attribute, X; a Y miss moves (OAMADDR + 4) AND $FC; the X byte is compared like a Y; with eight found a miss
+# moves n + 1 and m + 1 without carry from the m OAMADDR has; after the overflow flag three more bytes, then
+# (OAMADDR + 1) AND $FC and +4 per two dots; n past 63 stops the comparisons; with writes disabled the even dots read
+# secondary OAM) and the OAM buffer it fills (OR1). Each must be refused by `bazel build //core:nes`. The write-back
+# of OAMADDR (EV1, EV8) is in core/mutants-b3-drawing.txt, the $2004 read (OR1) and SB3 in core/mutants-b3-ppu.txt.
+file: core/src/evaluate.rt
+target: //core:nes
+ev1-start-aligned|/^pub fn search/,/^}/ s|    e.addr = ppu.oam_addr;|    e.addr = ppu.oam_addr / 4 * 4;|
+ev1-private-address|/^pub fn search/,/^}/ { /    e.addr = ppu.oam_addr;/d }
+ev1-copy-step-lost|/^fn copy/,/^}/ s/            e.addr = a;/            e.addr = e.addr;/
+ev1-copy-place-by-addr|/^fn copy/,/^}/ s/(4 \* e.found + e.byte) as usize/(4 * e.found + e.addr % 4) as usize/
+ev1-zero-by-index|/^fn copy/,/^}/ s/e.zero || ppu.dot == 66/e.zero || e.addr == 1/
+ev2-miss-keeps-m|/^fn next_object/,/^}/ s|((a as u16 + 4) % 256 / 4 \* 4) as u8|((a as u16 + 4) % 256) as u8|
+ev2-miss-plus-one|/^fn next_object/,/^}/ s|((a as u16 + 4) % 256 / 4 \* 4) as u8|((a as u16 + 1) % 256 / 4 * 4) as u8|
+ev3-x-not-compared|/^fn copy/,/^}/ s|e.addr = if covers(ppu, e.value) { a } else { a / 4 \* 4 };|e.addr = a;|
+ev3-x-always-aligned|/^fn copy/,/^}/ s|e.addr = if covers(ppu, e.value) { a } else { a / 4 \* 4 };|e.addr = a / 4 * 4;|
+ev3-x-inverted|/^fn copy/,/^}/ s|e.addr = if covers(ppu, e.value) { a } else { a / 4 \* 4 };|e.addr = if covers(ppu, e.value) { a / 4 * 4 } else { a };|
+ev4-m-from-0|/^fn search_on/,/^}/ s/(n + 1) % 64 \* 4 + (m + 1) % 4/(n + 1) % 64 * 4 + 1/
+ev4-plus-5|/^fn search_on/,/^}/ s/((n + 1) % 64 \* 4 + (m + 1) % 4) as u8/((e.addr as u16 + 5) % 256) as u8/
+ev4-m-carries|/^fn search_on/,/^}/ s/(n + 1) % 64 \* 4 + (m + 1) % 4/(4 * n + m + 5) % 256/
+ev5-stops-at-hit|/^fn search_on/,/^}/ s/        if e.byte < 3 {/        if false {/
+ev5-two-bytes|/^fn search_on/,/^}/ s/        if e.byte < 3 {/        if e.byte < 2 {/
+ev5-no-and|/^fn search_on/,/^}/ s|e.addr = ((e.addr as u16 + 1) % 256 / 4 \* 4) as u8;|e.addr = ((e.addr as u16 + 1) % 256) as u8;|
+ev5-compares-on|/^fn look/,/^}/ s/e.found == 8 \&\& !e.over \&\& covers/e.found == 8 \&\& covers/
+ev5-flag-not-held|/^fn look/,/^}/ s/e.overflow = e.overflow || (/e.overflow = (/
+ev6-miss-no-stop|/^fn copy/,/^}/ s/e.over = e.addr > 251;/e.over = false;/
+ev6-x-no-stop|/^fn copy/,/^}/ { /e.copying = false;/,/e.over = wraps;/ s/e.over = wraps;/e.over = false;/ }
+ev6-mid-copy-no-stop|/^fn copy/,/^}/ { /e.copying = true;/,/e.over = wraps;/ s/e.over = wraps;/e.over = false;/ }
+ev6-diagonal-no-stop|/^fn search_on/,/^}/ s/e.over = n == 63;/e.over = false;/
+ev6-rest-still|/^pub fn search/,/^}/ { /        e.addr = next_object(e.addr);/d }
+ev6-rest-copies|/^pub fn search/,/^}/ s/    } else if e.over {/    } else if e.over \&\& e.found == 8 {/
+ev7-rest-no-read|/^pub fn search/,/^}/ { /        peek(e);/d }
+ev7-full-no-read|/^fn search_on/,/^}/ { /    peek(e);/d }
+ev7-full-place|/^fn peek/,/^}/ s/if e.found == 8 { 0 } else/if e.found == 8 { 28 } else/
+ev7-place-without-byte|/^fn peek/,/^}/ s/(4 \* e.found + e.byte) as usize/(4 * e.found) as usize/
+or1-clear-not-ff|/^pub fn search/,/^}/ { /            e.value = 255;/d }

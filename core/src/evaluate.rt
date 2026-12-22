@@ -1,4 +1,5 @@
-// Sprite evaluation, dot by dot (spec/specs/Evaluate.antt).
+// Sprite evaluation, dot by dot (spec/specs/Evaluate.antt). The evaluation walks OAM with OAMADDR (EV1): each dot
+// starts from `ppu.oam_addr`, and `drawing::run` writes `addr` back on the evaluation's dots.
 
 use super::*;
 
@@ -7,7 +8,7 @@ ghost { use Rattle.hardware.specs.Evaluate as eval };
 #[derive(Clone, Copy)]
 pub struct Search {
     pub secondary: [u8; 32],
-    pub sprite: u8,
+    pub addr: u8,
     pub byte: u8,
     pub found: u8,
     pub copying: bool,
@@ -15,12 +16,12 @@ pub struct Search {
     pub over: bool,
     pub zero: bool,
     pub overflow: bool,
-    ghost inside: { sprite < 64 × byte < 4 × found ≤ 8 },
+    ghost inside: { byte < 4 × found ≤ 8 },
 }
 
 impl Model for Search {
     ghost Value = { eval.Search };
-    ghost Search = { λ secondary sprite byte found copying value over zero overflow. record { secondary = secondary; sprite = sprite; byte = byte; found = found; copying = copying; value = value; over = over; zero = zero; overflow = overflow } };
+    ghost Search = { λ secondary addr byte found copying value over zero overflow. record { secondary = secondary; addr = addr; byte = byte; found = found; copying = copying; value = value; over = over; zero = zero; overflow = overflow } };
 }
 
 #[total]
@@ -31,53 +32,102 @@ fn covers(ppu: &Ppu, y: u8) -> bool
     ppu.scanline >= y as u16 && ppu.scanline < y as u16 + tall
 }
 
+/// The dots on which the evaluation runs and moves OAMADDR (spec `evaluating`).
+#[total]
+pub fn evaluating(ppu: &Ppu) -> bool
+    ensures { result ≡ eval.evaluating ppu.now }
+{
+    fetching(ppu) && ppu.scanline < 240 && ppu.dot > 64 && ppu.dot < 257
+}
+
+/// OAMADDR + 4, AND $FC (EV2).
+#[total]
+fn next_object(a: u8) -> u8
+    ensures { result ≡ eval.next_object a }
+{
+    ((a as u16 + 4) % 256 / 4 * 4) as u8
+}
+
+/// An odd dot: OAM[OAMADDR] into the OAM buffer, and the overflow flag.
 #[total]
 fn look(e: &mut Search, ppu: &Ppu)
-    requires { e.old.sprite < 64 × e.old.byte < 4 }
     ensures { e.new ≡ eval.look ppu.now e.old }
 {
-    let v = ppu.oam[(4 * e.sprite as u16 + e.byte as u16) as usize];
+    let v = ppu.oam[e.addr as usize];
     e.value = v;
-    e.overflow = e.found == 8 && covers(ppu, v);
+    e.overflow = e.overflow || (e.found == 8 && !e.over && covers(ppu, v));
 }
 
+/// EV7: an even dot with writes disabled reads secondary OAM at its address.
 #[total]
-fn next_sprite(e: &mut Search, byte: u8)
-    requires { e.old.sprite < 64 × byte < 4 }
-    ensures { e.new ≡ eval.next_sprite byte e.old }
+fn peek(e: &mut Search)
+    requires { e.old.byte < 4 × e.old.found ≤ 8 }
+    ensures { e.new ≡ eval.peek e.old }
 {
-    e.over = e.sprite == 63;
-    e.sprite = (e.sprite + 1) % 64;
-    e.byte = byte;
-    e.copying = false;
+    let s: usize = if e.found == 8 { 0 } else { (4 * e.found + e.byte) as usize };
+    e.value = e.secondary[s];
 }
 
+/// An even dot with fewer than eight found.
 #[total]
 fn copy(e: &mut Search, ppu: &Ppu)
-    requires { e.old.sprite < 64 × e.old.byte < 4 × e.old.found < 8 }
+    requires { e.old.byte < 4 × e.old.found < 8 }
     ensures { e.new ≡ eval.copy ppu.now e.old }
 {
     e.secondary[(4 * e.found + e.byte) as usize] = e.value;
+    let wraps = e.addr == 255;
     if e.copying || covers(ppu, e.value) {
+        let a = ((e.addr as u16 + 1) % 256) as u8;
         if e.byte == 3 {
             e.found = e.found + 1;
-            next_sprite(e, 0);
+            e.byte = 0;
+            e.copying = false;
+            e.addr = if covers(ppu, e.value) { a } else { a / 4 * 4 };
+            e.over = wraps;
         } else {
             e.byte = e.byte + 1;
             e.copying = true;
             e.zero = e.zero || ppu.dot == 66;
+            e.addr = a;
+            e.over = wraps;
         }
     } else {
-        next_sprite(e, 0);
+        e.over = e.addr > 251;
+        e.addr = next_object(e.addr);
     }
+}
+
+/// An even dot with eight found and comparisons going on (EV4, EV5).
+#[total]
+fn search_on(e: &mut Search)
+    requires { e.old.byte < 4 × e.old.found ≤ 8 }
+    ensures { e.new ≡ eval.search_on e.old }
+    ensures bounds { e.new.byte < 4 × e.new.found ≤ 8 }
+{
+    if e.overflow {
+        if e.byte < 3 {
+            e.addr = ((e.addr as u16 + 1) % 256) as u8;
+            e.byte = e.byte + 1;
+        } else {
+            e.addr = ((e.addr as u16 + 1) % 256 / 4 * 4) as u8;
+            e.byte = 0;
+            e.over = true;
+        }
+    } else {
+        let n = e.addr as u16 / 4;
+        let m = e.addr as u16 % 4;
+        e.over = n == 63;
+        e.addr = ((n + 1) % 64 * 4 + (m + 1) % 4) as u8;
+    }
+    peek(e);
 }
 
 /// The search after the dot (spec `searched`).
 #[total]
 pub fn search(e: &mut Search, ppu: &Ppu)
-    requires { e.old.sprite < 64 × e.old.byte < 4 × e.old.found ≤ 8 }
+    requires { e.old.byte < 4 × e.old.found ≤ 8 }
     ensures { e.new ≡ eval.searched ppu.now e.old }
-    ensures bounds { e.new.sprite < 64 × e.new.byte < 4 × e.new.found ≤ 8 }
+    ensures bounds { e.new.byte < 4 × e.new.found ≤ 8 }
 {
     if !fetching(ppu) || ppu.scanline >= 240 || ppu.dot == 0 || ppu.dot > 256 {
         return;
@@ -85,30 +135,27 @@ pub fn search(e: &mut Search, ppu: &Ppu)
     if ppu.dot < 65 {
         if ppu.dot % 2 == 0 {
             e.secondary[(ppu.dot / 2 - 1) as usize] = 255;
+        } else {
+            e.value = 255;
         }
         return;
     }
     if ppu.dot == 65 {
-        e.sprite = ppu.oam_addr / 4;
-        e.byte = ppu.oam_addr % 4;
+        e.byte = 0;
         e.found = 0;
         e.copying = false;
         e.over = false;
         e.zero = false;
         e.overflow = false;
     }
-    if e.over {
-        return;
-    }
+    e.addr = ppu.oam_addr;
     if ppu.dot % 2 == 1 {
         look(e, ppu);
+    } else if e.over {
+        e.addr = next_object(e.addr);
+        peek(e);
     } else if e.found == 8 {
-        if e.overflow {
-            e.over = true;
-        } else {
-            let byte = (e.byte + 1) % 4;
-            next_sprite(e, byte);
-        }
+        search_on(e);
     } else {
         copy(e, ppu);
     }
