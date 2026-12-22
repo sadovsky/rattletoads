@@ -23,7 +23,8 @@ from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], ◌∷◌, 
 from native.List use get_or, set
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Ppu use Ppu, fetching
-from Rattle.hardware.specs.Cartridge use Cartridge, irq_clock
+from Rattle.hardware.specs.Cartridge use Cartridge
+from Rattle.hardware.specs.Address use a12_on, filtered
 from Rattle.hardware.specs.Render use scrolled
 from Rattle.hardware.specs.Drawing use drawn
 from Rattle.hardware.specs.Bus use Bus, frame_period, half_events, lengths_run, bus_read
@@ -98,23 +99,13 @@ unfoldable pub dots : ℕ → Ppu → Cartridge → Ppu
 dots zero ppu cart = ppu
 dots (suc n) ppu cart = dot_step (dots n ppu cart) cart
 
--- R9, MMC3's IRQ counter. `a12_dot`: the dot being run clocks it (the PPU A12 rise of the fetch
--- schedule): rendering on, a visible line or the pre-render line, and dot 260 with 8x8 sprites at
--- $1000 and the background at $0000, dot 324 with the background at $1000 and 8x8 sprites at $0000
--- (plus dot 4 of the pre-render line), dot 260 with 8x16 sprites and the background at $0000; never
--- otherwise. These are NESdev's dots: MM1's extra CPU cycle had been compensating for the IRQ sample
--- being a cycle late (IP1). The pre-render clock stays test-pinned (MM1): blargg mmc3_test_2
--- 4-scanline_timing's constants require it. $2006/$2007 clocks are MM2 (Bus.antt).
-abbrev pub a12_dot : Ppu → Cartridge → Bool
-a12_dot ppu cart = eqb cart.mapper 4 && rendering ppu && (ltb ppu.scanline 240 || eqb ppu.scanline 261)
-  && cond (eqb (ppu.ctrl / 32 % 2) 1) (eqb ppu.dot 260 && eqb (ppu.ctrl / 16 % 2) 0)
-    (cond (eqb (ppu.ctrl / 16 % 2) 0) (eqb ppu.dot 260 && eqb (ppu.ctrl / 8 % 2) 1)
-      ((eqb ppu.dot 324 || (eqb ppu.scanline 261 && eqb ppu.dot 4)) && eqb (ppu.ctrl / 8 % 2) 0))
-
--- The cartridge after the clocks of n dots from `ppu` (the dots are those of `dots`).
+-- R9, MMC3's IRQ counter, clocked through its A12 filter (Address.antt, RD8 = MM4): on each of n dots
+-- from `ppu` (the dots of `dots`), the filter sees A12 on that dot's address; M2 falls after every third
+-- dot, since n counts dots from the start of a CPU cycle (Cycle.antt: a cycle is its access, then 3 dots).
 unfoldable pub clocked : ℕ → Ppu → Cartridge → Cartridge
 clocked zero ppu cart = cart
-clocked (suc n) ppu cart = cond (a12_dot (dots n ppu cart) cart) (irq_clock (clocked n ppu cart)) (clocked n ppu cart)
+clocked (suc n) ppu cart = cond (eqb cart.mapper 4)
+  (filtered (a12_on (dots n ppu cart) cart) (eqb (n % 3) 2) (clocked n ppu cart)) (clocked n ppu cart)
 
 -- The APU frame counter over m CPU cycles (AF2). Mode and inhibit are $4017 bits 7 and 6 (stored at
 -- apu[23]). The count is the CPU cycles since the last $4017 write (counted from the start of the

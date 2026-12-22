@@ -31,12 +31,14 @@ pub struct Cartridge {
     pub reload: bool,
     pub irq_enabled: bool,
     pub irq_flag: bool,
+    pub a12: bool,
+    pub low: u8,
     ghost sized: { 1 ≤ prg_units × prg_units ≤ 32 × length rom ≡ 16 + 16384 * prg_units + cond chr_ram 0 (8192 * chr_units) × (not (eqb mapper 3) || ltb 0 chr_units) ≡ true × count ≤ 4 },
 }
 
 impl Model for Cartridge {
     ghost Value = { cart.Cartridge };
-    ghost Cartridge = { λ rom prg_units vertical battery chr_ram mapper chr_units chr_bank prg_bank single page shift count control chr_bank2 regs select latch counter reload irq_enabled irq_flag. record { rom = rom; prg_units = prg_units; vertical = vertical; battery = battery; chr_ram = chr_ram; mapper = mapper; chr_units = chr_units; chr_bank = chr_bank; prg_bank = prg_bank; single = single; page = page; shift = shift; count = count; control = control; chr_bank2 = chr_bank2; regs = regs; select = select; latch = latch; counter = counter; reload = reload; irq_enabled = irq_enabled; irq_flag = irq_flag } };
+    ghost Cartridge = { λ rom prg_units vertical battery chr_ram mapper chr_units chr_bank prg_bank single page shift count control chr_bank2 regs select latch counter reload irq_enabled irq_flag a12 low. record { rom = rom; prg_units = prg_units; vertical = vertical; battery = battery; chr_ram = chr_ram; mapper = mapper; chr_units = chr_units; chr_bank = chr_bank; prg_bank = prg_bank; single = single; page = page; shift = shift; count = count; control = control; chr_bank2 = chr_bank2; regs = regs; select = select; latch = latch; counter = counter; reload = reload; irq_enabled = irq_enabled; irq_flag = irq_flag; a12 = a12; low = low } };
 }
 
 /// Why an image was refused; the spec's `Rejection`, variant for variant.
@@ -155,7 +157,7 @@ pub fn parse(rom: Vec<u8>) -> Result<Cartridge, Rejection>
     if n != 16 + 16384 * (prg as usize) + 8192 * (chr as usize) {
         return Err(Rejection::WrongLength(n));
     }
-    Ok(Cartridge { rom, prg_units: prg, vertical: f6 % 2 == 1, battery: f6 / 2 % 2 == 1, chr_ram: chr == 0, mapper, chr_units: chr, chr_bank: 0, prg_bank: 0, single: mapper == 7 || mapper == 1, page: 0, shift: 0, count: 0, control: 12, chr_bank2: 0, regs: [0u8; 8], select: 0, latch: 0, counter: 0, reload: false, irq_enabled: false, irq_flag: false })
+    Ok(Cartridge { rom, prg_units: prg, vertical: f6 % 2 == 1, battery: f6 / 2 % 2 == 1, chr_ram: chr == 0, mapper, chr_units: chr, chr_bank: 0, prg_bank: 0, single: mapper == 7 || mapper == 1, page: 0, shift: 0, count: 0, control: 12, chr_bank2: 0, regs: [0u8; 8], select: 0, latch: 0, counter: 0, reload: false, irq_enabled: false, irq_flag: false, a12: false, low: 0 })
 }
 
 /// Where CPU address $8000 + offset lies in PRG ROM (spec `prg_index`): mirrored NROM/CNROM images,

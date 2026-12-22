@@ -1,0 +1,59 @@
+-- The PPU's address bus, dot by dot, and MMC3's A12 filter (stage 5.6). AWAITING HUMAN REVIEW
+-- (docs/review-queue.md, RD7, RD8 = MM4).
+--
+-- Sources: NESdev "PPU rendering" (the fetches: two dots each, nametable, attribute, pattern low, pattern
+-- high on dots 1-256 and 321-336; on dots 257-320 two garbage nametable fetches and the sprite's two
+-- pattern bytes, tile $FF for an empty slot; two nametable fetches on 337-340; "Cycle 0 [...] The value on
+-- the PPU address bus during this cycle appears to be the same CHR address that is later used to fetch the
+-- low background tile byte starting at dot 5 (possibly calculated during the two unused NT fetches at the
+-- end of the previous scanline)"), "MMC3" (the counter "is based entirely on PPU A12, triggered on a rising
+-- edge after the line has remained low for three falling edges of M2"; with the background at $0000 and
+-- 8x8 sprites at $1000 the counter is clocked "on PPU cycle 260", with the background at $1000 "on PPU
+-- cycle 324"). Outside rendering the bus shows v (MM2).
+--
+-- The model:
+--   * A fetch's address is on the bus from the dot before its first dot: `bus_address` on dot d is the
+--     address of the fetch at dot d + 1. That gives NESdev's MMC3 dots, 260 and 324; with the address on
+--     its own dot, blargg mmc3_test_2 4-scanline_timing fails (#3).
+--   * Dot 0 of a rendered line has the address that dot 5 will read, as NESdev says, unless the line before
+--     made no fetches (the pre-render line after vblank), when the bus still shows v.
+--   * M2 is the CPU clock: it falls once a CPU cycle, after the cycle's third dot (a cycle is its access,
+--     then 3 dots: Cycle.antt). So the filter depends on the CPU-cycle-to-dot alignment, itself pinned by
+--     the test ROMs; where in the cycle M2 falls is not distinguished by blargg's MMC3 tests.
+
+from RattleGenerated.Prelude use Bool, cond, eqb, false, ltb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
+from Rattle.hardware.specs.Cartridge use Cartridge, irq_clock
+from Rattle.hardware.specs.Ppu use Ppu, fetching, vram_read
+from Rattle.hardware.specs.Pipeline use attribute_address, pattern_address, tile_address
+from Rattle.hardware.specs.Units use slot_address
+
+-- The address of the fetch at dot e (1-341) of a rendered line.
+abbrev pub fetch_address : Ppu → ℕ → ℕ
+fetch_address ppu e = cond (ltb 256 e && ltb e 321)
+  (cond (eqb (e % 8) 5 || eqb (e % 8) 6) (slot_address ppu ppu.search.secondary ((e - 257) / 8))
+  (cond (eqb (e % 8) 7 || eqb (e % 8) 0) (slot_address ppu ppu.search.secondary ((e - 257) / 8) + 8)
+  (tile_address ppu.v)))
+  (cond (ltb 336 e) (tile_address ppu.v)
+  (cond (eqb (e % 8) 1 || eqb (e % 8) 2) (tile_address ppu.v)
+  (cond (eqb (e % 8) 3 || eqb (e % 8) 4) (attribute_address ppu.v)
+  (cond (eqb (e % 8) 5 || eqb (e % 8) 6) (pattern_address ppu.ctrl ppu.v ppu.tiles.tile)
+  (pattern_address ppu.ctrl ppu.v ppu.tiles.tile + 8)))))
+
+-- The address on the bus on the dot being run.
+abbrev pub bus_address : Ppu → Cartridge → ℕ
+bus_address ppu cart = cond (fetching ppu && not (eqb ppu.scanline 261 && eqb ppu.dot 0))
+  (cond (eqb ppu.dot 0) (pattern_address ppu.ctrl ppu.v (vram_read ppu cart (tile_address ppu.v)))
+    (fetch_address ppu (ppu.dot + 1)))
+  (ppu.v % 16384)
+
+abbrev pub a12_on : Ppu → Cartridge → Bool
+a12_on ppu cart = eqb (bus_address ppu cart / 4096 % 2) 1
+
+-- One dot of MMC3's filter: A12 as it is on the dot (a), and whether M2 falls after it (fall). A rise
+-- after three falls with A12 low clocks the counter; A12 high starts the count again.
+abbrev pub low_after : Bool → Bool → ℕ → ℕ
+low_after a fall low = cond a 0 (cond (fall && ltb low 3) (low + 1) low)
+
+abbrev pub filtered : Bool → Bool → Cartridge → Cartridge
+filtered a fall cart = record (cond (a && not cart.a12 && not (ltb cart.low 3)) (irq_clock cart) cart) {
+  a12 = a; low = low_after a fall cart.low }

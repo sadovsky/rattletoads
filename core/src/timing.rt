@@ -3,6 +3,7 @@
 use super::*;
 
 ghost { use Rattle.hardware.specs.Timing as timing };
+ghost { use Rattle.hardware.specs.Address as addr };
 ghost { use Rattle.hardware.specs.Bus as bus };
 ghost { use Rattle.hardware.specs.Cpu as hw };
 
@@ -134,22 +135,40 @@ pub fn dots(ppu: &mut Ppu, image: &Cartridge, n: u64)
     }
 }
 
-/// Whether the dot being run clocks MMC3's IRQ counter (spec `a12_dot`, R9).
+/// The PPU's address on the dot being run (spec `bus_address`, RD7).
 #[total]
-fn a12_dot(ppu: &Ppu, image: &Cartridge) -> bool
-    ensures { result ≡ timing.a12_dot ppu.now image.now }
+fn bus_address(ppu: &Ppu, image: &Cartridge) -> u16
+    ensures { result ≡ addr.bus_address ppu.now image.now }
 {
-    if image.mapper != 4 || ppu.mask / 8 % 4 == 0 || !(ppu.scanline < 240 || ppu.scanline == 261) {
-        return false;
+    if !fetching(ppu) || (ppu.scanline == 261 && ppu.dot == 0) {
+        return ppu.v % 16384;
     }
-    if ppu.ctrl / 32 % 2 == 1 {
-        ppu.dot == 260 && ppu.ctrl / 16 % 2 == 0
-    } else if ppu.ctrl / 16 % 2 == 0 {
-        ppu.dot == 260 && ppu.ctrl / 8 % 2 == 1
-    } else {
-        (ppu.dot == 324 || (ppu.scanline == 261 && ppu.dot == 4)) && ppu.ctrl / 8 % 2 == 0
+    if ppu.dot == 0 {
+        return pattern_address(ppu.ctrl, ppu.v, vram_read(ppu, image, tile_address(ppu.v)));
     }
+    let e = ppu.dot + 1;
+    let k = e % 8;
+    if e > 256 && e < 321 {
+        if k == 5 || k == 6 {
+            return slot_address(ppu, &ppu.search, ((e - 257) / 8) as u8);
+        }
+        if k == 7 || k == 0 {
+            return slot_address(ppu, &ppu.search, ((e - 257) / 8) as u8) + 8;
+        }
+        return tile_address(ppu.v);
+    }
+    if e > 336 || k == 1 || k == 2 {
+        return tile_address(ppu.v);
+    }
+    if k == 3 || k == 4 {
+        return attribute_address(ppu.v);
+    }
+    if k == 5 || k == 6 {
+        return pattern_address(ppu.ctrl, ppu.v, ppu.tiles.tile);
+    }
+    pattern_address(ppu.ctrl, ppu.v, ppu.tiles.tile) + 8
 }
+
 
 /// `n` PPU dots and, for MMC3, the IRQ counter's clocks over them (spec `dots`, `clocked`; R9). MMC3
 /// runs every dot (no fast-forward); its IRQ fields are kept in locals so that the dots see the
@@ -167,20 +186,27 @@ pub fn dots_clocked(nes: &mut Bus, n: u64)
     let mut counter = nes.cart.counter;
     let mut reload = nes.cart.reload;
     let mut flag = nes.cart.irq_flag;
+    let mut last = nes.cart.a12;
+    let mut low = nes.cart.low;
     let mut done: u64 = 0;
     while done < n {
-        if a12_dot(&nes.ppu, &nes.cart) {
+        let a = bus_address(&nes.ppu, &nes.cart) / 4096 % 2 == 1;
+        if a && !last && low >= 3 {
             let next = if counter == 0 || reload { latch } else { counter - 1 };
             counter = next;
             reload = false;
             flag = flag || (enabled && next == 0);
         }
+        low = if a { 0 } else if done % 3 == 2 && low < 3 { low + 1 } else { low };
+        last = a;
         dot_step(&mut nes.ppu, &nes.cart);
         done += 1;
     }
     nes.cart.counter = counter;
     nes.cart.reload = reload;
     nes.cart.irq_flag = flag;
+    nes.cart.a12 = last;
+    nes.cart.low = low;
 }
 
 /// LC1: half-frame clocks at counts up to `x` (spec `half_events`).

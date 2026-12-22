@@ -12,7 +12,7 @@ from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, cond, eqb, false, inl
 from native.Bits use
     bit_and-one, bit_and-two-pow, bit_and-zero, bit_or-add-bit_and, bit_or-zero, test_bit, test_bit-bit_and,
     test_bit-bit_xor, test_bit_def
-from Rattle.nes.crate.needs use tick-interrupted-returns-goal, tick-instruction-returns-clause-known-goal, tick-instruction-returns-clause-unknown-goal, tick-tick-returns-then-not-instruction-clause-unknown-goal, tick-tick-returns-clause-known-goal
+from Rattle.nes.crate.needs use dma-dma_access-returns-goal, tick-interrupted-returns-goal, tick-instruction-returns-clause-known-goal, tick-instruction-returns-clause-unknown-goal, tick-tick-returns-then-not-instruction-clause-unknown-goal, tick-tick-returns-clause-known-goal
 from Rattle.nes.crate.needs use drawing-drawn-returns-goal
 from Rattle.nes.crate.needs use bodies-unpoll-returns-goal, bodies-settle-returns-clause-vector-goal, bodies-settle-returns-clause-unnamed-2-goal
 from Rattle.nes.crate.needs use cycle-ready-returns-goal, cycle-ready-loop-done-init-goal, cycle-ready-loop-done-preserved-goal, cycle-halt_cycle-returns-goal, cycle-cycle_read-returns-goal, cycle-cycle_read-returns-clause-unnamed-2-goal, cycle-last_read-returns-goal, cycle-last_read-returns-clause-unnamed-2-goal, cycle-cycle_write-returns-goal, cycle-last_write-returns-goal
@@ -34,7 +34,8 @@ from Rattle.hardware.specs.Bus use Bus
 from Rattle.hardware.specs.Dmc use Dmc, dmc_cycle, dmc_cycles
 from Rattle.hardware.specs.Cartridge use Cartridge, chr_index
 from Rattle.hardware.specs.Cartridge use irq_clock
-from Rattle.hardware.specs.Timing use a12_dot, clocked, dot_core, dot_step, dots, nmi_output, rendering, status_after, v_after
+from Rattle.hardware.specs.Address use a12_on, filtered
+from Rattle.hardware.specs.Timing use clocked, dot_core, dot_step, dots, nmi_output, rendering, status_after, v_after
 from Rattle.hardware.specs.Drawing use drawn, plotted, ran
 from Rattle.hardware.specs.Tick use instruction, tick
 from Rattle.hardware.specs.Render use scrolled
@@ -222,7 +223,7 @@ unfolding clocked
 clocked-zero p c = refl
 
 pub clocked-suc : (n : ℕ) → (p : Ppu) → (c : Cartridge) →
-  clocked (suc n) p c ≡ cond (a12_dot (dots n p c) c) (irq_clock (clocked n p c)) (clocked n p c)
+  clocked (suc n) p c ≡ cond (eqb c.mapper 4) (filtered (a12_on (dots n p c) c) (eqb (n % 3) 2) (clocked n p c)) (clocked n p c)
 unfolding clocked
 clocked-suc n p c = refl
 
@@ -381,3 +382,7 @@ tick-tick-returns-then-not-instruction-clause-unknown known = grind_qf
 pub tick-tick-returns-clause-known {𝓁} : tick-tick-returns-clause-known-goal {𝓁}
 unfolding beat tick
 tick-tick-returns-clause-known known = grind_qf
+
+-- Stage 5.6: the cartridge's two filter fields made this goal too big for the default tactic.
+pub dma-dma_access-returns {𝓁} : dma-dma_access-returns-goal {𝓁}
+dma-dma_access-returns known = grind_qf steps 12800000

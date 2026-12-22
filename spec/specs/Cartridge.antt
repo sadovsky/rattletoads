@@ -45,6 +45,8 @@ pub record Cartridge : Type 0 where
   pub reload : Bool
   pub irq_enabled : Bool
   pub irq_flag : Bool
+  pub a12 : Bool
+  pub low : ℕ
 
 pub data Rejection : Type 0 where
   too_short : Rejection
@@ -119,7 +121,7 @@ parse rom =
     chr_ram = eqb (header rom 5) 0; mapper = mapper_of rom; chr_units = header rom 5; chr_bank = 0;
     prg_bank = 0; single = eqb (mapper_of rom) 7 || eqb (mapper_of rom) 1; page = 0;
     shift = 0; count = 0; control = 12; chr_bank2 = 0; regs = replicate 8 0; select = 0;
-    latch = 0; counter = 0; reload = false; irq_enabled = false; irq_flag = false }))))))))))
+    latch = 0; counter = 0; reload = false; irq_enabled = false; irq_flag = false; a12 = false; low = 0 }))))))))))
 
 -- x mod n, and 0 when n is 0 (bank numbers wrap modulo the banks present).
 abbrev pub wrap : ℕ → ℕ → ℕ

@@ -1,0 +1,1 @@
+opcodes.csv and opcodes-unofficial.csv: 149 official and 76 unofficial opcodes in the log checked (mnemonic, size, cycles in range): all agree

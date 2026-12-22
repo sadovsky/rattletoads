@@ -36,7 +36,7 @@ impl Model for SpriteUnits {
 }
 
 #[total]
-fn slot_address(ppu: &Ppu, e: &Search, j: u8) -> u16
+pub fn slot_address(ppu: &Ppu, e: &Search, j: u8) -> u16
     requires { j < 8 × ppu.now.scanline < 262 }
     ensures { result ≡ units.slot_address ppu.now e.now.secondary j × result + 8 < 8192 }
 {

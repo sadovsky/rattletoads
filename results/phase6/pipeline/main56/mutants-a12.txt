@@ -1,0 +1,22 @@
+a12-own-dot: refused with open goals
+a12-dot0-as-nt: refused with open goals
+a12-prerender-dot0: refused with open goals
+a12-idle-not-v: refused with open goals
+a12-sprite-range: refused with open goals
+a12-sprite-high-plane: refused with open goals
+a12-sprite-slot: accepted as (e - 256) / 8 (equivalent), replaced by (e - 249) / 8: refused
+a12-sprite-garbage-pattern: refused (rerun after fixing the edit)
+a12-no-prefetch-nt: refused with open goals
+a12-attribute-as-pattern: refused with open goals
+a12-pattern-low-as-high: refused with open goals
+a12-filter-off: refused by a handwritten proof
+a12-filter-two: refused by a handwritten proof
+a12-filter-four: refused by a handwritten proof
+a12-level-not-edge: refused by a handwritten proof
+a12-falling-edge: refused by a handwritten proof
+a12-m2-every-dot: refused by a handwritten proof
+a12-m2-early: refused by a handwritten proof
+a12-high-keeps-count: refused by a handwritten proof
+a12-last-not-saved: refused with open goals
+a12-low-not-saved: refused with open goals
+a12-last-stale: refused by a handwritten proof

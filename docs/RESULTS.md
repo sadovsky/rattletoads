@@ -43,6 +43,16 @@ during Phases 0-5. Every number links to the file it comes from.
   gate (`core/proofs/QuietLine.antt`) shows the two agree on lines where nothing is written. All verdicts,
   pictures and certificates are as before; the mid-line test ROMs (scanline, full_palette, midscanline) now
   draw correctly. Replay is about 1.45 times slower than before the switch.
+- **MMC3 from the real A12 line (stage 5.6, 2026-12-21).** The PPU's address bus is modelled on every dot
+  (`spec/specs/Address.antt`): background, garbage and sprite fetches, the two unused nametable fetches, and v
+  when not rendering. The MMC3 counter is clocked by rises of bit 12 through NESdev's M2 filter (a rise counts
+  after three M2 falls with A12 low). The fixed clock dots and the extra pre-render clock fitted to blargg's
+  test (MM1) and the separate $2006/$2007 rule (MM2) are retired: mmc3_test and mmc3_test_2 1-5 pass without
+  them. Test-pinned: the address is on the bus one dot before its fetch (on its own dot, 4-scanline_timing
+  fails #3). Not distinguished by any test, NESdev's value taken: where M2 falls in the CPU cycle (it follows
+  the CPU-cycle-to-dot alignment), the idle address on dot 0 rather than 340, a filter of 3 falls rather than
+  4. One proof, `dma-dma_access-returns` (core/proofs/Lib.antt), needs `grind_qf steps 12800000`: the
+  cartridge's two new fields made its goal larger than the default step limit; nothing was assumed.
 
 ## Proof coverage
 

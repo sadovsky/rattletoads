@@ -1,0 +1,1 @@
+PASS: decimal ADC traps at $3477, as expected without BCD

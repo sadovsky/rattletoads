@@ -26,7 +26,7 @@ abbrev pub timing-dots_clocked {𝓁} : timing-dots_clocked-given {𝓁, _}
 timing-dots_clocked = record {
   loop-done = λ now.
     (now.nes.old.ppu ≡ dots now.done now.args.nes.old.ppu now.args.nes.old.cart)
-    × (record now.args.nes.old.cart { counter = now.counter; reload = now.reload; irq_flag = now.flag }
+    × (record now.args.nes.old.cart { counter = now.counter; reload = now.reload; irq_flag = now.flag; a12 = now.last; low = now.low }
          ≡ clocked now.done now.args.nes.old.ppu now.args.nes.old.cart)
     × (now.nes.old ≡ record now.args.nes.old { ppu = now.nes.old.ppu })
     × (now.done ≤ now.n);

@@ -1,0 +1,6 @@
+same 1.Clocking
+same 2.Details
+same 3.A12_clocking
+same 4.Scanline_timing
+same 5.MMC3_rev_A
+same 6.MMC3_rev_B

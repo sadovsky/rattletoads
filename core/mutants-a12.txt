@@ -1,0 +1,27 @@
+# Stage 5.6: the PPU's address bus and MMC3's A12 filter (RD7, RD8 = MM4). Broken variants of
+# core/src/timing.rt; each must be refused by `bazel build //core:nes`.
+file: core/src/timing.rt
+target: //core:nes
+a12-own-dot|/^fn bus_address/,/^}/ s/let e = ppu.dot + 1;/let e = ppu.dot;/
+a12-dot0-as-nt|/^fn bus_address/,/^}/ s/return pattern_address(ppu.ctrl, ppu.v, vram_read(ppu, image, tile_address(ppu.v)));/return tile_address(ppu.v);/
+a12-prerender-dot0|/^fn bus_address/,/^}/ s/ || (ppu.scanline == 261 \&\& ppu.dot == 0)//
+a12-idle-not-v|/^fn bus_address/,/^}/ s/return ppu.v % 16384;/return 0;/
+a12-sprite-range|/^fn bus_address/,/^}/ s/e > 256 \&\& e < 321/e > 256 \&\& e < 320/
+a12-sprite-high-plane|/^fn bus_address/,/^}/ s/((e - 257) \/ 8) as u8) + 8;/((e - 257) \/ 8) as u8);/
+# (a12-sprite-slot as (e - 256) / 8 was accepted: equivalent, since the low-plane fetches have e % 8 = 5 or 6, where (e - 256) / 8 = (e - 257) / 8.)
+a12-sprite-slot|/^fn bus_address/,/^}/ s/(e - 257) \/ 8) as u8);/(e - 249) \/ 8) as u8);/
+a12-sprite-garbage-pattern|/if k == 7 || k == 0 {/,/^    }/ s/        return tile_address(ppu.v);/        return slot_address(ppu, \&ppu.search, 0);/
+a12-no-prefetch-nt|/^fn bus_address/,/^}/ s/if e > 336 || k == 1/if k == 1/
+a12-attribute-as-pattern|/^fn bus_address/,/^}/ s/return attribute_address(ppu.v);/return pattern_address(ppu.ctrl, ppu.v, ppu.tiles.tile);/
+a12-pattern-low-as-high|/^fn bus_address/,/^}/ s/return pattern_address(ppu.ctrl, ppu.v, ppu.tiles.tile);/return pattern_address(ppu.ctrl, ppu.v, ppu.tiles.tile) + 8;/
+a12-filter-off|/^pub fn dots_clocked/,/^}/ s/if a \&\& !last \&\& low >= 3 {/if a \&\& !last {/
+a12-filter-two|/^pub fn dots_clocked/,/^}/ s/low >= 3 {/low >= 2 {/
+a12-filter-four|/^pub fn dots_clocked/,/^}/ s/low < 3 { low + 1 }/low < 4 { low + 1 }/
+a12-level-not-edge|/^pub fn dots_clocked/,/^}/ s/if a \&\& !last \&\& low/if a \&\& low/
+a12-falling-edge|/^pub fn dots_clocked/,/^}/ s/if a \&\& !last \&\& low/if !a \&\& last \&\& low/
+a12-m2-every-dot|/^pub fn dots_clocked/,/^}/ s/done % 3 == 2 \&\& low < 3/low < 3/
+a12-m2-early|/^pub fn dots_clocked/,/^}/ s/done % 3 == 2/done % 3 == 0/
+a12-high-keeps-count|/^pub fn dots_clocked/,/^}/ s/low = if a { 0 }/low = if a { low }/
+a12-last-not-saved|/^pub fn dots_clocked/,/^}/ s/    nes.cart.a12 = last;//
+a12-low-not-saved|/^pub fn dots_clocked/,/^}/ s/    nes.cart.low = low;//
+a12-last-stale|/^pub fn dots_clocked/,/^}/ s/        last = a;//

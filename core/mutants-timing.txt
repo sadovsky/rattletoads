@@ -28,16 +28,10 @@ apu-parity-frozen|/pub fn apu_run/,/^}/ s/nes.apu_odd = ((if nes.apu_odd { 1 } e
 advance-no-apu|/pub fn advance/,/^}/ s/apu_run(nes, n \/ 3);//
 
 # R9 MMC3 IRQ clocking.
-a12-dot-261-missing|/fn a12_dot/,/^}/ s/ppu.scanline < 240 || ppu.scanline == 261/ppu.scanline < 240/
-a12-dot-259|/fn a12_dot/,/^}/ s/ppu.dot == 260 \&\& ppu.ctrl \/ 16 % 2 == 0/ppu.dot == 259 \&\& ppu.ctrl \/ 16 % 2 == 0/
-a12-dot-sprite-table-ignored|/fn a12_dot/,/^}/ s/ppu.dot == 260 \&\& ppu.ctrl \/ 8 % 2 == 1/ppu.dot == 260/
-a12-dot-324-as-260|/fn a12_dot/,/^}/ s/(ppu.dot == 324 ||/(ppu.dot == 260 ||/
-a12-dot-rendering-off|/fn a12_dot/,/^}/ s/ || ppu.mask \/ 8 % 4 == 0//
 irq-clock-reload-ignored|/pub fn dots_clocked/,/^}/ s/if counter == 0 || reload { latch }/if counter == 0 { latch }/
 irq-clock-reload-kept|/pub fn dots_clocked/,/^}/ s/            reload = false;/            reload = reload;/
 irq-clock-enable-ignored|/pub fn dots_clocked/,/^}/ s/flag = flag || (enabled \&\& next == 0);/flag = flag || next == 0;/
 irq-clock-flag-replaced|/pub fn dots_clocked/,/^}/ s/flag = flag || (enabled \&\& next == 0);/flag = enabled \&\& next == 0;/
-irq-clock-after-step|/pub fn dots_clocked/,/^}/ s/        if a12_dot(\&nes.ppu, \&nes.cart) {/        if done > 0 \&\& a12_dot(\&nes.ppu, \&nes.cart) {/
 irq-flag-not-written|/pub fn dots_clocked/,/^}/ s/    nes.cart.irq_flag = flag;/    nes.cart.irq_flag = nes.cart.irq_flag;/
 irq-line-no-cart|/fn irq_line/,/^}/ s/nes.frame_irq || nes.cart.irq_flag/nes.frame_irq/
 overflow-not-set|/fn status_after/,/^}/ s/ \&\& ppu.search.overflow {/ \&\& false {/

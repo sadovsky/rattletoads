@@ -19,21 +19,21 @@ impl Model for Latches {
 }
 
 #[total]
-fn tile_address(v: u16) -> u16
+pub fn tile_address(v: u16) -> u16
     ensures { result ≡ pipe.tile_address v × result < 16128 }
 {
     8192 + v % 4096
 }
 
 #[total]
-fn attribute_address(v: u16) -> u16
+pub fn attribute_address(v: u16) -> u16
     ensures { result ≡ pipe.attribute_address v × result < 16384 }
 {
     8192 + v / 1024 % 4 * 1024 + 960 + v / 32 % 32 / 4 * 8 + v % 32 / 4
 }
 
 #[total]
-fn pattern_address(ctrl: u8, v: u16, tile: u8) -> u16
+pub fn pattern_address(ctrl: u8, v: u16, tile: u8) -> u16
     ensures { result ≡ pipe.pattern_address ctrl v tile × result + 8 < 8192 }
 {
     ctrl as u16 / 16 % 2 * 4096 + tile as u16 * 16 + v / 4096 % 8
