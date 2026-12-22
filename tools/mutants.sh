@@ -1,4 +1,6 @@
 #!/bin/bash
+# Run it in a copy of the tree (e.g. ~/.cache/rattletoads-mut), never in a tree you commit from: it edits
+# sources in place, and an interrupted run leaves a mutant behind.
 # Checks that contracts have teeth: each line of a mutants file breaks one place in a source file, and
 # `bazel build TARGET` must refuse every mutant with open goals.
 #

@@ -637,6 +637,19 @@ that test, not fitted here.
 | SU1 | `Units.antt` `units_after`, `ticked` | On dots 1-256 of lines 0-239, a unit's X counter counts down whatever $2001's rendering bits say; its pattern registers shift only while rendering is on | [AC] README Stale Sprite 2: "Sprite counters should continue clocking during F-Blank"; 3: "The sprite shift registers should not be clocked during F-Blank or H-Blank" | **Test-pinned by AccuracyCoin**; NESdev silent (RD6's counting rule is already "inferred"). Stale Sprite Shift Regs fails 2: off for 18 dots, our frozen counter pushes X=$FE off the line. GUESS: the dot range (today's), since the ROM says only "F-Blank". **Amends RD6** |
 | SU2 | `Units.antt` (`Unit`: a mode bit), `unit_pixel` | Each unit is counting or halted. A counting unit counts down (SU1) and turns halted at 0; a halted unit shows its pixel and shifts. On dot 339 of a rendered line, if rendering is on, every unit turns counting; if off, each keeps its mode. So a unit halted at dot 339 in F-blank draws its sprite as soon as rendering returns, whatever its X | [AC] README Stale BG 4: "The sprite shifters should treat all sprites X positions as 0 if rendering has already been disabled and remains that way during dot 339"; Stale Sprite 5: "Sprites should be drawn as soon as rendering is enabled if the shifters were reset during H-Blank, but dot 339 was during F-Blank"; asm: "If the ppu is rendering on dot 339, then the shifter counters are set to "counting". If rendering was not enabled on dot 339, the shifter counters will be in whatever state they were previously in, which is likely "halted"." | **Test-pinned by AccuracyCoin**; NESdev silent. Stale BG Shift Registers fails 4 (X=$80 should draw at once). With rendering on at dot 339 it is today's rule (x = 0 means shifting), which the gate (`sprite-line`, `mixed-line`) must show. Interacts with the odd-frame skip only through dot 339 (the skipped dot is 340) |
 
+**Stale Sprite Shift Regs after step 2 (2026-12-22): code 2 passes, code 3 still fails, so SU1 is not counted as
+confirmed by this test until code 3 passes.** Code 3 is "The sprite shift registers should not be clocked during
+F-Blank or H-Blank". Cause, from the ROM source and a scratch trace (not fitted): `TEST_StaleSpriteShiftRegs` test
+3 stalls "until scanline 4 dot 322", then writes $2001 = 0 to "Disable rendering around dot 0-ish" of line 5,
+re-enabling "around scanline 14 dot 340". The test expects the switch-off to take effect after dot 339 of line 4, so
+that dot 339 still sets the units counting. In our model the write takes effect at once (choice C8), at line 4 dot
+336. Dot 339 then falls in F-blank, unit 0 stays halted with x = $30, and line 14's dot 339 sets it counting, so it
+draws at x = 48 instead of at once. So the failure is timing: RT1's delay (NESdev's "approximately 3-4 dots"),
+and possibly the dot at which a CPU write lands within its cycle (batch C). It is not, as far as the trace goes, SU1's
+rule or a missed H-blank clock: the trace attributes the wrong x to unit 0's mode at dot 339 alone (halted, because
+dot 339 was in F-blank). Whether an H-blank clock is also missing cannot be seen until the switch-off lands where the
+test expects. Rechecked after RT1.
+
 #### BG Serial In (code 2): the rendering toggle delay
 
 | # | File / item | Rule | Source | Evidence |
