@@ -114,8 +114,12 @@ assumptions and fitted values, then the hardware rules by subsystem.
 
 ## 7. Small gaps that need no new assumption (to do before 1.0 if cheap)
 
-- PRG RAM at $6000-$7FFF present or absent according to the iNES header, where today it is always
-  present.
+- PRG RAM at $6000-$7FFF by header: **closed with no change** (2026-12-22). The proved parser accepts only
+  iNES 1.0 headers (NES 2.0 is rejected with its reason), and for those NESdev's "iNES" page says byte 8
+  "Value 0 infers 8 KB for compatibility"; the only absence flag is byte 10 bit 4, "unofficial, rarely
+  used". All 199 iNES files in fixtures/ and homebrew/ have byte 8 = 0 and byte 10 = 0. So PRG RAM always
+  present is the documented reading for every header the core accepts. Honouring byte 10 bit 4, or NES 2.0's
+  sizes, would be a new rule and stays out of 1.0.
 
 ## 8. Out of 1.0 unless the user says otherwise
 
