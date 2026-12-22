@@ -51,6 +51,10 @@ def codes():
             c = int(c) if c.isdigit() else ord(c) - 55
             d[c] = (d[c] + ' / ' + t.strip()) if c in d else t.strip()
         sec.setdefault(m.group(1).strip().lower(), d)
+    # Misaligned OAM2 Address: the ROM's test 2 ("Verify OAMDATA is readable", AccuracyCoin.asm) has no README line,
+    # so the ROM's codes 3 and 4 are the README's 2 and 3.
+    m2 = sec.get('misaligned oam2 address')
+    if m2: sec['misaligned oam2 address'] = {1: m2.get(1, ''), 2: 'OAMDATA ($2004) should be readable (ROM test 2; not in the README).', 3: m2.get(2, ''), 4: m2.get(3, '')}
     # The menu shortens some names ("Stale Sprite Shift Regs" for the README's "... Registers").
     for k in list(sec):
         if k.endswith(' registers'): sec.setdefault(k[:-len('isters')] + 's', sec[k])
