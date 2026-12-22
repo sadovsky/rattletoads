@@ -54,6 +54,14 @@ during Phases 0-5. Every number links to the file it comes from.
   4. One proof, `dma-dma_access-returns` (core/proofs/Lib.antt), needs `grind_qf steps 12800000`: the
   cartridge's two new fields made its goal larger than the default step limit; nothing was assumed.
 
+- **AccuracyCoin baseline (2026-12-21, main 245daa3; the core is that of d0badb6).** AccuracyCoin (100thCoin,
+  MIT, upstream df7b38b) has 147 scored tests on one NROM cartridge, plus 5 "DRAW" entries that only print
+  power-on state. Ours: **114 pass, 25 fail, 8 skipped**. The 8 use opcodes the core leaves undefined (SHA
+  $93/$9F, SHS $9B, SHY $9C, SHX $9E, LAS $BB, ANE $8B, LXA $AB); the run marks them skipped in the ROM's own
+  menu, because `tick` refuses them. Results are the ROM's own result bytes ($0400-$04FF), and the final
+  results screen shows the same "Tests passed: 114 / 147". Runner `tools/accuracycoin.sh`, results
+  `results/accuracycoin/main-245daa3.txt`. The failures are the work list for 1.0.
+
 ## Proof coverage
 
 **What is proved.** `bazel build //core:nes` exits 0 only if every function in `core/src/` meets its
