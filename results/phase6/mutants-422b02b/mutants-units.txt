@@ -1,0 +1,23 @@
+un-row: refused with open goals
+un-flip-vertical: refused with open goals
+un-table: refused with open goals
+un-tall-table: refused with open goals
+un-mirror: refused with open goals
+un-flip-bit: refused with open goals
+un-left-over-shown: refused with open goals
+un-line-0: refused with open goals
+un-high-plane: refused with open goals
+un-look-dot: refused with open goals
+un-first: refused with open goals
+un-slot: refused with open goals
+un-count: refused with open goals
+un-shift: refused with open goals
+un-tick-prerender: refused with open goals
+un-early: refused with open goals
+un-priority-bit: refused with open goals
+un-left-clip: refused with open goals
+un-order: refused with open goals
+un-behind: refused with open goals
+un-hit-255: refused with open goals
+un-hit-back: refused with open goals
+core/mutants-units.txt: 22 mutants, 22 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

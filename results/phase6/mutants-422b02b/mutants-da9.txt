@@ -1,0 +1,12 @@
+da9-never: refused with open goals
+da9-one-later: refused with open goals
+da9-one-earlier: refused with open goals
+da9-empty-buffer: refused with open goals
+da9-still-playing: refused with open goals
+da9-every-clock: refused with open goals
+da9-abort-stays: refused with open goals
+da9-no-countdown: refused with open goals
+da9-implicit-not-noted: refused with open goals
+da9-explicit-not-noted: refused with open goals
+da9-stop-when-stopped: refused with open goals
+core/mutants-da9.txt: 11 mutants, 11 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

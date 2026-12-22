@@ -1,0 +1,23 @@
+da-get-put-swapped: refused with open goals
+da-reload-on-get: refused with open goals
+da-reload-any-cycle: refused with open goals
+da-load-at-once: refused with open goals
+da-no-retry: refused with open goals
+da-due-with-full-buffer: refused with open goals
+da-miss-forgotten: refused with open goals
+da-halt-ignores-dmc: refused with open goals
+da-halt-ignores-oam: refused with open goals
+da-ends-after-dummy: refused with open goals
+da-page-fixed: refused with open goals
+da-fetch-wrong-flags: refused with open goals
+da-oam-stays-pending: refused with open goals
+da-fetch-on-put: refused with open goals
+da-no-dummy: refused with open goals
+da-oam-over-dmc: refused with open goals
+da-write-without-byte: refused with open goals
+da-write-wrong-register: refused with open goals
+da-oam-255-bytes: refused with open goals
+da-cpu-read-not-repeated: refused with open goals
+da-dmc-halt-skipped: refused with open goals
+da9-not-halting: refused with open goals
+core/mutants-dma.txt: 22 mutants, 22 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

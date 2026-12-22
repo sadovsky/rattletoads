@@ -1,0 +1,10 @@
+ob-undriven-zero: refused with open goals
+ob-pad1-fixed-64: refused with open goals
+ob-pad2-fixed-64: refused with open goals
+ob-pad1-bit4-open: refused with open goals
+ob-4015-bit5-zero: refused with open goals
+ob-4015-bit4-for-5: refused with open goals
+ob-read-keeps: refused with open goals
+ob-4015-sets: refused with open goals
+ob-write-keeps: refused with open goals
+core/mutants-openbus.txt: 9 mutants, 9 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

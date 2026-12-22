@@ -1,0 +1,12 @@
+lc1-half1-late: refused with open goals
+lc1-half2-early: refused with open goals
+lc1-mode5-no-first: refused with open goals
+lc1-mode4-first: refused with open goals
+lc1-one-per-period: refused with open goals
+lc1-halt-ignored: refused with open goals
+lc1-halt-tri-bit: refused with open goals
+lc1-halt-noise-reg: refused with open goals
+lc1-decrement-one: refused with open goals
+lc1-no-clock: refused with open goals
+lc1-not-stored: refused with open goals
+core/mutants-lc1-timing.txt: 11 mutants, 11 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

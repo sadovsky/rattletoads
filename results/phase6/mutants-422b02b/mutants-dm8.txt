@@ -1,0 +1,4 @@
+dm8-phase-ignored: refused with open goals
+dm8-put-half: refused with open goals
+dm8-early: refused with open goals
+core/mutants-dm8.txt: 3 mutants, 3 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

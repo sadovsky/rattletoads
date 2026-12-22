@@ -1,0 +1,20 @@
+boundary-241: refused with open goals
+no-visible-check: refused by a handwritten proof
+start-visible-flipped: refused with open goals
+pad-not-set: refused with open goals
+pad1-from-high-byte: refused with open goals
+past-end-reads-1: refused with open goals
+ram-mask-1024: refused with open goals
+verify-ignores-value: refused with open goals
+skips-a-frame: refused with open goals
+fuel-30001: refused with open goals
+boot-pad2-pressed: refused with open goals
+flat-scanline-241: refused with open goals
+visible-cut-241: refused by a handwritten proof
+pad2-dropped: refused with open goals
+pad2-gets-pad1: refused with open goals
+pad-at2-off-by-one: refused with open goals
+boot-ram-ignored: refused with open goals
+verify-ram-zero-boot: refused with open goals
+rp11-verify-with-boot-ram: refused with open goals
+core/mutants-replay.txt: 19 mutants, 19 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

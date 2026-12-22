@@ -1,0 +1,20 @@
+dr-hit-one-early: refused with open goals
+dr-hit-kept: refused with open goals
+dr-last-hit: refused with open goals
+dr-pixel-shifted: refused with open goals
+dr-no-sprites: refused with open goals
+dr-idle-backdrop: refused with open goals
+dr-idle-drawn: refused with open goals
+dr-row: refused with open goals
+dr-hit-lost: refused with open goals
+dr-old-latches: refused with open goals
+dr-units-idle: refused with open goals
+dr-units-lost: refused with open goals
+dr-search-lost: refused with open goals
+dr-tiles-lost: refused with open goals
+dr-from-dot-0: refused with open goals
+dr-to-dot-255: refused with open goals
+dr-line-239: refused with open goals
+dr-not-run: refused by a handwritten proof
+dr-run-first: refused by a handwritten proof
+core/mutants-drawing.txt: 19 mutants, 19 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

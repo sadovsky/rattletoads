@@ -1,0 +1,4 @@
+rs-never-cleared: refused with open goals
+rs-cleared-at-261-0: refused with open goals
+rs-cleared-at-241: refused with open goals
+core/mutants-rs-timing.txt: 3 mutants, 3 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

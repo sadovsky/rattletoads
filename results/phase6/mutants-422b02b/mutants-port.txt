@@ -1,0 +1,6 @@
+port-every-read-counts: refused with open goals
+port-any-port-holds: refused with open goals
+port-write-holds: refused with open goals
+port-release-keeps: refused with open goals
+port2-shifts-1: refused with open goals
+core/mutants-port.txt: 5 mutants, 5 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

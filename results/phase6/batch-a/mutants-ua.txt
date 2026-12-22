@@ -1,0 +1,51 @@
+ua-value-unmasked: refused with open goals
+ua-mask-without-plus-one: refused with open goals
+ua-mask-low-byte: refused with open goals
+ua-dma-ignored: refused with open goals
+ua-dma-always: refused with open goals
+ua-dma-inverted: refused with open goals
+ua-dma-any-cycle: refused with open goals
+ua-cross-address-unchanged: refused with open goals
+ua-cross-address-register: refused with open goals
+ua-cross-address-written: the build failed for another reason
+Loading: 0 packages loaded
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+Analyzing: target //core:nes (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //core:nes (0 packages loaded, 0 targets configured).
+ERROR: /home/sadovsky/.cache/rattletoads-scratch/ua/core/BUILD.bazel:4:15: Running the bodies step of //core:nes failed: (Exit 1): rattle failed: error executing RattleBodies command (from _library rule target //core:nes) bazel-out/k8-fastbuild/bin/external/rattle+/rattle bodies --crate-name nes --threads 1 --output bazel-out/k8-fastbuild/bin/core/nes.rtb --interface ... (remaining 14 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: nothing named `written` is in scope
+   --> core/src/bodies.rt:390:31
+    |
+390 |     let target = if crossed { written as u16 * 256 + address % 256 } else { address };
+    |                               ^^^^^^^
+
+found 1 error
+Target //core:nes failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 0.838s, Critical Path: 0.08s
+INFO: 2 processes: 2 internal.
+ERROR: Build did NOT complete successfully
+ua-cross-strict: refused with open goals
+ua-dummy-read-fixed: refused with open goals
+ua-no-dummy-read: refused with open goals
+ua-dummy-read-last: refused with open goals
+ua-shy-indexed-by-y: refused with open goals
+ua-abs-y-indexed-by-x: refused with open goals
+ua-indirect-size-3: refused with open goals
+ua-indirect-pointer-unwrapped: refused with open goals
+shs-keeps-s: refused with open goals
+shs-s-from-a: refused with open goals
+las-and-a: refused with open goals
+las-keeps-s: refused with open goals
+las-keeps-x: refused with open goals
+ane-magic-ee: refused with open goals
+ane-without-x: refused with open goals
+ane-sets-x: refused with open goals
+lxa-magic-00: refused with open goals
+lxa-keeps-x: refused with open goals
+lxa-and-x: refused with open goals
+core/mutants-ua.txt: 29 mutants, 28 refused, 0 accepted, 0 DID NOT APPLY, 1 failed otherwise
+ua-cross-address-follows-dma (replacing ua-cross-address-written, which did not compile): refused with open goals

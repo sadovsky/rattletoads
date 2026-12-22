@@ -1,0 +1,12 @@
+da-no-halt: refused by a handwritten proof
+da-halt-too-short: refused by a handwritten proof
+da-halt-never-polls: refused by a handwritten proof
+da-halt-always-polls: refused by a handwritten proof
+da-halt-no-time: refused by a handwritten proof
+da-halt-uncounted: refused with open goals
+da-read-not-marked: refused by a handwritten proof
+da-last-read-marked: refused by a handwritten proof
+da-write-not-marked: refused by a handwritten proof
+da-write-no-miss: refused by a handwritten proof
+da-last-write-no-miss: refused by a handwritten proof
+core/mutants-dma-cycle.txt: 11 mutants, 11 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

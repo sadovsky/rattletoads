@@ -1,0 +1,13 @@
+rr1-linear-step: refused with open goals
+rr1-x-only: refused with open goals
+rr1-y-only: refused with open goals
+rr-not-on-prerender: refused with open goals
+rr-line-240: refused with open goals
+rr-background-only: refused with open goals
+rr2-oam-written: refused with open goals
+rr2-low-bits: refused with open goals
+rr4-no-grayscale: refused with open goals
+rr4-wrong-bits: refused with open goals
+rr5-dot-65: refused with open goals
+rr5-on-prerender: refused with open goals
+core/mutants-rr.txt: 12 mutants, 12 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

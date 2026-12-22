@@ -1,0 +1,5 @@
+da-wait-same-for-both: refused with open goals
+da-wait-swapped: refused with open goals
+da-wait-stuck: refused with open goals
+da-tried-stays: refused with open goals
+core/mutants-dma-dmc.txt: 4 mutants, 4 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

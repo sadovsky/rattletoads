@@ -1,0 +1,10 @@
+mm2-write-never: refused with open goals
+mm2-touch-never: refused with open goals
+mm2-write-on-fall: refused with open goals
+mm2-write-any-high: refused with open goals
+mm2-write-during-rendering: refused with open goals
+mm2-touch-during-rendering: refused with open goals
+mm2-any-mapper: refused with open goals
+mm2-wrong-bit: refused with open goals
+mm2-vblank-is-rendering: refused with open goals
+core/mutants-mm2.txt: 9 mutants, 9 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

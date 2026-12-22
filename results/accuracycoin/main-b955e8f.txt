@@ -1,0 +1,156 @@
+# AccuracyCoin on the proved core, b955e8f, 2026-12-22 13:23 UTC
+# skipped by the run (undefined opcodes): 
+frames 30000 cycles 893412958
+0  CPUBehavior              ROM is not writable          pass           
+0  CPUBehavior              RAM Mirroring                pass           
+0  CPUBehavior              PC Wraparound                pass           
+0  CPUBehavior              The Decimal Flag             pass           
+0  CPUBehavior              The B Flag                   pass           
+0  CPUBehavior              Dummy read cycles            pass           
+0  CPUBehavior              Dummy write cycles           pass           
+0  CPUBehavior              Open Bus                     pass           
+0  CPUBehavior              All NOP instructions         pass           
+1  CPUInstructions          Absolute Indexed             pass           
+1  CPUInstructions          Zero Page Indexed            pass           
+1  CPUInstructions          Indirect                     pass           
+1  CPUInstructions          Indirect, X                  pass           
+1  CPUInstructions          Indirect, Y                  pass           
+1  CPUInstructions          Relative                     pass           
+2  UnofficialOps_SLO        $03 SLO Indirect,X           pass           
+2  UnofficialOps_SLO        $07 SLO ZeroPage             pass           
+2  UnofficialOps_SLO        $0F SLO Absolute             pass           
+2  UnofficialOps_SLO        $13 SLO Indirect,Y           pass           
+2  UnofficialOps_SLO        $17 SLO ZeroPage,X           pass           
+2  UnofficialOps_SLO        $1B SLO Absolute,Y           pass           
+2  UnofficialOps_SLO        $1F SLO Absolute,X           pass           
+3  UnofficialOps_RLA        $23 RLA Indirect,X           pass           
+3  UnofficialOps_RLA        $27 RLA ZeroPage             pass           
+3  UnofficialOps_RLA        $2F RLA Absolute             pass           
+3  UnofficialOps_RLA        $33 RLA Indirect,Y           pass           
+3  UnofficialOps_RLA        $37 RLA ZeroPage,X           pass           
+3  UnofficialOps_RLA        $3B RLA Absolute,Y           pass           
+3  UnofficialOps_RLA        $3F RLA Absolute,X           pass           
+4  UnofficialOps_SRE        $43 SRE Indirect,X           pass           
+4  UnofficialOps_SRE        $47 SRE ZeroPage             pass           
+4  UnofficialOps_SRE        $4F SRE Absolute             pass           
+4  UnofficialOps_SRE        $53 SRE Indirect,Y           pass           
+4  UnofficialOps_SRE        $57 SRE ZeroPage,X           pass           
+4  UnofficialOps_SRE        $5B SRE Absolute,Y           pass           
+4  UnofficialOps_SRE        $5F SRE Absolute,X           pass           
+5  UnofficialOps_RRA        $63 RRA Indirect,X           pass           
+5  UnofficialOps_RRA        $67 RRA ZeroPage             pass           
+5  UnofficialOps_RRA        $6F RRA Absolute             pass           
+5  UnofficialOps_RRA        $73 RRA Indirect,Y           pass           
+5  UnofficialOps_RRA        $77 RRA ZeroPage,X           pass           
+5  UnofficialOps_RRA        $7B RRA Absolute,Y           pass           
+5  UnofficialOps_RRA        $7F RRA Absolute,X           pass           
+6  UnofficialOps__AX        $83 SAX Indirect,X           pass           
+6  UnofficialOps__AX        $87 SAX ZeroPage             pass           
+6  UnofficialOps__AX        $8F SAX Absolute             pass           
+6  UnofficialOps__AX        $97 SAX ZeroPage,Y           pass           
+6  UnofficialOps__AX        $A3 LAX Indirect,X           pass           
+6  UnofficialOps__AX        $A7 LAX ZeroPage             pass           
+6  UnofficialOps__AX        $AF LAX Absolute             pass           
+6  UnofficialOps__AX        $B3 LAX Indirect,Y           pass           
+6  UnofficialOps__AX        $B7 LAX ZeroPage,Y           pass           
+6  UnofficialOps__AX        $BF LAX Absolute,Y           pass           
+7  UnofficialOps_DCP        $C3 DCP Indirect,X           pass           
+7  UnofficialOps_DCP        $C7 DCP ZeroPage             pass           
+7  UnofficialOps_DCP        $CF DCP Absolute             pass           
+7  UnofficialOps_DCP        $D3 DCP Indirect,Y           pass           
+7  UnofficialOps_DCP        $D7 DCP ZeroPage,X           pass           
+7  UnofficialOps_DCP        $DB DCP Absolute,Y           pass           
+7  UnofficialOps_DCP        $DF DCP Absolute,X           pass           
+8  UnofficialOps_ISC        $E3 ISC Indirect,X           pass           
+8  UnofficialOps_ISC        $E7 ISC ZeroPage             pass           
+8  UnofficialOps_ISC        $EF ISC Absolute             pass           
+8  UnofficialOps_ISC        $F3 ISC Indirect,Y           pass           
+8  UnofficialOps_ISC        $F7 ISC ZeroPage,X           pass           
+8  UnofficialOps_ISC        $FB ISC Absolute,Y           pass           
+8  UnofficialOps_ISC        $FF ISC Absolute,X           pass           
+9  UnofficialOps_SH_        $93 SHA Indirect,Y           pass (variant 1) 
+9  UnofficialOps_SH_        $9F SHA Absolute,Y           pass (variant 1) 
+9  UnofficialOps_SH_        $9B SHS Absolute,Y           pass (variant 1) 
+9  UnofficialOps_SH_        $9C SHY Absolute,X           pass           
+9  UnofficialOps_SH_        $9E SHX Absolute,Y           pass           
+9  UnofficialOps_SH_        $BB LAE Absolute,Y           pass           
+10 UnofficialOps_Immediates $0B ANC Immediate            pass           
+10 UnofficialOps_Immediates $2B ANC Immediate            pass           
+10 UnofficialOps_Immediates $4B ASR Immediate            pass           
+10 UnofficialOps_Immediates $6B ARR Immediate            pass           
+10 UnofficialOps_Immediates $8B ANE Immediate            pass           
+10 UnofficialOps_Immediates $AB LXA Immediate            pass           
+10 UnofficialOps_Immediates $CB AXS Immediate            pass           
+10 UnofficialOps_Immediates $EB SBC Immediate            pass           
+11 CPUInterrupts            Interrupt flag latency       pass           
+11 CPUInterrupts            NMI Overlap BRK              pass           
+11 CPUInterrupts            NMI Overlap IRQ              pass           
+12 DMATests                 DMA + Open Bus               pass           
+12 DMATests                 DMA + $2002 Read             pass (variant 1) Your emulator did not pass the "SLO Absolute, X" test.
+12 DMATests                 DMA + $2007 Read             pass           
+12 DMATests                 DMA + $2007 Write            pass           
+12 DMATests                 DMA + $4015 Read             pass           
+12 DMATests                 DMA + $4016 Read             pass (variant 1) The DMC DMA was either on the wrong cycle, or the halt/alignment cycles did not read from $4016, which otherwise should have clocked the controller port.
+12 DMATests                 DMC DMA Bus Conflicts        FAIL 2         The DMC DMA did not correctly emulate the bus conflict with the APU registers.
+12 DMATests                 DMC DMA + OAM DMA            pass           
+12 DMATests                 Explicit DMA Abort           FAIL 2         The aborted DMAs did not spend the correct number of CPU cycles.
+12 DMATests                 Implicit DMA Abort           FAIL 4         If the sample was set to keep looping, the DMC DMA timing in your emulator is off.
+13 APUTiming                Length Counter               pass           
+13 APUTiming                Length Table                 pass           
+13 APUTiming                Frame Counter IRQ            FAIL 7         The IRQ flag should not be cleared yet when the APU transitions from a "get" cycle to a "put" cycle.
+13 APUTiming                Frame Counter 4-step         pass           
+13 APUTiming                Frame Counter 5-step         pass           
+13 APUTiming                Delta Modulation Channel     FAIL L         Writing to $4015 when the DMC timer has 2 cycles until clocked should not trigger a DMC DMA until after the 3 or 4 CPU cycle delay of writing to $4015.
+13 APUTiming                APU Register Activation      FAIL 6         The OAM DMA should be able to read from the APU registers (and mirrors of them) if $40 is written to $4016, and the CPU Address Bus is in the range of $4000 to 
+13 APUTiming                Controller Strobing          FAIL 4         Controllers should not be strobed when the CPU transitions from a "put" cycle to a "get" cycle.
+13 APUTiming                Controller Clocking          pass (variant 1) Reading $4016 more than 8 times should always result in bit 0 being set to 1.
+14 CPUBehavior2             Instruction Timing           pass           
+14 CPUBehavior2             Implied Dummy Reads          pass           
+14 CPUBehavior2             Branch Dummy Reads           pass           
+14 CPUBehavior2             JSR Edge Cases               pass           
+14 CPUBehavior2             Internal Data Bus            FAIL 2         The DMC DMA Bus Conflict with $4015 cannot affect the internal data bus.
+14 CPUBehavior2             DMA Landing on Write         pass (variant 1) Open bus should not always read 00.
+14 CPUBehavior2             DMC Reload Timing            pass           
+14 CPUBehavior2             DMC Playback Rate            pass           
+15 PowerOnState             PPU Reset Flag               DRAW (not scored) 
+15 PowerOnState             CPU RAM                      DRAW (not scored) 
+15 PowerOnState             CPU Registers                DRAW (not scored) 
+15 PowerOnState             PPU RAM                      DRAW (not scored) 
+15 PowerOnState             Palette RAM                  DRAW (not scored) 
+16 PPUBehavior              CHR ROM is not writable      pass           
+16 PPUBehavior              PPU Register Mirroring       pass           
+16 PPUBehavior              PPU Register Open Bus        FAIL 5         The PPU IO bus value should decay before 1 second passes.
+16 PPUBehavior              PPU Read Buffer              pass (variant G) 
+16 PPUBehavior              Palette RAM Quirks           pass           
+17 PPUTiming                VBlank beginning             pass           
+17 PPUTiming                VBlank end                   pass           
+17 PPUTiming                NMI Control                  pass           
+17 PPUTiming                NMI Timing                   pass           
+17 PPUTiming                NMI Suppression              pass           
+17 PPUTiming                NMI at VBlank end            pass           
+17 PPUTiming                NMI disabled at VBlank       pass           
+18 SpriteZeroHits           Sprite overflow behavior     pass           
+18 SpriteZeroHits           Sprite 0 Hit behavior        pass           
+18 SpriteZeroHits           $2002 flag timing            FAIL 1         The flags were not cleared on the correct ppu cycle.
+18 SpriteZeroHits           Suddenly Resize Sprite       pass           
+18 SpriteZeroHits           Misaligned OAM DMA           pass           
+18 SpriteZeroHits           Arbitrary Sprite zero        FAIL 3         Misaligned OAM should be able to trigger a sprite zero hit.
+18 SpriteZeroHits           Misaligned OAM behavior      FAIL 1         Misaligned OAM should be able to trigger a sprite zero hit, or the sprite overflow flag is not working properly.
+18 SpriteZeroHits           OAM Corruption               FAIL 2         OAM Corruption should "corrupt" a row in OAM by copying the 8 values from row 0 to another row.
+19 PPUMisc                  t Register Quirks            pass           
+19 PPUMisc                  Address $2004 behavior       FAIL 8         Reads from $2004 during PPU cycles 65 to 256 of a visible scanline (with rendering enabled) should read from the current OAM address.
+19 PPUMisc                  INC $4014                    pass           
+19 PPUMisc                  Rendering Flag Behavior      pass           
+19 PPUMisc                  $2007 read w/ rendering      pass           
+19 PPUMisc                  $2004 Stress Test            FAIL 2         Reading from $2004 (with rendering enabled) should read from the "OAM Buffer" used during OAM Evaluation. Your results did not match the expected results of the
+19 PPUMisc                  $2007 Stress Test            FAIL 2         Reading from $2007 should set up the PPU Read Buffer two ppu cycles after the CPU Read ends. Reading from $2007 (with rendering enabled) should set up the PPU R
+20 AdvancedBGEval           Attributes As Tiles          pass           
+20 AdvancedBGEval           Stale BG Shift Registers     FAIL 4         The sprite shifters should treat all sprites X positions as 0 if rendering has already been disabled and remains that way during dot 339.
+20 AdvancedBGEval           BG Serial In                 FAIL 2         Background shift registers should bring in a 1 into bit 0 when shifted. These can be drawn on screen with carefully timed writes to $2001 to enable/disable rend
+20 AdvancedBGEval           ALE + Read                   FAIL 2         A well timed read from $2007 should be able to affect the PPU Address Bus during the background read cadence, reading a bit plane from an unintended address.
+20 AdvancedBGEval           Hybrid Addresses             FAIL 2         A well timed to $2006 should be able to affect the PPU Address Bus during the background read cadence, performing a nametable fetch from an unintended address.
+21 AdvancedSpriteEval       Sprites On Scanline 0        FAIL 2         A sprite should be able to be drawn at Y=0 via the pre-render scanline's sprite fetch with stale secondary OAM data.
+21 AdvancedSpriteEval       Stale Sprite Shift Regs      FAIL 2         (code not in README)
+21 AdvancedSpriteEval       Frozen OAM2 Increment        FAIL 2         If the "OAM2 Overflowed Flag" is raised, the OAM2 Address cannot be incremented. Precise toggles of rendering can keep this flag raised during Sprite Fetch.
+21 AdvancedSpriteEval       Misaligned OAM2 Address      FAIL 3         If rendering is disabled temporarily during sprite fetch and quickly re-enabled, then the OAM2 Address did not increment while rendering was disabled, so readin
+frames 30000; scored tests 147: pass 123, fail 24, skipped 0, not run 0

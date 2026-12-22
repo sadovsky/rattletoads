@@ -1,0 +1,10 @@
+mm1-8x16-at-263: refused with open goals
+mm1-8x16-at-261: refused with open goals
+mm1-spr1000-at-263: refused with open goals
+mm1-spr1000-at-259: refused with open goals
+mm1-bg1000-at-327: refused with open goals
+mm1-bg1000-at-325: refused with open goals
+mm1-no-prerender-clock: refused with open goals
+mm1-prerender-at-7: refused with open goals
+mm1-prerender-every-line: refused with open goals
+core/mutants-mm1.txt: 9 mutants, 9 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

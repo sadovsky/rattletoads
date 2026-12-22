@@ -1,0 +1,16 @@
+da8-never-inside: refused with open goals
+da8-always-inside: refused with open goals
+da8-wrong-bits: refused with open goals
+da8-outside-registers: refused with open goals
+da8-status-from-outside: refused with open goals
+da8-conflict-port-wins: refused with open goals
+da8-conflict-none: refused with open goals
+da8-status-on-bus: refused with open goals
+da8-run-always-ends: refused with open goals
+da8-run-never-ends: refused with open goals
+da8-no-register-effect: refused with open goals
+da8-no-outside-effect: refused with open goals
+da8-oam-not-logged: refused with open goals
+da8-fetch-ignores-cpu: refused with open goals
+da8-fetch-wrong-address: refused with open goals
+core/mutants-dma-registers.txt: 15 mutants, 15 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

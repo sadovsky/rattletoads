@@ -1,0 +1,4 @@
+rr3-never: refused with open goals
+rr3-from-256: refused with open goals
+rr3-to-321: refused with open goals
+core/mutants-rr-timing.txt: 3 mutants, 3 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

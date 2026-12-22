@@ -1,0 +1,10 @@
+read-polls-irq-late: refused by a handwritten proof
+read-polls-nmi-early: refused by a handwritten proof
+read-after-dots: refused by a handwritten proof
+read-no-touch: refused by a handwritten proof
+last-read-polls: refused by a handwritten proof
+write-four-dots: refused by a handwritten proof
+write-after-dots: refused by a handwritten proof
+write-uncounted: refused by a handwritten proof
+read-two-dots: refused by a handwritten proof
+core/mutants-cycle.txt: 9 mutants, 9 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

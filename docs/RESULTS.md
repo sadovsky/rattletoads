@@ -62,6 +62,19 @@ during Phases 0-5. Every number links to the file it comes from.
   results screen shows the same "Tests passed: 114 / 147". Runner `tools/accuracycoin.sh`, results
   `results/accuracycoin/main-245daa3.txt`. The failures are the work list for 1.0.
 
+- **Batch A, the eight unstable opcodes (2026-12-22, main b955e8f; UA1-UA6).** SHY, SHX, SHA, SHS, LAS, ANE
+  and LXA are now specified and proved (the 12 jam opcodes stay undefined). AccuracyCoin, no skips: **123 of
+  147 raw** (24 fail), beside the baseline of 114. Eight of the nine gained are the eight opcode tests (SHA/SHS
+  as variant 1). The ninth, "DMA + $2002 Read", passes only because those tests now run first and leave the
+  DMC in another alignment: with the old skip list this core's results are byte-identical to the baseline and
+  it fails, so it is counted as an open gap until batch D. blargg: 03-immediate, 07-abs_xy, instr_misc 04 and
+  instr_timing 1 now run and pass (59 of 59 $6000 verdicts); 43 screen verdicts, nestest, Dormann unchanged;
+  25 of 25 certificates VALID; 29 of 29 new mutants refused. LXA's constant $FF is pinned by blargg
+  03-immediate; ANE's $FF is a modelling choice no ROM here pins (verification matrix, weak spots). Results
+  `results/accuracycoin/main-b955e8f.txt`, `results/phase6/batch-a/`.
+- **Mutant rerun on 422b02b (2026-12-22):** 684 of 684 mutants applied, all refused, 52 lists, one worker
+  (41,322 s). `results/phase6/mutants-422b02b/`.
+
 ## Proof coverage
 
 **What is proved.** `bazel build //core:nes` exits 0 only if every function in `core/src/` meets its

@@ -1,0 +1,6 @@
+ap1-phase-ignored: refused with open goals
+ap1-phase-inverted: refused with open goals
+ap1-delay-ignores-phase: refused with open goals
+dm8-not-used: refused with open goals
+dm8-phase-inverted: refused with open goals
+core/mutants-ap1.txt: 5 mutants, 5 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

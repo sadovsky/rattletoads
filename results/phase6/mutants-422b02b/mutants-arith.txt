@@ -1,0 +1,5 @@
+overflow-wrong-bit: refused by a handwritten proof
+overflow-a-xor-m: refused by a handwritten proof
+carry-threshold: refused with open goals
+carry-ignored: refused with open goals
+core/mutants-arith.txt: 4 mutants, 4 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

@@ -1,0 +1,5 @@
+bit-v-mask: refused by a handwritten proof
+bit-z-inverted: refused by a handwritten proof
+bit-changes-a: refused by a handwritten proof
+ora-no-flags: refused with open goals
+core/mutants-logic.txt: 4 mutants, 4 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

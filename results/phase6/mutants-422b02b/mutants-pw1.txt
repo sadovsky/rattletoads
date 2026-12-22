@@ -1,0 +1,10 @@
+pw1-boot-count-0: refused with open goals
+pw1-boot-count-9: refused with open goals
+pw1-boot-delay-3: refused with open goals
+pw1-boot-ram-count-0: refused with open goals
+pw1-phase-ignored: refused with open goals
+pw1-phase-inverted: refused with open goals
+pw1-reset-count-0: refused with open goals
+pw1-reset-count-10: refused with open goals
+pw1-reset-delay-parity: refused with open goals
+core/mutants-pw1.txt: 9 mutants, 9 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

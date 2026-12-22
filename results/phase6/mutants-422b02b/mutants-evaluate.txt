@@ -1,0 +1,14 @@
+ev-line-below: refused with open goals
+ev-always-8-high: refused with open goals
+ev-overflow-any-time: refused with open goals
+ev-last-sprite: refused with open goals
+ev-place: refused with open goals
+ev-miss-not-written: refused with open goals
+ev-y-only: refused with open goals
+ev-zero-any: refused with open goals
+ev-clear-late: refused with open goals
+ev-start-zero: refused with open goals
+ev-no-diagonal: refused with open goals
+ev-swap-dots: refused with open goals
+ev-prerender: refused with open goals
+core/mutants-evaluate.txt: 13 mutants, 13 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

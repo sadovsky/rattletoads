@@ -1,0 +1,10 @@
+coarse-x-no-switch: refused with open goals
+coarse-y-30-no-switch: refused with open goals
+y-at-255: refused with open goals
+no-copy-x: refused with open goals
+copy-y-on-visible-lines: refused with open goals
+colour-not-grayscale: refused with open goals
+colour-no-emphasis: refused with open goals
+colour-emphasis-with-bit4: refused with open goals
+colour-emphasis-overlaps: refused with open goals
+core/mutants-render.txt: 9 mutants, 9 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

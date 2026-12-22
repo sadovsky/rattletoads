@@ -1,0 +1,18 @@
+rs-reset-ignored: refused with open goals
+rs-wrong-bit: refused with open goals
+rs-no-cpu-reset: refused with open goals
+rs-no-advance: refused with open goals
+rs-advance-24: refused with open goals
+rs-dmc-level-kept: refused with open goals
+rs-4015-not-cleared: refused with open goals
+rs-ctrl-kept: refused with open goals
+rs-mask-kept: refused with open goals
+rs-toggle-kept: refused with open goals
+rs-buffer-kept: refused with open goals
+rs-odd-kept: refused with open goals
+rs-not-resetting: refused with open goals
+rs-frame-irq-kept: refused with open goals
+rs-frame-counter-kept: refused with open goals
+rs-delay-ignores-phase: refused with open goals
+rs-oam-cleared: refused with open goals
+core/mutants-rs-replay.txt: 17 mutants, 17 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise

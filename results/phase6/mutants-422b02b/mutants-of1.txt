@@ -1,0 +1,6 @@
+of1-late-ignored: refused with open goals
+of1-late-inverted: refused with open goals
+of1-late-not-cleared: refused with open goals
+of1-late-cleared-always: refused with open goals
+of1-decides-338: refused with open goals
+core/mutants-of1.txt: 5 mutants, 5 refused, 0 accepted, 0 DID NOT APPLY, 0 failed otherwise
