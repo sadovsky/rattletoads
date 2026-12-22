@@ -537,6 +537,28 @@ counted as VALID.
 pass is not known. Bits 7-5 of the controller ports stay 010 for LDA $4016, but not for every way of reading them, so
 a certificate could move.
 
+### The eight unstable opcodes (UA1-UA6; proposed 2026-12-22, batch A of the AccuracyCoin work list; queue first; replaces U8 for these eight; the 12 jam opcodes stay undefined)
+
+Sources: [AC] AccuracyCoin (100thCoin, MIT, upstream df7b38b), `AccuracyCoin.asm` tests `TEST_SHA_93`, `TEST_SHA_9F`,
+`TEST_SHS_9B`, `TEST_SHY_9C`, `TEST_SHX_9E`, `TEST_LAE_BB`, `TEST_ANE_8B`, `TEST_LXA_AB` and its README ("designed for
+an NTSC console with an RP2A03G CPU"); [W2] NESdev "Programming with unofficial opcodes"; [W1] NESdev "CPU
+unofficial opcodes". The values marked **RP2A03G, test-pinned by AccuracyCoin** are what that ROM checks on
+that chip; other 2A03 revisions may differ. Evidence: AccuracyCoin pages 9 and 10 (8 tests now skipped), blargg
+instr_test-v5 03-immediate ($AB) and 07-abs_xy ($9C), instr_misc 04 ($9C), instr_timing 1 ($8B), which stop today.
+
+| # | Opcodes | Rule | Source |
+|---|---|---|---|
+| UA1 | SHY $9C abs,X; SHX $9E abs,Y | A store with the frame of STY/STX abs,X (5 cycles: operand bytes, the read at the unfixed address, the write). H = high byte of the operand. Value written: Y (SHX: X) AND (H + 1). On a page cross the address's high byte is that value (the low byte is (low + index) mod 256). If a DMA halts the CPU before the 4th cycle's read (RDY low between the high-byte fetch and the dummy read), the value written is Y (X) alone, not ANDed; the page-cross address rule is unchanged | [W2]: "Unless interrupted by DMC DMA on the 4th clock ... data written is ANDed with (high byte of literal address +1). In case there's a page crossing, the high byte of the computed address is ANDed with X regardless of what RDY does"; [AC] `TEST_SHY_9C`: $15BB,X with Y=$FF writes $16; $1E90+$80 with Y=$05 writes $05 at $0510; with a DMA on that cycle $0500 gets Y=$A5 ("H isn't part of the equation anymore") |
+| UA2 | SHA $93 (zp),Y, $9F abs,Y | As UA1 with the value A AND X (AND (H + 1) unless the DMA case), H the pointer's or operand's high byte, frames of STA (zp),Y (6 cycles) and STA abs,Y (5) | [AC] success codes for SHA/SHS: "1: ... performed a bitwise AND upon ABH with both X and A" (2 and 3 name other accepted behaviours: AND with X only; a magic OR or none). **RP2A03G, test-pinned by AccuracyCoin**: variant 1 is chosen; the ROM accepts all three, so the choice is not pinned further |
+| UA3 | SHS (TAS) $9B abs,Y | S = A AND X, then as UA2 with the value S AND (H + 1) (the DMA case: S) | [AC] `TEST_SHS_9B` (stack pointer checked, error code 6); [W1] table entry TAS |
+| UA4 | LAS (LAE) $BB abs,Y | A read instruction with the frame and page-cross penalty of LDA abs,Y: the byte read AND S goes to A, X and S; N and Z from it | [AC] `TEST_LAE_BB` (A, X and S checked) |
+| UA5 | ANE (XAA) $8B #imm | A = (A OR M) AND X AND imm, N and Z from A, 2 cycles; M a constant of the model | [AC] `TEST_ANE_8B`: "The Magic value is not consistent ... unless Immediate is $00, or A is $FF, the outcome is not guaranteed"; [W2] "depends on analog effects". **M is a modelling choice**: AccuracyCoin does not pin it; blargg 03-immediate and instr_timing 1 may; the value tried in scratch and the evidence are reported before it goes in |
+| UA6 | LXA $AB #imm | A = X = (A OR M') AND imm, N and Z from it, 2 cycles; M' a constant of the model | [AC] `TEST_LXA_AB` (same comment); same status as UA5's M |
+
+What changes in a certificate: nothing for runs that never execute these opcodes (they stop today). A run that does
+now continues; UA5/UA6's constants and UA2's variant are modelling choices on top of the RP2A03G evidence and are
+listed in the verification matrix's weak spots.
+
 ### Named profiles (PR1-PR5; proposed 2026-12-20 16:12 UTC; the user approved named profiles (option A), the lead gave the go-ahead; changes the claim's shape, flagged for human review)
 
 **Status (2026-12-20, lead decision, option 2): design approved by the user; not landed: no certificate needs it yet. `mesen-2.1.1` reproduces Mesen2 (Godzilla's RAM equals Mesen's for all 24,078 frames), but no surveyed movie reaches its goal on Mesen2 itself (Godzilla, Superman any%, Vice, Little Ninja Brothers checked; Robin Hood, Punisher, G.I. Joe 2 end on other screens). The proved code is kept off main, in the local branch `profiles-wip-2` (ca886aa: PR1-PR5 proved on top of AP1; the older `profiles-wip` holds the first scratch version). A profile is landed only when a certificate needs it, and a movie counts as a candidate only if its goal is reached on the reference core itself.**
