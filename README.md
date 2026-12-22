@@ -299,10 +299,22 @@ TASVideos movies made on Battletoads (U):
   interrupt test ROMs, which do not decide this case, so it is unsettled rather than a fault in any of
   them.
 
-**What "play" means here.** There is no interactive front end: Rattletoads is a proved core plus command-line
-harnesses that replay a fixed list of controller inputs and write pictures, RAM or a verdict. On this shared
-machine the replay harness runs Battletoads at about 50 to 70 frames a second, against the 60 needed for real
-time, so a playable front end is close to, but not yet clearly at, real-time speed.
+**Playing it yourself.** `harness/play` is a small front end: it runs the proved core's `frame` once per
+frame and hands each picture to a viewer window (`tools/play.py`, using pygame). It is unproved I/O glue and
+no check uses it. It has no sound, and you need your own ROM. On Linux, or on Windows under WSL with WSLg:
+
+```
+pip install --user pygame
+bazel build //harness/play:nes_play
+python3 tools/play.py path/to/game.nes
+```
+
+Keys: arrows for the D-pad, X for A, Z for B, Enter for Start, Right Shift or Tab for Select, R for the
+console's Reset, P to pause, Esc to quit (`--scale N` sets the window size). Opposite directions cannot be
+held together, as on a real pad. It paces itself to the NES's 60.0988 frames a second and never skips frames
+to catch up, so its speed depends on the machine's load: on this shared machine it ran Battletoads at 42 to
+60 frames a second, so slightly slow at times. A scripted run of 2,800 frames through the viewer gave a
+last picture identical, pixel for pixel, to the replay harness's.
 
 ## Measuring Success
 
@@ -387,6 +399,7 @@ flowchart LR
 | `phase0/` | Probe crate: 8-bit add with carry, and a mirrored RAM read | `bazel build //phase0` (proved), `tools/phase0-mutants.sh` |
 | `harness/frames/` | Unproved dump of the proved frame buffer and RAM at each frame boundary (scanline 240, RP8); with a pads file it runs the proved `boot`/`frame` | `tools/refcompare.sh` (with the user's libretro cores, read-only) |
 | `harness/replay/` | Unproved CLI around the proved replay verifier `verify` | `tools/verify-cert.sh CERT` |
+| `harness/play/` | Unproved front end: the proved `frame` once per frame, pictures to the pygame viewer | `python3 tools/play.py ROM` (see "Playing it yourself") |
 | `homebrew/maze/` | Maze, a tiny MIT NROM game written for Phase 4, its winning trace and certificate | `python3 homebrew/maze/build.py` rebuilds it; `tools/verify-cert.sh homebrew/maze/maze.cert` |
 | `results/phase3/`, `results/phase4/`, `results/phase5/` | Attempts, costs, mutant refusals, blargg and reference-core comparisons, replay checks | — |
 | `results/phase0/` | Logs of the bootstrap, the probe's build, the refused mutants and the recheck | — |

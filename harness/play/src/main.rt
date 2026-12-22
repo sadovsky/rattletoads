@@ -1,0 +1,68 @@
+//! `nes_play ROM` runs a cartridge from the proved `boot` with the proved replay step `frame`
+//! (Replay.antt), one frame per request, for an interactive viewer (`tools/play.py`). I/O glue only;
+//! not proved: it adds nothing to the claim and is not used by any check.
+//! Protocol, in lockstep: the viewer writes two bytes, controller 1 (bit 0 A, 1 B, 2 Select, 3 Start,
+//! 4 Up, 5 Down, 6 Left, 7 Right) and a flags byte (bit 0: press the console Reset at the start of this
+//! frame, RS1); `nes_play` runs one frame and writes its picture, 61,440 NES colour bytes (row by row,
+//! without the emphasis bits). End of input ends the program. Controller 2 is not connected.
+
+#![targets("x86_64-linux")]
+
+use nes::{boot, frame, parse, Memory};
+use std::fs;
+use std::io::{self, Read, Write};
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
+    let Ok(mut arguments) = std::env::try_args() else {
+        fail("error: bad arguments");
+        return ExitCode::FAILURE;
+    };
+    arguments.next();
+    let Some(path) = arguments.next() else {
+        fail("usage: nes_play ROM");
+        return ExitCode::FAILURE;
+    };
+    let Ok(image) = fs::read(&path) else {
+        fail("error: can't read ROM");
+        return ExitCode::FAILURE;
+    };
+    let cart = match parse(image) {
+        Ok(cart) => cart,
+        Err(_) => {
+            fail("error: rejected by the iNES parser");
+            return ExitCode::FAILURE;
+        }
+    };
+    let (mut cpu, mut memory) = boot(cart);
+    let mut input = io::stdin();
+    let mut output = io::stdout();
+    let mut request = [0u8; 2];
+    let mut picture: Vec<u8> = Vec::new();
+    picture.resize(61440, 0);
+    loop {
+        if input.read_exact(&mut request).is_err() {
+            return ExitCode::SUCCESS;
+        }
+        let r: u32 = if request[1] % 2 == 1 { 65536 } else { 0 };
+        if !frame(&mut cpu, &mut memory, request[0] as u32 + r) {
+            fail("stopped: no frame boundary or an unknown opcode");
+            return ExitCode::FAILURE;
+        }
+        if let Memory::Nes(bus) = &memory {
+            let mut p = 0;
+            while p < 61440 {
+                picture[p] = (bus.ppu.frame[p] % 64) as u8;
+                p += 1;
+            }
+        }
+        if output.write_all(&picture).is_err() || output.flush().is_err() {
+            return ExitCode::SUCCESS;
+        }
+    }
+}
+
+#[unconfined]
+fn fail(text: &str) {
+    let _ = io::stderr().write_all(format!("{text}\n").as_bytes());
+}
