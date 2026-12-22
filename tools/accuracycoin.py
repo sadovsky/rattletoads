@@ -51,6 +51,9 @@ def codes():
             c = int(c) if c.isdigit() else ord(c) - 55
             d[c] = (d[c] + ' / ' + t.strip()) if c in d else t.strip()
         sec.setdefault(m.group(1).strip().lower(), d)
+    # The menu shortens some names ("Stale Sprite Shift Regs" for the README's "... Registers").
+    for k in list(sec):
+        if k.endswith(' registers'): sec.setdefault(k[:-len('isters')] + 's', sec[k])
     return sec
 
 def make_pads(out, skips, total=30000):
