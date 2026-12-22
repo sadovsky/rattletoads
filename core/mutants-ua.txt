@@ -10,7 +10,7 @@ ua-dma-inverted|/^fn unstable_to/,/^}/ s/let held = b.count != before + 1;/let h
 ua-dma-any-cycle|/^fn unstable_to/,/^}/ s/let held = b.count != before + 1;/let held = b.count != before;/
 ua-cross-address-unchanged|/^fn unstable_to/,/^}/ s/let target = if crossed { masked as u16 \* 256 + address % 256 } else { address };/let target = address;/
 ua-cross-address-register|/^fn unstable_to/,/^}/ s/masked as u16 \* 256 + address % 256/value as u16 * 256 + address % 256/
-ua-cross-address-written|/^fn unstable_to/,/^}/ s/masked as u16 \* 256 + address % 256/written as u16 * 256 + address % 256/
+ua-cross-address-follows-dma|/^fn unstable_to/,/^}/ s/masked as u16 \* 256 + address % 256/(if held { value } else { masked }) as u16 * 256 + address % 256/
 ua-cross-strict|/^fn unstable_to/,/^}/ s/index as u16 >= 256/index as u16 > 256/
 ua-dummy-read-fixed|/^fn unstable_to/,/^}/ s/let first = if crossed { address.wrapping_add(0xFF00) } else { address };/let first = address;/
 ua-no-dummy-read|/^fn unstable_to/,/^}/ { /    cycle_read(memory, b, first);/d }
