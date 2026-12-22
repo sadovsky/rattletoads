@@ -2,10 +2,10 @@
 # `bazel build //core:nes`.
 file: core/src/units.rt
 target: //core:nes
-un-row|/^fn slot_address/,/^}/ s/ppu.scanline + 256 - y/ppu.scanline + 255 - y/
-un-flip-vertical|/^fn slot_address/,/^}/ s/{ 7 - below % 8 }/{ below % 8 }/
-un-table|/^fn slot_address/,/^}/ s|ppu.ctrl as u16 / 8 % 2|ppu.ctrl as u16 / 16 % 2|
-un-tall-table|/^fn slot_address/,/^}/ s/tile % 2 \* 4096/0/
+un-row|/^pub fn slot_address/,/^}/ s/ppu.scanline + 256 - y/ppu.scanline + 255 - y/
+un-flip-vertical|/^pub fn slot_address/,/^}/ s/{ 7 - below % 8 }/{ below % 8 }/
+un-table|/^pub fn slot_address/,/^}/ s|ppu.ctrl as u16 / 8 % 2|ppu.ctrl as u16 / 16 % 2|
+un-tall-table|/^pub fn slot_address/,/^}/ s/tile % 2 \* 4096/0/
 un-mirror|/^fn mirrored/,/^}/ s/^    b % 2 \* 128/    b \/ 128 * 128/
 un-flip-bit|/^fn taken_in/,/^}/ s|/ 64 % 2 == 1|/ 128 % 2 == 1|
 un-left-over-shown|/^fn taken_in/,/^}/ s/j < e.found \&\& //

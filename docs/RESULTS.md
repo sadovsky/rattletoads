@@ -74,6 +74,13 @@ during Phases 0-5. Every number links to the file it comes from.
   25 of 25 certificates VALID; 29 of 29 new mutants refused. LXA's constant $FF is pinned by blargg
   03-immediate; ANE's $FF is a modelling choice no ROM here pins (verification matrix, weak spots). Results
   `results/accuracycoin/main-b955e8f.txt`, `results/phase6/batch-a/`.
+- **Batch B steps 1-2 (2026-12-22, main 8daf68b; OM1, OW1, SU1-SU2, SB4).** OAM attribute bits 2-4 are not
+  stored; a $2004 write while rendering moves OAMADDR by (+4) AND $FC; sprite counters keep counting in forced
+  blank and units are set counting at dot 339 only with rendering on. AccuracyCoin 124 of 147 raw (baseline
+  114): Stale BG Shift Registers now passes; Stale Sprite Shift Regs moves from code 2 to code 3, which waits
+  for the rendering delay (RT1). blargg 59/59, 43 screen verdicts and pictures, nestest, Dormann unchanged; 25
+  of 25 certificates VALID; 37 new mutants refused. Results `results/accuracycoin/main-8daf68b.txt`,
+  `results/phase6/batch-b12/`.
 - **Mutant rerun on 422b02b (2026-12-22):** 684 of 684 mutants applied, all refused, 52 lists, one worker
   (41,322 s). `results/phase6/mutants-422b02b/`.
 
