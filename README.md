@@ -258,6 +258,52 @@ A verified CPU core is an important first step, but it is not sufficient to esta
 
 Ultimately, Rattletoads aims to explore whether speedruns can become more than reproducible recordings: computational artifacts accompanied by formal evidence of their validity.
 
+## But can Rattletoads play Battletoads?
+
+**Short answer: it runs the game (title, intro, the Professor's briefing and level 1), and its picture
+matches Mesen's on 2,999 of 3,000 attract-mode frames. No full playthrough has been verified yet.**
+
+*Measured 2026-12-21 on main at 422b02b; the next commit with a core change, d0badb6 (stage 5.6), touches only the MMC3, which Battletoads does not use.*
+
+![Battletoads on Rattletoads: title, briefing, level 1, drawn by the proved core](assets/battletoads-rattletoads.png)
+
+**What was run.** Battletoads (U), sha256 `677330f45a1249d24d003792a4674c93f836be57fd18b57125306efe82f3cda8`,
+mapper 7 (AxROM). The ROM is not in this repository and never will be; the harness reads a copy kept
+outside it.
+
+**How far it gets today.**
+
+- With no input (attract mode), our picture equals the Mesen libretro core's on 2,999 of 3,000 frames,
+  starting from the same power-on RAM (the one differing frame is the very first, by 27 pixels).
+- Pressing Start, it goes through the title, the intro, the Professor's briefing, the ship and into level 1
+  (Ragnarok's Canyon).
+
+**The one place we and Mesen part.** Battletoads stirs its random number generator in an idle loop until the
+vblank NMI arrives. At frame 773 the NMI arrives during a taken branch (`BPL` at $8740). Mesen2 2.1.1 takes the
+NMI right after the branch; ours runs one more instruction first, because NESdev's "CPU interrupts" page
+says interrupts are "not [polled] before the third CPU cycle on a taken branch", and blargg's
+cpu_interrupts_v2 notes "the same occurs for NMI". From there the two emulators stir the generator a
+different number of times, so later random choices (which line the Professor says, for example) differ.
+This is a documented difference in Mesen2, not a gap in our core.
+
+**What is not shown yet.** No full playthrough has been verified on our core. We tried the two published
+TASVideos movies made on Battletoads (U):
+
+- 3124M (FCEUX 2.2.3, warpless, one player) does not stay in step on our core or on Mesen.
+- 4267M (BizHawk 2.4.2 NesHawk, warpless, two players) plays through to the last level on BizHawk 2.4.2
+  itself, but not on ours, with the same power-on RAM as BizHawk (we checked BizHawk's source for it). The
+  first difference is at frame 155: an instruction starts on dot 2 of the vblank line, and NesHawk enters
+  the NMI one instruction later than ours. Mesen2 2.1.1 does what ours does in that situation. Our two
+  approximations of NesHawk's timing did not reproduce its run, so the full set of differences between
+  NesHawk and our model is not known. NesHawk, Mesen2 and our core all pass blargg's vblank/NMI and
+  interrupt test ROMs, which do not decide this case, so it is unsettled rather than a fault in any of
+  them.
+
+**What "play" means here.** There is no interactive front end: Rattletoads is a proved core plus command-line
+harnesses that replay a fixed list of controller inputs and write pictures, RAM or a verdict. On this shared
+machine the replay harness runs Battletoads at about 50 to 70 frames a second, against the 60 needed for real
+time, so a playable front end is close to, but not yet clearly at, real-time speed.
+
 ## Measuring Success
 
 The project will evaluate more than whether games successfully execute.
