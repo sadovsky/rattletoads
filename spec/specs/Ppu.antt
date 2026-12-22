@@ -138,16 +138,15 @@ stepped ppu = cond (fetching ppu) (increment_y (increment_x ppu.v))
 
 -- A register read (register r = address mod 8), without side effects.
 --   $2002: status bits 7-5, the latch's bits 4-0.
---   $2004: the OAM byte at oam_addr; bits 2-4 of each attribute byte (index mod 4 = 2) read as 0.
---          While rendering, dots 1-64 of a visible line read $FF (RR5: secondary OAM is being cleared).
+--   $2004: the OAM byte at oam_addr (bits 2-4 of each attribute byte read as 0 because they are never
+--          stored, OM1: see `oam_stored`). While rendering, dots 1-64 of a visible line read $FF (RR5:
+--          secondary OAM is being cleared).
 --   $2007: below $3F00 the buffer; a palette address gives the palette byte's 6 bits at once, with
 --          the latch's bits 7-6.
 --   The write-only registers give the latch.
 abbrev pub oam_read : Ppu → ℕ
 oam_read ppu = cond (fetching ppu && not (eqb ppu.scanline 261) && ltb 0 ppu.dot && ltb ppu.dot 65) 255
-  (cond (eqb (ppu.oam_addr % 4) 2)
-    (get_or ppu.oam ppu.oam_addr 0 - get_or ppu.oam ppu.oam_addr 0 / 4 % 8 * 4)
-    (get_or ppu.oam ppu.oam_addr 0))
+  (get_or ppu.oam ppu.oam_addr 0)
 
 -- RR4: a palette entry as $2007 returns it: grayscale ($2001 bit 0) keeps bits 4-5 only (AND $30).
 abbrev pub shown : Ppu → ℕ → ℕ
@@ -188,8 +187,10 @@ register_touch ppu cart r =
 -- A register write. Every write sets the latch to the value written.
 --   $2000: ctrl; t's nametable bits take bits 0-1.
 --   $2001: mask.   $2002: nothing else.   $2003: oam_addr.
---   $2004: the OAM byte at oam_addr, then oam_addr + 1 (mod 256). While rendering, OAM does not change
---          and oam_addr goes up by 4 (its high 6 bits by 1), RR2.
+--   $2004: the OAM byte at oam_addr, as `oam_stored` keeps it, then oam_addr + 1 (mod 256). While
+--          rendering (any dot of a visible or the pre-render line), OAM does not change and
+--          oam_addr = (oam_addr + 4) AND $FC (OW1, replaces RR2's increment of the high 6 bits). OAM DMA
+--          writes $2004, so both rules hold for its bytes too.
 --   $2005: first write (w clear): t's coarse X = value / 8, x = value mod 8; second: t's fine Y =
 --          value mod 8, coarse Y = value / 8. Each write flips w.
 --   $2006: first write: t = (value mod 64) · 256 + t mod 256 (bit 14 cleared); second: t = t's high
@@ -202,6 +203,12 @@ register_touch ppu cart r =
 abbrev pub ppu_reset : Ppu → Ppu
 ppu_reset ppu = record ppu { ctrl = 0; mask = 0; w = false; t = 0; x = 0; buffer = 0; odd = false; resetting = true }
 
+-- OM1: the byte OAM keeps for a write of `value` at index `a`. "The three unimplemented bits of each sprite's
+-- byte 2 do not exist in the PPU and always read back as 0" (NESdev "PPU OAM"): at an attribute index
+-- (a mod 4 = 2) the byte is stored AND $E3, so every read of OAM, the evaluation's included, sees them as 0.
+abbrev pub oam_stored : ℕ → ℕ → ℕ
+oam_stored a value = cond (eqb (a % 4) 2) (value - value / 4 % 8 * 4) value
+
 abbrev pub register_write : Ppu → Cartridge → ℕ → ℕ → Ppu
 register_write ppu cart r value =
   cond (ppu.resetting && (eqb r 0 || eqb r 1 || eqb r 5 || eqb r 6)) (record ppu { latch = value })
@@ -213,8 +220,8 @@ register_write ppu cart r value =
                                 was_on = not (eqb (ppu.mask / 8 % 4) 0) })
   (cond (eqb r 3) (record ppu { oam_addr = value; latch = value })
   (cond (eqb r 4)
-    (cond (fetching ppu) (record ppu { oam_addr = (ppu.oam_addr + 4) % 256; latch = value })
-    (record ppu { oam = set ppu.oam ppu.oam_addr value; oam_addr = (ppu.oam_addr + 1) % 256;
+    (cond (fetching ppu) (record ppu { oam_addr = (ppu.oam_addr + 4) % 256 / 4 * 4; latch = value })
+    (record ppu { oam = set ppu.oam ppu.oam_addr (oam_stored ppu.oam_addr value); oam_addr = (ppu.oam_addr + 1) % 256;
                   latch = value }))
   (cond (eqb r 5)
     (cond ppu.w

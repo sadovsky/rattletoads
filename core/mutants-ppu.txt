@@ -14,7 +14,7 @@ fine-x-wrong|/pub fn register_write/,/^}/ s|ppu.x = value % 8;|ppu.x = value / 3
 second-2006-no-copy|/pub fn register_write/,/^}/ s/ppu.v = ppu.t;//
 first-2006-keeps-bit14|/pub fn register_write/,/^}/ s/(value % 64) as u16 \* 256/(value % 128) as u16 * 256/
 oam-write-no-increment|/pub fn register_write/,/^}/ s/(ppu.oam_addr as u16 + 1) % 256/(ppu.oam_addr as u16) % 256/
-oam-attribute-unmasked|/fn oam_read/,/^}/ s|{ b - b / 4 % 8 \* 4 }|{ b }|
+oam-attribute-unmasked|/fn oam_stored/,/^}/ s|{ value - value / 4 % 8 \* 4 }|{ value }|
 write-keeps-latch|/pub fn register_write/,/^}/ s/    ppu.latch = value;//
 palette-write-8-bit|/pub fn vram_write/,/^}/ s/= value % 64;/= value;/
 ctrl-one-nametable-bit|/pub fn register_write/,/^}/ s/(value % 4) as u16/(value % 2) as u16/

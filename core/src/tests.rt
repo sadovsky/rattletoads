@@ -821,7 +821,7 @@ fn ppu_registers() {
     write(&mut memory, 0x2006, 0x3F);
     write(&mut memory, 0x2006, 0x00); // the latch is now $00
     check(load(&mut memory, 0x2007) == 0x2A);
-    // OAM: $2004 writes advance oam_addr; attribute bits 2-4 read as 0.
+    // OAM: $2004 writes advance oam_addr; attribute bits 2-4 are not stored (OM1), so they read as 0.
     write(&mut memory, 0x2003, 0x02);
     write(&mut memory, 0x2004, 0xFF);
     write(&mut memory, 0x2004, 0x77);

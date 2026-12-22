@@ -174,8 +174,15 @@ fn oam_read(ppu: &Ppu) -> u8
     if fetching(ppu) && ppu.scanline != 261 && ppu.dot > 0 && ppu.dot < 65 {
         return 255;
     }
-    let b = ppu.oam[ppu.oam_addr as usize];
-    if ppu.oam_addr % 4 == 2 { b - b / 4 % 8 * 4 } else { b }
+    ppu.oam[ppu.oam_addr as usize]
+}
+
+/// OM1: the byte OAM keeps for a write of `value` at index `a` (bits 2-4 of an attribute byte do not exist).
+#[total]
+fn oam_stored(a: u8, value: u8) -> u8
+    ensures { result ≡ video.oam_stored a value }
+{
+    if a % 4 == 2 { value - value / 4 % 8 * 4 } else { value }
 }
 
 /// A register read (r = address mod 8), without side effects.
@@ -234,9 +241,9 @@ pub fn register_write(ppu: &mut Ppu, image: &Cartridge, r: u16, value: u8)
         ppu.oam_addr = value;
     } else if r == 4 {
         if fetching(ppu) {
-            ppu.oam_addr = ((ppu.oam_addr as u16 + 4) % 256) as u8;
+            ppu.oam_addr = ((ppu.oam_addr as u16 + 4) % 256 / 4 * 4) as u8;
         } else {
-            ppu.oam[ppu.oam_addr as usize] = value;
+            ppu.oam[ppu.oam_addr as usize] = oam_stored(ppu.oam_addr, value);
             ppu.oam_addr = ((ppu.oam_addr as u16 + 1) % 256) as u8;
         }
     } else if r == 5 {
