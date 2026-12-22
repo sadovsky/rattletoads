@@ -120,13 +120,13 @@ Rattletoads' included (through `nes_frames`' `prg` mode and its pictures, not th
 - "not read": none of the three gave a verdict. "not run": the core cannot run the test (jsnes has no Reset button) or
   it was not run (NesHawk).
 
-| Rule | ROMs | Rattletoads (after batch A) | Mesen2 2.1.1 | Mesen 0.9.9 (libretro) | Nestopia 2.0.0 | FCEUmm | QuickNES | jsnes 3.1.0 | NesHawk (BizHawk 2.4.2) | Source (NESdev; test set) |
+| Rule | ROMs | Rattletoads | Mesen2 2.1.1 | Mesen 0.9.9 (libretro) | Nestopia 2.0.0 | FCEUmm | QuickNES | jsnes 3.1.0 | NesHawk (BizHawk 2.4.2) | Source (NESdev; test set) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Official instructions | 15 | pass (15) S | pass (15) S | pass (15) S | pass (15) N | pass (15) S | pass (15) F | pass (15) S | not run | NESdev "Instruction reference"; blargg instr_test-v5 |
 | Unofficial instructions, unstable ones included | 4 | pass (4) S | pass (4) S | pass (4) S | pass (4) N | 1 of 4 S | pass (4) F | pass (4) S | not run | NESdev "CPU unofficial opcodes", "Programming with unofficial opcodes"; instr_test-v5 03, 07, instr_misc 04, instr_timing 1 |
 | Page-crossing wrap | 2 | pass (2) S | pass (2) S | pass (2) S | pass (2) N | pass (2) S | pass (2) F | pass (2) S | not run | NESdev "CPU addressing modes"; instr_misc 01, 02 |
 | Instruction and branch timing | 5 | pass (5) FS | pass (5) NS | pass (5) FS | pass (5) N | pass (5) FS | pass (5) F | pass (5) NS | not run | NESdev "Cycle counting", 6502_cpu.txt; instr_timing 2, branch_timing_tests, cpu_timing_test6 |
-| Dummy reads | 2 | pass (2) FS | pass (2) NS | pass (2) FS | pass (2) N | 0 of 1, 1 not read/run S | pass (2) F | pass (2) NS | not run | 6502_cpu.txt (per-cycle tables); instr_misc 03, cpu_dummy_reads |
+| Dummy reads | 2 | pass (2) FS | pass (2) NS | pass (2) FS | pass (2) N | 0 of 1, 1 not read S | pass (2) F | pass (2) NS | not run | 6502_cpu.txt (per-cycle tables); instr_misc 03, cpu_dummy_reads |
 | Dummy writes | 2 | pass (2) S | pass (2) S | pass (2) S | pass (2) N | 1 of 2 S | 1 of 2 F | 1 of 2 S | not run | 6502_cpu.txt (per-cycle tables); cpu_dummy_writes |
 | Code in I/O space, open bus | 2 | pass (2) S | pass (2) S | pass (2) S | pass (2) N | 1 of 2 S | 0 of 2 F | pass (2) S | not run | NESdev "Open bus behavior"; cpu_exec_space |
 | Interrupt timing (NMI, IRQ, BRK, DMA) | 5 | pass (5) S | pass (5) S | pass (5) S | pass (5) N | 1 of 5 S | 1 of 5 F | pass (5) S | pass (5) N | NESdev "CPU interrupts"; cpu_interrupts_v2 |
@@ -134,14 +134,14 @@ Rattletoads' included (through `nes_frames`' `prg` mode and its pictures, not th
 | Vblank flag and NMI timing | 17 | pass (17) FS | pass (17) NS | pass (17) FS | pass (17) N | 1 of 17 FS | 13 of 17 F | pass (17) NS | 10 of 10, 7 not run N | NESdev "PPU frame timing", "NMI"; ppu_vbl_nmi, vbl_nmi_timing |
 | Sprite 0 hit | 11 | pass (11) F | pass (11) N | pass (11) F | pass (11) N | 9 of 11 F | pass (11) F | pass (11) N | not run | NESdev "PPU OAM" (sprite 0 hits), "PPU rendering"; sprite_hit_tests_2005.10.05 |
 | Sprite overflow (with its hardware bug) | 5 | pass (5) F | pass (5) N | pass (5) F | pass (5) N | 3 of 5 F | pass (5) F | 2 of 5 N | not run | NESdev "PPU sprite evaluation"; sprite_overflow_tests |
-| APU frame counter and length counters | 17 | pass (17) FS | pass (17) NS | pass (17) FS | pass (17) N | 7 of 17 FS | 3 of 6, 11 not read/run F | 14 of 17 NS | not run | NESdev "APU Frame Counter", "APU Length Counter"; apu_test 1-6, blargg_apu_2005.07.30 |
+| APU frame counter and length counters | 17 | pass (17) FS | pass (17) NS | pass (17) FS | pass (17) N | 7 of 17 FS | 3 of 6, 11 not read F | 14 of 17 NS | not run | NESdev "APU Frame Counter", "APU Length Counter"; apu_test 1-6, blargg_apu_2005.07.30 |
 | APU after Reset | 6 | pass (6) S | pass (6) S | pass (6) S | pass (6) N | 4 of 6 S | 3 of 6 F | not run | not run | NESdev "CPU power up state" (APU at Reset); apu_reset |
 | DMC channel | 2 | pass (2) S | pass (2) S | pass (2) S | pass (2) N | pass (2) S | pass (2) F | pass (2) S | not run | NESdev "APU DMC"; apu_test 7, 8 |
 | OAM and DMC DMA | 6 | pass (6) FS | pass (6) NS | pass (6) FS | pass (6) N | 2 of 6 FS | 2 of 6 F | pass (6) NS | not run | NESdev "DMA"; sprdma_and_dmc_dma, dmc_dma_during_read4 |
 | Two $2007 reads on adjacent cycles | 1 | 0 of 1 F | pass (1) N | pass (1) F | pass (1) N | 0 of 1 F | 0 of 1 F | 0 of 1 N | not run | NESdev "DMA" (DMC DMA during a $2007 read); dmc_dma_during_read4 double_2007_read |
 | MMC3 IRQ counter (rev B) | 10 | pass (10) S | pass (10) N | pass (10) F | pass (10) N | 0 of 10 S | 8 of 10 F | 0 of 10 S | not run | NESdev "MMC3" (IRQ counter, revision B); mmc3_test, mmc3_test_2 1-5 |
 | Other chips: MMC3 rev A, MMC6 (not held against anyone) | 2 | 0 of 2 S | 0 of 2 N | 0 of 2 F | pass (2) N | 0 of 2 S | 0 of 2 F | 0 of 2 S | not run | NESdev "MMC3" (revision A, MMC6); 6-MMC3_alt, 6-MMC6 |
-| **All rows above but the last** | 114 | 113 of 114 FS | pass (114) NS | pass (114) FS | pass (114) N | 55 of 113, 1 not read/run FS | 78 of 103, 11 not read/run F | 88 of 106, 8 not run NS | 15 of 15, 99 not run N | |
+| **All rows above but the last** | 114 | 113 of 114 FS | pass (114) NS | pass (114) FS | pass (114) N | 55 of 113, 1 not read FS | 78 of 103, 11 not read F | 88 of 106, 8 not run NS | 15 of 15, 99 not run N | |
 
 Notes:
 - Mesen2's Lua `emu.read` sees the MMC3's PRG RAM as switched off, so $6000 reads as open bus ($60) on those ROMs.

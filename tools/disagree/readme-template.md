@@ -1,6 +1,12 @@
 ## How does it compare with other emulators?
 
-The same test ROMs were run on Rattletoads and seven other emulator cores (NesHawk on 15 ROMs only), headless and with default settings.
+The same test ROMs were run on Rattletoads and seven other emulator cores (NesHawk on 15 ROMs only), headless
+and with default settings, on 2026-12-22 with Rattletoads at main b955e8f. The results hold for these versions and
+default settings only.
+
+A failure means the core differs from the hardware behaviour that test checks. It does not mean games run badly on
+it, and several of these cores choose speed over this. For Rattletoads the proofs show that the code meets our spec;
+these ROMs are the evidence that the spec matches the hardware, so our failures here are gaps in the spec.
 
 **AccuracyCoin** (147 scored tests of CPU, DMA, APU and PPU behaviour, written for an RP2A03G/RP2C02G console):
 
@@ -10,7 +16,7 @@ The same test ROMs were run on Rattletoads and seven other emulator cores (NesHa
 | jsnes 3.1.0 | 135 |
 | Mesen2 2.1.1 | 128 |
 | **Rattletoads, first run (baseline)** | **114** (8 skipped) |
-| Rattletoads now | 123 raw (see below) |
+| Rattletoads now | 123, one of them not counted as fixed (see below) |
 | Mesen 0.9.9 (libretro) | 109 |
 | QuickNES (libretro) | 85 |
 | FCEUmm (libretro) | 84 |

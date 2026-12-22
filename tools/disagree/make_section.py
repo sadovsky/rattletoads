@@ -6,7 +6,7 @@ D = os.environ.get('OUT_DIR', os.path.expanduser('~/big/rattletoads/disagree')) 
 v = json.load(open(D + 'cells.json'))
 exec(open(D + 'rowsdef.py').read())
 CORES = ['ours', 'mesen2', 'mesen1', 'nestopia', 'fceumm', 'quicknes', 'jsnes', 'neshawk']
-HEAD = ['Rattletoads (after batch A)', 'Mesen2 2.1.1', 'Mesen 0.9.9 (libretro)', 'Nestopia 2.0.0', 'FCEUmm', 'QuickNES', 'jsnes 3.1.0', 'NesHawk (BizHawk 2.4.2)']
+HEAD = ['Rattletoads', 'Mesen2 2.1.1', 'Mesen 0.9.9 (libretro)', 'Nestopia 2.0.0', 'FCEUmm', 'QuickNES', 'jsnes 3.1.0', 'NesHawk (BizHawk 2.4.2)']
 SRC = {
  'Official instructions': 'NESdev "Instruction reference"; blargg instr_test-v5',
  'Unofficial instructions, unstable ones included': 'NESdev "CPU unofficial opcodes", "Programming with unofficial opcodes"; instr_test-v5 03, 07, instr_misc 04, instr_timing 1',
@@ -36,7 +36,9 @@ def cell(rs, c, letters):
     if sum(x.startswith('stops') for x, _ in vs) == n: return 'stops'
     if nr == n: return 'not run' if all(x == 'not run' for x, _ in vs) else 'not read'
     s = ('pass (%d)' % p) if p == n and nr == 0 else '%d of %d' % (p, n - nr)
-    if nr: s += ', %d not %s' % (nr, 'run' if all(x != 'not read' for x, _ in vs) else 'read/run')
+    nread = sum(x == 'not read' for x, _ in vs); nrun = sum(x == 'not run' for x, _ in vs)
+    if nread: s += ', %d not read' % nread
+    if nrun: s += ', %d not run' % nrun
     return (s + ' ' + ks).strip()
 def table(letters, sources):
     out = '| Rule | ROMs | ' + ' | '.join(HEAD) + (' | Source (NESdev; test set) |' if sources else ' |') + '\n'
