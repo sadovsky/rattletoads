@@ -1,0 +1,6 @@
+# Batch B step 2, SU1: with rendering off the sprite units still run (their counters count on dots 1-256 of visible
+# lines). Must be refused by `bazel build //core:nes`.
+file: core/src/drawing.rt
+target: //core:nes
+su1-idle-units-frozen|/^fn idle/,/^}/ { /    ppu.units = u;/d }
+su1-idle-skipped|/^fn ran(/,/^}/ { /        idle(ppu, image);/d }

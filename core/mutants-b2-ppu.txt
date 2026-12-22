@@ -1,0 +1,4 @@
+# Batch B step 2, start value SB4: each sprite unit is halted at power-on. Must be refused by `bazel build //core:nes`.
+file: core/src/ppu.rt
+target: //core:nes
+sb4-counting-at-power-on|/^fn no_unit/,/^}/ s/halted: true/halted: false/

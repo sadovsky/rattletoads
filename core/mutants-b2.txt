@@ -1,0 +1,25 @@
+# Batch B step 2: SU1 (the sprite units' counters count on dots 1-256 of lines 0-239 whatever the rendering bits;
+# the pattern registers shift only with rendering on) and SU2 (each unit counting or halted; dot 339 of a
+# rendered line with rendering on sets every unit counting). Each must be refused by `bazel build //core:nes`.
+# The start value SB4 (halted at power-on) is in core/mutants-b2-ppu.txt.
+file: core/src/units.rt
+target: //core:nes
+su1-counter-frozen|/^fn count/,/^}/ s/        u.x = u.x - 1;/        u.x = u.x;/
+su1-shifts-in-fblank|/^fn count/,/^}/ s/        u.halted = true;/        u.halted = true; u.low = u.low % 128 * 2;/
+su1-not-halting-at-0|/^fn count/,/^}/ s/        u.halted = true;/        u.halted = u.halted;/
+su1-mode-ignored|/^fn count/,/^}/ s/if u.halted || u.x == 0 {/if u.x == 0 {/
+su1-ticks-in-fblank|/^pub fn run_units/,/^}/ s/            count(&mut s.u3);/            tick(\&mut s.u3);/
+su1-one-unit-idle|/^pub fn run_units/,/^}/ { /            count(&mut s.u6);/d }
+su1-on-prerender|/^pub fn run_units/,/^}/ s/if ppu.scanline < 240 \&\& ppu.dot > 0/if ppu.scanline < 262 \&\& ppu.dot > 0/
+su1-dot-256-idle|/^pub fn run_units/,/^}/ s/ppu.dot > 0 \&\& ppu.dot < 257 {/ppu.dot > 0 \&\& ppu.dot < 256 {/
+su1-dot-0-counts|/^pub fn run_units/,/^}/ s/ppu.dot > 0 \&\& ppu.dot < 257 {/ppu.dot < 257 {/
+su2-tick-mode-ignored|/^fn tick/,/^}/ s/if u.halted || u.x == 0 {/if u.x == 0 {/
+su2-tick-not-halting|/^fn tick/,/^}/ { /        u.halted = true;/d }
+su2-pixel-mode-ignored|/^fn shown_or/,/^}/ s/if !u.halted \&\& u.x != 0 {/if u.x != 0 {/
+su2-pixel-halted-only|/^fn shown_or/,/^}/ s/if !u.halted \&\& u.x != 0 {/if !u.halted {/
+su2-no-restart|/^pub fn run_units/,/^}/ { /        restart(&mut s.u5);/d }
+su2-restart-dot-340|/^pub fn run_units/,/^}/ s/ppu.dot == 339 {/ppu.dot == 340 {/
+su2-restart-dot-338|/^pub fn run_units/,/^}/ s/ppu.dot == 339 {/ppu.dot == 338 {/
+su2-restart-rendering-off|/^pub fn run_units/,/^}/ s/    if !fetching(ppu) {/    if !fetching(ppu) \&\& ppu.dot != 339 {/
+su2-restart-halts|/^fn restart/,/^}/ s/u.halted = false;/u.halted = true;/
+su2-restart-clears-x|/^fn restart/,/^}/ s/u.halted = false;/u.halted = false; u.x = 0;/

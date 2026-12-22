@@ -49,7 +49,7 @@ impl Model for Ppu {
 fn no_unit() -> Unit
     ensures { result ≡ replay.no_unit }
 {
-    Unit { low: 0, high: 0, look: 0, x: 0 }
+    Unit { low: 0, high: 0, look: 0, x: 0, halted: true }
 }
 
 /// The PPU at power-up, as the spec's choice P-D: everything zero except the dot, 28 (RP8), and

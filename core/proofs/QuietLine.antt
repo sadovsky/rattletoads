@@ -16,7 +16,7 @@ from Rattle.hardware.specs.Evaluate use searched
 from Rattle.hardware.specs.Units use units_after
 from Rattle.hardware.specs.Ppu use increment_x, vram_read
 from Rattle.hardware.specs.Render use bg_index, colour, draw, hit_at, pixel_index, put, scrolled, sprite_at, sprite_scan
-from Rattle.hardware.specs.Units use all_ticked, mixed, sprites, struck
+from Rattle.hardware.specs.Units use all_counting, all_ticked, mixed, sprites, struck
 from Rattle.hardware.specs.Pipeline use pattern_address, tile_address, background, loaded, shifted
 from Rattle.nes.crate.proofs.QuietUnits use Fetched, draws, fills, fills-none, fills-step, mixed-line, sprite-line, sprite-line-0
 from Rattle.hardware.specs.Units use fill
@@ -355,8 +355,14 @@ search-rests (suc m) p c hs hd hm = let k = line-moves (m + 256) p c hs omega in
   grind_qf only (dots-next (m + 256) p c, search-rests m p c hs hd omega, late-search (dots (m + 256) p c) c (grind_qf only (k, hd)))
 
 -- Dots 257-320 fetch the sprites.
+units-fill : (q : Ppu) → (c : Cartridge) → (e : Search) → (s : SpriteUnits) → fetching q ≡ true → 256 < q.dot → q.dot < 321 → units_after q c e s ≡ fill q c e s
+units-fill q c e s hf h1 h2 = grind_qf only (hf, h1, h2)
+
+plotted-late : (q : Ppu) → 256 < q.dot → plotted q ≡ q
+plotted-late q h = grind_qf only (h)
+
 step-fill : (q : Ppu) → (c : Cartridge) → fetching q ≡ true → 256 < q.dot → q.dot < 321 → (dot_step q c).units ≡ fill q c (dot_step q c).search q.units
-step-fill q c hf h1 h2 = grind_qf only (hf, h1, h2, drawn-def q c)
+step-fill q c hf h1 h2 = grind_qf only (drawn-def q c, plotted-late q h1, units-fill q c (searched q q.search) q.units hf h1 h2)
 
 fill-same : (p q : Ppu) → (c : Cartridge) → (d : ℕ) → (e : Search) → (u : SpriteUnits) → Stays p q → q.scanline ≡ p.scanline → q.dot ≡ d → fill q c e u ≡ fill (at_dot p d) c e u
 fill-same p q c d e u h hs hd = grind_qf only (h.ctrl-same, h.vram-same, h.palette-same, h.chr-same, hs, hd)
@@ -373,18 +379,26 @@ line-fills (suc m) p c hf hs hd hm = let k = line-moves (m + 256) p c hs omega i
     step-fill (dots (m + 256) p c) c (grind_qf only (hf, still-fetching p (dots (m + 256) p c) z k.1)) (grind_qf only (w)) (grind_qf only (w, hm)),
     fill-same p (dots (m + 256) p c) c (257 + m) (dots 256 p c).search (fills m (at_dot p 257) c (dots 256 p c).search (dots 256 p c).units) z k.1 w)
 
--- After dot 320 the units rest.
-late-units : (q : Ppu) → (c : Cartridge) → 320 < q.dot → (dot_step q c).units ≡ q.units
-late-units q c h = grind_qf only (h, drawn-def q c)
+-- After dot 320 the units rest, but for dot 339, which sets them counting (SU2).
+late-units : (q : Ppu) → (c : Cartridge) → 320 < q.dot → q.dot < 339 → (dot_step q c).units ≡ q.units
+late-units q c h k = grind_qf only (h, k, drawn-def q c)
 
-pub units-rest : (m : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot ≡ 1 → m ≤ 20 → (dots (m + 320) p c).units ≡ (dots 320 p c).units
+step-counting : (q : Ppu) → (c : Cartridge) → fetching q ≡ true → q.dot ≡ 339 → (dot_step q c).units ≡ all_counting q.units
+step-counting q c hf h = grind_qf only (hf, h, drawn-def q c)
+
+pub units-rest : (m : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline < 240 → p.dot ≡ 1 → m ≤ 18 → (dots (m + 320) p c).units ≡ (dots 320 p c).units
 units-rest zero p c hs hd hm = refl
 units-rest (suc m) p c hs hd hm = let k = line-moves (m + 320) p c hs omega in
-  grind_qf only (dots-next (m + 320) p c, units-rest m p c hs hd omega, late-units (dots (m + 320) p c) c (grind_qf only (k, hd)))
+  grind_qf only (dots-next (m + 320) p c, units-rest m p c hs hd omega, late-units (dots (m + 320) p c) c (grind_qf only (k, hd)) (grind_qf only (k, hd, hm)))
+
+pub units-339 : (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → (dots 339 p c).units ≡ all_counting (dots 320 p c).units
+units-339 p c hf hs hd = let k = line-moves 338 p c hs omega in let z = line-stays 338 p c in
+  grind_qf only (dots-next 338 p c, units-rest 18 p c hs hd omega,
+    step-counting (dots 338 p c) c (grind_qf only (hf, still-fetching p (dots 338 p c) z k.1)) (grind_qf only (k, hd)))
 
 -- The sprites of the next line, from what the evaluation chose.
 pub next-units : (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline < 240 → p.dot ≡ 1 → p.oam_addr ≡ 0 → length p.search.secondary ≡ 32 → Fetched p c
-  → (x : ℕ) → sprites p (draws x (dots 320 p c).units) x ≡ sprite_at p c (p.scanline + 1) x
+  → (x : ℕ) → sprites p (draws x (all_counting (dots 320 p c).units)) x ≡ sprite_at p c (p.scanline + 1) x
 next-units p c hf hs hd ho hl hb x =
   let e = start_search 0 (dots 64 p c).search in
   grind_qf only (line-fills 64 p c hf hs hd omega, line-search 191 p c hf hs hd ho omega,
@@ -557,8 +571,8 @@ priming p c h hs =
     bytes = λ a. subst (λ m. m < 256) (sym (read-same p (dots 341 p c) c a z)) (h.memory.video-bytes a);
     tiles-held = held-as (dots 341 p c).shifters (dots 336 p c).shifters (bytes_at (record p { v = v0 }) c) (bytes_at (record p { v = increment_x v0 }) c)
       (column (dots 341 p c) c 0) (column (dots 341 p c) c 1) (grind_qf only (k, r)) c0 c1 t;
-    units-held = λ x. grind_qf only (k, units-rest 19 p c hs2 h.at-start omega, next-units p c h.on hs2 h.at-start h.from-0 h.room h.memory x,
-      sprites-same p (dots 341 p c) (draws x (dots 320 p c).units) x z, at-same p (dots 341 p c) c (p.scanline + 1) x z) }
+    units-held = λ x. grind_qf only (k, units-339 p c h.on hs2 h.at-start, next-units p c h.on hs2 h.at-start h.from-0 h.room h.memory x,
+      sprites-same p (dots 341 p c) (draws x (all_counting (dots 320 p c).units)) x z, at-same p (dots 341 p c) c (p.scanline + 1) x z) }
 
 fetched-same : (p q : Ppu) → (c : Cartridge) → Stays p q → Fetched p c → Fetched q c
 fetched-same p q c z h = record {
@@ -772,7 +786,7 @@ pre-line-fills (suc m) p c hf hs hd hm = let k = pre-line-moves (m + 256) p c hs
 pub pre-units-rest : (m : ℕ) → (p : Ppu) → (c : Cartridge) → p.scanline ≡ 261 → p.dot ≡ 1 → m ≤ 18 → (dots (m + 320) p c).units ≡ (dots 320 p c).units
 pre-units-rest zero p c hs hd hm = refl
 pre-units-rest (suc m) p c hs hd hm = let k = pre-line-moves (m + 320) p c hs omega in
-  grind_qf only (dots-next (m + 320) p c, pre-units-rest m p c hs hd omega, late-units (dots (m + 320) p c) c (grind_qf only (k, hd)))
+  grind_qf only (dots-next (m + 320) p c, pre-units-rest m p c hs hd omega, late-units (dots (m + 320) p c) c (grind_qf only (k, hd)) (grind_qf only (k, hd, hm)))
 
 pre-step-late-v : (q : Ppu) → (c : Cartridge) → fetching q ≡ true → q.scanline ≡ 261 → 320 < q.dot
   → (dot_step q c).v ≡ cond (eqb q.dot 328 || eqb q.dot 336) (increment_x q.v) q.v
@@ -814,17 +828,18 @@ pre-tiles-rest zero p c hs hd hm = refl
 pre-tiles-rest (suc m) p c hs hd hm = let k = pre-line-moves (m + 336) p c hs omega in
   grind_qf only (dots-next (m + 336) p c, pre-tiles-rest m p c hs hd omega, late-tiles (dots (m + 336) p c) c (grind_qf only (k, hd)))
 
--- From dot 339 of the pre-render line to dot 1 of line 0: two dots with the odd-frame skip, three without.
+-- From dot 339 of the pre-render line to dot 1 of line 0: two dots with the odd-frame skip, three without. Dot
+-- 339 sets the units counting (SU2; the skipped dot is 340).
 abbrev Crosses : Ppu → Ppu → Type 0
-Crosses q r = r.dot ≡ 1 × r.scanline ≡ 0 × r.units ≡ q.units × r.shifters ≡ q.shifters × r.v ≡ q.v
+Crosses q r = r.dot ≡ 1 × r.scanline ≡ 0 × r.units ≡ all_counting q.units × r.shifters ≡ q.shifters × r.v ≡ q.v
 
-skip-dot : (q : Ppu) → (c : Cartridge) → q.dot ≡ 339 → q.scanline ≡ 261 → skip_now q ≡ true
-  → (dot_step q c).dot ≡ 0 × (dot_step q c).scanline ≡ 0 × (dot_step q c).units ≡ q.units × (dot_step q c).shifters ≡ q.shifters × (dot_step q c).v ≡ q.v
-skip-dot q c hd hs hk = grind_qf only (hd, hs, hk, drawn-def q c)
+skip-dot : (q : Ppu) → (c : Cartridge) → fetching q ≡ true → q.dot ≡ 339 → q.scanline ≡ 261 → skip_now q ≡ true
+  → (dot_step q c).dot ≡ 0 × (dot_step q c).scanline ≡ 0 × (dot_step q c).units ≡ all_counting q.units × (dot_step q c).shifters ≡ q.shifters × (dot_step q c).v ≡ q.v
+skip-dot q c hf hd hs hk = grind_qf only (hf, hd, hs, hk, drawn-def q c)
 
-stay-dot : (q : Ppu) → (c : Cartridge) → q.dot ≡ 339 → q.scanline ≡ 261 → skip_now q ≡ false
-  → (dot_step q c).dot ≡ 340 × (dot_step q c).scanline ≡ 261 × (dot_step q c).units ≡ q.units × (dot_step q c).shifters ≡ q.shifters × (dot_step q c).v ≡ q.v
-stay-dot q c hd hs hk = grind_qf only (hd, hs, hk, drawn-def q c)
+stay-dot : (q : Ppu) → (c : Cartridge) → fetching q ≡ true → q.dot ≡ 339 → q.scanline ≡ 261 → skip_now q ≡ false
+  → (dot_step q c).dot ≡ 340 × (dot_step q c).scanline ≡ 261 × (dot_step q c).units ≡ all_counting q.units × (dot_step q c).shifters ≡ q.shifters × (dot_step q c).v ≡ q.v
+stay-dot q c hf hd hs hk = grind_qf only (hf, hd, hs, hk, drawn-def q c)
 
 wrap-dot : (q : Ppu) → (c : Cartridge) → q.dot ≡ 340 → q.scanline ≡ 261
   → (dot_step q c).dot ≡ 0 × (dot_step q c).scanline ≡ 0 × (dot_step q c).units ≡ q.units × (dot_step q c).shifters ≡ q.shifters × (dot_step q c).v ≡ q.v
@@ -834,13 +849,13 @@ wrap-dot q c hd hs = grind_qf only (hd, hs, drawn-def q c)
 abbrev pub pre_length : Ppu → Cartridge → ℕ
 pre_length p c = cond (skip_now (dots 338 p c)) 340 341
 
-pre-crossed-by : (t : Bool) → (p : Ppu) → (c : Cartridge) → p.scanline ≡ 261 → p.dot ≡ 1 → skip_now (dots 338 p c) ≡ t → Crosses (dots 338 p c) (dots (cond t 340 341) p c)
-pre-crossed-by true p c hs hd hk = let k = pre-line-moves 338 p c hs omega in
-  let a = skip-dot (dots 338 p c) c (grind_qf only (k, hd)) (grind_qf only (k, hs)) hk in
+pre-crossed-by : (t : Bool) → (p : Ppu) → (c : Cartridge) → fetching p ≡ true → p.scanline ≡ 261 → p.dot ≡ 1 → skip_now (dots 338 p c) ≡ t → Crosses (dots 338 p c) (dots (cond t 340 341) p c)
+pre-crossed-by true p c hf hs hd hk = let k = pre-line-moves 338 p c hs omega in
+  let a = skip-dot (dots 338 p c) c (grind_qf only (hf, still-fetching p (dots 338 p c) (line-stays 338 p c) k.1)) (grind_qf only (k, hd)) (grind_qf only (k, hs)) hk in
   let b = zero-dot (dots 339 p c) c (grind_qf only (dots-next 338 p c, a)) (grind_qf only (dots-next 338 p c, a)) in
   grind_qf only (dots-next 338 p c, dots-next 339 p c, a, b)
-pre-crossed-by false p c hs hd hk = let k = pre-line-moves 338 p c hs omega in
-  let a = stay-dot (dots 338 p c) c (grind_qf only (k, hd)) (grind_qf only (k, hs)) hk in
+pre-crossed-by false p c hf hs hd hk = let k = pre-line-moves 338 p c hs omega in
+  let a = stay-dot (dots 338 p c) c (grind_qf only (hf, still-fetching p (dots 338 p c) (line-stays 338 p c) k.1)) (grind_qf only (k, hd)) (grind_qf only (k, hs)) hk in
   let w = wrap-dot (dots 339 p c) c (grind_qf only (dots-next 338 p c, a)) (grind_qf only (dots-next 338 p c, a)) in
   let b = zero-dot (dots 340 p c) c (grind_qf only (dots-next 339 p c, w)) (grind_qf only (dots-next 339 p c, w)) in
   grind_qf only (dots-next 338 p c, dots-next 339 p c, dots-next 340 p c, a, w, b)
@@ -848,7 +863,7 @@ pre-crossed-by false p c hs hd hk = let k = pre-line-moves 338 p c hs omega in
 -- THE GATE, *Priming* of line 0.
 pub pre-priming : (p : Ppu) → (c : Cartridge) → Quiet p c → p.scanline ≡ 261 → Primed (dots (pre_length p c) p c) c
 pre-priming p c h hs =
-  let k = pre-crossed-by (skip_now (dots 338 p c)) p c hs h.at-start refl in let z = line-stays (pre_length p c) p c in
+  let k = pre-crossed-by (skip_now (dots 338 p c)) p c h.on hs h.at-start refl in let z = line-stays (pre_length p c) p c in
   let v0 = (dots 320 p c).v in
   let f = line-v-fits 320 p c h.v-fits h.t-fits in
   let e = pre-line-late-v 18 p c h.on hs h.at-start omega in
@@ -869,7 +884,7 @@ pre-priming p c h hs =
       (column (dots (pre_length p c) p c) c 0) (column (dots (pre_length p c) p c) c 1) (grind_qf only (k, r)) c0 c1 t;
     units-held = λ x. grind_qf only (k, pre-units-rest 18 p c hs h.at-start omega, pre-line-fills 64 p c h.on hs h.at-start omega,
       sprite-line-0 p c (dots 256 p c).search (dots 256 p c).units x h.memory hs,
-      sprites-same p (dots (pre_length p c) p c) (draws x (dots 320 p c).units) x z, at-same p (dots (pre_length p c) p c) c 0 x z) }
+      sprites-same p (dots (pre_length p c) p c) (draws x (all_counting (dots 320 p c).units)) x z, at-same p (dots (pre_length p c) p c) c 0 x z) }
 
 pub pre-quiet-next : (p : Ppu) → (c : Cartridge) → Quiet p c → p.scanline ≡ 261 → Quiet (dots (pre_length p c) p c) c
 pre-quiet-next p c h hs = let z = line-stays (pre_length p c) p c in let q = pre-priming p c h hs in record {

@@ -35,12 +35,14 @@ pub record Search : Type 0 where
   pub zero : Bool
   pub overflow : Bool
 
--- `look`: the attribute byte. `x`: dots until the sprite starts.
+-- `look`: the attribute byte. `x`: dots until the sprite starts. `halted`: the unit's mode (SU2), halted
+-- (drawing: it shows its pixel and shifts) or counting (its x counts down); see Units.antt.
 pub record Unit : Type 0 where
   pub low : ℕ
   pub high : ℕ
   pub look : ℕ
   pub x : ℕ
+  pub halted : Bool
 
 -- `first`: unit 0 holds sprite 0.
 pub record SpriteUnits : Type 0 where

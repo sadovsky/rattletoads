@@ -49,7 +49,7 @@ abbrev pub power_on_palette : List ℕ
 power_on_palette = [ 9, 1, 0, 1, 0, 2, 2, 13, 8, 16, 8, 36, 0, 0, 4, 44, 9, 1, 52, 3, 0, 4, 0, 20, 8, 58, 0, 2, 0, 32, 44, 8 ]
 
 abbrev pub no_unit : Unit
-no_unit = record { low = 0; high = 0; look = 0; x = 0 }
+no_unit = record { low = 0; high = 0; look = 0; x = 0; halted = true }
 
 abbrev pub ppu_start : Ppu
 ppu_start = record {

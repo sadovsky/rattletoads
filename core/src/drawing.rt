@@ -65,12 +65,26 @@ fn plotted(ppu: &mut Ppu)
     }
 }
 
+/// With rendering off only the sprite units move: their counters count on dots 1-256 of visible lines (SU1).
+#[total]
+fn idle(ppu: &mut Ppu, image: &Cartridge)
+    requires { video.fetching ppu.old ≡ false }
+    ensures { ppu.new ≡ drawing.ran ppu.old image.now }
+{
+    let e = ppu.search;
+    let mut u = ppu.units;
+    run_units(&mut u, ppu, image, &e);
+    ppu.units = u;
+}
+
 #[total]
 fn ran(ppu: &mut Ppu, image: &Cartridge)
     ensures { ppu.new ≡ drawing.ran ppu.old image.now }
 {
     if fetching(ppu) {
         run(ppu, image);
+    } else {
+        idle(ppu, image);
     }
 }
 

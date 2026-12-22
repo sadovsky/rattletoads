@@ -1,5 +1,6 @@
 -- The gate for stage 5, sprite units (docs/review-queue.md, "Rendering inside a line"): loaded from the sprites that
--- evaluation left, the eight units give at every x of the next line the pixel that `sprite_scan` gives.
+-- evaluation left, the eight units give at every x of the next line the pixel that `sprite_scan` gives. The units
+-- start the line counting (SU2: dot 339 with rendering on sets every unit counting), so `halted` is false there.
 
 from Prim.Native.Nat use suc, zero
 from std.Path use subst, sym
@@ -10,7 +11,7 @@ from Rattle.hardware.specs.Ppu use Ppu, fetching, pattern_byte, vram_read
 from Rattle.hardware.specs.Render use bg_index, height, hit_at, oam_byte, pixel_index, sprite_at, sprite_scan, pattern_bit, pattern_pixel, sprite_address, sprite_pixel, sprite_row
 from Rattle.hardware.specs.Evaluate use Search, covers
 from Rattle.nes.crate.proofs.QuietSprites use Chosen, Copied, Place, at_dot, byte_of, in_places, place_scan
-from Rattle.hardware.specs.Units use SpriteUnits, Unit, all_ticked, fill, filled, mirrored, mixed, sprites, struck, slot_address, slot_row, taken_in, ticked, unit_pixel, unit_shown, units_shown
+from Rattle.hardware.specs.Units use SpriteUnits, Unit, all_counting, all_ticked, fill, filled, mirrored, mixed, sprites, struck, slot_address, slot_row, taken_in, ticked, unit_pixel, unit_shown, units_shown
 
 -- n dots of drawing.
 unfoldable pub ticks : ℕ → Unit → Unit
@@ -22,17 +23,17 @@ unfoldable pub up : ℕ → ℕ → ℕ
 up zero b = b
 up (suc m) b = up m b * 2 % 256
 
--- Before the sprite starts, only the counter moves.
-pub waiting : (n : ℕ) → (u : Unit) → n ≤ u.x → ticks n u ≡ record u { x = u.x - n }
+-- Before the sprite starts, only the counter moves (the unit counting).
+pub waiting : (n : ℕ) → (u : Unit) → u.halted ≡ false → n ≤ u.x → ticks n u ≡ record u { x = u.x - n }
 unfolding ticks
-waiting zero u h = grind_qf
-waiting (suc n) u h = grind_qf only (h, waiting n u omega)
+waiting zero u hh h = grind_qf
+waiting (suc n) u hh h = grind_qf only (hh, h, waiting n u hh omega)
 
--- From there on, the registers shift.
-pub drawing : (m : ℕ) → (u : Unit) → ticks (m + u.x) u ≡ record u { x = 0; low = up m u.low; high = up m u.high }
+-- From there on, the registers shift, and the unit is halted after its first shift.
+pub drawing : (m : ℕ) → (u : Unit) → u.halted ≡ false → ticks (m + u.x) u ≡ record u { x = 0; low = up m u.low; high = up m u.high; halted = ltb 0 m }
 unfolding ticks up
-drawing zero u = grind_qf only (waiting u.x u omega)
-drawing (suc m) u = grind_qf only (drawing m u)
+drawing zero u hh = grind_qf only (hh, waiting u.x u hh omega)
+drawing (suc m) u hh = grind_qf only (drawing m u hh)
 
 absurd-8 : {A : Type 0} → (n : ℕ) → (suc (suc (suc (suc (suc (suc (suc (suc n)))))))) < 8 → A
 absurd-8 n q = grind_qf only (q)
@@ -75,64 +76,75 @@ yes a b h = grind_qf only (h)
 no : (a b : ℕ) → ltb a b ≡ false → b ≤ a
 no a b h = grind_qf only (h)
 
-since : (x : ℕ) → (u : Unit) → u.x ≤ x → ticks x u ≡ record u { x = 0; low = up (x - u.x) u.low; high = up (x - u.x) u.high }
-since x u h = grind_qf only (drawing (x - u.x) u, back x u.x h)
+since : (x : ℕ) → (u : Unit) → u.halted ≡ false → u.x ≤ x → ticks x u ≡ record u { x = 0; low = up (x - u.x) u.low; high = up (x - u.x) u.high; halted = ltb 0 (x - u.x) }
+since x u hc h = grind_qf only (drawing (x - u.x) u hc, back x u.x h)
 
-unit-by : (a b : Bool) → (x : ℕ) → (u : Unit) → u.low < 256 → u.high < 256 → ltb x u.x ≡ a → ltb x (u.x + 8) ≡ b
+unit-by : (a b : Bool) → (x : ℕ) → (u : Unit) → u.halted ≡ false → u.low < 256 → u.high < 256 → ltb x u.x ≡ a → ltb x (u.x + 8) ≡ b
   → unit_pixel (ticks x u) ≡ cond (a || not b) 0 (pattern_bit u.low (x - u.x) + 2 * pattern_bit u.high (x - u.x))
-unit-by true b x u hl hh ha hb = let q = yes x u.x ha in grind_qf only (q, waiting x u omega)
-unit-by false true x u hl hh ha hb = let q = no x u.x ha in let r = yes x (u.x + 8) hb in
-  grind_qf only (since x u q, top-bit (x - u.x) omega u.low hl, top-bit (x - u.x) omega u.high hh)
-unit-by false false x u hl hh ha hb = let q = no x u.x ha in let r = no x (u.x + 8) hb in
-  grind_qf only (since x u q, emptied (x - u.x - 8) u.low, emptied (x - u.x - 8) u.high, back (x - u.x) 8 omega)
+unit-by true b x u hc hl hh ha hb = let q = yes x u.x ha in grind_qf only (q, hc, waiting x u hc omega)
+unit-by false true x u hc hl hh ha hb = let q = no x u.x ha in let r = yes x (u.x + 8) hb in
+  grind_qf only (since x u hc q, top-bit (x - u.x) omega u.low hl, top-bit (x - u.x) omega u.high hh)
+unit-by false false x u hc hl hh ha hb = let q = no x u.x ha in let r = no x (u.x + 8) hb in
+  grind_qf only (since x u hc q, emptied (x - u.x - 8) u.low, emptied (x - u.x - 8) u.high, back (x - u.x) 8 omega)
 
--- The unit's pixel at screen x: that of its bytes from u.x to u.x + 7, none elsewhere.
-pub unit-at : (x : ℕ) → (u : Unit) → u.low < 256 → u.high < 256
+-- The pixel at screen x of a unit that starts the line counting: that of its bytes from u.x to u.x + 7, none
+-- elsewhere.
+pub unit-at : (x : ℕ) → (u : Unit) → u.halted ≡ false → u.low < 256 → u.high < 256
   → unit_pixel (ticks x u) ≡ cond (ltb x u.x || not (ltb x (u.x + 8))) 0 (pattern_bit u.low (x - u.x) + 2 * pattern_bit u.high (x - u.x))
-unit-at x u hl hh = unit-by (ltb x u.x) (ltb x (u.x + 8)) x u hl hh refl refl
+unit-at x u hc hl hh = unit-by (ltb x u.x) (ltb x (u.x + 8)) x u hc hl hh refl refl
 
--- Unit j as its 8 dots leave it, whatever it held.
+-- Unit j as its 8 dots leave it, whatever it held but its mode.
+abbrev pub made_on : Ppu → Cartridge → Search → ℕ → Unit → Unit
+made_on ppu cart e j u = record {
+  low = taken_in ppu e j (vram_read ppu cart (slot_address ppu e.secondary j));
+  high = taken_in ppu e j (vram_read ppu cart (slot_address ppu e.secondary j + 8));
+  look = get_or e.secondary (4 * j + 2) 0;
+  x = get_or e.secondary (4 * j + 3) 0;
+  halted = u.halted }
+
+-- And once dot 339 has set it counting.
 abbrev pub made : Ppu → Cartridge → Search → ℕ → Unit
 made ppu cart e j = record {
   low = taken_in ppu e j (vram_read ppu cart (slot_address ppu e.secondary j));
   high = taken_in ppu e j (vram_read ppu cart (slot_address ppu e.secondary j + 8));
   look = get_or e.secondary (4 * j + 2) 0;
-  x = get_or e.secondary (4 * j + 3) 0 }
+  x = get_or e.secondary (4 * j + 3) 0;
+  halted = false }
 
 -- n dots of fetching from the dot `ppu` stands at.
 unfoldable pub fills : ℕ → Ppu → Cartridge → Search → SpriteUnits → SpriteUnits
 fills zero ppu cart e s = s
 fills (suc n) ppu cart e s = fill (at_dot ppu (ppu.dot + n)) cart e (fills n ppu cart e s)
 
-turn-0 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 257) cart e s ≡ record s { u0 = made ppu cart e 0; first = e.zero }
+turn-0 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 257) cart e s ≡ record s { u0 = made_on ppu cart e 0 s.u0; first = e.zero }
 unfolding fills
 turn-0 ppu cart e s = refl
 
-turn-1 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 265) cart e s ≡ record s { u1 = made ppu cart e 1 }
+turn-1 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 265) cart e s ≡ record s { u1 = made_on ppu cart e 1 s.u1 }
 unfolding fills
 turn-1 ppu cart e s = refl
 
-turn-2 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 273) cart e s ≡ record s { u2 = made ppu cart e 2 }
+turn-2 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 273) cart e s ≡ record s { u2 = made_on ppu cart e 2 s.u2 }
 unfolding fills
 turn-2 ppu cart e s = refl
 
-turn-3 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 281) cart e s ≡ record s { u3 = made ppu cart e 3 }
+turn-3 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 281) cart e s ≡ record s { u3 = made_on ppu cart e 3 s.u3 }
 unfolding fills
 turn-3 ppu cart e s = refl
 
-turn-4 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 289) cart e s ≡ record s { u4 = made ppu cart e 4 }
+turn-4 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 289) cart e s ≡ record s { u4 = made_on ppu cart e 4 s.u4 }
 unfolding fills
 turn-4 ppu cart e s = refl
 
-turn-5 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 297) cart e s ≡ record s { u5 = made ppu cart e 5 }
+turn-5 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 297) cart e s ≡ record s { u5 = made_on ppu cart e 5 s.u5 }
 unfolding fills
 turn-5 ppu cart e s = refl
 
-turn-6 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 305) cart e s ≡ record s { u6 = made ppu cart e 6 }
+turn-6 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 305) cart e s ≡ record s { u6 = made_on ppu cart e 6 s.u6 }
 unfolding fills
 turn-6 ppu cart e s = refl
 
-turn-7 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 313) cart e s ≡ record s { u7 = made ppu cart e 7 }
+turn-7 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 8 (at_dot ppu 313) cart e s ≡ record s { u7 = made_on ppu cart e 7 s.u7 }
 unfolding fills
 turn-7 ppu cart e s = refl
 
@@ -185,7 +197,7 @@ place-bytes ppu cart e j m f k hm hj hs =
 unit-made : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (j x : ℕ) → Fetched ppu cart
   → unit_pixel (ticks x (made ppu cart e j)) ≡ cond (ltb x (made ppu cart e j).x || not (ltb x ((made ppu cart e j).x + 8))) 0
       (pattern_bit (made ppu cart e j).low (x - (made ppu cart e j).x) + 2 * pattern_bit (made ppu cart e j).high (x - (made ppu cart e j).x))
-unit-made ppu cart e j x f = unit-at x (made ppu cart e j) (taken-byte ppu e j (vram_read ppu cart (slot_address ppu e.secondary j)) (f.video-bytes (slot_address ppu e.secondary j)))
+unit-made ppu cart e j x f = unit-at x (made ppu cart e j) refl (taken-byte ppu e j (vram_read ppu cart (slot_address ppu e.secondary j)) (f.video-bytes (slot_address ppu e.secondary j)))
   (taken-byte ppu e j (vram_read ppu cart (slot_address ppu e.secondary j + 8)) (f.video-bytes (slot_address ppu e.secondary j + 8)))
 
 no-bits : (m : ℕ) → pattern_bit 0 m ≡ 0
@@ -252,11 +264,18 @@ fills-plus : (n m : ℕ) → (ppu : Ppu) → (cart : Cartridge) → (e : Search)
 fills-plus n zero ppu cart e s = grind_qf only (fills-none (at_dot ppu (ppu.dot + n)) cart e (fills n ppu cart e s))
 fills-plus n (suc m) ppu cart e s = grind_qf only (fills-step (m + n) ppu cart e s, fills-step m (at_dot ppu (ppu.dot + n)) cart e (fills n ppu cart e s), fills-plus n m ppu cart e s, dots-add ppu n m)
 
--- Dots 257-320 leave the eight units made, whatever they held.
+-- Dots 257-320 leave the eight units made, whatever they held but their modes; dot 339 sets those counting.
+abbrev pub all_made_on : Ppu → Cartridge → Search → SpriteUnits → SpriteUnits
+all_made_on ppu cart e s = record { u0 = made_on ppu cart e 0 s.u0; u1 = made_on ppu cart e 1 s.u1; u2 = made_on ppu cart e 2 s.u2; u3 = made_on ppu cart e 3 s.u3;
+  u4 = made_on ppu cart e 4 s.u4; u5 = made_on ppu cart e 5 s.u5; u6 = made_on ppu cart e 6 s.u6; u7 = made_on ppu cart e 7 s.u7; first = e.zero }
+
 abbrev pub all_made : Ppu → Cartridge → Search → SpriteUnits
 all_made ppu cart e = record { u0 = made ppu cart e 0; u1 = made ppu cart e 1; u2 = made ppu cart e 2; u3 = made ppu cart e 3; u4 = made ppu cart e 4; u5 = made ppu cart e 5; u6 = made ppu cart e 6; u7 = made ppu cart e 7; first = e.zero }
 
-pub fetched-units : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 64 (at_dot ppu 257) cart e s ≡ all_made ppu cart e
+counting-made : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → all_counting (all_made_on ppu cart e s) ≡ all_made ppu cart e
+counting-made ppu cart e s = refl
+
+pub fetched-units : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → fills 64 (at_dot ppu 257) cart e s ≡ all_made_on ppu cart e s
 fetched-units ppu cart e s = grind_qf only (
   turn-0 ppu cart e s,
   fills-plus 8 8 (at_dot ppu 257) cart e s,
@@ -291,8 +310,8 @@ in-a-row z us = refl
 -- THE GATE, sprite pixels: with what evaluation chose on line s, the units give at every x of line s + 1 the
 -- sprite result of `render_line`.
 pub sprite-line : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → (x : ℕ) → Fetched ppu cart → Chosen ppu cart e → ppu.scanline < 240
-  → sprites ppu (draws x (fills 64 (at_dot ppu 257) cart e s)) x ≡ sprite_at ppu cart (ppu.scanline + 1) x
-sprite-line ppu cart e s x f c hs = grind_qf only (fetched-units ppu cart e s, draws-each x (all_made ppu cart e), in-a-row e.zero (λ i. ticks x (made ppu cart e i)),
+  → sprites ppu (draws x (all_counting (fills 64 (at_dot ppu 257) cart e s))) x ≡ sprite_at ppu cart (ppu.scanline + 1) x
+sprite-line ppu cart e s x f c hs = grind_qf only (fetched-units ppu cart e s, counting-made ppu cart e s, draws-each x (all_made ppu cart e), in-a-row e.zero (λ i. ticks x (made ppu cart e i)),
   row-scan 8 0 e.found ppu cart e x f c.each hs omega c.enough, c.scan x)
 
 -- And so the pixel drawn and the hit, given the background's index.
@@ -314,6 +333,6 @@ row-clear (suc n) j ppu cart e x f h = grind_qf only (h, unit-made ppu cart e j 
 
 -- THE GATE, line 0.
 pub sprite-line-0 : (ppu : Ppu) → (cart : Cartridge) → (e : Search) → (s : SpriteUnits) → (x : ℕ) → Fetched ppu cart → ppu.scanline ≡ 261
-  → sprites ppu (draws x (fills 64 (at_dot ppu 257) cart e s)) x ≡ sprite_at ppu cart 0 x
-sprite-line-0 ppu cart e s x f h = grind_qf only (fetched-units ppu cart e s, draws-each x (all_made ppu cart e), in-a-row e.zero (λ i. ticks x (made ppu cart e i)),
+  → sprites ppu (draws x (all_counting (fills 64 (at_dot ppu 257) cart e s))) x ≡ sprite_at ppu cart 0 x
+sprite-line-0 ppu cart e s x f h = grind_qf only (fetched-units ppu cart e s, counting-made ppu cart e s, draws-each x (all_made ppu cart e), in-a-row e.zero (λ i. ticks x (made ppu cart e i)),
   row-clear 8 0 ppu cart e x f h, none-on-0 64 0 0 ppu cart x)

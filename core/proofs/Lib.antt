@@ -158,8 +158,9 @@ pub drawn-def : (p : Ppu) → (c : Cartridge) → drawn p c ≡ ran (plotted p) 
 unfolding drawn
 drawn-def p c = refl
 
-pub ran-idle : (p : Ppu) → (c : Cartridge) → fetching p ≡ false → ran p c ≡ p
-ran-idle p c h = grind_qf only (h)
+-- Off the visible lines (SU1: on them the sprite counters count with rendering off too).
+pub ran-idle : (p : Ppu) → (c : Cartridge) → fetching p ≡ false → ltb p.scanline 240 ≡ false → ran p c ≡ p
+ran-idle p c h hs = grind_qf only (h, hs)
 
 pub plotted-fetching : (p : Ppu) → fetching (plotted p) ≡ fetching p
 plotted-fetching p = grind_qf

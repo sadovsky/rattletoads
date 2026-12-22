@@ -10,11 +10,12 @@ pub struct Unit {
     pub high: u8,
     pub look: u8,
     pub x: u8,
+    pub halted: bool,
 }
 
 impl Model for Unit {
     ghost Value = { units.Unit };
-    ghost Unit = { λ low high look x. record { low = low; high = high; look = look; x = x } };
+    ghost Unit = { λ low high look x halted. record { low = low; high = high; look = look; x = x; halted = halted } };
 }
 
 #[derive(Clone, Copy)]
@@ -119,12 +120,33 @@ fn fill(s: &mut SpriteUnits, ppu: &Ppu, image: &Cartridge, e: &Search)
 fn tick(u: &mut Unit)
     ensures { u.new ≡ units.ticked u.old }
 {
-    if u.x == 0 {
+    if u.halted || u.x == 0 {
         u.low = u.low % 128 * 2;
         u.high = u.high % 128 * 2;
+        u.halted = true;
     } else {
         u.x = u.x - 1;
     }
+}
+
+/// SU1: a dot of a visible line with rendering off: the counter counts, nothing shifts.
+#[total]
+fn count(u: &mut Unit)
+    ensures { u.new ≡ units.counted u.old }
+{
+    if u.halted || u.x == 0 {
+        u.halted = true;
+    } else {
+        u.x = u.x - 1;
+    }
+}
+
+/// SU2: dot 339 of a rendered line with rendering on.
+#[total]
+fn restart(u: &mut Unit)
+    ensures { u.new ≡ units.counting u.old }
+{
+    u.halted = false;
 }
 
 /// The units after the dot, with the search as it stands.
@@ -133,20 +155,42 @@ pub fn run_units(s: &mut SpriteUnits, ppu: &Ppu, image: &Cartridge, e: &Search)
     requires { ppu.now.scanline < 262 }
     ensures { s.new ≡ units.units_after ppu.now image.now e.now s.old }
 {
-    if !fetching(ppu) || ppu.dot == 0 || ppu.dot > 320 {
+    if ppu.scanline < 240 && ppu.dot > 0 && ppu.dot < 257 {
+        if fetching(ppu) {
+            tick(&mut s.u0);
+            tick(&mut s.u1);
+            tick(&mut s.u2);
+            tick(&mut s.u3);
+            tick(&mut s.u4);
+            tick(&mut s.u5);
+            tick(&mut s.u6);
+            tick(&mut s.u7);
+        } else {
+            count(&mut s.u0);
+            count(&mut s.u1);
+            count(&mut s.u2);
+            count(&mut s.u3);
+            count(&mut s.u4);
+            count(&mut s.u5);
+            count(&mut s.u6);
+            count(&mut s.u7);
+        }
         return;
     }
-    if ppu.dot >= 257 {
+    if !fetching(ppu) {
+        return;
+    }
+    if ppu.dot >= 257 && ppu.dot < 321 {
         fill(s, ppu, image, e);
-    } else if ppu.scanline < 240 {
-        tick(&mut s.u0);
-        tick(&mut s.u1);
-        tick(&mut s.u2);
-        tick(&mut s.u3);
-        tick(&mut s.u4);
-        tick(&mut s.u5);
-        tick(&mut s.u6);
-        tick(&mut s.u7);
+    } else if ppu.dot == 339 {
+        restart(&mut s.u0);
+        restart(&mut s.u1);
+        restart(&mut s.u2);
+        restart(&mut s.u3);
+        restart(&mut s.u4);
+        restart(&mut s.u5);
+        restart(&mut s.u6);
+        restart(&mut s.u7);
     }
 }
 
@@ -154,7 +198,7 @@ pub fn run_units(s: &mut SpriteUnits, ppu: &Ppu, image: &Cartridge, e: &Search)
 fn shown_or(u: &Unit, z: bool, later: u8) -> u8
     ensures { result ≡ units.unit_shown u.now z later }
 {
-    if u.x != 0 {
+    if !u.halted && u.x != 0 {
         return later;
     }
     let pixel = u.low / 128 + 2 * (u.high / 128);

@@ -8,8 +8,25 @@
 -- the sprites are loaded with a transparent set of values instead".
 -- INFERRED, not stated there: a unit's counter goes down one a dot, and once it is 0 its two 8-bit pattern
 -- registers shift out a pixel a dot; a horizontal flip is made when the byte is loaded.
+--
+-- SU1-SU2 (docs/review-queue.md, batch B; test-pinned by AccuracyCoin, NESdev silent). [AC] README, Stale Sprite
+-- Shift Registers 2: "Sprite counters should continue clocking during F-Blank"; 3: "The sprite shift registers
+-- should not be clocked during F-Blank or H-Blank"; Stale BG Shift Registers 4: "The sprite shifters should treat
+-- all sprites X positions as 0 if rendering has already been disabled and remains that way during dot 339";
+-- asm (`TEST_StaleSpriteShiftRegs`): "The shifter counter has two modes: "halted" and "counting". When halted,
+-- the sprite is being drawn, and the sprite shifter is shifting. when counting, the counter is simply
+-- decremented until it reaches zero. Once it reaches zero, it switches to "halted" mode. If the ppu is
+-- rendering on dot 339, then the shifter counters are set to "counting". If rendering was not enabled on dot
+-- 339, the shifter counters will be in whatever state they were previously in".
+--   SU1: on dots 1-256 of lines 0-239 a unit's counter counts whatever $2001's rendering bits say; its pattern
+--        registers shift only while rendering is on. (GUESS: the dot range, today's; the ROM says only
+--        "F-Blank".)
+--   SU2: a unit is counting or halted. A counting unit counts down and turns halted at 0 (a counting unit whose
+--        x is 0 draws on that dot, as before SU2); a halted unit shows its pixel and shifts, and its counter
+--        stays. On dot 339 of a rendered line, if rendering is on, every unit turns counting; if off, each
+--        keeps its mode. With rendering on at dot 339 this is the rule from before SU2 (x = 0 means shifting).
 
-from RattleGenerated.Prelude use Bool, List, cond, eqb, false, not, leb, ltb, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, not, leb, ltb, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌&&◌, ◌||◌
 from native.List use get_or
 from Rattle.hardware.specs.Cartridge use Cartridge
 from Rattle.hardware.specs.Ppu use Ppu, fetching, vram_read
@@ -63,22 +80,46 @@ fill ppu cart e s =
   (cond (eqb (slot ppu.dot) 6) (record s { u6 = filled ppu cart e 6 s.u6 })
   (record s { u7 = filled ppu cart e 7 s.u7 })))))))
 
--- One dot of drawing.
+-- Whether the unit draws: halted, or counting with its counter at 0 (it turns halted there, SU2).
+abbrev pub shifting : Unit → Bool
+shifting u = u.halted || eqb u.x 0
+
+-- One dot of drawing, rendering on: a drawing unit shifts (and is halted), a counting one counts.
 abbrev pub ticked : Unit → Unit
-ticked u = cond (eqb u.x 0) (record u { low = u.low * 2 % 256; high = u.high * 2 % 256 }) (record u { x = u.x - 1 })
+ticked u = cond (shifting u) (record u { low = u.low * 2 % 256; high = u.high * 2 % 256; halted = true }) (record u { x = u.x - 1 })
+
+-- SU1: one dot of a visible line with rendering off: the counter counts, the registers do not shift.
+abbrev pub counted : Unit → Unit
+counted u = cond (shifting u) (record u { halted = true }) (record u { x = u.x - 1 })
+
+-- SU2: dot 339 of a rendered line with rendering on.
+abbrev pub counting : Unit → Unit
+counting u = record u { halted = false }
 
 abbrev pub all_ticked : SpriteUnits → SpriteUnits
 all_ticked s = record s { u0 = ticked s.u0; u1 = ticked s.u1; u2 = ticked s.u2; u3 = ticked s.u3;
   u4 = ticked s.u4; u5 = ticked s.u5; u6 = ticked s.u6; u7 = ticked s.u7 }
 
--- The units after the dot, with the search as it stands.
+abbrev pub all_counted : SpriteUnits → SpriteUnits
+all_counted s = record s { u0 = counted s.u0; u1 = counted s.u1; u2 = counted s.u2; u3 = counted s.u3;
+  u4 = counted s.u4; u5 = counted s.u5; u6 = counted s.u6; u7 = counted s.u7 }
+
+abbrev pub all_counting : SpriteUnits → SpriteUnits
+all_counting s = record s { u0 = counting s.u0; u1 = counting s.u1; u2 = counting s.u2; u3 = counting s.u3;
+  u4 = counting s.u4; u5 = counting s.u5; u6 = counting s.u6; u7 = counting s.u7 }
+
+-- The units after the dot, with the search as it stands: on dots 1-256 of a visible line they draw (rendering
+-- on) or only count (off, SU1); with rendering on, dots 257-320 fetch and dot 339 sets every unit counting (SU2).
 abbrev pub units_after : Ppu → Cartridge → Search → SpriteUnits → SpriteUnits
-units_after ppu cart e s = cond (not (fetching ppu) || eqb ppu.dot 0 || ltb 320 ppu.dot) s
-  (cond (ltb ppu.dot 257) (cond (ltb ppu.scanline 240) (all_ticked s) s) (fill ppu cart e s))
+units_after ppu cart e s = cond (ltb ppu.scanline 240 && ltb 0 ppu.dot && ltb ppu.dot 257)
+  (cond (fetching ppu) (all_ticked s) (all_counted s))
+  (cond (not (fetching ppu)) s
+  (cond (ltb 256 ppu.dot && ltb ppu.dot 321) (fill ppu cart e s)
+  (cond (eqb ppu.dot 339) (all_counting s) s)))
 
 -- The unit's pixel now, before the tick.
 abbrev pub unit_pixel : Unit → ℕ
-unit_pixel u = cond (eqb u.x 0) (u.low / 128 % 2 + 2 * (u.high / 128 % 2)) 0
+unit_pixel u = cond (shifting u) (u.low / 128 % 2 + 2 * (u.high / 128 % 2)) 0
 
 -- As one number, like `sprite_found` in Render.antt: palette index + 64 if behind + 128 for sprite 0.
 abbrev pub unit_shown : Unit → Bool → ℕ → ℕ
