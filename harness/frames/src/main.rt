@@ -11,6 +11,7 @@
 //! certificate replays it, and the picture and RAM are appended after each frame. With a fifth word
 //! `ram`, only the RAM is appended (2,048 bytes a frame); `ram2 PADS2` does the same with controller 2
 //! holding PADS2 byte k (RP9). `tail K [PADS2]` writes picture and RAM for the last K frames only. `ramimg FILE` (2,048 bytes) after OUT, in any of the PADS modes, starts from `boot_ram` with that CPU RAM (RP10); `phase1` as well starts from `boot_with` with APU phase 1 (AP1). `nes_frames ROM FRAMES OUT PADS trace FROM` (columns: frame, PC, A, X, Y, I, cycles, scanline, dot, the three bytes at PC, S)
+//! `prg` anywhere after OUT (PADS modes other than trace) appends, instead of the picture and RAM, the 256 bytes at CPU $6000-$60FF after each frame (where blargg's test ROMs write their result).
 //! `resets F1,F2,...` anywhere after OUT (PADS modes other than trace) presses the console Reset at the start of those frames (RS1).
 //! replays the same way but, from frame FROM on, prints one line per instruction to OUT:
 //! `frame PC A X Y I cycles scanline dot` (hex, then the I flag and decimals), by the same loop as the proved `frame`
@@ -36,6 +37,7 @@ fn main() -> ExitCode {
     let mut image: Vec<u8> = Vec::new();
     let mut resets: Vec<u64> = Vec::new();
     let mut phase = false;
+    let mut prg = false;
     let mut i: usize = 0;
     while i < all.len() {
         if all[i] == "resets" && i + 1 < all.len() {
@@ -49,6 +51,9 @@ fn main() -> ExitCode {
             i += 2;
         } else if all[i] == "phase1" {
             phase = true;
+            i += 1;
+        } else if all[i] == "prg" {
+            prg = true;
             i += 1;
         } else if all[i] == "ramimg" && i + 1 < all.len() {
             let Ok(b) = fs::read(&all[i + 1]) else {
@@ -122,6 +127,14 @@ fn main() -> ExitCode {
             }
             done += 1;
             if done + tail <= frames {
+                continue;
+            }
+            if prg {
+                let mut a: u16 = 0x6000;
+                while a < 0x6100 {
+                    out.push(read(&memory, a));
+                    a += 1;
+                }
                 continue;
             }
             if !ram_only {
