@@ -1,0 +1,77 @@
+instr_test-v5/rom_singles/01-basics.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+instr_test-v5/rom_singles/02-implied.nes	ours: status 00 frames 150 | Passed	mesen: status 00 frames 150 | Passed	fceumm: status 00 frames 150 | Passed	jsnes: status 00 frames 150 | Passed
+instr_test-v5/rom_singles/03-immediate.nes	ours: no result (the core stopped: no frame boundary or an undefined opcode)	mesen: status 00 frames 120 | Passed	fceumm: status 01 frames 120 | Failed	jsnes: status 00 frames 120 | Passed
+instr_test-v5/rom_singles/04-zero_page.nes	ours: status 00 frames 150 | Passed	mesen: status 00 frames 150 | Passed	fceumm: status 00 frames 150 | Passed	jsnes: status 00 frames 150 | Passed
+instr_test-v5/rom_singles/05-zp_xy.nes	ours: status 00 frames 300 | Passed	mesen: status 00 frames 300 | Passed	fceumm: status 00 frames 300 | Passed	jsnes: status 00 frames 300 | Passed
+instr_test-v5/rom_singles/06-absolute.nes	ours: status 00 frames 150 | Passed	mesen: status 00 frames 150 | Passed	fceumm: status 00 frames 150 | Passed	jsnes: status 00 frames 150 | Passed
+instr_test-v5/rom_singles/07-abs_xy.nes	ours: no result (the core stopped: no frame boundary or an undefined opcode)	mesen: status 00 frames 420 | Passed	fceumm: status 01 frames 420 | Failed	jsnes: status 00 frames 420 | Passed
+instr_test-v5/rom_singles/08-ind_x.nes	ours: status 00 frames 180 | Passed	mesen: status 00 frames 180 | Passed	fceumm: status 00 frames 180 | Passed	jsnes: status 00 frames 180 | Passed
+instr_test-v5/rom_singles/09-ind_y.nes	ours: status 00 frames 180 | Passed	mesen: status 00 frames 180 | Passed	fceumm: status 00 frames 180 | Passed	jsnes: status 00 frames 180 | Passed
+instr_test-v5/rom_singles/10-branches.nes	ours: status 00 frames 90 | Passed	mesen: status 00 frames 90 | Passed	fceumm: status 00 frames 90 | Passed	jsnes: status 00 frames 90 | Passed
+instr_test-v5/rom_singles/11-stack.nes	ours: status 00 frames 210 | Passed	mesen: status 00 frames 210 | Passed	fceumm: status 00 frames 210 | Passed	jsnes: status 00 frames 210 | Passed
+instr_test-v5/rom_singles/12-jmp_jsr.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+instr_test-v5/rom_singles/13-rts.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+instr_test-v5/rom_singles/14-rti.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+instr_test-v5/rom_singles/15-brk.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+instr_test-v5/rom_singles/16-special.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+instr_test-v5/official_only.nes	ours: status 00 frames 1920 | All 16 tests passed	mesen: status 00 frames 1920 | All 16 tests passed	fceumm: status 00 frames 1890 | All 16 tests passed	jsnes: status 00 frames 1920 | All 16 tests passed
+instr_misc/rom_singles/01-abs_x_wrap.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+instr_misc/rom_singles/02-branch_wrap.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+instr_misc/rom_singles/03-dummy_reads.nes	ours: status 00 frames 90 | Passed	mesen: status 00 frames 90 | Passed	fceumm: status 03 frames 60 | Failed #3	jsnes: status 00 frames 90 | Passed
+instr_misc/rom_singles/04-dummy_reads_apu.nes	ours: no result (the core stopped: no frame boundary or an undefined opcode)	mesen: status 00 frames 180 | Passed	fceumm: status 00 frames 180 | Passed	jsnes: status 00 frames 180 | Passed
+instr_timing/rom_singles/1-instr_timing.nes	ours: no result (the core stopped: no frame boundary or an undefined opcode)	mesen: status 00 frames 1050 | Passed	fceumm: status 04 frames 960 | Unofficial instruction timing is w	jsnes: status 00 frames 1050 | Passed
+instr_timing/rom_singles/2-branch_timing.nes	ours: status 00 frames 180 | Passed	mesen: status 00 frames 180 | Passed	fceumm: status 00 frames 180 | Passed	jsnes: status 00 frames 180 | Passed
+cpu_interrupts_v2/rom_singles/1-cli_latency.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+cpu_interrupts_v2/rom_singles/2-nmi_and_brk.nes	ours: status 00 frames 150 | Passed	mesen: status 00 frames 150 | Passed	fceumm: status 01 frames 150 | Failed	jsnes: status 00 frames 150 | Passed
+cpu_interrupts_v2/rom_singles/3-nmi_and_irq.nes	ours: status 00 frames 180 | Passed	mesen: status 00 frames 180 | Passed	fceumm: status 01 frames 180 | Failed	jsnes: status 00 frames 180 | Passed
+cpu_interrupts_v2/rom_singles/4-irq_and_dma.nes	ours: status 00 frames 120 | Passed	mesen: status 00 frames 120 | Passed	fceumm: status 01 frames 120 | Failed	jsnes: status 00 frames 120 | Passed
+cpu_interrupts_v2/rom_singles/5-branch_delays_irq.nes	ours: status 00 frames 420 | t	mesen: status 00 frames 420 | t	fceumm: status 01 frames 180 | Failed	jsnes: status 00 frames 420 | t
+cpu_exec_space/test_cpu_exec_space_apu.nes	ours: status 00 frames 330 | return th	mesen: status 00 frames 330 | return th	fceumm: status 00 frames 330 | return th	jsnes: status 00 frames 330 | return th
+cpu_exec_space/test_cpu_exec_space_ppuio.nes	ours: status 00 frames 90 | dummy read of the byte	mesen: status 00 frames 90 | dummy read of the byte	fceumm: status 05 frames 90 | dummy read of the byte	jsnes: status 00 frames 90 | dummy read of the byte
+cpu_dummy_reads/cpu_dummy_reads.nes	ours: no result	mesen: no result (signature 000000)	fceumm: no result (signature 000000)	jsnes: frames 120 | screen: Passed
+cpu_dummy_writes/cpu_dummy_writes_oam.nes	ours: status 00 frames 360 | M	mesen: status 00 frames 360 | M	fceumm: status 02 frames 180 | M	jsnes: status 00 frames 360 | M
+cpu_dummy_writes/cpu_dummy_writes_ppumem.nes	ours: status 00 frames 270 | [0;37mVerifying open bus be	mesen: status 00 frames 270 | [0;37mVerifying open bus be	fceumm: status 00 frames 270 | [0;37mVerifying open bus be	jsnes: status 0a frames 270 | [0;37mVerifying open bus be
+cpu_reset/ram_after_reset.nes	ours: status 00 frames 210 (after 1 Reset) | Passed	mesen: status 00 frames 210 (after 1 Reset) | Passed	fceumm: status 00 frames 210 (after 1 Reset) | Passed	jsnes: status 00 frames 210 (after CPU reset interrupt) | Passed
+cpu_reset/registers.nes	ours: status 00 frames 210 (after 1 Reset) | Passed	mesen: status 00 frames 210 (after 1 Reset) | Passed	fceumm: status 03 frames 210 (after 1 Reset) | Failed #3	jsnes: status 00 frames 210 (after CPU reset interrupt) | Passed
+branch_timing_tests/1.Branch_Basics.nes	ours: no result	mesen: no result (signature 000000)	fceumm: no result (signature 000000)	jsnes: frames 90 | screen: PASSED
+branch_timing_tests/2.Backward_Branch.nes	ours: no result	mesen: no result (signature 000000)	fceumm: no result (signature 000000)	jsnes: frames 90 | screen: PASSED
+branch_timing_tests/3.Forward_Branch.nes	ours: no result	mesen: no result (signature 000000)	fceumm: no result (signature 000000)	jsnes: frames 90 | screen: PASSED
+cpu_timing_test6/cpu_timing_test.nes	ours: no result	mesen: no result (signature 000000)	fceumm: no result (signature 000000)	jsnes: frames 690 | screen: PASSED
+ppu_vbl_nmi/rom_singles/01-vbl_basics.nes	ours: status 00 frames 180 | Passed	mesen: status 00 frames 180 | Passed	fceumm: status 07 frames 180 | Failed #7	jsnes: status 00 frames 180 | Passed
+ppu_vbl_nmi/rom_singles/02-vbl_set_time.nes	ours: status 00 frames 210 | Passed	mesen: status 00 frames 210 | Passed	fceumm: status 01 frames 180 | Failed	jsnes: status 00 frames 210 | Passed
+ppu_vbl_nmi/rom_singles/03-vbl_clear_time.nes	ours: status 00 frames 210 | Passed	mesen: status 00 frames 210 | Passed	fceumm: status 01 frames 210 | Failed	jsnes: status 00 frames 210 | Passed
+ppu_vbl_nmi/rom_singles/04-nmi_control.nes	ours: status 00 frames 90 | Passed	mesen: status 00 frames 90 | Passed	fceumm: status 00 frames 90 | Passed	jsnes: status 00 frames 90 | Passed
+ppu_vbl_nmi/rom_singles/05-nmi_timing.nes	ours: status 00 frames 270 | Passed	mesen: status 00 frames 270 | Passed	fceumm: status 01 frames 240 | Failed	jsnes: status 00 frames 270 | Passed
+ppu_vbl_nmi/rom_singles/06-suppression.nes	ours: status 00 frames 270 | Passed	mesen: status 00 frames 270 | Passed	fceumm: status 01 frames 210 | Failed	jsnes: status 00 frames 270 | Passed
+ppu_vbl_nmi/rom_singles/07-nmi_on_timing.nes	ours: status 00 frames 240 | Passed	mesen: status 00 frames 240 | Passed	fceumm: status 01 frames 210 | Failed	jsnes: status 00 frames 240 | Passed
+ppu_vbl_nmi/rom_singles/08-nmi_off_timing.nes	ours: status 00 frames 270 | Passed	mesen: status 00 frames 270 | Passed	fceumm: status 01 frames 240 | Failed	jsnes: status 00 frames 270 | Passed
+ppu_vbl_nmi/rom_singles/09-even_odd_frames.nes	ours: status 00 frames 120 | Passed	mesen: status 00 frames 120 | Passed	fceumm: status 02 frames 90 | Failed #2	jsnes: status 00 frames 120 | Passed
+ppu_vbl_nmi/rom_singles/10-even_odd_timing.nes	ours: status 00 frames 180 | Passed	mesen: status 00 frames 180 | Passed	fceumm: status 02 frames 90 | Failed #2	jsnes: status 00 frames 180 | Passed
+apu_test/rom_singles/1-len_ctr.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+apu_test/rom_singles/2-len_table.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+apu_test/rom_singles/3-irq_flag.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+apu_test/rom_singles/4-jitter.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 02 frames 60 | Failed #2	jsnes: status 00 frames 60 | Passed
+apu_test/rom_singles/5-len_timing.nes	ours: status 00 frames 150 | Passed	mesen: status 00 frames 150 | Passed	fceumm: status 02 frames 60 | Failed #2	jsnes: status 00 frames 150 | Passed
+apu_test/rom_singles/6-irq_flag_timing.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 02 frames 60 | Failed #2	jsnes: status 00 frames 60 | Passed
+apu_test/rom_singles/7-dmc_basics.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+apu_test/rom_singles/8-dmc_rates.nes	ours: status 00 frames 60 | Passed	mesen: status 00 frames 60 | Passed	fceumm: status 00 frames 60 | Passed	jsnes: status 00 frames 60 | Passed
+sprdma_and_dmc_dma/sprdma_and_dmc_dma.nes	ours: status 00 frames 180 | Passed	mesen: status 00 frames 180 | Passed	fceumm: status 01 frames 180 | Failed	jsnes: status 00 frames 180 | Passed
+sprdma_and_dmc_dma/sprdma_and_dmc_dma_512.nes	ours: status 00 frames 180 | Passed	mesen: status 00 frames 180 | Passed	fceumm: status 01 frames 180 | Failed	jsnes: status 00 frames 180 | Passed
+mmc3_test_2/rom_singles/1-clocking.nes	ours: status 00 frames 60 | Passed	mesen: no result (signature 000000)	fceumm: status 03 frames 60 | Failed #3	jsnes: status 03 frames 60 | Failed #3
+mmc3_test_2/rom_singles/2-details.nes	ours: status 00 frames 60 | Passed	mesen: no result (signature 000000)	fceumm: status 02 frames 90 | Failed #2	jsnes: status 02 frames 60 | Failed #2
+mmc3_test_2/rom_singles/3-A12_clocking.nes	ours: status 00 frames 60 | Passed	mesen: no result (signature 000000)	fceumm: status 04 frames 60 | Failed #4	jsnes: status 04 frames 60 | Failed #4
+mmc3_test_2/rom_singles/4-scanline_timing.nes	ours: status 00 frames 360 | Passed	mesen: no result (signature 000000)	fceumm: status 02 frames 90 | Failed #2	jsnes: status 02 frames 90 | Failed #2
+mmc3_test_2/rom_singles/5-MMC3.nes	ours: status 00 frames 60 | Passed	mesen: no result (signature 000000)	fceumm: status 02 frames 60 | Failed #2	jsnes: status 02 frames 60 | Failed #2
+mmc3_test_2/rom_singles/6-MMC3_alt.nes	ours: status 02 frames 90 | Failed #2	mesen: no result (signature 000000)	fceumm: status 02 frames 90 | Failed #2	jsnes: status 02 frames 90 | Failed #2
+mmc3_test/1-clocking.nes	ours: status 00 frames 60 | Passed	mesen: no result (signature 000000)	fceumm: status 03 frames 60 | Failed #3	jsnes: status 03 frames 60 | Failed #3
+mmc3_test/2-details.nes	ours: status 00 frames 60 | Passed	mesen: no result (signature 000000)	fceumm: status 02 frames 60 | Failed #2	jsnes: status 02 frames 60 | Failed #2
+mmc3_test/3-A12_clocking.nes	ours: status 00 frames 60 | Passed	mesen: no result (signature 000000)	fceumm: status 04 frames 60 | Failed #4	jsnes: status 04 frames 60 | Failed #4
+mmc3_test/4-scanline_timing.nes	ours: status 00 frames 360 | Passed	mesen: no result (signature 000000)	fceumm: status 02 frames 90 | Failed #2	jsnes: status 02 frames 90 | Failed #2
+mmc3_test/5-MMC3.nes	ours: status 00 frames 60 | Passed	mesen: no result (signature 000000)	fceumm: status 02 frames 60 | Failed #2	jsnes: status 02 frames 60 | Failed #2
+mmc3_test/6-MMC6.nes	ours: status 03 frames 60 | Failed #3	mesen: no result (signature 000000)	fceumm: status 02 frames 60 | Failed #2	jsnes: status 02 frames 60 | Failed #2
+apu_reset/4015_cleared.nes	ours: status 00 frames 90 (after 1 Reset) | Passed	mesen: status 00 frames 90 (after 1 Reset) | Passed	fceumm: status 00 frames 90 (after 1 Reset) | Passed	jsnes: status 03 frames 90 (after CPU reset interrupt) | Failed #3
+apu_reset/4017_timing.nes	ours: status 00 frames 90 (after 1 Reset) | Passed	mesen: status 00 frames 90 (after 1 Reset) | Passed	fceumm: status 03 frames 90 | Failed #3	jsnes: status 02 frames 90 (after CPU reset interrupt) | Failed #2
+apu_reset/4017_written.nes	ours: status 00 frames 180 (after 2 Resets) | Passed	mesen: status 00 frames 150 (after 2 Resets) | Passed	fceumm: status 02 frames 60 | Failed #2	jsnes: status 02 frames 60 | Failed #2
+apu_reset/irq_flag_cleared.nes	ours: status 00 frames 90 (after 1 Reset) | Passed	mesen: status 00 frames 90 (after 1 Reset) | Passed	fceumm: status 00 frames 90 (after 1 Reset) | Passed	jsnes: status 03 frames 90 (after CPU reset interrupt) | Failed #3
+apu_reset/len_ctrs_enabled.nes	ours: status 00 frames 90 (after 1 Reset) | Passed	mesen: status 00 frames 90 (after 1 Reset) | Passed	fceumm: status 00 frames 90 (after 1 Reset) | Passed	jsnes: status 00 frames 90 (after CPU reset interrupt) | Passed
+apu_reset/works_immediately.nes	ours: status 00 frames 90 (after 1 Reset) | Passed	mesen: status 00 frames 90 (after 1 Reset) | Passed	fceumm: status 00 frames 90 (after 1 Reset) | Passed	jsnes: status 03 frames 90 (after CPU reset interrupt) | Failed #3

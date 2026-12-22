@@ -1,0 +1,59 @@
+instr_test-v5/rom_singles/01-basics.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+instr_test-v5/rom_singles/02-implied.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 180 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 180 | Passed 
+instr_test-v5/rom_singles/03-immediate.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 150 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 150 | Passed 
+instr_test-v5/rom_singles/04-zero_page.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 180 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 180 | Passed 
+instr_test-v5/rom_singles/05-zp_xy.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 330 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 330 | Passed 
+instr_test-v5/rom_singles/06-absolute.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 180 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 180 | Passed 
+instr_test-v5/rom_singles/07-abs_xy.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 450 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 450 | Passed 
+instr_test-v5/rom_singles/08-ind_x.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 210 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 210 | Passed 
+instr_test-v5/rom_singles/09-ind_y.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 210 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 210 | Passed 
+instr_test-v5/rom_singles/10-branches.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 120 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 120 | Passed 
+instr_test-v5/rom_singles/11-stack.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 240 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 240 | Passed 
+instr_test-v5/rom_singles/12-jmp_jsr.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+instr_test-v5/rom_singles/13-rts.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+instr_test-v5/rom_singles/14-rti.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+instr_test-v5/rom_singles/15-brk.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+instr_test-v5/rom_singles/16-special.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+instr_test-v5/official_only.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 1950 | All 16 tests passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 1950 | All 16 tests passed 
+instr_misc/rom_singles/01-abs_x_wrap.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+instr_misc/rom_singles/02-branch_wrap.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+instr_misc/rom_singles/03-dummy_reads.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 120 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 120 | Passed 
+instr_misc/rom_singles/04-dummy_reads_apu.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 210 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 210 | Passed 
+instr_timing/rom_singles/1-instr_timing.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 1080 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 1080 | Passed 
+instr_timing/rom_singles/2-branch_timing.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 210 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 210 | Passed 
+cpu_interrupts_v2/rom_singles/1-cli_latency.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+cpu_interrupts_v2/rom_singles/2-nmi_and_brk.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 180 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 180 | Failed 
+cpu_interrupts_v2/rom_singles/3-nmi_and_irq.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 210 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 210 | Failed 
+cpu_interrupts_v2/rom_singles/4-irq_and_dma.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 150 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 150 | Failed 
+cpu_interrupts_v2/rom_singles/5-branch_delays_irq.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 450 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 210 | Failed 
+cpu_exec_space/test_cpu_exec_space_apu.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 390 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 120 | Failed #2                     @@ 
+cpu_exec_space/test_cpu_exec_space_ppuio.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 120 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 120 | Failed #7                     @@ 
+cpu_dummy_reads/cpu_dummy_reads.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 120 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 120 | Passed 
+cpu_dummy_writes/cpu_dummy_writes_oam.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 420 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 390 | Passed                        @@ 
+cpu_dummy_writes/cpu_dummy_writes_ppumem.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 300 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 300 | Failed #10                    @@ 
+cpu_reset/ram_after_reset.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 6000 (after Reset) | not read 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 6000 (after Reset) | not read 
+cpu_reset/registers.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 120 (after Reset) | Failed #2 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 6000 (after Reset) | not read 
+branch_timing_tests/1.Branch_Basics.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | PASSED 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | PASSED 
+branch_timing_tests/2.Backward_Branch.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | PASSED 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | PASSED 
+branch_timing_tests/3.Forward_Branch.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | PASSED 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | PASSED 
+cpu_timing_test6/cpu_timing_test.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 690 | PASSED 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 690 | PASSED 
+ppu_vbl_nmi/rom_singles/01-vbl_basics.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 210 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 210 | Passed 
+ppu_vbl_nmi/rom_singles/02-vbl_set_time.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 240 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 240 | Passed 
+ppu_vbl_nmi/rom_singles/03-vbl_clear_time.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 240 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 240 | Failed 
+ppu_vbl_nmi/rom_singles/04-nmi_control.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 120 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 120 | Passed 
+ppu_vbl_nmi/rom_singles/05-nmi_timing.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 300 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 300 | Passed 
+ppu_vbl_nmi/rom_singles/06-suppression.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 300 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 300 | Passed 
+ppu_vbl_nmi/rom_singles/07-nmi_on_timing.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 270 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 270 | Failed 
+ppu_vbl_nmi/rom_singles/08-nmi_off_timing.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 300 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 300 | Passed 
+ppu_vbl_nmi/rom_singles/09-even_odd_frames.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 150 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 150 | Passed 
+ppu_vbl_nmi/rom_singles/10-even_odd_timing.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 210 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 120 | Failed #2 
+apu_test/rom_singles/1-len_ctr.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+apu_test/rom_singles/2-len_table.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+apu_test/rom_singles/3-irq_flag.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+apu_test/rom_singles/4-jitter.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Failed #5 
+apu_test/rom_singles/5-len_timing.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 180 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Failed #7 
+apu_test/rom_singles/6-irq_flag_timing.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Failed #3 
+apu_test/rom_singles/7-dmc_basics.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+apu_test/rom_singles/8-dmc_rates.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 90 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 90 | Passed 
+sprdma_and_dmc_dma/sprdma_and_dmc_dma.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 210 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 210 | Failed 
+sprdma_and_dmc_dma/sprdma_and_dmc_dma_512.nes	nestopia: core: Nestopia 2.0.0 42058b8 frames 210 | Passed 	quicknes: core: QuickNES 1.0-WIP 26bb785 frames 210 | Failed 

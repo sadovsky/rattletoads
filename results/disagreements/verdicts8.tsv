@@ -1,0 +1,60 @@
+cpu_dummy_reads/cpu_dummy_reads.nes	mesen2: frames 90 | Passed
+branch_timing_tests/1.Branch_Basics.nes	mesen2: frames 60 | PASSED
+branch_timing_tests/2.Backward_Branch.nes	mesen2: frames 60 | PASSED
+branch_timing_tests/3.Forward_Branch.nes	mesen2: frames 60 | PASSED
+cpu_timing_test6/cpu_timing_test.nes	mesen2: frames 660 | PASSED
+mmc3_test_2/rom_singles/1-clocking.nes	mesen2: frames 60 | Passed
+mmc3_test_2/rom_singles/2-details.nes	mesen2: frames 60 | Passed
+mmc3_test_2/rom_singles/3-A12_clocking.nes	mesen2: frames 60 | Passed
+mmc3_test_2/rom_singles/4-scanline_timing.nes	mesen2: frames 360 | Passed
+mmc3_test_2/rom_singles/5-MMC3.nes	mesen2: frames 60 | Passed
+mmc3_test_2/rom_singles/6-MMC3_alt.nes	mesen2: frames 60 | Failed #2
+mmc3_test/1-clocking.nes	mesen2: frames 60 | Passed
+mmc3_test/2-details.nes	mesen2: frames 60 | Passed
+mmc3_test/3-A12_clocking.nes	mesen2: frames 60 | Passed
+mmc3_test/4-scanline_timing.nes	mesen2: frames 360 | Passed
+mmc3_test/5-MMC3.nes	mesen2: frames 60 | Passed
+mmc3_test/6-MMC6.nes	mesen2: frames 60 | Failed #3
+vbl_nmi_timing/1.frame_basics.nes	mesen2: frames 210 | PASSED
+vbl_nmi_timing/2.vbl_timing.nes	mesen2: frames 180 | PASSED
+vbl_nmi_timing/3.even_odd_frames.nes	mesen2: frames 150 | PASSED
+vbl_nmi_timing/4.vbl_clear_timing.nes	mesen2: frames 150 | PASSED
+vbl_nmi_timing/5.nmi_suppression.nes	mesen2: frames 210 | PASSED
+vbl_nmi_timing/6.nmi_disable.nes	mesen2: frames 150 | PASSED
+vbl_nmi_timing/7.nmi_timing.nes	mesen2: frames 150 | PASSED
+sprite_hit_tests_2005.10.05/01.basics.nes	mesen2: frames 90 | PASSED
+sprite_hit_tests_2005.10.05/02.alignment.nes	mesen2: frames 60 | PASSED
+sprite_hit_tests_2005.10.05/03.corners.nes	mesen2: frames 60 | PASSED
+sprite_hit_tests_2005.10.05/04.flip.nes	mesen2: frames 60 | PASSED
+sprite_hit_tests_2005.10.05/05.left_clip.nes	mesen2: frames 60 | PASSED
+sprite_hit_tests_2005.10.05/06.right_edge.nes	mesen2: frames 60 | PASSED
+sprite_hit_tests_2005.10.05/07.screen_bottom.nes	mesen2: frames 60 | PASSED
+sprite_hit_tests_2005.10.05/08.double_height.nes	mesen2: frames 60 | PASSED
+sprite_hit_tests_2005.10.05/09.timing_basics.nes	mesen2: frames 120 | PASSED
+sprite_hit_tests_2005.10.05/10.timing_order.nes	mesen2: frames 90 | PASSED
+sprite_hit_tests_2005.10.05/11.edge_timing.nes	mesen2: frames 120 | PASSED
+sprite_overflow_tests/1.Basics.nes	mesen2: frames 60 | PASSED
+sprite_overflow_tests/2.Details.nes	mesen2: frames 60 | PASSED
+sprite_overflow_tests/3.Timing.nes	mesen2: frames 150 | PASSED
+sprite_overflow_tests/4.Obscure.nes	mesen2: frames 60 | PASSED
+sprite_overflow_tests/5.Emulator.nes	mesen2: frames 60 | PASSED
+branch_timing_tests/1.Branch_Basics.nes	mesen2: frames 60 | PASSED
+branch_timing_tests/2.Backward_Branch.nes	mesen2: frames 60 | PASSED
+branch_timing_tests/3.Forward_Branch.nes	mesen2: frames 60 | PASSED
+cpu_timing_test6/cpu_timing_test.nes	mesen2: frames 660 | PASSED
+blargg_apu_2005.07.30/01.len_ctr.nes	mesen2: frames 60 | Passed ($01)
+blargg_apu_2005.07.30/02.len_table.nes	mesen2: frames 60 | Passed ($01)
+blargg_apu_2005.07.30/03.irq_flag.nes	mesen2: frames 60 | Passed ($01)
+blargg_apu_2005.07.30/04.clock_jitter.nes	mesen2: frames 60 | Passed ($01)
+blargg_apu_2005.07.30/05.len_timing_mode0.nes	mesen2: frames 60 | Passed ($01)
+blargg_apu_2005.07.30/06.len_timing_mode1.nes	mesen2: frames 60 | Passed ($01)
+blargg_apu_2005.07.30/07.irq_flag_timing.nes	mesen2: frames 60 | Passed ($01)
+blargg_apu_2005.07.30/08.irq_timing.nes	mesen2: frames 60 | Passed ($01)
+blargg_apu_2005.07.30/09.reset_timing.nes	mesen2: frames 60 | Passed ($01)
+blargg_apu_2005.07.30/10.len_halt_timing.nes	mesen2: frames 60 | Passed ($01)
+blargg_apu_2005.07.30/11.len_reload_timing.nes	mesen2: frames 60 | Passed ($01)
+dmc_dma_during_read4/dma_2007_read.nes	mesen2: frames 60 | Passed (prints 159A7A8F, accepted)
+dmc_dma_during_read4/dma_2007_write.nes	mesen2: frames 60 | Passed
+dmc_dma_during_read4/dma_4016_read.nes	mesen2: frames 60 | Passed
+dmc_dma_during_read4/double_2007_read.nes	mesen2: frames 60 | Passed (prints F018C287, accepted)
+dmc_dma_during_read4/read_write_2007.nes	mesen2: frames 60 | Passed

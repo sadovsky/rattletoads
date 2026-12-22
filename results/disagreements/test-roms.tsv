@@ -1,0 +1,117 @@
+rom	ours	mesen2	mesen1	nestopia	fceumm	quicknes	jsnes	neshawk
+apu_reset/4015_cleared.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	not run	not run
+apu_reset/4017_timing.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #3 [S]	fail #3 [F]	not run	not run
+apu_reset/4017_written.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #2 [S]	fail #2 [F]	not run	not run
+apu_reset/irq_flag_cleared.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	not run	not run
+apu_reset/len_ctrs_enabled.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	fail #3 [F]	not run	not run
+apu_reset/works_immediately.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	not run	not run
+apu_test/rom_singles/1-len_ctr.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+apu_test/rom_singles/2-len_table.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+apu_test/rom_singles/3-irq_flag.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+apu_test/rom_singles/4-jitter.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #2 [S]	fail #5 [F]	pass [S]	not run
+apu_test/rom_singles/5-len_timing.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #2 [S]	fail #7 [F]	pass [S]	not run
+apu_test/rom_singles/6-irq_flag_timing.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #2 [S]	fail #3 [F]	pass [S]	not run
+apu_test/rom_singles/7-dmc_basics.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+apu_test/rom_singles/8-dmc_rates.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+blargg_apu_2005.07.30/01.len_ctr.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	not read	pass [N]	not run
+blargg_apu_2005.07.30/02.len_table.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	not read	pass [N]	not run
+blargg_apu_2005.07.30/03.irq_flag.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	not read	pass [N]	not run
+blargg_apu_2005.07.30/04.clock_jitter.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail [F]	not read	pass [N]	not run
+blargg_apu_2005.07.30/05.len_timing_mode0.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail [F]	not read	pass [N]	not run
+blargg_apu_2005.07.30/06.len_timing_mode1.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail [F]	not read	pass [N]	not run
+blargg_apu_2005.07.30/07.irq_flag_timing.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail [F]	not read	pass [N]	not run
+blargg_apu_2005.07.30/08.irq_timing.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail [F]	not read	pass [N]	not run
+blargg_apu_2005.07.30/09.reset_timing.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail [F]	not read	fail [N]	not run
+blargg_apu_2005.07.30/10.len_halt_timing.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	not read	fail [N]	not run
+blargg_apu_2005.07.30/11.len_reload_timing.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail [F]	not read	fail [N]	not run
+branch_timing_tests/1.Branch_Basics.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+branch_timing_tests/2.Backward_Branch.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+branch_timing_tests/3.Forward_Branch.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+cpu_dummy_reads/cpu_dummy_reads.nes	pass [F]	pass [N]	pass [F]	pass [N]	not read	pass [F]	pass [N]	not run
+cpu_dummy_writes/cpu_dummy_writes_oam.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #2 [S]	pass [F]	pass [S]	not run
+cpu_dummy_writes/cpu_dummy_writes_ppumem.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	fail #10 [F]	fail #10 [S]	not run
+cpu_exec_space/test_cpu_exec_space_apu.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	fail #2 [F]	pass [S]	not run
+cpu_exec_space/test_cpu_exec_space_ppuio.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #5 [S]	fail #7 [F]	pass [S]	not run
+cpu_interrupts_v2/rom_singles/1-cli_latency.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	pass [N]
+cpu_interrupts_v2/rom_singles/2-nmi_and_brk.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	fail [F]	pass [S]	pass [N]
+cpu_interrupts_v2/rom_singles/3-nmi_and_irq.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	fail [F]	pass [S]	pass [N]
+cpu_interrupts_v2/rom_singles/4-irq_and_dma.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	fail [F]	pass [S]	pass [N]
+cpu_interrupts_v2/rom_singles/5-branch_delays_irq.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	fail [F]	pass [S]	pass [N]
+cpu_reset/ram_after_reset.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	not run	not run
+cpu_reset/registers.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #3 [S]	fail #3 [F]	not run	not run
+cpu_timing_test6/cpu_timing_test.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+dmc_dma_during_read4/dma_2007_read.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail [F]	fail [F]	pass [N]	not run
+dmc_dma_during_read4/dma_2007_write.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+dmc_dma_during_read4/dma_4016_read.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail [F]	fail [F]	pass [N]	not run
+dmc_dma_during_read4/double_2007_read.nes	fail [F]	pass [N]	pass [F]	pass [N]	fail [F]	fail [F]	fail [N]	not run
+dmc_dma_during_read4/read_write_2007.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+instr_misc/rom_singles/01-abs_x_wrap.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_misc/rom_singles/02-branch_wrap.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_misc/rom_singles/03-dummy_reads.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #3 [S]	pass [F]	pass [S]	not run
+instr_misc/rom_singles/04-dummy_reads_apu.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/official_only.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/01-basics.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/02-implied.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/03-immediate.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/04-zero_page.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/05-zp_xy.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/06-absolute.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/07-abs_xy.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/08-ind_x.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/09-ind_y.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/10-branches.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/11-stack.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/12-jmp_jsr.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/13-rts.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/14-rti.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/15-brk.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_test-v5/rom_singles/16-special.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+instr_timing/rom_singles/1-instr_timing.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #4 [S]	pass [F]	pass [S]	not run
+instr_timing/rom_singles/2-branch_timing.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	not run
+mmc3_test/1-clocking.nes	pass [S]	pass [N]	pass [F]	pass [N]	fail #3 [S]	pass [F]	fail #3 [S]	not run
+mmc3_test/2-details.nes	pass [S]	pass [N]	pass [F]	pass [N]	fail #2 [S]	pass [F]	fail #2 [S]	not run
+mmc3_test/3-A12_clocking.nes	pass [S]	pass [N]	pass [F]	pass [N]	fail #4 [S]	pass [F]	fail #4 [S]	not run
+mmc3_test/4-scanline_timing.nes	pass [S]	pass [N]	pass [F]	pass [N]	fail #2 [S]	fail #3 [F]	fail #2 [S]	not run
+mmc3_test/5-MMC3.nes	pass [S]	pass [N]	pass [F]	pass [N]	fail #2 [S]	pass [F]	fail #2 [S]	not run
+mmc3_test/6-MMC6.nes	fail #3 [S]	fail #3 [N]	fail #3 [F]	pass [N]	fail #2 [S]	fail #3 [F]	fail #2 [S]	not run
+mmc3_test_2/rom_singles/1-clocking.nes	pass [S]	pass [N]	pass [F]	pass [N]	fail #3 [S]	pass [F]	fail #3 [S]	not run
+mmc3_test_2/rom_singles/2-details.nes	pass [S]	pass [N]	pass [F]	pass [N]	fail #2 [S]	pass [F]	fail #2 [S]	not run
+mmc3_test_2/rom_singles/3-A12_clocking.nes	pass [S]	pass [N]	pass [F]	pass [N]	fail #4 [S]	pass [F]	fail #4 [S]	not run
+mmc3_test_2/rom_singles/4-scanline_timing.nes	pass [S]	pass [N]	pass [F]	pass [N]	fail #2 [S]	fail #3 [F]	fail #2 [S]	not run
+mmc3_test_2/rom_singles/5-MMC3.nes	pass [S]	pass [N]	pass [F]	pass [N]	fail #2 [S]	pass [F]	fail #2 [S]	not run
+mmc3_test_2/rom_singles/6-MMC3_alt.nes	fail #2 [S]	fail #2 [N]	fail #2 [F]	pass [N]	fail #2 [S]	fail #2 [F]	fail #2 [S]	not run
+ppu_vbl_nmi/rom_singles/01-vbl_basics.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #7 [S]	pass [F]	pass [S]	pass [N]
+ppu_vbl_nmi/rom_singles/02-vbl_set_time.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	pass [F]	pass [S]	pass [N]
+ppu_vbl_nmi/rom_singles/03-vbl_clear_time.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	fail [F]	pass [S]	pass [N]
+ppu_vbl_nmi/rom_singles/04-nmi_control.nes	pass [S]	pass [S]	pass [S]	pass [N]	pass [S]	pass [F]	pass [S]	pass [N]
+ppu_vbl_nmi/rom_singles/05-nmi_timing.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	pass [F]	pass [S]	pass [N]
+ppu_vbl_nmi/rom_singles/06-suppression.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	pass [F]	pass [S]	pass [N]
+ppu_vbl_nmi/rom_singles/07-nmi_on_timing.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	fail [F]	pass [S]	pass [N]
+ppu_vbl_nmi/rom_singles/08-nmi_off_timing.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	pass [F]	pass [S]	pass [N]
+ppu_vbl_nmi/rom_singles/09-even_odd_frames.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #2 [S]	pass [F]	pass [S]	pass [N]
+ppu_vbl_nmi/rom_singles/10-even_odd_timing.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #2 [S]	fail #2 [F]	pass [S]	pass [N]
+sprdma_and_dmc_dma/sprdma_and_dmc_dma.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	fail [F]	pass [S]	not run
+sprdma_and_dmc_dma/sprdma_and_dmc_dma_512.nes	pass [S]	pass [S]	pass [S]	pass [N]	fail #1 [S]	fail [F]	pass [S]	not run
+sprite_hit_tests_2005.10.05/01.basics.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+sprite_hit_tests_2005.10.05/02.alignment.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+sprite_hit_tests_2005.10.05/03.corners.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+sprite_hit_tests_2005.10.05/04.flip.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+sprite_hit_tests_2005.10.05/05.left_clip.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail #3 [F]	pass [F]	pass [N]	not run
+sprite_hit_tests_2005.10.05/06.right_edge.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+sprite_hit_tests_2005.10.05/07.screen_bottom.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+sprite_hit_tests_2005.10.05/08.double_height.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+sprite_hit_tests_2005.10.05/09.timing_basics.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail #2 [F]	pass [F]	pass [N]	not run
+sprite_hit_tests_2005.10.05/10.timing_order.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+sprite_hit_tests_2005.10.05/11.edge_timing.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+sprite_overflow_tests/1.Basics.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+sprite_overflow_tests/2.Details.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	pass [N]	not run
+sprite_overflow_tests/3.Timing.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail #2 [F]	pass [F]	fail #12 [N]	not run
+sprite_overflow_tests/4.Obscure.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail #2 [F]	pass [F]	fail #5 [N]	not run
+sprite_overflow_tests/5.Emulator.nes	pass [F]	pass [N]	pass [F]	pass [N]	pass [F]	pass [F]	fail #3 [N]	not run
+vbl_nmi_timing/1.frame_basics.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail #6 [F]	pass [F]	pass [N]	not run
+vbl_nmi_timing/2.vbl_timing.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail #8 [F]	pass [F]	pass [N]	not run
+vbl_nmi_timing/3.even_odd_frames.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail #2 [F]	pass [F]	pass [N]	not run
+vbl_nmi_timing/4.vbl_clear_timing.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail #4 [F]	fail #4 [F]	pass [N]	not run
+vbl_nmi_timing/5.nmi_suppression.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail #3 [F]	pass [F]	pass [N]	not run
+vbl_nmi_timing/6.nmi_disable.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail #3 [F]	pass [F]	pass [N]	not run
+vbl_nmi_timing/7.nmi_timing.nes	pass [F]	pass [N]	pass [F]	pass [N]	fail #2 [F]	pass [F]	pass [N]	not run
