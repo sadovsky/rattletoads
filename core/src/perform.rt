@@ -155,7 +155,7 @@ pub fn perform(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, opcode: u8) ->
         0x88 => { implied_body(cpu, memory, b, ImpliedOp::Dey); true }
         0x89 => { read_body(cpu, memory, b, ReadOp::Ign, Mode::Immediate); true }
         0x8A => { implied_body(cpu, memory, b, ImpliedOp::Txa); true }
-        0x8B => return false,
+        0x8B => { read_body(cpu, memory, b, ReadOp::Ane, Mode::Immediate); true }
         0x8C => { let v = cpu.y; store_body(cpu, memory, b, v, Mode::Absolute); true }
         0x8D => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::Absolute); true }
         0x8E => { let v = cpu.x; store_body(cpu, memory, b, v, Mode::Absolute); true }
@@ -163,7 +163,7 @@ pub fn perform(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, opcode: u8) ->
         0x90 => { let taken = !cpu.c; branch_body(cpu, memory, b, taken); true }
         0x91 => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::IndirectY); true }
         0x92 => return false,
-        0x93 => return false,
+        0x93 => { let v = cpu.a & cpu.x; unstable_body(cpu, memory, b, v, Mode::IndirectY); true }
         0x94 => { let v = cpu.y; store_body(cpu, memory, b, v, Mode::ZeroPageX); true }
         0x95 => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::ZeroPageX); true }
         0x96 => { let v = cpu.x; store_body(cpu, memory, b, v, Mode::ZeroPageY); true }
@@ -171,11 +171,11 @@ pub fn perform(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, opcode: u8) ->
         0x98 => { implied_body(cpu, memory, b, ImpliedOp::Tya); true }
         0x99 => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::AbsoluteY); true }
         0x9A => { implied_body(cpu, memory, b, ImpliedOp::Txs); true }
-        0x9B => return false,
-        0x9C => return false,
+        0x9B => { shs_body(cpu, memory, b, Mode::AbsoluteY); true }
+        0x9C => { let v = cpu.y; unstable_body(cpu, memory, b, v, Mode::AbsoluteX); true }
         0x9D => { let v = cpu.a; store_body(cpu, memory, b, v, Mode::AbsoluteX); true }
-        0x9E => return false,
-        0x9F => return false,
+        0x9E => { let v = cpu.x; unstable_body(cpu, memory, b, v, Mode::AbsoluteY); true }
+        0x9F => { let v = cpu.a & cpu.x; unstable_body(cpu, memory, b, v, Mode::AbsoluteY); true }
         0xA0 => { read_body(cpu, memory, b, ReadOp::Ldy, Mode::Immediate); true }
         0xA1 => { read_body(cpu, memory, b, ReadOp::Lda, Mode::IndirectX); true }
         0xA2 => { read_body(cpu, memory, b, ReadOp::Ldx, Mode::Immediate); true }
@@ -187,7 +187,7 @@ pub fn perform(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, opcode: u8) ->
         0xA8 => { implied_body(cpu, memory, b, ImpliedOp::Tay); true }
         0xA9 => { read_body(cpu, memory, b, ReadOp::Lda, Mode::Immediate); true }
         0xAA => { implied_body(cpu, memory, b, ImpliedOp::Tax); true }
-        0xAB => return false,
+        0xAB => { read_body(cpu, memory, b, ReadOp::Lxa, Mode::Immediate); true }
         0xAC => { read_body(cpu, memory, b, ReadOp::Ldy, Mode::Absolute); true }
         0xAD => { read_body(cpu, memory, b, ReadOp::Lda, Mode::Absolute); true }
         0xAE => { read_body(cpu, memory, b, ReadOp::Ldx, Mode::Absolute); true }
@@ -203,7 +203,7 @@ pub fn perform(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, opcode: u8) ->
         0xB8 => { implied_body(cpu, memory, b, ImpliedOp::Clv); true }
         0xB9 => { read_body(cpu, memory, b, ReadOp::Lda, Mode::AbsoluteY); true }
         0xBA => { implied_body(cpu, memory, b, ImpliedOp::Tsx); true }
-        0xBB => return false,
+        0xBB => { read_body(cpu, memory, b, ReadOp::Las, Mode::AbsoluteY); true }
         0xBC => { read_body(cpu, memory, b, ReadOp::Ldy, Mode::AbsoluteX); true }
         0xBD => { read_body(cpu, memory, b, ReadOp::Lda, Mode::AbsoluteX); true }
         0xBE => { read_body(cpu, memory, b, ReadOp::Ldx, Mode::AbsoluteY); true }

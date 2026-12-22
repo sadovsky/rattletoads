@@ -59,6 +59,7 @@ pub fn cycle_read(memory: &mut Memory, b: &mut Polls, a: u16) -> u8
     ensures value { result ≡ cyc.at (cyc.beat memory.old b.old) a }
     ensures { (cyc.beat memory.new b.new) ≡ cyc.rd (cyc.beat memory.old b.old) a }
     ensures bounded { b.new.count ≤ b.old.count + 601 }
+    ensures held { cyc.held (cyc.beat memory.old b.old) a ≡ not (eqb b.new.count (b.old.count + 1)) }
 {
     ready(memory, b, a);
     let value = read(memory, a);

@@ -57,6 +57,9 @@ pub enum ReadOp {
     Alr,
     Arr,
     Axs,
+    Las,
+    Ane,
+    Lxa,
 }
 
 impl Model for ReadOp {
@@ -79,6 +82,9 @@ impl Model for ReadOp {
     ghost Alr = { body.r_alr };
     ghost Arr = { body.r_arr };
     ghost Axs = { body.r_axs };
+    ghost Las = { body.r_las };
+    ghost Ane = { body.r_ane };
+    ghost Lxa = { body.r_lxa };
 }
 
 #[derive(Clone, Copy)]
@@ -298,6 +304,9 @@ fn operate(op: ReadOp, cpu: &mut Cpu, v: u8)
         ReadOp::Alr => alr_value(cpu, v),
         ReadOp::Arr => arr_value(cpu, v),
         ReadOp::Axs => axs_value(cpu, v),
+        ReadOp::Las => { let r = v & cpu.s; cpu.a = r; cpu.x = r; cpu.s = r; set_zn(cpu, r); }
+        ReadOp::Ane => { let r = (cpu.a | 0xFF) & cpu.x & v; with_a(cpu, r); }
+        ReadOp::Lxa => { let r = (cpu.a | 0xFF) & v; cpu.a = r; cpu.x = r; set_zn(cpu, r); }
     }
 }
 
@@ -361,6 +370,64 @@ pub fn store_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, value: u8, 
     let address = aim(cpu, memory, b, true, mode);
     last_write(memory, b, address, value);
     moved(cpu, size(mode));
+}
+
+/// SHY, SHX, SHA and SHS after their address's cycles (UA1-UA3): the read at the unfixed address, then the
+/// write. A DMA that held the CPU before that read shows as more than one cycle taken by it.
+#[total]
+fn unstable_to(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, value: u8, n: u16, base: u16, index: u8)
+    requires { b.old.count < 2 ^ 62 + 4096 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.unstable_to value n base index cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 602 }
+{
+    let address = base.wrapping_add(index as u16);
+    let crossed = base % 256 + index as u16 >= 256;
+    let first = if crossed { address.wrapping_add(0xFF00) } else { address };
+    let before = b.count;
+    cycle_read(memory, b, first);
+    let held = b.count != before + 1;
+    let masked = value & ((base / 256) as u8).wrapping_add(1);
+    let target = if crossed { masked as u16 * 256 + address % 256 } else { address };
+    let written = if held { value } else { masked };
+    last_write(memory, b, target, written);
+    moved(cpu, n);
+}
+
+/// SHY, SHX and SHA (and SHS's store).
+#[total]
+pub fn unstable_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, value: u8, mode: Mode)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.unstable_body value mode cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    match mode {
+        Mode::AbsoluteX => {
+            let base = operand_word(cpu, memory, b);
+            unstable_to(cpu, memory, b, value, 3, base, cpu.x);
+        }
+        Mode::AbsoluteY => {
+            let base = operand_word(cpu, memory, b);
+            unstable_to(cpu, memory, b, value, 3, base, cpu.y);
+        }
+        Mode::IndirectY => {
+            let p = cycle_read(memory, b, next(cpu, 1));
+            let base = pointer(memory, b, p);
+            unstable_to(cpu, memory, b, value, 2, base, cpu.y);
+        }
+        _ => store_body(cpu, memory, b, value, mode),
+    }
+}
+
+/// SHS: S = A AND X, then stored as SHA stores it.
+#[total]
+pub fn shs_body(cpu: &mut Cpu, memory: &mut Memory, b: &mut Polls, mode: Mode)
+    requires { b.old.count < 2 ^ 62 }
+    ensures { cyc.core cpu.new (cyc.beat memory.new b.new) ≡ body.shs_body mode cpu.old (cyc.beat memory.old b.old) }
+    ensures bounded { b.new.count ≤ b.old.count + 8192 }
+{
+    let v = cpu.a & cpu.x;
+    cpu.s = v;
+    unstable_body(cpu, memory, b, v, mode);
 }
 
 /// A read-modify-write: the read, the old byte back, the new byte.

@@ -12,7 +12,7 @@
 -- bodies read memory only through `at` and count nothing themselves.
 
 from Prim.Native.Nat use suc, zero
-from RattleGenerated.Prelude use Bool, cond, false, true, ℕ, ◌+◌
+from RattleGenerated.Prelude use Bool, cond, eqb, false, not, true, ℕ, ◌+◌
 from Rattle.hardware.specs.Cpu use Cpu, Memory, byte_at, touch, write
 from Rattle.hardware.specs.Dma use Units, accessed, halted, idle, missed, stepped
 from Rattle.hardware.specs.Timing use advance, irq_line, pending_of
@@ -74,6 +74,10 @@ waited (suc n) a h = cond (halted h.units h.beat.memory) (waited n a (halt_cycle
 
 unfoldable pub ready : Beat → ℕ → Beat
 ready b a = waited 600 a (halt idle b)
+
+-- Whether a DMA halts the CPU before its read at `a`: the cycles grow inside `ready` (UA1).
+abbrev pub held : Beat → ℕ → Bool
+held b a = not (eqb (ready b a).count b.count)
 
 -- The byte that a read cycle at `a` gets.
 unfoldable pub at : Beat → ℕ → ℕ

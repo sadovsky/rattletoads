@@ -25,12 +25,15 @@ SUPPORTED = {"LDA", "LDX", "LDY", "TAX", "TAY", "TXA", "TYA", "TSX", "TXS", "STA
              "BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ", "JMP",
              "JSR", "RTS", "PHA", "PLA", "PHP", "PLP", "BRK", "RTI",
              # Unofficial (spec/specs/Unofficial.antt); a NOP with an operand is the spec's IGN.
-             "LAX", "SAX", "IGN", "SLO", "RLA", "SRE", "RRA", "DCP", "ISB", "ANC", "ALR", "ARR", "AXS"}
+             "LAX", "SAX", "IGN", "SLO", "RLA", "SRE", "RRA", "DCP", "ISB", "ANC", "ALR", "ARR", "AXS",
+             # The unstable ones (UA1-UA6).
+             "SHY", "SHX", "SHA", "SHS", "LAS", "ANE", "LXA"}
 # How each kind of instruction calls its bus-cycle body (core/src/bodies.rt).
 READS = {"LDA", "LDX", "LDY", "ADC", "SBC", "CMP", "CPX", "CPY", "AND", "ORA", "EOR", "BIT",
-         "LAX", "IGN", "ANC", "ALR", "ARR", "AXS"}
+         "LAX", "IGN", "ANC", "ALR", "ARR", "AXS", "LAS", "ANE", "LXA"}
 MODIFIES = {"ASL", "LSR", "ROL", "ROR", "INC", "DEC", "SLO", "RLA", "SRE", "RRA", "DCP", "ISB"}
 STORES = {"STA": "cpu.a", "STX": "cpu.x", "STY": "cpu.y", "SAX": "cpu.a & cpu.x"}
+UNSTABLE = {"SHY": "cpu.y", "SHX": "cpu.x", "SHA": "cpu.a & cpu.x"}
 BRANCHES = {"BPL": "!cpu.n", "BMI": "cpu.n", "BVC": "!cpu.v", "BVS": "cpu.v", "BCC": "!cpu.c", "BCS": "cpu.c",
             "BNE": "!cpu.z", "BEQ": "cpu.z"}
 OWN = {"JSR": "jsr_body", "RTS": "rts_body", "PLA": "pla_body", "PLP": "plp_body", "BRK": "brk_body", "RTI": "rti_body"}
@@ -104,6 +107,10 @@ def impl_call(mnemonic, mode):
         return f"implied_body(cpu, memory, b, ImpliedOp::{mnemonic.capitalize()}A);"
     if mode == "imp":
         return f"implied_body(cpu, memory, b, ImpliedOp::{mnemonic.capitalize()});"
+    if mnemonic in UNSTABLE:
+        return f"let v = {UNSTABLE[mnemonic]}; unstable_body(cpu, memory, b, v, Mode::{RUST_MODES[mode]});"
+    if mnemonic == "SHS":
+        return f"shs_body(cpu, memory, b, Mode::{RUST_MODES[mode]});"
     if mnemonic in STORES:
         return f"let v = {STORES[mnemonic]}; store_body(cpu, memory, b, v, Mode::{RUST_MODES[mode]});"
     kind, op = ("modify", "ModifyOp") if mnemonic in MODIFIES else ("read", "ReadOp")

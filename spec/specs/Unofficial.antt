@@ -21,13 +21,27 @@
 --   N, Z, C as CMP of (A AND X) with the byte (C = no borrow); V unchanged.
 -- - $EB is SBC immediate: the table maps it to the official SBC.
 --
+--
+-- The eight unstable opcodes (docs/review-queue.md, UA1-UA6), as AccuracyCoin (100thCoin) checks them on an
+-- RP2A03G and NESdev's "Programming with unofficial opcodes" describes them:
+-- - SHY (abs,X), SHX (abs,Y), SHA ((zp),Y and abs,Y), SHS (abs,Y): stores in the frame of STA in that
+--   mode, of Y, X, A AND X, and (SHS) S = A AND X, each ANDed with H + 1, H the high byte of the
+--   unindexed address (`masked`). On a page cross the address's high byte is that value. A DMA that
+--   halts the CPU before the read ahead of the write leaves the register unANDed (Bodies.antt,
+--   `unstable_to`); the flat reference below has no DMA, so it always ANDs.
+-- - LAS (abs,Y): a read (as LDA abs,Y); the byte AND S goes to A, X and S; N and Z from it.
+-- - ANE (#imm): A = (A OR M) AND X AND byte; LXA (#imm): A = X = (A OR M') AND byte; N and Z from A.
+--   M and M' (`ane_magic`, `lxa_magic`) are constants of the model: the chip's value depends on analog
+--   effects, and these are the values chosen in UA5 and UA6.
+--
 -- Not specified here (they stay unknown opcodes, on which `step` says nothing): the jam opcodes
--- ($02, $12, ..., $F2), and those the sources call unpredictable or describe only loosely: ANE ($8B),
--- LXA ($AB), SHA ($93, $9F), SHX ($9E), SHY ($9C), TAS ($9B), LAS ($BB).
+-- ($02, $12, ..., $F2).
 
 from RattleGenerated.Prelude use Bool, List, bit_and, bit_or, bit_xor, cond, eqb, leb, not, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
-from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, finish, negative_of, with_zn
-from Rattle.hardware.specs.Modes use Mode, fetch, read_taken, size
+from Rattle.hardware.specs.Cpu use Cpu, Machine, Memory, byte_at, finish, machine, negative_of, operand, with_zn, write
+from Rattle.hardware.specs.Modes use
+    Mode, absolute, absolute_x, absolute_y, address, crosses, dummied, fetch, immediate, indirect_x, indirect_y, pointer_at, read_taken,
+    size, word, write_cycles, zero_page, zero_page_x, zero_page_y
 from Rattle.hardware.specs.Arith use add_with_carry
 from Rattle.hardware.specs.Compare use compare
 from Rattle.hardware.specs.Logic use bit6_of, with_a
@@ -120,3 +134,74 @@ arr mode cpu memory = finish (arr_value cpu (fetch mode cpu memory)) (size mode)
 
 abbrev pub axs : Mode → Cpu → Memory → Cpu
 axs mode cpu memory = finish (axs_value cpu (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)
+
+-- UA4: LAS. The byte AND S goes to A, X and S.
+abbrev pub las_value : Cpu → ℕ → Cpu
+las_value cpu value = with_zn (record cpu { a = bit_and value cpu.s; x = bit_and value cpu.s; s = bit_and value cpu.s }) (bit_and value cpu.s)
+
+abbrev pub las : Mode → Cpu → Memory → Cpu
+las mode cpu memory = finish (las_value cpu (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)
+
+-- UA5, UA6: the constants of ANE and LXA (modelling choices; see the review queue). Tried in scratch:
+-- blargg instr_test-v5 03-immediate (which runs LXA, not ANE) passes with M' = $FF and fails with $EE
+-- and $00; instr_timing 1 (ANE's timing only) passes with M = $EE, $00 and $FF; AccuracyCoin tests
+-- only cases the constant cannot change. So M' = $FF is test-pinned and M = $FF is chosen to match it.
+abbrev pub ane_magic : ℕ
+ane_magic = 255
+
+abbrev pub lxa_magic : ℕ
+lxa_magic = 255
+
+abbrev pub ane_value : Cpu → ℕ → Cpu
+ane_value cpu value = with_a cpu (bit_and (bit_and (bit_or cpu.a ane_magic) cpu.x) value)
+
+abbrev pub lxa_value : Cpu → ℕ → Cpu
+lxa_value cpu value = with_zn (record cpu { a = bit_and (bit_or cpu.a lxa_magic) value; x = bit_and (bit_or cpu.a lxa_magic) value })
+  (bit_and (bit_or cpu.a lxa_magic) value)
+
+abbrev pub ane : Mode → Cpu → Memory → Cpu
+ane mode cpu memory = finish (ane_value cpu (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)
+
+abbrev pub lxa : Mode → Cpu → Memory → Cpu
+lxa mode cpu memory = finish (lxa_value cpu (fetch mode cpu memory)) (size mode) (read_taken mode cpu memory)
+
+-- UA1-UA3: the value of an SHx store, ANDed with H + 1, where H is the high byte of `base`, the unindexed
+-- address (the operand of abs,X and abs,Y, the pointer of (zp),Y).
+abbrev pub masked : ℕ → ℕ → ℕ
+masked value base = bit_and value ((base / 256 + 1) % 256)
+
+-- The unindexed address of the indexed modes. The others have none; their entries are never used.
+abbrev pub base_of : Mode → Cpu → Memory → ℕ
+base_of immediate cpu memory = address immediate cpu memory
+base_of zero_page cpu memory = address zero_page cpu memory
+base_of zero_page_x cpu memory = address zero_page_x cpu memory
+base_of zero_page_y cpu memory = address zero_page_y cpu memory
+base_of absolute cpu memory = address absolute cpu memory
+base_of absolute_x cpu memory = word (operand cpu memory 1) (operand cpu memory 2)
+base_of absolute_y cpu memory = word (operand cpu memory 1) (operand cpu memory 2)
+base_of indirect_x cpu memory = address indirect_x cpu memory
+base_of indirect_y cpu memory = pointer_at memory (operand cpu memory 1)
+
+-- On a page cross the address's high byte is the masked value; its low byte is the indexed one.
+abbrev pub unstable_address : ℕ → Mode → Cpu → Memory → ℕ
+unstable_address value mode cpu memory = cond (crosses mode cpu memory)
+  (masked value (base_of mode cpu memory) * 256 + address mode cpu memory % 256) (address mode cpu memory)
+
+-- An SHx store on memory without DMA: the frame of a store (`store`, Store.antt), at that address, of the
+-- masked value.
+abbrev pub unstable : ℕ → Mode → Cpu → Memory → Machine
+unstable value mode cpu memory = machine (finish cpu (size mode) (write_cycles mode))
+  (write (dummied mode cpu memory) (unstable_address value mode cpu memory) (masked value (base_of mode cpu memory)))
+
+abbrev pub shy : Mode → Cpu → Memory → Machine
+shy mode cpu memory = unstable cpu.y mode cpu memory
+
+abbrev pub shx : Mode → Cpu → Memory → Machine
+shx mode cpu memory = unstable cpu.x mode cpu memory
+
+abbrev pub sha : Mode → Cpu → Memory → Machine
+sha mode cpu memory = unstable (bit_and cpu.a cpu.x) mode cpu memory
+
+-- SHS sets S = A AND X first, then stores it as SHA does.
+abbrev pub shs : Mode → Cpu → Memory → Machine
+shs mode cpu memory = unstable (bit_and cpu.a cpu.x) mode (record cpu { s = bit_and cpu.a cpu.x }) memory

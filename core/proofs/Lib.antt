@@ -15,9 +15,9 @@ from native.Bits use
 from Rattle.nes.crate.needs use dma-dma_access-returns-goal, tick-interrupted-returns-goal, tick-instruction-returns-clause-known-goal, tick-instruction-returns-clause-unknown-goal, tick-tick-returns-then-not-instruction-clause-unknown-goal, tick-tick-returns-clause-known-goal
 from Rattle.nes.crate.needs use drawing-drawn-returns-goal
 from Rattle.nes.crate.needs use bodies-unpoll-returns-goal, bodies-settle-returns-clause-vector-goal, bodies-settle-returns-clause-unnamed-2-goal
-from Rattle.nes.crate.needs use cycle-ready-returns-goal, cycle-ready-loop-done-init-goal, cycle-ready-loop-done-preserved-goal, cycle-halt_cycle-returns-goal, cycle-cycle_read-returns-goal, cycle-cycle_read-returns-clause-unnamed-2-goal, cycle-last_read-returns-goal, cycle-last_read-returns-clause-unnamed-2-goal, cycle-cycle_write-returns-goal, cycle-last_write-returns-goal
+from Rattle.nes.crate.needs use cycle-ready-returns-goal, cycle-ready-loop-done-init-goal, cycle-ready-loop-done-preserved-goal, cycle-halt_cycle-returns-goal, cycle-cycle_read-returns-goal, cycle-cycle_read-returns-clause-unnamed-2-goal, cycle-cycle_read-returns-clause-held-goal, cycle-last_read-returns-goal, cycle-last_read-returns-clause-unnamed-2-goal, cycle-cycle_write-returns-goal, cycle-last_write-returns-goal
 from Rattle.hardware.specs.Dma use Units, halted
-from Rattle.hardware.specs.Cycle use Beat, Polls, halt, halt_cycle, passed, waited, beat, at, cycle, last, rd, rd_last, ready, wr, wr_last
+from Rattle.hardware.specs.Cycle use Beat, Polls, held, halt, halt_cycle, passed, waited, beat, at, cycle, last, rd, rd_last, ready, wr, wr_last
 from Rattle.nes.crate.needs use
     timing-dots_clocked-returns-then-mapper-ne4-goal, timing-dots_clocked-loop-done-init-goal,
     timing-dots_clocked-loop-done-preserved-goal, cartridge-chr_index-returns-goal, arith-overflow-returns-goal, logic-test_bits-returns-goal, modify-asl_value-returns-clause-out-goal,
@@ -334,6 +334,11 @@ cycle-cycle_read-returns known = grind_qf
 pub cycle-cycle_read-returns-clause-unnamed-2 {𝓁} : cycle-cycle_read-returns-clause-unnamed-2-goal {𝓁}
 unfolding beat rd cycle
 cycle-cycle_read-returns-clause-unnamed-2 known = grind_qf
+
+-- UA1: the read took one cycle beyond `ready`'s, so the count grew in `ready` exactly when held.
+pub cycle-cycle_read-returns-clause-held {𝓁} : cycle-cycle_read-returns-clause-held-goal {𝓁}
+unfolding beat
+cycle-cycle_read-returns-clause-held known = grind_qf
 
 pub cycle-last_read-returns {𝓁} : cycle-last_read-returns-goal {𝓁}
 unfolding beat at

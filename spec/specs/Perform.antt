@@ -4,8 +4,8 @@
 from RattleGenerated.Prelude use Bool, List, None, Option, Some, bit_and, not, true, ℕ
 from Rattle.hardware.specs.Cpu use Cpu
 from Rattle.hardware.specs.Cycle use Beat, Core
-from Rattle.hardware.specs.Decode use Instruction, decode, LDA, LDX, LDY, TAX, TAY, TXA, TYA, TSX, TXS, STA, STX, STY, ADC, SBC, CMP, CPX, CPY, AND, ORA, EOR, BIT, ASL, ASL_A, LSR, LSR_A, ROL, ROL_A, ROR, ROR_A, INC, DEC, INX, INY, DEX, DEY, CLC, SEC, CLI, SEI, CLV, CLD, SED, NOP, BPL, BMI, BVC, BVS, BCC, BCS, BNE, BEQ, JMP_ABS, JMP_IND, JSR, RTS, PHA, PLA, PHP, PLP, BRK, RTI, LAX, SAX, IGN, SLO, RLA, SRE, RRA, DCP, ISB, ANC, ALR, ARR, AXS
-from Rattle.hardware.specs.Bodies use branch_body, brk_body, implied_body, jmp_body, jmp_ind_body, jsr_body, modify_body, pla_body, plp_body, push_body, read_body, rti_body, rts_body, store_body, i_tax, i_tay, i_txa, i_tya, i_tsx, i_txs, i_inx, i_iny, i_dex, i_dey, i_clc, i_sec, i_cli, i_sei, i_clv, i_cld, i_sed, i_asl_a, i_lsr_a, i_rol_a, i_ror_a, i_nop, r_lda, r_ldx, r_ldy, r_adc, r_sbc, r_cmp, r_cpx, r_cpy, r_and, r_ora, r_eor, r_bit, r_lax, r_ign, r_anc, r_alr, r_arr, r_axs, m_asl, m_lsr, m_rol, m_ror, m_inc, m_dec, m_slo, m_rla, m_sre, m_rra, m_dcp, m_isb
+from Rattle.hardware.specs.Decode use Instruction, decode, LDA, LDX, LDY, TAX, TAY, TXA, TYA, TSX, TXS, STA, STX, STY, ADC, SBC, CMP, CPX, CPY, AND, ORA, EOR, BIT, ASL, ASL_A, LSR, LSR_A, ROL, ROL_A, ROR, ROR_A, INC, DEC, INX, INY, DEX, DEY, CLC, SEC, CLI, SEI, CLV, CLD, SED, NOP, BPL, BMI, BVC, BVS, BCC, BCS, BNE, BEQ, JMP_ABS, JMP_IND, JSR, RTS, PHA, PLA, PHP, PLP, BRK, RTI, LAX, SAX, IGN, SLO, RLA, SRE, RRA, DCP, ISB, ANC, ALR, ARR, AXS, SHY, SHX, SHA, SHS, LAS, ANE, LXA
+from Rattle.hardware.specs.Bodies use branch_body, brk_body, implied_body, jmp_body, jmp_ind_body, jsr_body, modify_body, pla_body, plp_body, push_body, read_body, rti_body, rts_body, shs_body, store_body, unstable_body, i_tax, i_tay, i_txa, i_tya, i_tsx, i_txs, i_inx, i_iny, i_dex, i_dey, i_clc, i_sec, i_cli, i_sei, i_clv, i_cld, i_sed, i_asl_a, i_lsr_a, i_rol_a, i_ror_a, i_nop, r_lda, r_ldx, r_ldy, r_adc, r_sbc, r_cmp, r_cpx, r_cpy, r_and, r_ora, r_eor, r_bit, r_lax, r_ign, r_anc, r_alr, r_arr, r_axs, r_las, r_ane, r_lxa, m_asl, m_lsr, m_rol, m_ror, m_inc, m_dec, m_slo, m_rla, m_sre, m_rra, m_dcp, m_isb
 from Rattle.hardware.specs.Stack use status
 
 abbrev pub perform : Instruction → Cpu → Beat → Core
@@ -83,6 +83,13 @@ perform (ANC mode) cpu b = read_body r_anc mode cpu b
 perform (ALR mode) cpu b = read_body r_alr mode cpu b
 perform (ARR mode) cpu b = read_body r_arr mode cpu b
 perform (AXS mode) cpu b = read_body r_axs mode cpu b
+perform (SHY mode) cpu b = unstable_body cpu.y mode cpu b
+perform (SHX mode) cpu b = unstable_body cpu.x mode cpu b
+perform (SHA mode) cpu b = unstable_body (bit_and cpu.a cpu.x) mode cpu b
+perform (SHS mode) cpu b = shs_body mode cpu b
+perform (LAS mode) cpu b = read_body r_las mode cpu b
+perform (ANE mode) cpu b = read_body r_ane mode cpu b
+perform (LXA mode) cpu b = read_body r_lxa mode cpu b
 
 abbrev pub performed : Option Instruction → Cpu → Beat → Option Core
 performed None cpu b = None

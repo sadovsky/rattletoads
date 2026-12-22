@@ -71,6 +71,7 @@ settle; the rules themselves are in `docs/review-queue.md`.
 
 | Kind | Which | What it means |
 |---|---|---|
+| Modelling choices on unstable opcodes | UA2's SHA/SHS variant 1 (A AND X AND (H+1)); UA5's M = $FF and UA6's M' = $FF (`Unofficial.antt` `ane_magic`, `lxa_magic`) | Chosen, not settled: AccuracyCoin accepts all three SHA variants; blargg instr_test-v5 03-immediate runs LXA and passes only with M' = $FF of $EE, $00, $FF; no ROM here pins ANE's M (instr_timing 1 checks its timing only), so M = $FF was chosen to match M'. Real chips differ; the DMA case of UA1 is in the cycle model only, the flat reference always ANDs |
 | Unreviewed specs | every spec file | No human has reviewed the claims. A proof shows that the code meets the spec, not that the spec describes the hardware. The outside evidence is NESdev, the test ROMs, nestest and Dormann |
 | Specs that mirror the code | LC1 (`Bus.antt`, `Timing.antt`), the bus-cycle bodies (`Bodies.antt`; only what they compute is tied to a second spec, by the flat-memory theorem) | Helper functions in the code have contracts shaped like the spec's definitions, so a mistake made in both would be proved. Their correctness rests on NESdev and blargg's ROMs |
 | Test-pinned timing | the PPU address one dot before its fetch (stage 5.6), the $2001 delay on the odd-frame skip (OF1), length counter writes in a clock's own cycle (LC2, LC3) | See the next section |

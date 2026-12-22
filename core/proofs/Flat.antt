@@ -10,9 +10,12 @@ from Rattle.hardware.specs.Modes use before_read, dummied, fetch, modify_cycles,
 from Rattle.hardware.specs.Stack use brk, ended, entered, irq_entry, jsr, jsr_pushed, nmi, pla, plp, push, push_address, rti, rts, status
 from Rattle.hardware.specs.Flow use after_branch, branch, jmp_absolute, jmp_indirect, same_page_next
 from Rattle.hardware.specs.Timing use pending_of
-from Rattle.hardware.specs.Decode use Instruction, decode, execute, run, table, LDA, LDX, LDY, TAX, TAY, TXA, TYA, TSX, TXS, STA, STX, STY, ADC, SBC, CMP, CPX, CPY, AND, ORA, EOR, BIT, ASL, ASL_A, LSR, LSR_A, ROL, ROL_A, ROR, ROR_A, INC, DEC, INX, INY, DEX, DEY, CLC, SEC, CLI, SEI, CLV, CLD, SED, NOP, BPL, BMI, BVC, BVS, BCC, BCS, BNE, BEQ, JMP_ABS, JMP_IND, JSR, RTS, PHA, PLA, PHP, PLP, BRK, RTI, LAX, SAX, IGN, SLO, RLA, SRE, RRA, DCP, ISB, ANC, ALR, ARR, AXS
+from Rattle.hardware.specs.Decode use Instruction, decode, execute, run, table, LDA, LDX, LDY, TAX, TAY, TXA, TYA, TSX, TXS, STA, STX, STY, ADC, SBC, CMP, CPX, CPY, AND, ORA, EOR, BIT, ASL, ASL_A, LSR, LSR_A, ROL, ROL_A, ROR, ROR_A, INC, DEC, INX, INY, DEX, DEY, CLC, SEC, CLI, SEI, CLV, CLD, SED, NOP, BPL, BMI, BVC, BVS, BCC, BCS, BNE, BEQ, JMP_ABS, JMP_IND, JSR, RTS, PHA, PLA, PHP, PLP, BRK, RTI, LAX, SAX, IGN, SLO, RLA, SRE, RRA, DCP, ISB, ANC, ALR, ARR, AXS, SHY, SHX, SHA, SHS, LAS, ANE, LXA
 from Rattle.hardware.specs.Perform use body_of, perform, performed
-from Rattle.hardware.specs.Bodies use above, below, entry_from, hijackable, irq_body, nmi_body, pushed_pc, branch_body, brk_body, jmp_body, jmp_ind_body, jsr_body, pla_body, plp_body, push_body, rti_body, rts_body, pulling, jsr_pushes, branch_to, ModifyOp, ReadOp, ImpliedOp, change, moved, implied_body, modify_body, new_byte, new_flags, operate, read_body, store_body, r_lda, r_ldx, r_ldy, r_adc, r_sbc, r_cmp, r_cpx, r_cpy, r_and, r_ora, r_eor, r_bit, r_lax, r_ign, r_anc, r_alr, r_arr, r_axs, m_asl, m_lsr, m_rol, m_ror, m_inc, m_dec, m_slo, m_rla, m_sre, m_rra, m_dcp, m_isb, i_tax, i_tay, i_txa, i_tya, i_tsx, i_txs, i_inx, i_iny, i_dex, i_dey, i_clc, i_sec, i_cli, i_sei, i_clv, i_cld, i_sed, i_asl_a, i_lsr_a, i_rol_a, i_ror_a, i_nop, Aim, aim, absolute_to, aim_at, indexed_to, next, pointer_read, pointer_word, zero_page_to
+from Rattle.hardware.specs.Bodies use above, below, entry_from, hijackable, irq_body, nmi_body, pushed_pc, branch_body, brk_body, jmp_body, jmp_ind_body, jsr_body, pla_body, plp_body, push_body, rti_body, rts_body, pulling, jsr_pushes, branch_to, ModifyOp, ReadOp, ImpliedOp, change, moved, implied_body, modify_body, new_byte, new_flags, operate, read_body, store_body, r_lda, r_ldx, r_ldy, r_adc, r_sbc, r_cmp, r_cpx, r_cpy, r_and, r_ora, r_eor, r_bit, r_lax, r_ign, r_anc, r_alr, r_arr, r_axs, r_las, r_ane, r_lxa, m_asl, m_lsr, m_rol, m_ror, m_inc, m_dec, m_slo, m_rla, m_sre, m_rra, m_dcp, m_isb, i_tax, i_tay, i_txa, i_tya, i_tsx, i_txs, i_inx, i_iny, i_dex, i_dey, i_clc, i_sec, i_cli, i_sei, i_clv, i_cld, i_sed, i_asl_a, i_lsr_a, i_rol_a, i_ror_a, i_nop, Aim, aim, absolute_to, aim_at, indexed_to, next, pointer_read, pointer_word, zero_page_to,
+    shs_body, unfixed, unstable_body, unstable_to
+from Rattle.hardware.specs.Unofficial use masked, unstable, shs
+from Rattle.hardware.specs.Cycle use held
 
 -- The cycle primitives on flat memory, which has no DMA.
 ready-flat : (b : Beat) → (l : List ℕ) → (a : ℕ) → b.memory ≡ flat l → ready b a ≡ b
@@ -119,6 +122,9 @@ operate-cycles r_anc cpu v = grind_qf
 operate-cycles r_alr cpu v = grind_qf
 operate-cycles r_arr cpu v = grind_qf
 operate-cycles r_axs cpu v = grind_qf
+operate-cycles r_las cpu v = grind_qf
+operate-cycles r_ane cpu v = grind_qf
+operate-cycles r_lxa cpu v = grind_qf
 
 pub flags-cycles : (op : ModifyOp) → (cpu : Cpu) → (v : ℕ) → ((new_flags op cpu v).cycles ≡ cpu.cycles) × ((new_flags op cpu v).pc ≡ cpu.pc)
 flags-cycles m_asl cpu v = grind_qf
@@ -335,6 +341,54 @@ pub nmi-flat : (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ fl
   Took 0 (nmi_body cpu b) (nmi cpu (flat l)) cpu b
 nmi-flat cpu b l h small = grind_qf (two-flat b l cpu.pc cpu.pc h, entry-flat false 65530 cpu.pc cpu (rd (rd b cpu.pc) cpu.pc) l, small)
 
+-- UA1-UA3 on flat memory: no DMA holds the CPU, so the value is always masked.
+pub held-flat : (b : Beat) → (l : List ℕ) → (a : ℕ) → b.memory ≡ flat l → held b a ≡ false
+held-flat b l a h = grind_qf (ready-flat b l a h)
+
+abbrev pub unstable_target : ℕ → ℕ → ℕ → ℕ → ℕ
+unstable_target value low high index = cond (leb 256 (low + index))
+  (masked value (low + 256 * high) * 256 + (low + 256 * high + index) % 65536 % 256) ((low + 256 * high + index) % 65536)
+
+pub unstable-to-flat : (value n low high index : ℕ) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → low < 256 →
+  ((unstable_to value n (low + 256 * high) index cpu b).beat.memory ≡
+     write (flat l) (unstable_target value low high index) (masked value (low + 256 * high)))
+  × ((unstable_to value n (low + 256 * high) index cpu b).beat.count ≡ b.count + 2)
+  × ((unstable_to value n (low + 256 * high) index cpu b).cpu ≡ moved cpu n)
+unstable-to-flat value n low high index cpu b l h small = grind (
+  held-flat b l (unfixed (low + 256 * high) index) h, rd-flat b l (unfixed (low + 256 * high) index) h,
+  wr_last-flat (rd b (unfixed (low + 256 * high) index)) l)
+
+abbrev pub fits_unstable : Mode → Bool
+fits_unstable immediate = false
+fits_unstable zero_page = false
+fits_unstable zero_page_x = false
+fits_unstable zero_page_y = false
+fits_unstable absolute = false
+fits_unstable absolute_x = true
+fits_unstable absolute_y = true
+fits_unstable indirect_x = false
+fits_unstable indirect_y = true
+
+pub unstable-flat : (value : ℕ) → (mode : Mode) → (cpu : Cpu) → (b : Beat) → (l : List ℕ) → b.memory ≡ flat l → Bytes l →
+  fits_unstable mode ≡ true → Same (unstable_body value mode cpu b) (unstable value mode cpu (flat l)) cpu b
+unstable-flat value immediate cpu b l h small fit = grind_qf (fit)
+unstable-flat value zero_page cpu b l h small fit = grind_qf (fit)
+unstable-flat value zero_page_x cpu b l h small fit = grind_qf (fit)
+unstable-flat value zero_page_y cpu b l h small fit = grind_qf (fit)
+unstable-flat value absolute cpu b l h small fit = grind_qf (fit)
+unstable-flat value indirect_x cpu b l h small fit = grind_qf (fit)
+unstable-flat value absolute_x cpu b l h small fit = grind_qf (two-flat b l (next cpu 1) (next cpu 2) h, byte-wrap l (cpu.pc + 1), byte-wrap l (cpu.pc + 2),
+  unstable-to-flat value 3 (byte_at (flat l) (cpu.pc + 1)) (byte_at (flat l) (cpu.pc + 2)) cpu.x cpu (rd (rd b (next cpu 1)) (next cpu 2)) l,
+  small (cpu.pc + 1))
+unstable-flat value absolute_y cpu b l h small fit = grind_qf (two-flat b l (next cpu 1) (next cpu 2) h, byte-wrap l (cpu.pc + 1), byte-wrap l (cpu.pc + 2),
+  unstable-to-flat value 3 (byte_at (flat l) (cpu.pc + 1)) (byte_at (flat l) (cpu.pc + 2)) cpu.y cpu (rd (rd b (next cpu 1)) (next cpu 2)) l,
+  small (cpu.pc + 1))
+unstable-flat value indirect_y cpu b l h small fit = grind_qf (at-flat b l (next cpu 1) h, rd-flat b l (next cpu 1) h, byte-wrap l (cpu.pc + 1),
+  two-flat (rd b (next cpu 1)) l (at b (next cpu 1)) ((at b (next cpu 1) + 1) % 256),
+  unstable-to-flat value 2 (byte_at (flat l) (byte_at (flat l) (cpu.pc + 1))) (byte_at (flat l) ((byte_at (flat l) (cpu.pc + 1) + 1) % 256)) cpu.y cpu
+    (rd (rd (rd b (next cpu 1)) (at b (next cpu 1))) ((at b (next cpu 1) + 1) % 256)) l,
+  small (byte_at (flat l) (cpu.pc + 1)))
+
 -- Every instruction. Read-modify-writes have no immediate form; `fits` says so and the table below meets it.
 abbrev pub fits_mode : Mode → Bool
 fits_mode immediate = false
@@ -422,6 +476,13 @@ fits (ANC mode) = true
 fits (ALR mode) = true
 fits (ARR mode) = true
 fits (AXS mode) = true
+fits (SHY mode) = fits_unstable mode
+fits (SHX mode) = fits_unstable mode
+fits (SHA mode) = fits_unstable mode
+fits (SHS mode) = fits_unstable mode
+fits (LAS mode) = true
+fits (ANE mode) = true
+fits (LXA mode) = true
 
 pub modify-cost : (mode : Mode) → (cpu : Cpu) → (l : List ℕ) → fits_mode mode ≡ true → modify_cycles mode ≡ aim_cost true mode cpu l + 4
 modify-cost immediate cpu l fit = grind_qf (fit)
@@ -521,6 +582,14 @@ step-flat (ANC mode) cpu b l h small byte fit = grind_qf (read-flat r_anc mode c
 step-flat (ALR mode) cpu b l h small byte fit = grind_qf (read-flat r_alr mode cpu b l h small, before-flat mode cpu l)
 step-flat (ARR mode) cpu b l h small byte fit = grind_qf (read-flat r_arr mode cpu b l h small, before-flat mode cpu l)
 step-flat (AXS mode) cpu b l h small byte fit = grind_qf (read-flat r_axs mode cpu b l h small, before-flat mode cpu l)
+step-flat (SHY mode) cpu b l h small byte fit = unstable-flat cpu.y mode cpu b l h small fit
+step-flat (SHX mode) cpu b l h small byte fit = unstable-flat cpu.x mode cpu b l h small fit
+step-flat (SHA mode) cpu b l h small byte fit = unstable-flat (bit_and cpu.a cpu.x) mode cpu b l h small fit
+step-flat (SHS mode) cpu b l h small byte fit = grind_qf (
+  unstable-flat (bit_and cpu.a cpu.x) mode (record cpu { s = bit_and cpu.a cpu.x }) b l h small fit)
+step-flat (LAS mode) cpu b l h small byte fit = grind_qf (read-flat r_las mode cpu b l h small, before-flat mode cpu l)
+step-flat (ANE mode) cpu b l h small byte fit = grind_qf (read-flat r_ane mode cpu b l h small, before-flat mode cpu l)
+step-flat (LXA mode) cpu b l h small byte fit = grind_qf (read-flat r_lxa mode cpu b l h small, before-flat mode cpu l)
 
 -- Every opcode: the table holds only instructions that fit.
 abbrev pub fits_entry : Option Instruction → Bool

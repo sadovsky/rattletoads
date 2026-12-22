@@ -70,7 +70,8 @@ ghost { use Rattle.hardware.specs.Unofficial as unofficial };
 
 def main():
     rows = [r for r in csv.DictReader(TABLE.open())
-            if r["mode"] != "imp" and not (r["mnemonic"] == "SBC")]
+            if r["mode"] != "imp" and not (r["mnemonic"] == "SBC")
+            and r["mnemonic"] not in ("SHY", "SHX", "SHA", "SHS", "LAS", "ANE", "LXA")]  # bodies.rt has those
     seen = set()
     out = [HEADER]
     for r in rows:

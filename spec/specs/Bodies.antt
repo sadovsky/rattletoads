@@ -9,14 +9,14 @@
 from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, not, true, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
 from Prim.Native.Nat use suc, zero
 from Rattle.hardware.specs.Cpu use Cpu, with_zn
-from Rattle.hardware.specs.Cycle use Beat, Core, at, core, rd, rd_last, wr, wr_last
+from Rattle.hardware.specs.Cycle use Beat, Core, at, core, held, rd, rd_last, wr, wr_last
 from Rattle.hardware.specs.Modes use Mode, absolute, absolute_x, absolute_y, immediate, indirect_x, indirect_y, size, word, zero_page, zero_page_x, zero_page_y
 from Rattle.hardware.specs.Load use lda_value, ldx_value, ldy_value
 from Rattle.hardware.specs.Arith use add_with_carry
 from Rattle.hardware.specs.Compare use compare
 from Rattle.hardware.specs.Logic use test_bits, with_a
 from Rattle.hardware.specs.Modify use Shift, dex_state, dey_state, inx_state, iny_state, dec_byte, dec_flags, inc_byte, inc_flags, rotate_left, rotate_right, shift_a_state, shift_byte, shift_flags, shift_left, shift_right
-from Rattle.hardware.specs.Unofficial use alr_value, anc_value, arr_value, axs_value, dcp_flags, isb_flags, lax_value, rla_flags, rra_flags, slo_flags, sre_flags
+from Rattle.hardware.specs.Unofficial use alr_value, anc_value, ane_value, arr_value, axs_value, dcp_flags, isb_flags, las_value, lax_value, lxa_value, masked, rla_flags, rra_flags, slo_flags, sre_flags
 from RattleGenerated.Prelude use bit_and, bit_or, bit_xor, ◌-◌
 from Rattle.hardware.specs.Flow use after_branch, clc_state, cld_state, cli_state, clv_state, other_page, same_page_next, sec_state, sed_state, sei_state
 from Rattle.hardware.specs.Transfer use tax_state, tay_state, tsx_state, txa_state, txs_state, tya_state
@@ -95,6 +95,9 @@ pub data ReadOp : Type 0 where
   r_alr : ReadOp
   r_arr : ReadOp
   r_axs : ReadOp
+  r_las : ReadOp
+  r_ane : ReadOp
+  r_lxa : ReadOp
 
 abbrev pub operate : ReadOp → Cpu → ℕ → Cpu
 operate r_lda cpu v = lda_value cpu v
@@ -115,6 +118,9 @@ operate r_anc cpu v = anc_value cpu v
 operate r_alr cpu v = alr_value cpu v
 operate r_arr cpu v = arr_value cpu v
 operate r_axs cpu v = axs_value cpu v
+operate r_las cpu v = las_value cpu v
+operate r_ane cpu v = ane_value cpu v
+operate r_lxa cpu v = lxa_value cpu v
 
 -- The read-modify-write operations: the new byte, and the flags (and A), from the old byte.
 pub data ModifyOp : Type 0 where
@@ -178,6 +184,38 @@ store_body value mode cpu b = store_at value (size mode) cpu (aim true mode cpu 
 
 abbrev pub modify_body : ModifyOp → Mode → Cpu → Beat → Core
 modify_body op mode cpu b = modify_byte op (size mode) cpu (aim true mode cpu b)
+
+-- UA1-UA3: SHY, SHX, SHA and SHS, from `base`, the unindexed address, and the console `b` after the cycles
+-- that read it. The read at the address with the high byte not yet fixed (always, as for stores), then
+-- the write: on a page cross at the masked value's page (low byte indexed); the value written is the
+-- masked one, or the register alone when a DMA held the CPU before that read.
+abbrev pub unfixed : ℕ → ℕ → ℕ
+unfixed base index = cond (leb 256 (base % 256 + index)) (((base + index) % 65536 + 65280) % 65536) ((base + index) % 65536)
+
+abbrev pub unstable_to : ℕ → ℕ → ℕ → ℕ → Cpu → Beat → Core
+unstable_to value n base index cpu b = core (moved cpu n)
+  (wr_last (rd b (unfixed base index))
+    (cond (leb 256 (base % 256 + index)) (masked value base * 256 + (base + index) % 256) ((base + index) % 65536))
+    (cond (held b (unfixed base index)) value (masked value base)))
+
+-- The three modes these opcodes have; the table gives them no other, so the last clause is never used.
+abbrev pub unstable_body : ℕ → Mode → Cpu → Beat → Core
+unstable_body value absolute_x cpu b = unstable_to value 3
+  (word (at b (next cpu 1)) (at (rd b (next cpu 1)) (next cpu 2))) cpu.x cpu (rd (rd b (next cpu 1)) (next cpu 2))
+unstable_body value absolute_y cpu b = unstable_to value 3
+  (word (at b (next cpu 1)) (at (rd b (next cpu 1)) (next cpu 2))) cpu.y cpu (rd (rd b (next cpu 1)) (next cpu 2))
+unstable_body value indirect_y cpu b = unstable_to value 2
+  (pointer_word (rd b (next cpu 1)) (at b (next cpu 1))) cpu.y cpu (pointer_read (rd b (next cpu 1)) (at b (next cpu 1)))
+unstable_body value immediate cpu b = store_body value immediate cpu b
+unstable_body value zero_page cpu b = store_body value zero_page cpu b
+unstable_body value zero_page_x cpu b = store_body value zero_page_x cpu b
+unstable_body value zero_page_y cpu b = store_body value zero_page_y cpu b
+unstable_body value absolute cpu b = store_body value absolute cpu b
+unstable_body value indirect_x cpu b = store_body value indirect_x cpu b
+
+-- SHS: S = A AND X, then that is stored as SHA stores A AND X.
+abbrev pub shs_body : Mode → Cpu → Beat → Core
+shs_body mode cpu b = unstable_body (bit_and cpu.a cpu.x) mode (record cpu { s = bit_and cpu.a cpu.x }) b
 
 -- The operations of one-byte instructions on the CPU alone.
 pub data ImpliedOp : Type 0 where
