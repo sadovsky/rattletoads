@@ -1,6 +1,6 @@
 ## How does it compare with other emulators?
 
-The same test ROMs were run on Rattletoads and six other emulators, headless and with default settings.
+The same test ROMs were run on Rattletoads and seven other emulator cores (NesHawk on 15 ROMs only), headless and with default settings.
 
 **AccuracyCoin** (147 scored tests of CPU, DMA, APU and PPU behaviour, written for an RP2A03G/RP2C02G console):
 
