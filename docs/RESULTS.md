@@ -37,7 +37,9 @@ during Phases 0-5. Every number links to the file it comes from.
     outside the stack page agrees in 5,299 of 5,300 frames.
 - **What found the spec's defects.** Every spec defect was found by test ROMs, emulator comparison or a
   real game. **No defect in reachable behaviour was found by a proof.**
-- **Speed.** An optimised build runs about 610 frames a second, about 10× real time.
+- **Speed.** Since stage 5.5 (dot-by-dot drawing) an optimised build runs about 120 frames a second of CPU
+  time, about 2× real time (2026-12-22, main e7983f3: W2 25.5 s, Battletoads 3,000 frames 24.5 s). The 610
+  frames a second (10×) measured in Phase 5 predates stage 5.5.
 - **Rendering inside a line (stage 5.5, 2026-12-21).** The PPU now draws dot by dot from its fetch pipeline,
   sprite evaluation and sprite units. The old whole-line `render_line` stays as a reference spec, and a proved
   gate (`core/proofs/QuietLine.antt`) shows the two agree on lines where nothing is written. All verdicts,
@@ -355,7 +357,9 @@ review" in the queue):
 | W2: 3,000 frames of a blargg ROM, frames written | 16.97 s (177 frames/s) | 4.91 s (611 frames/s) |
 | W4: proof check of `//core:nes` | 12.8 s | 12.9-14.0 s (depends on machine load) |
 
-- **Real time** is 60 frames a second, so the proved emulator runs about 10× faster than real time.
+- **Real time** is 60 frames a second. In Phase 5 the proved emulator ran about 10× faster than real time;
+  since stage 5.5 (dot-by-dot drawing, 2026-12-21) it is about 2× (W2: 25.5 s of CPU time, 118 frames a
+  second, on main e7983f3, 2026-12-22, load about 6 on 16 cores).
 - **Speed-ups:**
   - O3 code generation under the same theorem;
   - a proved change to the sprite scan, which starts from the line's first sprite in range;
