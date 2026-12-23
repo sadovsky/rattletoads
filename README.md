@@ -433,6 +433,7 @@ flowchart LR
 |---|---|---|
 | `RATTLE_COMMIT` | The pinned upstream Rattle commit | — |
 | `docs/toolchain.md` | Phase 0 findings: prerequisites, how proofs and builds work, trusted base, limits | Reading upstream's docs |
+| `docs/release-1.0.md` | **Start here:** where work stands, what is next, and the 1.0 checklist | — |
 | `docs/verification-matrix.md` | Per-subsystem status of spec, implementation, proof and tests | — |
 | `docs/research-log.md` | Dated log of what was done and found | — |
 | `spec/opcodes.csv` | The 151 documented 2A03 opcode encodings, with sizes and cycle counts | `tools/check_opcodes.py` (structural only) |

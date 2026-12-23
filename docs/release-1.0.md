@@ -29,6 +29,11 @@ Stopped at a clean point on 2026-12-22 after batch B step 3 (2416173), at the us
 - **Mutants:** the last full single-commit rerun was 422b02b (684 of 684 refused). Since then each step ran
   only its own lists and the lists for the files it changed. Mutants run only in a copy of the tree, and
   `tools/mutants.sh --check` runs over every list before each push.
+- **Work kept off main:** the named profiles (PR1-PR5) are on branch `profiles-wip-2`, approved in design and
+  proved in scratch at d6a0348, held until a certificate needs them; the older `profiles-wip` (SC3, RP11b) is
+  superseded by it. Both predate the cycle-stepped CPU and would need rebuilding on main.
+- **To run it:** `python3 tools/play.py <rom.nes>` (needs pygame; rebuild `//harness/play` first to get the
+  current core). ROMs are never committed: put your own under the gitignored `fixtures/`.
 
 ## 1. What 1.0 claims
 
@@ -46,17 +51,17 @@ Stopped at a clean point on 2026-12-22 after batch B step 3 (2416173), at the us
 
 | Check | Command | Expected | Last result |
 |---|---|---|---|
-| Proved build | `bazel build //core/... //harness/... //spec/...` | exit 0 | b955e8f (batch A) |
-| Unit tests | `bazel test //core:nes_test` | all pass | b955e8f |
-| nestest | `tools/nestest.sh` | 8,991 of 8,991 states agree | b955e8f |
-| Dormann | `tools/dormann.sh` | binary tests pass; the decimal tests do not apply (no BCD) | b955e8f |
-| blargg, in memory | `tools/blargg.sh` | 59 of 59 $6000 verdicts as recorded (`results/phase6/batch-a/blargg.txt`) | b955e8f |
-| blargg, on screen | `tools/blargg-screen.sh` | 42 of 43 (double_2007_read fails) | b955e8f |
+| Proved build | `bazel build //core/... //harness/... //spec/...` | exit 0 | 2416173 |
+| Unit tests | `bazel test //core:nes_test` | all pass | 2416173 |
+| nestest | `tools/nestest.sh` | 8,991 of 8,991 states agree | 2416173 |
+| Dormann | `tools/dormann.sh` | binary tests pass; the decimal tests do not apply (no BCD) | 2416173 |
+| blargg, in memory | `tools/blargg.sh` | 59 of 59 $6000 verdicts as recorded (`results/phase6/batch-b3/blargg.txt`) | 2416173 |
+| blargg, on screen | `tools/blargg-screen.sh` | 42 of 43 (double_2007_read fails) | 2416173 |
 | MMC3 | mmc3_test and mmc3_test_2 1-5, mmc3_irq_tests | pass (6-MMC3_alt and 6-MMC6 test other chip revisions) | d0badb6 |
-| AccuracyCoin | `tools/accuracycoin.sh` | as recorded; always stated beside the 114-of-147 baseline | b955e8f: 123 of 147 raw (one of the nine gained only through alignment, counted as a gap) |
-| Certificates | `tools/verify-cert.sh` over `games/*/*.cert`, `homebrew/*/*.cert` | 25 VALID | b955e8f |
+| AccuracyCoin | `tools/accuracycoin.sh` | as recorded; always stated beside the 114-of-147 baseline | 2416173: 126 of 147 raw (one of the 12 gained only through alignment, counted as a gap) |
+| Certificates | `tools/verify-cert.sh` over `games/*/*.cert`, `homebrew/*/*.cert` | 25 VALID | 2416173 |
 | Recheck | `tools/recheck-check.sh` | AnTT alone meets the verifier's claim | d0badb6 |
-| Mutants | `tools/mutants-parallel.sh` over `core/mutants*.txt` | every mutant applies and is refused | 422b02b: 684 of 684 refused; batch A's 29 refused; **open**: full rerun on the release commit |
+| Mutants | `tools/mutants-parallel.sh` over `core/mutants*.txt` | every mutant applies and is refused | 422b02b: 684 of 684 refused; later steps' own lists refused (batch A 29; batch B step 3 139, 39 of them new); **open**: full rerun on the release commit |
 | Emulator comparison | `docs/emulator-disagreements.md` section 5 | stated per core, not a pass gate | 2026-12-22 |
 
 ## 3. Test ROM table
@@ -64,7 +69,7 @@ Stopped at a clean point on 2026-12-22 after batch B step 3 (2416173), at the us
 The per-core table (ours, Mesen2 2.1.1, Mesen 0.9.9, Nestopia, FCEUmm, QuickNES, jsnes 3.1.0, NesHawk in
 BizHawk 2.4.2) with the evidence class of each cell and the source of each rule is section 5 of
 `docs/emulator-disagreements.md`; the readers are in `tools/disagree/` and the outputs in
-`results/disagreements/`. **Open**: the README's compact version (waiting for review).
+`results/disagreements/`. The README has the compact version (bde7916).
 
 ## 4. Known gaps (stated, not hidden)
 
@@ -72,7 +77,7 @@ BizHawk 2.4.2) with the evidence class of each cell and the source of each rule 
   unstable opcodes (SHY, SHX, SHA ×2, SHS, LAS, ANE, LXA) are defined since batch A (UA1-UA6), with two
   modelling choices: SHA/SHS variant 1, and ANE's constant $FF, which no ROM here pins.
 - **AccuracyCoin failures still open** (`results/accuracycoin/main-2416173.txt`), the work list: batch B
-  (sprite evaluation and OAM: 9 tests at batch A, 5 fixed by steps 2-3), batch C ($2007/$2006 timing and the address bus: 4), batch D
+  (sprite evaluation and OAM: 9 tests at batch A, 3 fixed by steps 2-3, 6 left), batch C ($2007/$2006 timing and the address bus: 4), batch D
   (APU and DMA: 9, counting "DMA + $2002 Read"), batch E (Sprites On Scanline 0 against blargg 07), and
   the two left out unless cheap: PPU open-bus decay and OAM corruption.
 - **double_2007_read.** Two $2007 reads on adjacent cycles print D84F6815, which is not one of the
@@ -105,7 +110,9 @@ and "Test-pinned timing rules". In short:
   - IP1's order within a cycle.
 - **Fitted to emulators:** the power-on PPU position and frame boundary (RP8), and the power-on palette
   (TG2b).
-- **Choices neither NESdev nor any test settles:** OB1, DA6, DA8, DA9, DMA across a Reset, DM8, DM-a,
+- **Test-pinned by AccuracyCoin (batch B):** EV2, EV3, EV4's byte, OW1, SU1 (not yet confirmed), SU2.
+- **Choices neither NESdev nor any test settles:** batch B step 3's six points and rendering on after dot 65
+  (one of them, the half-copied sprite, provisional), OB1, DA6, DA8, DA9, DMA across a Reset, DM8, DM-a,
   C1/C3/C7/C8, C2's sprite 0 dot, and UA2's SHA/SHS variant and UA5's ANE constant.
 - **Unsettled against other emulators** (`docs/emulator-disagreements.md`):
   - NMI when an instruction starts on dot 2 of line 241: NesHawk takes it one instruction later; Mesen2
@@ -122,6 +129,7 @@ assumptions and fitted values, then the hardware rules by subsystem.
      predicate.
    - RP7-RP10: the power-on PPU position fitted to the reference cores (RP8), and a power-on RAM image
      stated in the certificate (RP10).
+   - SB1-SB4: batch B's power-on start values (in `docs/review-queue.md`).
    - AP1: `apu_phase` as a stated power-on parameter.
    - RS1-RS5: the console Reset in replays (a Reset only at a frame boundary).
    - PR1-PR5: named profiles (approved by the user; built only as far as the queue says).
@@ -133,7 +141,8 @@ assumptions and fitted values, then the hardware rules by subsystem.
 4. **Hardware rules, by subsystem:**
    - CPU: instructions, addressing modes, dummy accesses, interrupts, bus cycles CY1-CY6 and CS1-CS4,
      open bus OB1-OB5, unofficial U1-U9 and UA1-UA6;
-   - PPU: registers P1-P16, timing T1-T9, rendering RN1-RN12 and RD1-RD9, RR1-RR5, SO1;
+   - PPU: registers P1-P16, timing T1-T9, rendering RN1-RN12 and RD1-RD9, RR1-RR5, SO1,
+     and batch B's OM1, OW1, SU1-SU2, EV1-EV8, OR1 (OS1-OS4 and RT1 are queued, not built);
    - APU: AF1-AF4, LC1-LC3, DM1-DM8, PW1;
    - DMA: DA1-DA9;
    - Mappers: Cartridge, MMC1, MMC3 (Address.antt, RD7, RD8).
