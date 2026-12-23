@@ -1,8 +1,34 @@
 # Release 1.0 of the proved NTSC core: checklist
 
-Status: 2026-12-22, main 2f47717. This is the checklist for calling the core "1.0". Every line points to where
+Status: 2026-12-22, main 2416173 (batch B step 3). This is the checklist for calling the core "1.0". Every line points to where
 the evidence lives. Nothing here adds a claim. Items marked **open** must be closed or stated as a
 known gap before the release.
+
+
+## 0. Where work stands (resume here)
+
+Stopped at a clean point on 2026-12-22 after batch B step 3 (2416173), at the user's request.
+
+- **Results on 2416173:** AccuracyCoin 126 of 147 raw (baseline 245daa3: 114; batch A 123; steps 1-2 124),
+  `results/accuracycoin/main-2416173.txt`; blargg 59/59; 43 screen verdicts with pictures byte-identical;
+  nestest and Dormann unchanged; 25 of 25 certificates VALID (`results/phase6/batch-b3/`).
+- **Next, in order:** batch B step 4 (OS1-OS4 and the rest of OR1: the secondary OAM address and dots
+  257-340, dot 0 and the pre-render line), step 5 (the $2004 stress test), step 6 (RT1, the rendering
+  delay d, from hardware evidence only, then rerun Battletoads); then batch E (E1, line 0 sprites), batch
+  C, batch D; then one full mutant rerun on a single commit.
+- **Open points for step 4** (each in docs/review-queue.md and the matrix weak spots):
+  - `taken_in` loads a slot only if j < found, while NESdev describes dots 257-320 fetching all eight
+    slots from secondary OAM: decide whether loading goes by the slot's secondary OAM contents (one rule
+    with E1 if the sources allow). Queue entry before code.
+  - The half-copied sprite (OAMADDR carries out of bit 7 mid-copy): marked PROVISIONAL; depends on the
+    point above.
+  - Rendering switched on after dot 65: the search resumes with the previous line's state; a choice, to be
+    settled with OS1's reset dots. Matters more once RT1 lands.
+  - The OAM2 address stand-in 4 × found + byte must be removed in step 4.
+  - Stale Sprite Shift Regs code 3 waits for RT1; SU1 is not confirmed by that test until it passes.
+- **Mutants:** the last full single-commit rerun was 422b02b (684 of 684 refused). Since then each step ran
+  only its own lists and the lists for the files it changed. Mutants run only in a copy of the tree, and
+  `tools/mutants.sh --check` runs over every list before each push.
 
 ## 1. What 1.0 claims
 
@@ -45,8 +71,8 @@ BizHawk 2.4.2) with the evidence class of each cell and the source of each rule 
 - **The 12 jam opcodes stay undefined:** `tick` refuses them and the run stops, as the CPU does. The eight
   unstable opcodes (SHY, SHX, SHA ×2, SHS, LAS, ANE, LXA) are defined since batch A (UA1-UA6), with two
   modelling choices: SHA/SHS variant 1, and ANE's constant $FF, which no ROM here pins.
-- **AccuracyCoin failures still open** (`results/accuracycoin/main-b955e8f.txt`), the work list: batch B
-  (sprite evaluation and OAM: 9 tests), batch C ($2007/$2006 timing and the address bus: 4), batch D
+- **AccuracyCoin failures still open** (`results/accuracycoin/main-2416173.txt`), the work list: batch B
+  (sprite evaluation and OAM: 9 tests at batch A, 5 fixed by steps 2-3), batch C ($2007/$2006 timing and the address bus: 4), batch D
   (APU and DMA: 9, counting "DMA + $2002 Read"), batch E (Sprites On Scanline 0 against blargg 07), and
   the two left out unless cheap: PPU open-bus decay and OAM corruption.
 - **double_2007_read.** Two $2007 reads on adjacent cycles print D84F6815, which is not one of the

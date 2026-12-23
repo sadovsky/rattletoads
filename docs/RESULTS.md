@@ -74,6 +74,12 @@ during Phases 0-5. Every number links to the file it comes from.
   25 of 25 certificates VALID; 29 of 29 new mutants refused. LXA's constant $FF is pinned by blargg
   03-immediate; ANE's $FF is a modelling choice no ROM here pins (verification matrix, weak spots). Results
   `results/accuracycoin/main-b955e8f.txt`, `results/phase6/batch-a/`.
+- **Batch B step 3 (2026-12-22, main 2416173; EV1-EV8, OR1 for dots 65-256, SB3).** Sprite evaluation walks
+  OAM with OAMADDR (misaligned starts, X compare, the diagonal bug from OAMADDR's m), $2004 reads the OAM
+  buffer on dots 65-256, OAMADDR stays where evaluation stopped (EV8). AccuracyCoin 126 of 147 raw
+  (baseline 114): Arbitrary Sprite zero and Misaligned OAM behavior pass; Address $2004 behavior moves from
+  code 8 to 9 (step 4). blargg 59/59, 43 screen verdicts and pictures, nestest, Dormann unchanged; 25 of 25
+  certificates VALID (EV8 moved none); 139 mutants refused (39 new). `results/phase6/batch-b3/`.
 - **Batch B steps 1-2 (2026-12-22, main 8daf68b; OM1, OW1, SU1-SU2, SB4).** OAM attribute bits 2-4 are not
   stored; a $2004 write while rendering moves OAMADDR by (+4) AND $FC; sprite counters keep counting in forced
   blank and units are set counting at dot 339 only with rendering on. AccuracyCoin 124 of 147 raw (baseline
